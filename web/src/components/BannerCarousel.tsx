@@ -12,14 +12,17 @@ interface Props {
 }
 
 /**
- * Har 3,5 soniyada almashadigan reklama bannerlari.
+ * Har 4 soniyada almashadigan reklama bannerlari.
  * Sichqoncha ustida yoki fokusda to'xtaydi; to'xtatish tugmasi bor (WCAG 2.2.2).
+ * prefers-reduced-motion yoqilgan bo'lsa avtomatik o'tish o'chadi.
  */
 export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, className = '' }: Props) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  )
   const timer = useRef<number | undefined>(undefined)
   const count = banners.length
 

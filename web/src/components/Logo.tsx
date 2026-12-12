@@ -1,15 +1,17 @@
-// Vaqtinchalik matnli logo: Figma dagi rasmiy logo tayyor bo'lgach SVG bilan almashtiriladi
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+/** Brend lockup: «IX uchquni» belgisi + «Ixtidor» (Space Grotesk) + «AKADEMIYASI» (DM Sans) */
 export function Logo() {
   const { t } = useTranslation()
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label={t('brand.name')}>
-      <span className="grid size-9 place-items-center rounded-lg bg-brand-500 text-lg font-extrabold text-white">{t('brand.mark')}</span>
-      <span className="leading-tight">
-        <span className="block text-lg font-extrabold tracking-tight text-white">{t('brand.short')}</span>
-        <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-300">{t('brand.suffix')}</span>
+      <img src="/brand/ixtidor-mark.svg" alt="" width={36} height={36} className="size-9" />
+      <span className="leading-none">
+        <span className="font-brand block text-xl font-bold tracking-tight text-white">{t('brand.short')}</span>
+        <span className="font-brand-sub mt-1 block text-[9.5px] font-medium tracking-[0.22em] text-ink-300 uppercase">
+          {t('brand.suffix')}
+        </span>
       </span>
     </Link>
   )

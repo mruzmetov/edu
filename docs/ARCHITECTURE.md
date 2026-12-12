@@ -14,7 +14,7 @@ Workers Paid ga o'tilganda kod o'zgarmaydi, faqat limitlar oshadi.
 
 ## Bosqichlar
 
-1. Asos: dizayn tizimi, bosh sahifa, rotatsion bannerlar (3,5 s), i18n
+1. Asos: dizayn tizimi, bosh sahifa, rotatsion bannerlar (4 s), i18n
 2. Telegram orqali kirish (deep link, 6 xonali kod, 5 daqiqa, urinishlar cheklangan), rollar
 3. Kurslar va laboratoriyalar: video + jonli belgilanadigan transkripsiya (VTT/SRT), PDF prezentatsiya, testlar; admin paneli
 4. Ball va yutuqlar (ball jurnali jadvali, qoidaga asoslangan yutuqlar), rollar bo'yicha dashboard
