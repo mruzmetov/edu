@@ -59,3 +59,14 @@ Muqobil: botga `/id` yozsangiz, u Telegram ID ingizni aytadi; uni `ADMIN_TELEGRA
 
 > Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
 > Mahalliy sinov uchun ular `.dev.vars` faylida saqlanadi (u `.gitignore` da).
+
+## Laboratoriya qo'shish (admin)
+
+Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
+
+1. **Video:** YouTube'dagi **Unlisted** video havolasi. Transkripsiya uchun YouTube Studio > Subtitrlar dan `.vtt` yoki `.srt` faylni yuklab, formaga tanlang. Video ostida o'qilayotgan qator jonli belgilanadi, qatorni bosish videoni shu joyga o'tkazadi.
+2. **Prezentatsiya:** PDF havolasi yoki Google Slides havolasi (avtomatik `embed` ko'rinishiga o'tkaziladi).
+3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda, to'g'ri javoblar faqat test topshirilgach ko'rsatiladi.
+4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
+
+XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.

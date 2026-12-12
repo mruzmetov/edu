@@ -50,6 +50,11 @@ export function Header() {
                 </span>
                 {user.firstName}
               </Link>
+              {user.role === 'admin' && (
+                <Link to="/admin" className="hidden text-sm font-semibold text-brand-300 hover:text-white sm:block">
+                  {t('nav.admin')}
+                </Link>
+              )}
               <button type="button" onClick={logout} className="hidden text-sm text-ink-300 hover:text-white sm:block">
                 {t('user.logout')}
               </button>

@@ -7,6 +7,9 @@ import { banners } from './routes/banners'
 import { auth } from './routes/auth'
 import { telegram } from './routes/telegram'
 import { admin } from './routes/admin'
+import { adminContent } from './routes/adminContent'
+import { courses } from './routes/courses'
+import { labs } from './routes/labs'
 
 const app = new Hono<AppEnv>().basePath('/api')
 
@@ -20,7 +23,10 @@ app.use('*', loadUser)
 app.get('/health', (c) => c.json({ ok: true, app: c.env.APP_NAME }))
 app.route('/banners', banners)
 app.route('/auth', auth)
+app.route('/courses', courses)
+app.route('/labs', labs)
 app.route('/admin', admin)
+app.route('/admin', adminContent)
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404))
 app.onError((err, c) => {
