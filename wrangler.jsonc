@@ -15,7 +15,7 @@
       "binding": "DB",
       "database_name": "ixtidor-db",
       // `npx wrangler d1 create ixtidor-db` dan keyin haqiqiy ID ni qo'ying
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "39e28590-2109-4428-b9cb-7daf22c3f398",
       "migrations_dir": "migrations"
     }
   ],
