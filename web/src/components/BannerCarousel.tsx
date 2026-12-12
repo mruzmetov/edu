@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import type { Banner } from '../../../shared/types'
+import { BANNER_INTERVAL_MS, nextIndex } from '../lib/rotation'
+import { ArrowIcon } from './ArrowIcon'
+
+interface Props {
+  banners: Banner[]
+  intervalMs?: number
+  className?: string
+}
+
+/**
+ * Har 3,5 soniyada almashadigan reklama bannerlari.
+ * Sichqoncha ustida yoki fokusda to'xtaydi; to'xtatish tugmasi bor (WCAG 2.2.2).
+ */
+export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, className = '' }: Props) {
+  const { t } = useTranslation()
+  const [index, setIndex] = useState(0)
+  const [hovered, setHovered] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  const count = banners.length
+
+  const go = useCallback((i: number) => setIndex(nextIndex(i, count, 0)), [count])
+
+  useEffect(() => {
+    if (index >= count) setIndex(0)
+  }, [count, index])
+
+  useEffect(() => {
+    if (count < 2 || hovered || paused) return
+    timer.current = window.setTimeout(() => setIndex((i) => nextIndex(i, count)), intervalMs)
+    return () => window.clearTimeout(timer.current)
+  }, [index, count, hovered, paused, intervalMs])
+
+  if (count === 0) return null
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label={t('banner.region')}
+      className={`relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink-800 via-ink-900 to-ink-950 ${className}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+    >
+      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-500/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-brand-700/25 blur-3xl" />
+
+      <div className="relative grid h-full" aria-live={paused || hovered ? 'polite' : 'off'}>
+        {banners.map((b, i) => {
+          const active = i === index
+          return (
+            <article
+              key={b.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} / ${count}`}
+              aria-hidden={!active}
+              className={`col-start-1 row-start-1 flex flex-col justify-center gap-4 p-7 pt-16 transition-all duration-700 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
+                active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
+              }`}
+            >
+              {b.imageUrl && (
+                <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
+              )}
+              {b.badge && (
+                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-300 uppercase">
+                  {b.badge}
+                </span>
+              )}
+              <h2 className="text-2xl leading-tight font-extrabold text-white sm:text-3xl">{b.title}</h2>
+              {b.subtitle && <p className="max-w-md text-sm text-ink-300">{b.subtitle}</p>}
+              {b.cta && b.linkUrl && (
+                <Link
+                  to={b.linkUrl}
+                  tabIndex={active ? 0 : -1}
+                  className="flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink-950 transition hover:bg-brand-100"
+                >
+                  {b.cta}
+                  <ArrowIcon />
+                </Link>
+              )}
+            </article>
+          )
+        })}
+      </div>
+
+      {count > 1 && (
+        <div className="absolute top-5 right-5 left-7 flex items-center gap-3 sm:left-9">
+          <div className="flex flex-1 gap-1.5">
+            {banners.map((b, i) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={t('banner.goTo', { n: i + 1 })}
+                aria-current={i === index}
+                className="h-1 flex-1 overflow-hidden rounded-full bg-white/15"
+              >
+                <span
+                  key={`${index}-${paused}-${hovered}`}
+                  className="block h-full rounded-full bg-brand-400"
+                  style={{
+                    width: i < index ? '100%' : i === index ? undefined : '0%',
+                    animation:
+                      i === index && !paused && !hovered ? `banner-progress ${intervalMs}ms linear forwards` : undefined,
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            className="grid size-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            aria-label={paused ? t('banner.play') : t('banner.pause')}
+          >
+            {paused ? (
+              <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor" /></svg>
+            ) : (
+              <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /></svg>
+            )}
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

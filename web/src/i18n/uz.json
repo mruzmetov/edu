@@ -1,0 +1,39 @@
+{
+  "brand": { "name": "Edu", "tagline": "O'qish · Mahorat · Sertifikat" },
+  "nav": {
+    "directions": "Yo'nalishlar",
+    "courses": "Kurslar",
+    "attestation": "Attestatsiya",
+    "howItWorks": "Qanday ishlaydi",
+    "forTeachers": "O'qituvchilar uchun",
+    "help": "Yordam",
+    "login": "Kirish",
+    "register": "Ro'yxatdan o'tish",
+    "menu": "Menyu"
+  },
+  "hero": {
+    "eyebrow": "O'zbek tilidagi onlayn ta'lim platformasi",
+    "line1": "Sifatli.",
+    "line2": "Qulay.",
+    "line3": "O'z sur'atingizda.",
+    "lead": "Dasturlash, tillar, matematika va dizayn bo'yicha video darslar, amaliy vazifalar, virtual laboratoriyalar va QR kodli sertifikat. Birinchi dars har doim bepul.",
+    "start": "Bepul boshlash",
+    "browse": "Kurslarni ko'rish"
+  },
+  "stats": {
+    "rating": "o'rtacha baho",
+    "courses": "kurs, 8 yo'nalish",
+    "students": "faol o'quvchi",
+    "qr": "tekshiriladigan sertifikat"
+  },
+  "banner": {
+    "region": "Reklama bannerlari",
+    "goTo": "{{n}}-bannerga o'tish",
+    "pause": "To'xtatish",
+    "play": "Davom ettirish"
+  },
+  "categories": ["Dasturlash", "Ingliz tili", "Matematika", "Dizayn", "Biznes", "Rus tili", "Fizika", "Abituriyentlar", "Kiberxavfsizlik", "Attestatsiya"],
+  "lang": { "uz": "O'zbekcha", "ru": "Русский", "label": "Til" },
+  "notFound": { "title": "Sahifa topilmadi", "back": "Bosh sahifaga qaytish" },
+  "soon": "Bu bo'lim tez orada ishga tushadi"
+}
