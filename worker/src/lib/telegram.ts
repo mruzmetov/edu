@@ -19,3 +19,14 @@ export function parseStartParam(text: string | undefined): string | null {
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
+
+/** "/admin <maxfiy so'z>" buyrug'idan maxfiy so'zni ajratadi */
+export function parseAdminClaim(text: string | undefined): string | null {
+  if (!text) return null
+  const m = /^\/admin(?:@\w+)?\s+(\S{8,128})\s*$/.exec(text.trim())
+  return m ? m[1] : null
+}
+
+export function isIdCommand(text: string | undefined): boolean {
+  return !!text && /^\/(id|myid)(?:@\w+)?\s*$/.test(text.trim())
+}

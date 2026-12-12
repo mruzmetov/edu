@@ -83,7 +83,10 @@
       "blocked": "Hisobingiz bloklangan. Yordam xizmatiga murojaat qiling.",
       "bot_not_configured": "Telegram bot hali sozlanmagan.",
       "unknown": "Xatolik yuz berdi. Qayta urinib ko'ring."
-    }
+    },
+    "qr": "Telefoningizda skanerlang",
+    "qrAlt": "Telegram bot havolasining QR kodi",
+    "resendIn": "Yangi havola: {{s}} s"
   },
   "user": {
     "logout": "Chiqish",

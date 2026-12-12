@@ -36,7 +36,7 @@ npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.js
 npm run db:migrate:remote
 npx wrangler secret put TELEGRAM_BOT_TOKEN       # tokenni faqat shu yerda kiriting
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # o'zingiz o'ylab topgan uzun tasodifiy satr
-# wrangler.jsonc: TELEGRAM_BOT_USERNAME va ADMIN_TELEGRAM_IDS ni to'ldiring
+npx wrangler secret put ADMIN_CLAIM_SECRET       # birinchi adminni tayinlash uchun (pastga qarang)
 npm run deploy
 # Botni saytga ulash (bir marta):
 TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://<sayt-manzili>
@@ -48,7 +48,14 @@ TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs 
 2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
 3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
 
-O'z Telegram ID ingizni `ADMIN_TELEGRAM_IDS` ga yozsangiz, birinchi kirishda admin bo'lasiz.
+### Birinchi adminni tayinlash (Telegram ID bilish shart emas)
+
+1. `npx wrangler secret put ADMIN_CLAIM_SECRET` bilan o'zingiz o'ylab topgan maxfiy so'z kiriting (kamida 8 belgi).
+2. Saytga bir marta Telegram orqali kiring.
+3. Botga `/admin <maxfiy so'z>` deb yozing: siz admin bo'lasiz.
+4. Keyin `npx wrangler secret delete ADMIN_CLAIM_SECRET` bilan uni o'chiring.
+
+Muqobil: botga `/id` yozsangiz, u Telegram ID ingizni aytadi; uni `ADMIN_TELEGRAM_IDS` ga yozish mumkin.
 
 > Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
 > Mahalliy sinov uchun ular `.dev.vars` faylida saqlanadi (u `.gitignore` da).

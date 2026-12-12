@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { randomCode, safeEqual, sha256 } from '../lib/crypto'
-import { escapeHtml, parseStartParam, type TgUpdate } from '../lib/telegram'
+import { escapeHtml, isIdCommand, parseAdminClaim, parseStartParam, type TgUpdate } from '../lib/telegram'
 
 /** Kod amal qilish muddati */
 const CODE_TTL_MS = 5 * 60_000
@@ -26,6 +26,19 @@ telegram.post('/webhook', async (c) => {
 
   const reply = (text: string) =>
     c.json({ method: 'sendMessage', chat_id: msg.chat.id, text, parse_mode: 'HTML', protect_content: true })
+
+  const from = msg.from
+
+  if (isIdCommand(msg.text)) return reply(`Sizning Telegram ID raqamingiz: <code>${from.id}</code>`)
+
+  const claim = parseAdminClaim(msg.text)
+  if (claim !== null) {
+    const secret = c.env.ADMIN_CLAIM_SECRET
+    if (!secret || !safeEqual(claim, secret)) return reply("Maxfiy so'z noto'g'ri.")
+    const res = await c.env.DB.prepare(`UPDATE users SET role = 'admin' WHERE telegram_id = ?1`).bind(from.id).run()
+    if (!res.meta.changes) return reply("Avval saytga bir marta Telegram orqali kiring, keyin bu buyruqni qayta yuboring.")
+    return reply("Tayyor! Siz endi <b>administrator</b>siz. Saytdagi sahifani yangilang.\n\nXavfsizlik uchun keyin ADMIN_CLAIM_SECRET ni o'chirib qo'ying.")
+  }
 
   const requestId = parseStartParam(msg.text)
   if (!requestId) {
@@ -53,7 +66,6 @@ telegram.post('/webhook', async (c) => {
     return reply('Kod hozirgina yuborildi. Iltimos, yuqoridagi xabarni tekshiring.')
   }
 
-  const from = msg.from
   await c.env.DB.prepare(
     `INSERT INTO users (telegram_id, first_name, last_name, username, locale)
      VALUES (?1, ?2, ?3, ?4, ?5)

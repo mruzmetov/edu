@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { PublicUser } from '../../../shared/types'
@@ -7,6 +7,10 @@ import { useAuth } from '../lib/auth'
 import { useBanners } from '../lib/useBanners'
 import { BannerCarousel } from '../components/BannerCarousel'
 import { Logo } from '../components/Logo'
+import { QrCode } from '../components/QrCode'
+
+/** Yangi havola olishdan oldin kutish (dizayn: 60 s) */
+const RESEND_SECONDS = 60
 
 interface StartResponse {
   requestId: string
@@ -33,6 +37,13 @@ export function LoginPage() {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [cooldown, setCooldown] = useState(0)
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const id = window.setTimeout(() => setCooldown((s) => s - 1), 1000)
+    return () => window.clearTimeout(id)
+  }, [cooldown])
 
   if (user) return <Navigate to="/panel" replace />
 
@@ -55,6 +66,7 @@ export function LoginPage() {
       const r = await apiPost<StartResponse>('/auth/telegram/start')
       setRequest(r)
       setCode('')
+      setCooldown(RESEND_SECONDS)
       if (win) win.location.href = r.botUrl
       else window.location.href = r.botUrl
     } catch (e) {
@@ -114,6 +126,10 @@ export function LoginPage() {
                   </li>
                 ))}
               </ol>
+              <div className="hidden items-center gap-4 rounded-2xl border border-white/10 bg-ink-950 p-3 sm:flex">
+                <QrCode value={request.botUrl} label={t('auth.qrAlt')} className="size-28 shrink-0" />
+                <p className="text-sm text-ink-300">{t('auth.qr')}</p>
+              </div>
               <a
                 href={request.botUrl}
                 target="_blank"
@@ -145,8 +161,13 @@ export function LoginPage() {
               >
                 {busy ? t('auth.checking') : t('auth.submit')}
               </button>
-              <button type="button" onClick={start} className="w-full text-xs font-semibold text-ink-300 hover:text-white">
-                {t('auth.newLink')}
+              <button
+                type="button"
+                onClick={start}
+                disabled={cooldown > 0 || busy}
+                className="w-full text-xs font-semibold text-ink-300 hover:text-white disabled:cursor-not-allowed disabled:text-ink-500"
+              >
+                {cooldown > 0 ? t('auth.resendIn', { s: cooldown }) : t('auth.newLink')}
               </button>
             </form>
           )}

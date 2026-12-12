@@ -10,4 +10,6 @@ export interface Env {
   TELEGRAM_BOT_TOKEN?: string
   /** Telegram webhook so'rovlarini tekshirish uchun (X-Telegram-Bot-Api-Secret-Token) */
   TELEGRAM_WEBHOOK_SECRET?: string
+  /** Botga «/admin <maxfiy so'z>» yozgan foydalanuvchi admin bo'ladi (Telegram ID bilish shart emas) */
+  ADMIN_CLAIM_SECRET?: string
 }
