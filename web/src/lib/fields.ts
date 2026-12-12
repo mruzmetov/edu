@@ -16,6 +16,7 @@ export interface FieldSummary {
   name: string
   description: string | null
   icon: string | null
+  coverUrl: string | null
   sections: SectionSummary[]
 }
 

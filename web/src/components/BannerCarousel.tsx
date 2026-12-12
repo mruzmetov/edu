@@ -5,6 +5,7 @@ import type { Banner } from '../../../shared/types'
 import { BANNER_INTERVAL_MS, nextIndex } from '../lib/rotation'
 import { ArrowIcon } from './ArrowIcon'
 import { LuPause, LuPlay } from 'react-icons/lu'
+import { assetUrl } from '../lib/asset'
 
 interface Props {
   banners: Banner[]
@@ -17,9 +18,6 @@ interface Props {
  * Sichqoncha ustida yoki fokusda to'xtaydi; to'xtatish tugmasi bor (WCAG 2.2.2).
  * prefers-reduced-motion yoqilgan bo'lsa avtomatik o'tish o'chadi.
  */
-/** Saytning o'z rasmlari ("/banners/...") demo build'da ham ishlashi uchun BASE_URL bilan */
-const assetUrl = (url: string) => (url.startsWith('/') && !url.startsWith('//') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url)
-
 export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, className = '' }: Props) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)

@@ -24,6 +24,7 @@ fields.get('/', async (c) => {
       name: localized(r, 'name', locale),
       description: localized(r, 'description', locale),
       icon: r.icon ?? null,
+      coverUrl: r.cover_url ?? null,
       sections: s.results.filter((x) => x.field_id === r.id).map((x) => ({ ...sectionView(x, locale), courseCount: x.course_count })),
     })),
   })
@@ -39,7 +40,13 @@ fields.get('/:slug', async (c) => {
   ])
   c.header('Cache-Control', 'public, max-age=60')
   return c.json({
-    field: { slug: field.slug, name: localized(field, 'name', locale), description: localized(field, 'description', locale), icon: field.icon ?? null },
+    field: {
+      slug: field.slug,
+      name: localized(field, 'name', locale),
+      description: localized(field, 'description', locale),
+      icon: field.icon ?? null,
+      coverUrl: field.cover_url ?? null,
+    },
     sections: s.results.map((x) => ({
       ...sectionView(x, locale),
       courses: courses.results.filter((r) => r.section_id === x.id).map((r) => courseSummary(r, locale)),

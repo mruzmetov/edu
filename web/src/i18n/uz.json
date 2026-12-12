@@ -265,7 +265,8 @@
       "noLevel": "Ko'rsatilmagan",
       "section": "Soha / bo'lim",
       "noSection": "Bo'lim tanlanmagan",
-      "field": "Soha"
+      "field": "Soha",
+      "cover": "Fon rasmi (URL)"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",
@@ -297,7 +298,8 @@
     "newSection": "Bo'lim qo'shish",
     "fieldForm": "Soha",
     "sectionForm": "Bo'lim",
-    "confirmDeleteField": "Soha va uning barcha bo'limlari o'chiriladi. Kurslar o'chmaydi, faqat bo'limsiz qoladi. Davom etasizmi?"
+    "confirmDeleteField": "Soha va uning barcha bo'limlari o'chiriladi. Kurslar o'chmaydi, faqat bo'limsiz qoladi. Davom etasizmi?",
+    "fieldCoverHint": "Soha sahifasi sarlavhasining fon rasmi. Matn o'qilishi uchun rasm ustiga to'q qatlam qo'yiladi."
   },
   "errors": {
     "title_required": "Nomini kiriting.",

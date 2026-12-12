@@ -18,7 +18,9 @@ interface Row {
   sort_order: number
   is_active: number
 }
-interface FieldRow extends Row {}
+interface FieldRow extends Row {
+  cover_url: string | null
+}
 interface SectionRow extends Row {
   field_id: number
   course_count: number
@@ -26,7 +28,7 @@ interface SectionRow extends Row {
 
 type Editing = { kind: 'field' | 'section'; id: number | 'new' } | null
 
-const blank = { name_uz: '', name_ru: '', description_uz: '', description_ru: '', icon: '', slug: '', sort_order: 0, is_active: true, field_id: '' }
+const blank = { name_uz: '', name_ru: '', description_uz: '', description_ru: '', icon: '', slug: '', sort_order: 0, is_active: true, field_id: '', cover_url: '' }
 
 function Badge({ slug, icon }: { slug: string; icon: string | null }) {
   const Icon = pickIcon(slug, icon)
@@ -45,7 +47,7 @@ export function AdminFieldsPage() {
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState<string | null>(null)
 
-  const open = (kind: 'field' | 'section', r?: Row & { field_id?: number }, fieldId?: number) => {
+  const open = (kind: 'field' | 'section', r?: Row & { field_id?: number; cover_url?: string | null }, fieldId?: number) => {
     setErr(null)
     setEditing({ kind, id: r ? r.id : 'new' })
     setForm(
@@ -60,6 +62,7 @@ export function AdminFieldsPage() {
             sort_order: r.sort_order,
             is_active: !!r.is_active,
             field_id: r.field_id ? String(r.field_id) : '',
+            cover_url: r.cover_url ?? '',
           }
         : { ...blank, field_id: fieldId ? String(fieldId) : '' },
     )
@@ -153,6 +156,11 @@ export function AdminFieldsPage() {
           <Field label={t('admin.fields.descriptionUz')}>
             <Textarea rows={2} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
           </Field>
+          {editing.kind === 'field' && (
+            <Field label={t('admin.fields.cover')} hint={t('admin.fieldCoverHint')}>
+              <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://… yoki /fields/it.jpg" />
+            </Field>
+          )}
           <Field label={t('admin.fields.icon')}>
             <IconPicker value={form.icon} onChange={(icon) => setForm({ ...form, icon })} />
           </Field>

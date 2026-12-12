@@ -6,9 +6,10 @@ import { CourseCard, type CourseSummary } from '../components/site/CourseCard'
 import { useApi } from '../lib/useApi'
 import { fieldHref, sectionHref, useFields, type FieldSummary } from '../lib/fields'
 import { pickIcon } from '../lib/icons'
+import { assetUrl } from '../lib/asset'
 
 interface FieldDetail {
-  field: { slug: string; name: string; description: string | null; icon: string | null }
+  field: { slug: string; name: string; description: string | null; icon: string | null; coverUrl: string | null }
   sections: { id: number; slug: string; name: string; description: string | null; icon: string | null; courses: CourseSummary[] }[]
 }
 
@@ -61,7 +62,9 @@ function AllFields({ fields }: { fields: FieldSummary[] }) {
         {fields.map((f) => {
           const Icon = pickIcon(f.slug, f.icon)
           return (
-            <section key={f.slug} className="rounded-3xl border border-ink-100/10 bg-ink-900 p-6 sm:p-8">
+            <section key={f.slug} className="overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900">
+              {f.coverUrl && <img src={assetUrl(f.coverUrl)} alt="" className="h-36 w-full object-cover" loading="lazy" />}
+              <div className="p-6 sm:p-8">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-lavender-100 text-brand-600" aria-hidden="true">
                   <Icon className="size-7" />
@@ -87,6 +90,7 @@ function AllFields({ fields }: { fields: FieldSummary[] }) {
                   </li>
                 ))}
               </ul>
+              </div>
             </section>
           )
         })}
@@ -104,6 +108,7 @@ function FieldView({ data }: { data: FieldDetail }) {
     <>
       <PageHero
         icon={pickIcon(field.slug, field.icon)}
+        image={field.coverUrl}
         title={field.name}
         lead={field.description}
         crumbs={[{ to: '/sohalar', label: t('nav.fields') }, { label: field.name }]}
@@ -164,6 +169,7 @@ function SectionView({ data, slug }: { data: FieldDetail; slug: string }) {
     <>
       <PageHero
         icon={pickIcon(s.slug, s.icon)}
+        image={field.coverUrl}
         title={s.name}
         lead={s.description}
         crumbs={[{ to: '/sohalar', label: t('nav.fields') }, { to: fieldHref(field.slug), label: field.name }, { label: s.name }]}

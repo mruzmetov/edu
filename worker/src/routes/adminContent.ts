@@ -329,9 +329,9 @@ adminContent.post('/fields', async (c) => {
   if (!v[0]) return c.json({ error: 'title_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? v[0]) || `soha-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO fields (name_uz, name_ru, description_uz, description_ru, icon, sort_order, is_active, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id`,
+    `INSERT INTO fields (name_uz, name_ru, description_uz, description_ru, icon, sort_order, is_active, slug, cover_url) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id`,
   )
-    .bind(...v, slug)
+    .bind(...v, slug, safeUrl(b.cover_url))
     .first()
     .catch(dupOr)
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -339,12 +339,13 @@ adminContent.post('/fields', async (c) => {
 })
 
 adminContent.put('/fields/:id', async (c) => {
-  const v = fieldValues(await c.req.json<Record<string, unknown>>())
+  const b = await c.req.json<Record<string, unknown>>()
+  const v = fieldValues(b)
   if (!v[0]) return c.json({ error: 'title_required' }, 400)
   const r = await c.env.DB.prepare(
-    `UPDATE fields SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, icon = ?6, sort_order = ?7, is_active = ?8 WHERE id = ?1`,
+    `UPDATE fields SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, icon = ?6, sort_order = ?7, is_active = ?8, cover_url = ?9 WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), ...v)
+    .bind(int(c.req.param('id')), ...v, safeUrl(b.cover_url))
     .run()
   return r.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })
