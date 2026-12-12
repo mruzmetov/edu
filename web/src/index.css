@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'Space Grotesk', 'Manrope', sans-serif;
+  --font-brand-sub: 'DM Sans', 'Manrope', sans-serif;
+  --color-brand-50: #fff4ed;
+  --color-brand-100: #ffe5d3;
+  --color-brand-300: #f8a26b;
+  --color-brand-400: #e8742f;
+  --color-brand-500: #c94e0a;
+  --color-brand-600: #a83f07;
+  --color-brand-700: #85320a;
+  --color-ink-950: #0e0c0b;
+  --color-ink-900: #161311;
+  --color-ink-800: #211c19;
+  --color-ink-700: #2e2723;
+  --color-ink-500: #6b625c;
+  --color-ink-300: #b5aca6;
+  --color-ink-100: #ece7e3;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-ink-950 text-ink-100 font-sans antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-400; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee 40s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+}
+
+@keyframes banner-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}

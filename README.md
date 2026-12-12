@@ -1,2 +1,85 @@
-# edu
-Education Web platform
+# Ixtidor Akademiyasi
+
+O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi, admin.
+
+## Texnologiyalar
+
+| Qism | Texnologiya |
+| --- | --- |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, i18next (uz, keyin ru) |
+| API | Hono, Cloudflare Workers |
+| Ma'lumotlar | Cloudflare D1 (SQLite), fayllar uchun R2 |
+| Kirish | Telegram bot orqali bir martalik kod |
+| Video | YouTube (Unlisted) IFrame Player API |
+
+Bitta Worker ham SPA statik fayllarini, ham `/api/*` ni xizmat qiladi. Statik fayl so'rovlari bepul va Workers limitiga kirmaydi.
+Batafsil: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Mahalliy ishga tushirish
+
+```bash
+npm install
+npm run db:migrate:local      # D1 jadvallarini mahalliy yaratadi
+npm run build                 # SPA ni dist/ ga yig'adi
+npm run dev:worker            # http://localhost:8787 (API + SPA)
+# yoki tez frontend ishlab chiqish uchun, alohida terminalda:
+npm run dev                   # http://localhost:5173, /api -> 8787
+```
+
+Tekshiruvlar: `npm run typecheck`, `npm test`.
+
+## Cloudflare'ga joylash (bepul tarif)
+
+```bash
+npx wrangler login
+npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.jsonc ga qo'ying
+npm run db:migrate:remote
+npx wrangler secret put TELEGRAM_BOT_TOKEN       # tokenni faqat shu yerda kiriting
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # o'zingiz o'ylab topgan uzun tasodifiy satr
+npx wrangler secret put ADMIN_CLAIM_SECRET       # birinchi adminni tayinlash uchun (pastga qarang)
+npm run deploy
+# Botni saytga ulash (bir marta):
+TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://<sayt-manzili>
+```
+
+### Telegram orqali kirish qanday ishlaydi
+
+1. Saytda "Telegram orqali kirish" bosiladi, server tasodifiy so'rov ID yaratadi va `t.me/<bot>?start=<ID>` havolasini ochadi.
+2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
+3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
+
+### Birinchi adminni tayinlash (Telegram ID bilish shart emas)
+
+1. `npx wrangler secret put ADMIN_CLAIM_SECRET` bilan o'zingiz o'ylab topgan maxfiy so'z kiriting (kamida 8 belgi).
+2. Saytga bir marta Telegram orqali kiring.
+3. Botga `/admin <maxfiy so'z>` deb yozing: siz admin bo'lasiz.
+4. Keyin `npx wrangler secret delete ADMIN_CLAIM_SECRET` bilan uni o'chiring.
+
+Muqobil: botga `/id` yozsangiz, u Telegram ID ingizni aytadi; uni `ADMIN_TELEGRAM_IDS` ga yozish mumkin.
+
+> Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
+> Mahalliy sinov uchun ular `.dev.vars` faylida saqlanadi (u `.gitignore` da).
+
+## Laboratoriya qo'shish (admin)
+
+Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
+
+1. **Video:** YouTube'dagi **Unlisted** video havolasi. Transkripsiya uchun YouTube Studio > Subtitrlar dan `.vtt` yoki `.srt` faylni yuklab, formaga tanlang. Video ostida o'qilayotgan qator jonli belgilanadi, qatorni bosish videoni shu joyga o'tkazadi.
+2. **Prezentatsiya:** PDF havolasi yoki Google Slides havolasi (avtomatik `embed` ko'rinishiga o'tkaziladi).
+3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda, to'g'ri javoblar faqat test topshirilgach ko'rsatiladi.
+4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
+
+XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
+
+## Kalendar
+
+`/kalendar` (mehmondan tashqari barcha rollar). Oy, hafta va ro'yxat ko'rinishlari, tanlangan kun paneli, `.ics` eksport.
+
+| Rol | Ko'radi | Issiqlik xaritasi |
+| --- | --- | --- |
+| O'quvchi | umumiy va o'z kurslari tadbirlari, laboratoriya muddatlari (bajarilgani ✓) | kunlik XP |
+| O'qituvchi | o'z kurslari tadbirlari, qaysi kuni kim qaysi kursga qo'shilgani; o'z kursi uchun jonli dars/konsultatsiya yaratadi | kursga yozilganlar |
+| Admin | barcha tadbirlar; kunlik ro'yxatdan o'tish, faol foydalanuvchi, yozilish, topshirilgan lab | tanlanadigan ko'rsatkich |
+
+Telegram eslatmalari: soatlik Cron (`5 * * * *`) vaqtli tadbirlardan 3 soat, butun kunlik tadbirlardan 24 soat oldin xabar yuboradi.
+Bepul tarifda bitta ishga tushishda 50 ta tashqi so'rov mumkinligi sababli har soatda 40 tagacha xabar yuboriladi (Workers Paid da oshirish mumkin).

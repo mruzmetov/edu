@@ -1,0 +1,79 @@
+import type { Context, MiddlewareHandler } from 'hono'
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
+import type { Env } from '../env'
+import type { Role } from '../../../shared/types'
+import { randomToken, sha256 } from './crypto'
+
+export const SESSION_COOKIE = 'ixt_session'
+const SESSION_DAYS = 30
+
+export interface SessionUser {
+  id: number
+  telegramId: number
+  firstName: string
+  lastName: string | null
+  username: string | null
+  role: Exclude<Role, 'guest'>
+  locale: 'uz' | 'ru'
+}
+
+export type AppEnv = { Bindings: Env; Variables: { user: SessionUser | null } }
+
+export async function createSession(c: Context<AppEnv>, userId: number) {
+  const token = randomToken(32)
+  const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000)
+  await c.env.DB.prepare(
+    `INSERT INTO sessions (token_hash, user_id, expires_at, user_agent) VALUES (?1, ?2, ?3, ?4)`,
+  )
+    .bind(await sha256(token), userId, expires.toISOString(), c.req.header('user-agent')?.slice(0, 200) ?? null)
+    .run()
+  setCookie(c, SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: new URL(c.req.url).protocol === 'https:',
+    sameSite: 'Lax',
+    path: '/',
+    expires,
+  })
+}
+
+export async function destroySession(c: Context<AppEnv>) {
+  const token = getCookie(c, SESSION_COOKIE)
+  if (token) await c.env.DB.prepare(`DELETE FROM sessions WHERE token_hash = ?1`).bind(await sha256(token)).run()
+  deleteCookie(c, SESSION_COOKIE, { path: '/' })
+}
+
+/** Har bir so'rovda cookie bo'yicha foydalanuvchini aniqlaydi (bitta D1 o'qish) */
+export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
+  c.set('user', null)
+  const token = getCookie(c, SESSION_COOKIE)
+  if (token) {
+    const row = await c.env.DB.prepare(
+      `SELECT u.id, u.telegram_id, u.first_name, u.last_name, u.username, u.role, u.locale
+       FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ?1 AND s.expires_at > ?2 AND u.is_blocked = 0`,
+    )
+      .bind(await sha256(token), new Date().toISOString())
+      .first<Record<string, unknown>>()
+    if (row) {
+      c.set('user', {
+        id: row.id as number,
+        telegramId: row.telegram_id as number,
+        firstName: row.first_name as string,
+        lastName: (row.last_name as string | null) ?? null,
+        username: (row.username as string | null) ?? null,
+        role: row.role as SessionUser['role'],
+        locale: row.locale as SessionUser['locale'],
+      })
+    }
+  }
+  await next()
+}
+
+export function requireRole(...roles: SessionUser['role'][]): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const user = c.get('user')
+    if (!user) return c.json({ error: 'unauthorized' }, 401)
+    if (roles.length > 0 && !roles.includes(user.role)) return c.json({ error: 'forbidden' }, 403)
+    await next()
+  }
+}

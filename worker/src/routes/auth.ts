@@ -1,0 +1,135 @@
+import { Hono } from 'hono'
+import type { AppEnv } from '../lib/session'
+import { createSession, destroySession } from '../lib/session'
+import { randomToken, safeEqual, sha256 } from '../lib/crypto'
+import { recordActivity } from './dashboard'
+
+/** Kirish so'rovi (deep link) amal qilish muddati */
+const REQUEST_TTL_MS = 10 * 60_000
+/** Bir IP dan 10 daqiqada ruxsat etilgan kirish so'rovlari */
+const MAX_REQUESTS_PER_IP = 8
+/** Kodni kiritishga urinishlar soni */
+export const MAX_ATTEMPTS = 5
+
+export const auth = new Hono<AppEnv>()
+
+export function isAdminTelegramId(list: string | undefined, telegramId: number): boolean {
+  if (!list) return false
+  return list
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .includes(String(telegramId))
+}
+
+auth.post('/telegram/start', async (c) => {
+  const username = c.env.TELEGRAM_BOT_USERNAME
+  if (!username) return c.json({ error: 'bot_not_configured' }, 503)
+
+  const ip = c.req.header('cf-connecting-ip') ?? 'local'
+  const ipHash = await sha256(`ip:${ip}`)
+  const now = Date.now()
+  const since = new Date(now - REQUEST_TTL_MS).toISOString()
+
+  const recent = await c.env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM login_requests WHERE ip_hash = ?1 AND created_at > ?2`,
+  )
+    .bind(ipHash, since)
+    .first<{ n: number }>()
+  if ((recent?.n ?? 0) >= MAX_REQUESTS_PER_IP) return c.json({ error: 'rate_limited' }, 429)
+
+  const id = randomToken(24)
+  const expiresAt = new Date(now + REQUEST_TTL_MS).toISOString()
+  await c.env.DB.prepare(
+    `INSERT INTO login_requests (id, ip_hash, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)`,
+  )
+    .bind(id, ipHash, new Date(now).toISOString(), expiresAt)
+    .run()
+
+  // Eski yozuvlarni vaqti-vaqti bilan tozalash (cron kerak emas)
+  if (Math.random() < 0.05) {
+    c.executionCtx.waitUntil(
+      c.env.DB.prepare(`DELETE FROM login_requests WHERE expires_at < ?1`)
+        .bind(new Date(now - 86_400_000).toISOString())
+        .run(),
+    )
+  }
+
+  return c.json({ requestId: id, botUrl: `https://t.me/${username}?start=${id}`, expiresAt })
+})
+
+auth.post('/telegram/verify', async (c) => {
+  const body = await c.req.json<{ requestId?: unknown; code?: unknown }>().catch(() => ({}) as Record<string, unknown>)
+  const requestId = typeof body.requestId === 'string' ? body.requestId : ''
+  const code = typeof body.code === 'string' ? body.code.replace(/\s/g, '') : ''
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(requestId) || !/^\d{6}$/.test(code)) {
+    return c.json({ error: 'invalid_input' }, 400)
+  }
+
+  const nowIso = new Date().toISOString()
+  const req = await c.env.DB.prepare(
+    `SELECT id, telegram_id, code_hash, attempts, expires_at, consumed_at FROM login_requests WHERE id = ?1`,
+  )
+    .bind(requestId)
+    .first<{ telegram_id: number | null; code_hash: string | null; attempts: number; expires_at: string; consumed_at: string | null }>()
+
+  if (!req || req.consumed_at || req.expires_at <= nowIso) return c.json({ error: 'expired' }, 400)
+  if (!req.code_hash || !req.telegram_id) return c.json({ error: 'code_not_sent' }, 400)
+  if (req.attempts >= MAX_ATTEMPTS) return c.json({ error: 'too_many_attempts' }, 429)
+
+  // Urinishni avval hisoblaymiz: parallel so'rovlar bilan limitni chetlab o'tib bo'lmaydi
+  const bumped = await c.env.DB.prepare(
+    `UPDATE login_requests SET attempts = attempts + 1 WHERE id = ?1 AND attempts < ?2 AND consumed_at IS NULL`,
+  )
+    .bind(requestId, MAX_ATTEMPTS)
+    .run()
+  if (!bumped.meta.changes) return c.json({ error: 'too_many_attempts' }, 429)
+
+  const ok = safeEqual(await sha256(`${requestId}:${code}`), req.code_hash)
+  if (!ok) {
+    return c.json({ error: 'wrong_code', attemptsLeft: Math.max(0, MAX_ATTEMPTS - req.attempts - 1) }, 400)
+  }
+
+  const consumed = await c.env.DB.prepare(
+    `UPDATE login_requests SET consumed_at = ?2 WHERE id = ?1 AND consumed_at IS NULL`,
+  )
+    .bind(requestId, nowIso)
+    .run()
+  if (!consumed.meta.changes) return c.json({ error: 'expired' }, 400)
+
+  const promote = isAdminTelegramId(c.env.ADMIN_TELEGRAM_IDS, req.telegram_id)
+  const user = await c.env.DB.prepare(
+    `UPDATE users SET last_login_at = ?2, role = CASE WHEN ?3 = 1 THEN 'admin' ELSE role END
+     WHERE telegram_id = ?1 AND is_blocked = 0
+     RETURNING id, first_name, last_name, username, role, locale`,
+  )
+    .bind(req.telegram_id, nowIso, promote ? 1 : 0)
+    .first<Record<string, unknown>>()
+  if (!user) return c.json({ error: 'blocked' }, 403)
+
+  await createSession(c, user.id as number)
+  return c.json({
+    user: {
+      id: user.id,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      username: user.username,
+      role: user.role,
+      locale: user.locale,
+    },
+  })
+})
+
+auth.get('/me', (c) => {
+  const u = c.get('user')
+  c.header('Cache-Control', 'no-store')
+  if (!u) return c.json({ user: null })
+  c.executionCtx.waitUntil(recordActivity(c.env.DB, u.id))
+  const { telegramId: _t, ...pub } = u
+  return c.json({ user: pub })
+})
+
+auth.post('/logout', async (c) => {
+  await destroySession(c)
+  return c.json({ ok: true })
+})

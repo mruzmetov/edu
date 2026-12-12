@@ -1,0 +1,51 @@
+import { Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception'
+import { csrf } from 'hono/csrf'
+import { secureHeaders } from 'hono/secure-headers'
+import { type AppEnv, loadUser } from './lib/session'
+import { banners } from './routes/banners'
+import { auth } from './routes/auth'
+import { telegram } from './routes/telegram'
+import { admin } from './routes/admin'
+import { adminContent } from './routes/adminContent'
+import { courses } from './routes/courses'
+import { labs } from './routes/labs'
+import { dashboard } from './routes/dashboard'
+import { calendar } from './routes/calendar'
+import { attestation } from './routes/attestation'
+import { sendReminders } from './reminders'
+import type { Env } from './env'
+
+const app = new Hono<AppEnv>().basePath('/api')
+
+app.use('*', secureHeaders())
+// Telegram webhook brauzerdan kelmaydi: CSRF va sessiyadan oldin ulanadi
+app.route('/telegram', telegram)
+
+app.use('*', csrf())
+app.use('*', loadUser)
+
+app.get('/health', (c) => c.json({ ok: true, app: c.env.APP_NAME }))
+app.route('/banners', banners)
+app.route('/auth', auth)
+app.route('/courses', courses)
+app.route('/labs', labs)
+app.route('/dashboard', dashboard)
+app.route('/calendar', calendar)
+app.route('/attestation', attestation)
+app.route('/admin', admin)
+app.route('/admin', adminContent)
+
+app.notFound((c) => c.json({ error: 'not_found' }, 404))
+app.onError((err, c) => {
+  if (err instanceof HTTPException) return c.json({ error: err.message || 'http_error' }, err.status)
+  console.error(err)
+  return c.json({ error: 'internal_error' }, 500)
+})
+
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(sendReminders(env))
+  },
+} satisfies ExportedHandler<Env>
