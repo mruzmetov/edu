@@ -49,7 +49,7 @@ export function AdminSubjectsPage() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+    <div className={`grid items-start gap-8 ${editing !== null ? 'lg:grid-cols-[1.3fr_1fr]' : ''}`}>
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.subjects')}</h2>
@@ -58,11 +58,11 @@ export function AdminSubjectsPage() {
         <ul className="mt-5 space-y-2">
           {data?.data.map((s) => (
             <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
-              <span className="text-xl" aria-hidden="true">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink-800 text-2xl leading-none" aria-hidden="true">
                 {s.icon ?? '📘'}
               </span>
-              <div className="flex-1">
-                <p className="font-semibold text-ink-100">{s.name_uz}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-ink-100">{s.name_uz}</p>
                 <p className="text-xs text-ink-500">
                   {s.category} · {t('attestation.materials', { count: s.lab_count })}
                 </p>
@@ -76,7 +76,7 @@ export function AdminSubjectsPage() {
         </ul>
       </div>
       {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink-100/10 bg-ink-900 p-5">
+        <form onSubmit={save} className="space-y-4 rounded-2xl lg:sticky lg:top-6 border border-ink-100/10 bg-ink-900 p-5">
           <Field label={t('admin.fields.nameUz')}>
             <Input required value={form.name_uz} onChange={(e) => setForm({ ...form, name_uz: e.target.value })} />
           </Field>

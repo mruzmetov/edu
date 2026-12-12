@@ -52,7 +52,7 @@ export function AdminBannersPage() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+    <div className={`grid items-start gap-8 ${editing !== null ? 'lg:grid-cols-[1.3fr_1fr]' : ''}`}>
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.banners')}</h2>
@@ -74,7 +74,7 @@ export function AdminBannersPage() {
         </ul>
       </div>
       {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink-100/10 bg-ink-900 p-5">
+        <form onSubmit={save} className="space-y-4 rounded-2xl lg:sticky lg:top-6 border border-ink-100/10 bg-ink-900 p-5">
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('admin.fields.placement')}>
               <Select {...f('placement')}>
