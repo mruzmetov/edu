@@ -35,13 +35,16 @@ labs.get('/:id', async (c) => {
   const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user.role === 'admin')
   if (!lab) return c.json({ error: 'not_found' }, 404)
 
-  const [{ results: qs }, progress, course] = await Promise.all([
+  const [{ results: qs }, progress, course, subject] = await Promise.all([
     c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
       .bind(lab.id)
       .all<Record<string, unknown>>(),
     c.env.DB.prepare(`SELECT * FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`).bind(user.id, lab.id).first<Record<string, unknown>>(),
     lab.course_id
       ? c.env.DB.prepare(`SELECT slug, title_uz, title_ru FROM courses WHERE id = ?1`).bind(lab.course_id).first<Record<string, unknown>>()
+      : Promise.resolve(null),
+    lab.subject_id
+      ? c.env.DB.prepare(`SELECT slug, name_uz, name_ru FROM attestation_subjects WHERE id = ?1`).bind(lab.subject_id).first<Record<string, unknown>>()
       : Promise.resolve(null),
   ])
 
@@ -56,6 +59,7 @@ labs.get('/:id', async (c) => {
       simulationUrl: lab.simulation_url,
       passPercent: lab.pass_percent,
       course: course ? { slug: course.slug, title: localized(course, 'title', locale) } : null,
+      subject: subject ? { slug: subject.slug, name: localized(subject, 'name', locale) } : null,
     },
     // To'g'ri javoblar mijozga yuborilmaydi
     questions: qs.map((q) => ({ id: q.id, prompt: localized(q, 'prompt', locale), options: JSON.parse(q.options_json as string) })),

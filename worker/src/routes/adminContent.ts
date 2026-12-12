@@ -82,8 +82,8 @@ adminContent.delete('/courses/:id', async (c) => {
 adminContent.get('/labs', async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT l.id, l.title_uz, l.course_id, l.is_published, l.sort_order, l.youtube_id, l.presentation_url, l.updated_at,
-            c.title_uz AS course_title, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count
-     FROM labs l LEFT JOIN courses c ON c.id = l.course_id ORDER BY l.updated_at DESC`,
+            COALESCE(c.title_uz, s.name_uz) AS course_title, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count
+     FROM labs l LEFT JOIN courses c ON c.id = l.course_id LEFT JOIN attestation_subjects s ON s.id = l.subject_id ORDER BY l.updated_at DESC`,
   ).all()
   return c.json({ data: results })
 })
@@ -161,13 +161,14 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
     int(b.sort_order),
     bool(b.is_published),
     typeof b.due_at === 'string' && b.due_at && !Number.isNaN(Date.parse(b.due_at)) ? new Date(b.due_at).toISOString() : null,
+    b.subject_id ? int(b.subject_id) : null,
   ]
 
   let labId = id
   if (labId === null) {
     const r = await c.env.DB.prepare(
-      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, created_by)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id`,
+      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, subject_id, created_by)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) RETURNING id`,
     )
       .bind(...params, c.get('user')!.id)
       .first<{ id: number }>()
@@ -176,7 +177,7 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
     const r = await c.env.DB.prepare(
       `UPDATE labs SET course_id = ?2, title_uz = ?3, title_ru = ?4, summary_uz = ?5, summary_ru = ?6, youtube_id = ?7,
          transcript_json = COALESCE(?8, transcript_json), presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
-         sort_order = ?12, is_published = ?13, due_at = ?14, updated_at = datetime('now') WHERE id = ?1`,
+         sort_order = ?12, is_published = ?13, due_at = ?14, subject_id = ?15, updated_at = datetime('now') WHERE id = ?1`,
     )
       .bind(labId, ...params)
       .run()
@@ -238,5 +239,58 @@ adminContent.put('/banners/:id', async (c) => {
 
 adminContent.delete('/banners/:id', async (c) => {
   await c.env.DB.prepare(`DELETE FROM banners WHERE id = ?1`).bind(int(c.req.param('id'))).run()
+  return c.json({ ok: true })
+})
+
+// ---------- Attestatsiya fanlari ----------
+adminContent.get('/subjects', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    `SELECT s.*, (SELECT COUNT(*) FROM labs l WHERE l.subject_id = s.id) AS lab_count FROM attestation_subjects s ORDER BY s.sort_order, s.id`,
+  ).all()
+  return c.json({ data: results })
+})
+
+function subjectValues(b: Record<string, unknown>) {
+  return [
+    str(b.name_uz, 120),
+    str(b.name_ru, 120),
+    str(b.description_uz),
+    str(b.description_ru),
+    str(b.category, 60) ?? 'boshqa',
+    str(b.icon, 8),
+    int(b.sort_order),
+    b.is_active === false ? 0 : 1,
+  ] as const
+}
+
+adminContent.post('/subjects', async (c) => {
+  const b = await c.req.json<Record<string, unknown>>()
+  const v = subjectValues(b)
+  if (!v[0]) return c.json({ error: 'title_required' }, 400)
+  const slug = slugify(str(b.slug, 60) ?? v[0]) || `fan-${Date.now()}`
+  const r = await c.env.DB.prepare(
+    `INSERT INTO attestation_subjects (name_uz, name_ru, description_uz, description_ru, category, icon, sort_order, is_active, slug)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id`,
+  )
+    .bind(...v, slug)
+    .first()
+    .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
+  if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
+  return c.json({ data: r }, 201)
+})
+
+adminContent.put('/subjects/:id', async (c) => {
+  const v = subjectValues(await c.req.json<Record<string, unknown>>())
+  if (!v[0]) return c.json({ error: 'title_required' }, 400)
+  const r = await c.env.DB.prepare(
+    `UPDATE attestation_subjects SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, icon = ?7, sort_order = ?8, is_active = ?9 WHERE id = ?1`,
+  )
+    .bind(int(c.req.param('id')), ...v)
+    .run()
+  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
+})
+
+adminContent.delete('/subjects/:id', async (c) => {
+  await c.env.DB.prepare(`DELETE FROM attestation_subjects WHERE id = ?1`).bind(int(c.req.param('id'))).run()
   return c.json({ ok: true })
 })

@@ -21,12 +21,14 @@ export function AdminLabEditPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { data: courses } = useApi<{ data: { id: number; title_uz: string }[] }>('/admin/courses')
+  const { data: subjects } = useApi<{ data: { id: number; name_uz: string }[] }>('/admin/subjects')
 
   const [form, setForm] = useState({
     title_uz: '',
     title_ru: '',
     summary_uz: '',
     course_id: '',
+    subject_id: '',
     youtube: '',
     presentation_url: '',
     simulation_url: '',
@@ -50,6 +52,7 @@ export function AdminLabEditPage() {
         title_ru: String(l.title_ru ?? ''),
         summary_uz: String(l.summary_uz ?? ''),
         course_id: l.course_id ? String(l.course_id) : '',
+        subject_id: l.subject_id ? String(l.subject_id) : '',
         youtube: l.youtube_id ? `https://youtu.be/${l.youtube_id}` : '',
         presentation_url: String(l.presentation_url ?? ''),
         simulation_url: String(l.simulation_url ?? ''),
@@ -70,7 +73,7 @@ export function AdminLabEditPage() {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
-    const body = { ...form, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, transcript_text: transcriptText || undefined, questions }
+    const body = { ...form, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, questions }
     try {
       if (isNew) {
         const r = await apiPost<{ data: { id: number } }>('/admin/labs', body)
@@ -113,6 +116,17 @@ export function AdminLabEditPage() {
             {courses?.data.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title_uz}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field label={t('admin.fields.subject')}>
+          <Select value={form.subject_id} onChange={(e) => set('subject_id', e.target.value)}>
+            <option value="">{t('admin.fields.noSubject')}</option>
+            {subjects?.data.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name_uz}
               </option>
             ))}
           </Select>

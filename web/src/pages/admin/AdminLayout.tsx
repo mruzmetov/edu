@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 const TABS = [
   { to: 'laboratoriyalar', key: 'admin.nav.labs' },
   { to: 'kurslar', key: 'admin.nav.courses' },
+  { to: 'fanlar', key: 'admin.nav.subjects' },
   { to: 'bannerlar', key: 'admin.nav.banners' },
   { to: 'foydalanuvchilar', key: 'admin.nav.users' },
 ]

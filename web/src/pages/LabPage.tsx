@@ -17,6 +17,7 @@ interface LabData {
     simulationUrl: string | null
     passPercent: number
     course: { slug: string; title: string } | null
+    subject: { slug: string; name: string } | null
   }
   questions: { id: number; prompt: string; options: string[] }[]
   progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
@@ -101,6 +102,11 @@ export function LabPage() {
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
+      {!lab.course && lab.subject && (
+        <Link to={`/attestatsiya/${lab.subject.slug}`} className="text-sm font-semibold text-brand-300 hover:underline">
+          ← {lab.subject.name}
+        </Link>
+      )}
       {lab.course && (
         <Link to={`/kurslar/${lab.course.slug}`} className="text-sm font-semibold text-brand-300 hover:underline">
           ← {lab.course.title}

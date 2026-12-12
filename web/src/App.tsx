@@ -10,6 +10,9 @@ import { CoursesPage } from './pages/CoursesPage'
 import { CoursePage } from './pages/CoursePage'
 import { LabPage } from './pages/LabPage'
 import { CalendarPage } from './pages/CalendarPage'
+import { AttestationPage } from './pages/AttestationPage'
+import { SubjectPage } from './pages/SubjectPage'
+import { AdminSubjectsPage } from './pages/admin/AdminSubjectsPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
 import { AdminLabsPage } from './pages/admin/AdminLabsPage'
 import { AdminLabEditPage } from './pages/admin/AdminLabEditPage'
@@ -37,7 +40,8 @@ export function App() {
         <Route path="kurslar" element={<CoursesPage />} />
         <Route path="kurslar/:slug" element={<CoursePage />} />
         <Route path="lab/:id" element={<RequireAuth><LabPage /></RequireAuth>} />
-        <Route path="attestatsiya" element={<PlaceholderPage titleKey="nav.attestation" />} />
+        <Route path="attestatsiya" element={<AttestationPage />} />
+        <Route path="attestatsiya/:slug" element={<SubjectPage />} />
         <Route path="qanday-ishlaydi" element={<PlaceholderPage titleKey="nav.howItWorks" />} />
         <Route path="oqituvchilar" element={<PlaceholderPage titleKey="nav.forTeachers" />} />
         <Route path="yordam" element={<PlaceholderPage titleKey="nav.help" />} />
@@ -49,6 +53,7 @@ export function App() {
           <Route path="laboratoriyalar" element={<AdminLabsPage />} />
           <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
           <Route path="kurslar" element={<AdminCoursesPage />} />
+          <Route path="fanlar" element={<AdminSubjectsPage />} />
           <Route path="bannerlar" element={<AdminBannersPage />} />
           <Route path="foydalanuvchilar" element={<AdminUsersPage />} />
         </Route>

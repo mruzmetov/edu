@@ -12,6 +12,7 @@ import { courses } from './routes/courses'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
 import { calendar } from './routes/calendar'
+import { attestation } from './routes/attestation'
 import { sendReminders } from './reminders'
 import type { Env } from './env'
 
@@ -31,6 +32,7 @@ app.route('/courses', courses)
 app.route('/labs', labs)
 app.route('/dashboard', dashboard)
 app.route('/calendar', calendar)
+app.route('/attestation', attestation)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
 

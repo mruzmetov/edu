@@ -196,7 +196,8 @@
       "labs": "Laboratoriyalar",
       "courses": "Kurslar",
       "banners": "Bannerlar",
-      "users": "Foydalanuvchilar"
+      "users": "Foydalanuvchilar",
+      "subjects": "Attestatsiya fanlari"
     },
     "new": "Yangi qo'shish",
     "edit": "Tahrirlash",
@@ -236,7 +237,12 @@
       "isActive": "Faol",
       "teacher": "O'qituvchi",
       "noTeacher": "Biriktirilmagan",
-      "dueAt": "Topshirish muddati (ixtiyoriy)"
+      "dueAt": "Topshirish muddati (ixtiyoriy)",
+      "subject": "Attestatsiya fani",
+      "noSubject": "Fanga bog'lanmagan",
+      "icon": "Belgi (emoji)",
+      "nameUz": "Fan nomi (o'zbekcha)",
+      "nameRu": "Fan nomi (ruscha)"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",
@@ -348,5 +354,22 @@
     "reminderNote": "Telegram orqali eslatma tadbirdan oldin avtomatik yuboriladi.",
     "xpEarned": "+{{n}} XP",
     "wasActive": "Faol kun"
+  },
+  "attestation": {
+    "title": "Attestatsiya",
+    "lead": "Pedagog kadrlar attestatsiyasiga tayyorgarlik: har bir fan bo'yicha video darslar, prezentatsiyalar va sinov testlari.",
+    "bannerBadge": "Oliy toifa",
+    "bannerTitle": "Oliy toifa o'qituvchi sertifikatini oling va 70% ustamaga ega bo'ling",
+    "bannerText": "Fanlar bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni dashboardda kuzating.",
+    "start": "Tayyorlanishni boshlash",
+    "all": "Barchasi",
+    "search": "Fan nomi bo'yicha qidirish",
+    "materials": "{{count}} ta material",
+    "progress": "{{done}}/{{total}} bajarildi",
+    "soon": "Materiallar tez orada",
+    "empty": "Bu fan bo'yicha materiallar hali qo'shilmagan.",
+    "loginHint": "Materiallarni ochish uchun Telegram orqali kiring.",
+    "back": "Barcha fanlar",
+    "subjects": "Fanlar"
   }
 }
