@@ -476,6 +476,10 @@
     "attestation": "Материалы аттестации",
     "attestationHint": "Материалы для подготовки к аттестации по этому предмету",
     "otherSections": "Другие разделы сферы «{{field}}»",
-    "notFound": "Такая сфера или раздел не найдены."
+    "notFound": "Такая сфера или раздел не найдены.",
+    "sectionCount_one": "{{count}} раздел",
+    "sectionCount_other": "{{count}} разделов",
+    "sectionCount_few": "{{count}} раздела",
+    "sectionCount_many": "{{count}} разделов"
   }
 }

@@ -551,6 +551,8 @@
     "attestation": "Attestatsiya materiallari",
     "attestationHint": "Bu fan bo'yicha attestatsiyaga tayyorgarlik materiallarini ko'ring",
     "otherSections": "{{field}} sohasining boshqa bo'limlari",
-    "notFound": "Bunday soha yoki bo'lim topilmadi."
+    "notFound": "Bunday soha yoki bo'lim topilmadi.",
+    "sectionCount_one": "{{count}} ta bo'lim",
+    "sectionCount_other": "{{count}} ta bo'lim"
   }
 }
