@@ -1,0 +1,4 @@
+# Nusxa oling: cp .dev.vars.example .dev.vars  (.dev.vars repozitoriyga tushmaydi)
+TELEGRAM_BOT_USERNAME=ixtidor_bot
+TELEGRAM_WEBHOOK_SECRET=mahalliy-sinov-uchun-uzun-tasodifiy-satr
+ADMIN_TELEGRAM_IDS=

@@ -1,5 +1,11 @@
 {
-  "brand": { "name": "Ixtidor Akademiyasi", "short": "Ixtidor", "suffix": "Akademiyasi", "mark": "I", "tagline": "O'qish · Mahorat · Sertifikat" },
+  "brand": {
+    "name": "Ixtidor Akademiyasi",
+    "short": "Ixtidor",
+    "suffix": "Akademiyasi",
+    "mark": "I",
+    "tagline": "O'qish · Mahorat · Sertifikat"
+  },
   "nav": {
     "directions": "Yo'nalishlar",
     "courses": "Kurslar",
@@ -32,8 +38,64 @@
     "pause": "To'xtatish",
     "play": "Davom ettirish"
   },
-  "categories": ["Dasturlash", "Ingliz tili", "Matematika", "Dizayn", "Biznes", "Rus tili", "Fizika", "Abituriyentlar", "Kiberxavfsizlik", "Attestatsiya"],
-  "lang": { "uz": "O'zbekcha", "ru": "Русский", "label": "Til" },
-  "notFound": { "title": "Sahifa topilmadi", "back": "Bosh sahifaga qaytish" },
-  "soon": "Bu bo'lim tez orada ishga tushadi"
+  "categories": [
+    "Dasturlash",
+    "Ingliz tili",
+    "Matematika",
+    "Dizayn",
+    "Biznes",
+    "Rus tili",
+    "Fizika",
+    "Abituriyentlar",
+    "Kiberxavfsizlik",
+    "Attestatsiya"
+  ],
+  "lang": {
+    "uz": "O'zbekcha",
+    "ru": "Русский",
+    "label": "Til"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "back": "Bosh sahifaga qaytish"
+  },
+  "soon": "Bu bo'lim tez orada ishga tushadi",
+  "auth": {
+    "title": "Platformaga kirish",
+    "subtitle": "Parol kerak emas. Telegram botimiz sizga bir martalik kod yuboradi.",
+    "telegramButton": "Telegram orqali kirish",
+    "opening": "Bot ochilmoqda...",
+    "step1": "Telegram'da botni oching va «Start» tugmasini bosing.",
+    "step2": "Bot yuborgan 6 xonali kodni shu yerga kiriting.",
+    "reopen": "Botni qayta ochish",
+    "codeLabel": "Kirish kodi",
+    "submit": "Kirish",
+    "checking": "Tekshirilmoqda...",
+    "newLink": "Yangi havola olish",
+    "terms": "Kirish orqali siz foydalanish shartlariga rozilik bildirasiz.",
+    "errors": {
+      "invalid_input": "Kod 6 ta raqamdan iborat bo'lishi kerak.",
+      "expired": "Havola yoki kod muddati tugagan. Yangi havola oling.",
+      "code_not_sent": "Kod hali yuborilmagan. Botda «Start» tugmasini bosing.",
+      "wrong_code": "Kod noto'g'ri. Qolgan urinishlar: {{n}}.",
+      "too_many_attempts": "Urinishlar soni tugadi. Yangi havola oling.",
+      "rate_limited": "Juda ko'p so'rov. Bir necha daqiqadan keyin urinib ko'ring.",
+      "blocked": "Hisobingiz bloklangan. Yordam xizmatiga murojaat qiling.",
+      "bot_not_configured": "Telegram bot hali sozlanmagan.",
+      "unknown": "Xatolik yuz berdi. Qayta urinib ko'ring."
+    }
+  },
+  "user": {
+    "logout": "Chiqish",
+    "dashboard": "Shaxsiy kabinet",
+    "roles": {
+      "student": "O'quvchi",
+      "teacher": "O'qituvchi",
+      "admin": "Administrator"
+    }
+  },
+  "dashboard": {
+    "greeting": "Xush kelibsiz, {{name}}!",
+    "soon": "Ball, yutuqlar, kalendar va kurslaringiz shu yerda ko'rinadi."
+  }
 }

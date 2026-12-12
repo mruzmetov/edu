@@ -20,8 +20,13 @@
     }
   ],
   "vars": {
-    "APP_NAME": "Ixtidor Akademiyasi"
+    "APP_NAME": "Ixtidor Akademiyasi",
+    // Bot foydalanuvchi nomi, @ belgisisiz
+    "TELEGRAM_BOT_USERNAME": "",
+    // Kirganda admin bo'ladigan Telegram ID lar (vergul bilan)
+    "ADMIN_TELEGRAM_IDS": ""
   }
   // Maxfiy qiymatlar (hech qachon shu faylga yozilmaydi):
   //   npx wrangler secret put TELEGRAM_BOT_TOKEN
+  //   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
 }

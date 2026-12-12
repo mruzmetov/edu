@@ -3,6 +3,9 @@ import { Header } from './components/Header'
 import { HomePage } from './pages/HomePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { LoginPage } from './pages/LoginPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { RequireAuth } from './components/RequireAuth'
 
 function Layout() {
   return (
@@ -26,7 +29,8 @@ export function App() {
         <Route path="qanday-ishlaydi" element={<PlaceholderPage titleKey="nav.howItWorks" />} />
         <Route path="oqituvchilar" element={<PlaceholderPage titleKey="nav.forTeachers" />} />
         <Route path="yordam" element={<PlaceholderPage titleKey="nav.help" />} />
-        <Route path="kirish" element={<PlaceholderPage titleKey="nav.login" />} />
+        <Route path="kirish" element={<LoginPage />} />
+        <Route path="panel" element={<RequireAuth><DashboardPage /></RequireAuth>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

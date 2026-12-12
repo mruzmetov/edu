@@ -10,3 +10,12 @@ export interface Banner {
   linkUrl: string | null
   imageUrl: string | null
 }
+
+export interface PublicUser {
+  id: number
+  firstName: string
+  lastName: string | null
+  username: string | null
+  role: Exclude<Role, 'guest'>
+  locale: Locale
+}

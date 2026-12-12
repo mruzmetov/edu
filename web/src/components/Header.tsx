@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArrowIcon } from './ArrowIcon'
+import { useAuth } from '../lib/auth'
 
 const NAV = [
   { to: '/yonalishlar', key: 'nav.directions' },
@@ -17,6 +18,7 @@ const NAV = [
 export function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const { user, logout } = useAuth()
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-950/85 backdrop-blur">
@@ -37,18 +39,37 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-4">
           <LanguageSwitcher />
-          <Link to="/kirish" className="hidden text-sm font-semibold text-ink-100 hover:text-white sm:block">
-            {t('nav.login')}
-          </Link>
-          <Link
-            to="/kirish"
-            className="hidden items-center gap-2 rounded-full border border-white/25 py-1.5 pr-1.5 pl-4 text-xs font-bold tracking-wide text-white uppercase transition hover:border-brand-400 sm:flex"
-          >
-            {t('nav.register')}
-            <span className="grid size-6 place-items-center rounded-full bg-brand-500">
-              <ArrowIcon className="size-3" />
-            </span>
-          </Link>
+          {user ? (
+            <>
+              <Link
+                to="/panel"
+                className="hidden items-center gap-2 rounded-full border border-white/15 py-1 pr-4 pl-1 text-sm font-semibold text-white hover:border-brand-400 sm:flex"
+              >
+                <span className="grid size-7 place-items-center rounded-full bg-brand-500 text-xs font-bold">
+                  {user.firstName.slice(0, 1).toUpperCase()}
+                </span>
+                {user.firstName}
+              </Link>
+              <button type="button" onClick={logout} className="hidden text-sm text-ink-300 hover:text-white sm:block">
+                {t('user.logout')}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/kirish" className="hidden text-sm font-semibold text-ink-100 hover:text-white sm:block">
+                {t('nav.login')}
+              </Link>
+              <Link
+                to="/kirish"
+                className="hidden items-center gap-2 rounded-full border border-white/25 py-1.5 pr-1.5 pl-4 text-xs font-bold tracking-wide text-white uppercase transition hover:border-brand-400 sm:flex"
+              >
+                {t('nav.register')}
+                <span className="grid size-6 place-items-center rounded-full bg-brand-500">
+                  <ArrowIcon className="size-3" />
+                </span>
+              </Link>
+            </>
+          )}
           <button
             type="button"
             className="rounded-md p-2 text-ink-100 lg:hidden"
@@ -70,9 +91,15 @@ export function Header() {
               {t(item.key)}
             </Link>
           ))}
-          <Link to="/kirish" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-300">
-            {t('nav.login')} / {t('nav.register')}
-          </Link>
+          {user ? (
+            <Link to="/panel" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-300">
+              {t('user.dashboard')}
+            </Link>
+          ) : (
+            <Link to="/kirish" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-300">
+              {t('nav.login')} / {t('nav.register')}
+            </Link>
+          )}
         </nav>
       )}
     </header>

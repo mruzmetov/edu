@@ -1,14 +1,30 @@
 import { Hono } from 'hono'
-import type { Env } from './env'
+import { HTTPException } from 'hono/http-exception'
+import { csrf } from 'hono/csrf'
+import { secureHeaders } from 'hono/secure-headers'
+import { type AppEnv, loadUser } from './lib/session'
 import { banners } from './routes/banners'
+import { auth } from './routes/auth'
+import { telegram } from './routes/telegram'
+import { admin } from './routes/admin'
 
-const app = new Hono<{ Bindings: Env }>().basePath('/api')
+const app = new Hono<AppEnv>().basePath('/api')
+
+app.use('*', secureHeaders())
+// Telegram webhook brauzerdan kelmaydi: CSRF va sessiyadan oldin ulanadi
+app.route('/telegram', telegram)
+
+app.use('*', csrf())
+app.use('*', loadUser)
 
 app.get('/health', (c) => c.json({ ok: true, app: c.env.APP_NAME }))
 app.route('/banners', banners)
+app.route('/auth', auth)
+app.route('/admin', admin)
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404))
 app.onError((err, c) => {
+  if (err instanceof HTTPException) return c.json({ error: err.message || 'http_error' }, err.status)
   console.error(err)
   return c.json({ error: 'internal_error' }, 500)
 })

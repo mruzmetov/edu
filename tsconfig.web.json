@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["web/src", "shared"]
+  "include": ["web/src", "shared"], "exclude": ["**/*.test.ts"]
 }
