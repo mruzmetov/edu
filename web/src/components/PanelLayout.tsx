@@ -21,6 +21,8 @@ const ICONS = {
   list: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
   image: svg('M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01'),
   users: svg('M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'),
+  news: svg('M4 4h13a1 1 0 0 1 1 1v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM18 8h2a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4'),
+  inbox: svg('M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-6z'),
   logout: svg('M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3'),
   menu: svg('M4 6h16M4 12h16M4 18h16'),
   close: svg('M6 6l12 12M18 6 6 18'),
@@ -56,6 +58,8 @@ export function PanelLayout() {
           { to: '/admin/kurslar', label: t('admin.nav.courses'), icon: ICONS.layers },
           { to: '/admin/fanlar', label: t('admin.nav.subjects'), icon: ICONS.list },
           { to: '/admin/bannerlar', label: t('admin.nav.banners'), icon: ICONS.image },
+          { to: '/admin/arizalar', label: t('admin.nav.leads'), icon: ICONS.inbox },
+          { to: '/admin/blog', label: t('admin.nav.blog'), icon: ICONS.news },
           { to: '/admin/foydalanuvchilar', label: t('admin.nav.users'), icon: ICONS.users },
         ]
       : []

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { PublicUser } from '../../../shared/types'
 import { ApiError, apiPost } from '../lib/api'
@@ -32,6 +32,10 @@ export function LoginPage() {
   const { t } = useTranslation()
   const { user, setUser } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Kirishdan keyin foydalanuvchi kelgan sahifaga qaytadi (faqat ichki yo'llar)
+  const from = (location.state as { from?: unknown } | null)?.from
+  const backTo = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/kirish' ? from : '/panel'
   const banners = useBanners('login')
   const [request, setRequest] = useState<StartResponse | null>(null)
   const [code, setCode] = useState('')
@@ -45,7 +49,7 @@ export function LoginPage() {
     return () => window.clearTimeout(id)
   }, [cooldown])
 
-  if (user) return <Navigate to="/panel" replace />
+  if (user) return <Navigate to={backTo} replace />
 
   const errorText = (e: unknown) => {
     if (e instanceof ApiError) {
@@ -85,7 +89,7 @@ export function LoginPage() {
     try {
       const r = await apiPost<{ user: PublicUser }>('/auth/telegram/verify', { requestId: request.requestId, code })
       setUser(r.user)
-      navigate('/panel', { replace: true })
+      navigate(backTo, { replace: true })
     } catch (err) {
       setError(errorText(err))
       if (err instanceof ApiError && ['expired', 'too_many_attempts'].includes(err.code)) setRequest(null)

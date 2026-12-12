@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
+import { outcomesList } from '../lib/leads'
 
 export const courses = new Hono<AppEnv>()
 
@@ -21,6 +22,9 @@ courses.get('/', async (c) => {
       description: localized(r, 'description', locale),
       category: r.category,
       coverUrl: r.cover_url,
+      price: r.price ?? 0,
+      level: r.level,
+      durationText: r.duration_text,
       labCount: r.lab_count,
       studentCount: r.student_count,
     })),
@@ -30,7 +34,11 @@ courses.get('/', async (c) => {
 courses.get('/:slug', async (c) => {
   const locale = pickLocale(c.req.query('lang'))
   const user = c.get('user')
-  const course = await c.env.DB.prepare(`SELECT * FROM courses WHERE slug = ?1 AND is_published = 1`)
+  const course = await c.env.DB.prepare(
+    `SELECT c.*, u.first_name AS teacher_first, u.last_name AS teacher_last,
+            (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS student_count
+     FROM courses c LEFT JOIN users u ON u.id = c.teacher_id WHERE c.slug = ?1 AND c.is_published = 1`,
+  )
     .bind(c.req.param('slug'))
     .first<Record<string, unknown>>()
   if (!course) return c.json({ error: 'not_found' }, 404)
@@ -59,6 +67,12 @@ courses.get('/:slug', async (c) => {
       description: localized(course, 'description', locale),
       category: course.category,
       coverUrl: course.cover_url,
+      price: course.price ?? 0,
+      level: course.level,
+      durationText: course.duration_text,
+      outcomes: outcomesList(localized(course, 'outcomes', locale)),
+      teacher: course.teacher_first ? [course.teacher_first, course.teacher_last].filter(Boolean).join(' ') : null,
+      studentCount: course.student_count,
     },
     enrolled,
     labs: labs.map((l) => ({
@@ -80,8 +94,10 @@ courses.get('/:slug', async (c) => {
 
 courses.post('/:id/enroll', requireRole(), async (c) => {
   const id = Number(c.req.param('id'))
-  const exists = await c.env.DB.prepare(`SELECT 1 FROM courses WHERE id = ?1 AND is_published = 1`).bind(id).first()
-  if (!exists) return c.json({ error: 'not_found' }, 404)
+  const course = await c.env.DB.prepare(`SELECT price FROM courses WHERE id = ?1 AND is_published = 1`).bind(id).first<{ price: number }>()
+  if (!course) return c.json({ error: 'not_found' }, 404)
+  // Pullik kursga o'quvchi o'zi yozila olmaydi: ariza qoldiradi, admin bog'lanadi
+  if ((course.price ?? 0) > 0 && c.get('user')!.role === 'student') return c.json({ error: 'payment_required' }, 402)
   await c.env.DB.prepare(`INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?1, ?2)`)
     .bind(c.get('user')!.id, id)
     .run()

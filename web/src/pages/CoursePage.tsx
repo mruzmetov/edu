@@ -1,12 +1,30 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiPost } from '../lib/api'
+import { ApiError, apiPost } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
+import { findDirection } from '../lib/directions'
+import { formatPrice } from '../lib/format'
+import { PageHero } from '../components/site/PageHero'
+import { LeadForm } from '../components/site/LeadForm'
+import { CourseCard, type CourseSummary } from '../components/site/CourseCard'
 
 interface CourseDetail {
-  course: { id: number; slug: string; title: string; description: string | null; category: string }
+  course: {
+    id: number
+    slug: string
+    title: string
+    description: string | null
+    category: string
+    coverUrl: string | null
+    price: number
+    level: string | null
+    durationText: string | null
+    outcomes: string[]
+    teacher: string | null
+    studentCount: number
+  }
   enrolled: boolean
   labs: {
     id: number
@@ -28,70 +46,242 @@ function Check({ on, label }: { on: boolean; label: string }) {
   )
 }
 
+/** Ariza oynasi (pullik kurslar uchun) */
+function ApplyDialog({ courseId, title, name, onClose }: { courseId: number; title: string; name: string; onClose: () => void }) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && ref.current?.close()}
+      className="m-auto w-[min(92vw,460px)] rounded-3xl bg-ink-900 p-0 text-ink-100 shadow-2xl backdrop:bg-ink-100/40 backdrop:backdrop-blur-sm"
+    >
+      <div className="p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{t('lead.title')}</p>
+            <h2 className="mt-1 text-xl font-extrabold">{title}</h2>
+          </div>
+          <button type="button" onClick={() => ref.current?.close()} className="grid size-9 shrink-0 place-items-center rounded-full bg-ink-800 text-ink-300 hover:text-ink-100" aria-label={t('lead.close')}>
+            ✕
+          </button>
+        </div>
+        <p className="mt-3 text-sm text-ink-300">{t('course.paidHint')}</p>
+        <div className="mt-6">
+          <LeadForm courseId={courseId} defaultName={name} />
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
 export function CoursePage() {
   const { slug } = useParams()
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
+  const location = useLocation()
   const { data, error, reload } = useApi<CourseDetail>(`/courses/${slug}?lang=${i18n.language}`)
+  const { data: all } = useApi<{ data: CourseSummary[] }>(`/courses?lang=${i18n.language}`)
   const [busy, setBusy] = useState(false)
+  const [applying, setApplying] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
 
-  if (error) return <p className="mx-auto max-w-7xl px-5 py-20 text-ink-300">{t('courses.notFound')}</p>
-  if (!data) return <div className="mx-auto mt-14 h-64 max-w-7xl animate-pulse rounded-3xl bg-ink-900" />
+  if (error)
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-24 text-center">
+        <p className="text-ink-300">{t('courses.notFound')}</p>
+        <Link to="/kurslar" className="mt-6 inline-block font-semibold text-brand-600">
+          ← {t('home.allCourses')}
+        </Link>
+      </section>
+    )
+  if (!data) return <div className="mx-auto mt-14 h-72 max-w-7xl animate-pulse rounded-3xl bg-ink-800" />
 
   const { course, labs, enrolled } = data
+  const dir = findDirection(course.category)
+  const paid = course.price > 0
+  const canSelfEnroll = !paid || (user && user.role !== 'student')
+  const related = (all?.data ?? []).filter((c) => c.id !== course.id && c.category === course.category).slice(0, 3)
+  const firstOpen = labs.find((l) => !l.progress.test) ?? labs[0]
+
   const enroll = async () => {
     setBusy(true)
-    await apiPost(`/courses/${course.id}/enroll`).catch(() => {})
-    setBusy(false)
-    reload()
+    setErr(null)
+    try {
+      await apiPost(`/courses/${course.id}/enroll`)
+      reload()
+    } catch (x) {
+      if (x instanceof ApiError && x.status === 402) setApplying(true)
+      else setErr(t('errors.unknown'))
+    } finally {
+      setBusy(false)
+    }
   }
 
-  return (
-    <section className="mx-auto max-w-5xl px-5 py-14">
-      <span className="text-xs font-bold tracking-wide text-brand-600 uppercase">{course.category}</span>
-      <h1 className="mt-2 text-4xl font-extrabold text-ink-100">{course.title}</h1>
-      {course.description && <p className="mt-4 max-w-3xl leading-relaxed text-ink-300">{course.description}</p>}
-      <div className="mt-6">
-        {!user ? (
-          <Link to="/kirish" className="inline-block rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white">
-            {t('courses.loginToEnroll')}
-          </Link>
-        ) : enrolled ? (
-          <span className="inline-block rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-700">✓ {t('courses.enrolled')}</span>
-        ) : (
-          <button type="button" disabled={busy} onClick={enroll} className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-400 disabled:opacity-60">
-            {t('courses.enroll')}
-          </button>
-        )}
-      </div>
+  const features = [
+    { icon: '💰', label: t('course.price'), value: paid ? formatPrice(course.price) : t('course.free') },
+    course.durationText && { icon: '⏱', label: t('course.duration'), value: course.durationText },
+    course.level && { icon: '📶', label: t('course.level'), value: t(`course.levels.${course.level}`) },
+    { icon: '🧪', label: t('course.labs'), value: String(labs.length) },
+    { icon: '👥', label: t('course.students'), value: String(course.studentCount) },
+    course.teacher && { icon: '👩‍🏫', label: t('course.teacher'), value: course.teacher },
+  ].filter(Boolean) as { icon: string; label: string; value: string }[]
 
-      <h2 className="mt-12 text-xl font-bold text-ink-100">{t('courses.contents')}</h2>
-      <ol className="mt-4 space-y-3">
-        {labs.map((l, i) => (
-          <li key={l.id} className="flex flex-col gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-5 sm:flex-row sm:items-center">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 font-bold text-brand-600">{i + 1}</span>
-            <div className="flex-1">
-              <h3 className="font-bold text-ink-100">{l.title}</h3>
-              {l.summary && <p className="mt-1 text-sm text-ink-300">{l.summary}</p>}
-              {user && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {l.hasVideo && <Check on={l.progress.video} label={t('lab.tabs.video')} />}
-                  {l.hasSlides && <Check on={l.progress.slides} label={t('lab.tabs.slides')} />}
-                  {l.questionCount > 0 && (
-                    <Check on={l.progress.test} label={`${t('lab.tabs.test')}${l.progress.bestScore !== null ? ` ${l.progress.bestScore}%` : ''}`} />
-                  )}
-                </div>
-              )}
+  const cta = !user ? (
+    <>
+      <Link
+        to="/kirish"
+        state={{ from: location.pathname }}
+        className="block w-full rounded-full bg-brand-500 py-3 text-center text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600"
+      >
+        {t('course.loginFirst')}
+      </Link>
+      <p className="mt-3 text-center text-xs text-ink-500">{t('course.loginHint')}</p>
+    </>
+  ) : enrolled ? (
+    <>
+      <p className="mb-3 rounded-full bg-emerald-500/10 py-2 text-center text-sm font-semibold text-emerald-700">✓ {t('course.enrolled')}</p>
+      {firstOpen && (
+        <Link to={`/lab/${firstOpen.id}`} className="block w-full rounded-full bg-brand-500 py-3 text-center text-sm font-bold text-white hover:bg-brand-600">
+          {t('course.continue')} →
+        </Link>
+      )}
+    </>
+  ) : canSelfEnroll ? (
+    <button type="button" disabled={busy} onClick={enroll} className="w-full rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600 disabled:opacity-60">
+      {t('course.join')}
+    </button>
+  ) : (
+    <>
+      <button type="button" onClick={() => setApplying(true)} className="w-full rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600">
+        {t('course.apply')}
+      </button>
+      <p className="mt-3 text-center text-xs text-ink-500">{t('course.paidHint')}</p>
+    </>
+  )
+
+  return (
+    <>
+      <PageHero
+        title={course.title}
+        crumbs={[
+          { to: '/kurslar', label: t('courses.title') },
+          ...(dir ? [{ to: dir.href ?? `/talim/${dir.slug}`, label: t(`directions.${dir.slug}`) }] : []),
+        ]}
+      />
+      <section className="mx-auto grid max-w-7xl items-start gap-8 px-5 py-12 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-10">
+          <div className={`relative grid aspect-[16/7] place-items-center overflow-hidden rounded-3xl bg-gradient-to-br ${dir?.tone ?? 'from-lavender-300 to-white'}`}>
+            {course.coverUrl ? (
+              <img src={course.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+            ) : (
+              <span className="text-7xl" aria-hidden="true">
+                {dir?.icon ?? '📘'}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-extrabold text-ink-100">{t('course.about')}</h2>
+            <p className="mt-4 leading-relaxed whitespace-pre-line text-ink-300">{course.description ?? '—'}</p>
+          </div>
+
+          {course.outcomes.length > 0 && (
+            <div className="rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/40 to-ink-900 p-6 sm:p-8">
+              <h2 className="text-2xl font-extrabold text-ink-100">{t('course.outcomes')}</h2>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {course.outcomes.map((o, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm text-ink-100">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-500 text-[11px] font-bold text-white" aria-hidden="true">
+                      ✓
+                    </span>
+                    {o}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <Link
-              to={user ? `/lab/${l.id}` : '/kirish'}
-              className="rounded-full border border-ink-100/20 px-4 py-2 text-center text-sm font-semibold text-ink-100 hover:border-brand-400"
-            >
-              {t('courses.open')}
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
+          )}
+
+          <div>
+            <h2 className="text-2xl font-extrabold text-ink-100">{t('course.program')}</h2>
+            {labs.length === 0 ? (
+              <p className="mt-4 text-ink-300">{t('course.noLabs')}</p>
+            ) : (
+              <ol className="mt-5 space-y-3">
+                {labs.map((l, i) => (
+                  <li key={l.id} className="flex flex-col gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-5 sm:flex-row sm:items-center">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 font-bold text-brand-600">{i + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-bold text-ink-100">{l.title}</h3>
+                      {l.summary && <p className="mt-1 text-sm text-ink-300">{l.summary}</p>}
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {l.hasVideo && <Check on={enrolled && l.progress.video} label={t('lab.tabs.video')} />}
+                        {l.hasSlides && <Check on={enrolled && l.progress.slides} label={t('lab.tabs.slides')} />}
+                        {l.questionCount > 0 && (
+                          <Check on={enrolled && l.progress.test} label={`${t('lab.tabs.test')}${enrolled && l.progress.bestScore !== null ? ` ${l.progress.bestScore}%` : ''}`} />
+                        )}
+                      </div>
+                    </div>
+                    {enrolled && (
+                      <Link to={`/lab/${l.id}`} className="rounded-full border border-ink-100/20 px-4 py-2 text-center text-sm font-semibold text-ink-100 hover:border-brand-400">
+                        {t('courses.open')}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+
+        <aside className="space-y-5 lg:sticky lg:top-24">
+          <div className="overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 shadow-xl shadow-brand-500/5">
+            <div className="bg-brand-500 px-6 py-4">
+              <p className="text-xs font-bold tracking-wide text-white/70 uppercase">{t('course.features')}</p>
+              <p className="mt-1 text-2xl font-extrabold text-white">{paid ? formatPrice(course.price) : t('course.free')}</p>
+            </div>
+            <dl className="divide-y divide-ink-100/5 px-6">
+              {features.map((f) => (
+                <div key={f.label} className="flex items-center justify-between gap-4 py-3 text-sm">
+                  <dt className="flex items-center gap-2 text-ink-300">
+                    <span aria-hidden="true">{f.icon}</span>
+                    {f.label}
+                  </dt>
+                  <dd className="text-right font-semibold text-ink-100">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="p-6 pt-3">
+              {cta}
+              {err && <p className="mt-3 text-center text-sm text-red-600">{err}</p>}
+            </div>
+          </div>
+
+          <Link to="/boglanish" className="flex items-center gap-3 rounded-3xl border border-ink-100/10 bg-gradient-to-br from-rose-300/40 to-ink-900 p-5 text-sm font-semibold text-ink-100 hover:border-brand-400">
+            <span className="grid size-10 place-items-center rounded-2xl bg-ink-900 text-xl" aria-hidden="true">
+              💬
+            </span>
+            {t('course.contactUs')} →
+          </Link>
+        </aside>
+      </section>
+
+      {related.length > 0 && (
+        <section className="mx-auto max-w-7xl px-5">
+          <h2 className="text-2xl font-extrabold text-ink-100">{t('course.related')}</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((c) => (
+              <CourseCard key={c.id} c={c} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {applying && user && <ApplyDialog courseId={course.id} title={course.title} name={user.firstName} onClose={() => setApplying(false)} />}
+    </>
   )
 }

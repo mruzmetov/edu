@@ -1,60 +1,69 @@
-import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApi } from '../lib/useApi'
-
-interface CourseCard {
-  id: number
-  slug: string
-  title: string
-  description: string | null
-  category: string
-  coverUrl: string | null
-  labCount: number
-  studentCount: number
-}
+import { PageHero } from '../components/site/PageHero'
+import { CourseCard, type CourseSummary } from '../components/site/CourseCard'
+import { DIRECTIONS } from '../lib/directions'
 
 export function CoursesPage() {
   const { t, i18n } = useTranslation()
-  const { data, loading } = useApi<{ data: CourseCard[] }>(`/courses?lang=${i18n.language}`)
+  const [params, setParams] = useSearchParams()
+  const filter = params.get('yonalish') ?? ''
+  const price = params.get('narx') ?? ''
+  const { data, loading } = useApi<{ data: CourseSummary[] }>(`/courses?lang=${i18n.language}`)
+  const all = data?.data ?? []
+  const list = all.filter((c) => (!filter || c.category === filter) && (!price || (price === 'bepul' ? c.price === 0 : c.price > 0)))
+  const present = DIRECTIONS.filter((d) => !d.href && all.some((c) => c.category === d.slug))
+
+  const set = (key: string, value: string) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
+  const chip = (active: boolean) =>
+    `rounded-full px-4 py-1.5 text-sm font-semibold transition ${active ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:text-ink-100'}`
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-14">
-      <h1 className="text-4xl font-extrabold text-ink-100">{t('courses.title')}</h1>
-      <p className="mt-3 text-ink-300">{t('courses.lead')}</p>
-      {loading && !data ? (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-3xl bg-ink-900" />
-          ))}
+    <>
+      <PageHero title={t('courses.title')} lead={t('courses.lead')} crumbs={[{ label: t('courses.title') }]} />
+      <section className="mx-auto max-w-7xl px-5 py-12">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={chip(!filter)} onClick={() => set('yonalish', '')}>
+              {t('course.filterAll')}
+            </button>
+            {present.map((d) => (
+              <button key={d.slug} type="button" className={chip(filter === d.slug)} onClick={() => set('yonalish', d.slug)}>
+                {d.icon} {t(`directions.${d.slug}`)}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            {(['', 'bepul', 'pullik'] as const).map((p) => (
+              <button key={p} type="button" className={chip(price === p)} onClick={() => set('narx', p)}>
+                {p === '' ? t('course.filterAll') : p === 'bepul' ? t('course.free') : t('course.price')}
+              </button>
+            ))}
+          </div>
         </div>
-      ) : data?.data.length ? (
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {data.data.map((c) => (
-            <li key={c.id}>
-              <Link
-                to={`/kurslar/${c.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 transition hover:border-brand-400/60"
-              >
-                <div className="relative aspect-[16/9] bg-gradient-to-br from-lavender-300 via-rose-300/50 to-sand-300/60">
-                  {c.coverUrl && <img src={c.coverUrl} alt="" loading="lazy" className="size-full object-cover" />}
-                  <span className="absolute top-3 left-3 rounded-full bg-ink-950/80 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-600 uppercase">
-                    {c.category}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h2 className="text-lg font-bold text-ink-100 group-hover:text-brand-600">{c.title}</h2>
-                  {c.description && <p className="mt-2 line-clamp-2 text-sm text-ink-300">{c.description}</p>}
-                  <p className="mt-auto pt-4 text-xs text-ink-500">
-                    {t('courses.labs', { count: c.labCount })} · {t('courses.students', { count: c.studentCount })}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-10 rounded-2xl border border-dashed border-ink-100/10 p-10 text-center text-ink-500">{t('courses.empty')}</p>
-      )}
-    </section>
+
+        {loading && !data ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-80 animate-pulse rounded-3xl bg-ink-800" />
+            ))}
+          </div>
+        ) : list.length ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((c) => (
+              <CourseCard key={c.id} c={c} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-10 rounded-3xl border border-dashed border-ink-100/15 p-10 text-center text-ink-300">{t('courses.empty')}</p>
+        )}
+      </section>
+    </>
   )
 }

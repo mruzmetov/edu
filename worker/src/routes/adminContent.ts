@@ -32,6 +32,14 @@ function slugify(s: string) {
     .slice(0, 60)
 }
 
+const LEVELS = ['beginner', 'intermediate', 'advanced']
+
+/** price, level, duration_text, outcomes_uz, outcomes_ru */
+function courseExtras(b: Record<string, unknown>) {
+  const level = typeof b.level === 'string' && LEVELS.includes(b.level) ? b.level : null
+  return [Math.max(0, int(b.price)), level, str(b.duration_text, 60), str(b.outcomes_uz, 4000), str(b.outcomes_ru, 4000)] as const
+}
+
 // ---------- Kurslar ----------
 adminContent.get('/teachers', async (c) => {
   const { results } = await c.env.DB.prepare(`SELECT id, first_name, last_name FROM users WHERE role IN ('teacher', 'admin') ORDER BY first_name`).all()
@@ -51,10 +59,11 @@ adminContent.post('/courses', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id, slug`,
+    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id,
+                          price, level, duration_text, outcomes_uz, outcomes_ru)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id, slug`,
   )
-    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
+    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, ...courseExtras(b))
     .first()
     .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -66,9 +75,10 @@ adminContent.put('/courses/:id', async (c) => {
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
   const res = await c.env.DB.prepare(
-    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8, teacher_id = ?9 WHERE id = ?1`,
+    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8, teacher_id = ?9,
+            price = ?10, level = ?11, duration_text = ?12, outcomes_uz = ?13, outcomes_ru = ?14 WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
+    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, ...courseExtras(b))
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })
@@ -293,4 +303,74 @@ adminContent.put('/subjects/:id', async (c) => {
 adminContent.delete('/subjects/:id', async (c) => {
   await c.env.DB.prepare(`DELETE FROM attestation_subjects WHERE id = ?1`).bind(int(c.req.param('id'))).run()
   return c.json({ ok: true })
+})
+
+// ---------- Blog ----------
+const BLOG_TAGS = ['yangilik', 'yangilanish', 'maqola']
+
+adminContent.get('/blog', async (c) => {
+  const { results } = await c.env.DB.prepare(`SELECT * FROM blog_posts ORDER BY published_at DESC`).all()
+  return c.json({ data: results })
+})
+
+function blogValues(b: Record<string, unknown>) {
+  const tag = typeof b.tag === 'string' && BLOG_TAGS.includes(b.tag) ? b.tag : 'yangilik'
+  const when = str(b.published_at, 30)
+  const published = when && !Number.isNaN(Date.parse(when)) ? new Date(when).toISOString().slice(0, 19).replace('T', ' ') : null
+  return [str(b.title_ru, 200), str(b.excerpt_uz, 500), str(b.excerpt_ru, 500), str(b.body_uz, 20000), str(b.body_ru, 20000), safeUrl(b.cover_url), tag, bool(b.is_published), published] as const
+}
+
+adminContent.post('/blog', async (c) => {
+  const b = await c.req.json<Record<string, unknown>>()
+  const title = str(b.title_uz, 200)
+  if (!title) return c.json({ error: 'title_required' }, 400)
+  const slug = slugify(str(b.slug, 60) ?? title) || `post-${Date.now()}`
+  const r = await c.env.DB.prepare(
+    `INSERT INTO blog_posts (slug, title_uz, title_ru, excerpt_uz, excerpt_ru, body_uz, body_ru, cover_url, tag, is_published, published_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, COALESCE(?11, datetime('now'))) RETURNING id, slug`,
+  )
+    .bind(slug, title, ...blogValues(b))
+    .first()
+    .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
+  if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
+  return c.json({ data: r }, 201)
+})
+
+adminContent.put('/blog/:id', async (c) => {
+  const b = await c.req.json<Record<string, unknown>>()
+  const title = str(b.title_uz, 200)
+  if (!title) return c.json({ error: 'title_required' }, 400)
+  const res = await c.env.DB.prepare(
+    `UPDATE blog_posts SET title_uz = ?2, title_ru = ?3, excerpt_uz = ?4, excerpt_ru = ?5, body_uz = ?6, body_ru = ?7, cover_url = ?8, tag = ?9,
+            is_published = ?10, published_at = COALESCE(?11, published_at) WHERE id = ?1`,
+  )
+    .bind(int(c.req.param('id')), title, ...blogValues(b))
+    .run()
+  return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
+})
+
+adminContent.delete('/blog/:id', async (c) => {
+  await c.env.DB.prepare(`DELETE FROM blog_posts WHERE id = ?1`).bind(int(c.req.param('id'))).run()
+  return c.json({ ok: true })
+})
+
+// ---------- Arizalar ----------
+adminContent.get('/leads', async (c) => {
+  const status = c.req.query('status')
+  const { results } = await c.env.DB.prepare(
+    `SELECT l.id, l.kind, l.name, l.phone, l.message, l.status, l.created_at, l.course_id, c.title_uz AS course_title, c.price AS course_price,
+            u.username AS tg_username
+     FROM leads l LEFT JOIN courses c ON c.id = l.course_id LEFT JOIN users u ON u.id = l.user_id
+     WHERE (?1 IS NULL OR l.status = ?1) ORDER BY l.created_at DESC LIMIT 300`,
+  )
+    .bind(status && ['new', 'contacted', 'closed'].includes(status) ? status : null)
+    .all()
+  return c.json({ data: results })
+})
+
+adminContent.patch('/leads/:id', async (c) => {
+  const b = await c.req.json<{ status?: string }>()
+  if (!b.status || !['new', 'contacted', 'closed'].includes(b.status)) return c.json({ error: 'invalid_status' }, 400)
+  const res = await c.env.DB.prepare(`UPDATE leads SET status = ?2 WHERE id = ?1`).bind(int(c.req.param('id')), b.status).run()
+  return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Button, Field, Input, Select, Textarea, Toggle, StatusPill, errorMessage } from './ui'
+import { DIRECTIONS } from '../../lib/directions'
 
 interface Course {
   id: number
@@ -15,9 +16,28 @@ interface Course {
   teacher_id: number | null
   is_published: number
   lab_count: number
+  price: number
+  level: string | null
+  duration_text: string | null
+  outcomes_uz: string | null
+  outcomes_ru: string | null
 }
 
-const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', is_published: false }
+const blank = {
+  title_uz: '',
+  title_ru: '',
+  description_uz: '',
+  category: 'dasturlash',
+  slug: '',
+  cover_url: '',
+  teacher_id: '',
+  is_published: false,
+  price: '0',
+  level: '',
+  duration_text: '',
+  outcomes_uz: '',
+  outcomes_ru: '',
+}
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
@@ -32,7 +52,21 @@ export function AdminCoursesPage() {
     setEditing(c ? c.id : 'new')
     setForm(
       c
-        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', is_published: !!c.is_published }
+        ? {
+            title_uz: c.title_uz,
+            title_ru: c.title_ru ?? '',
+            description_uz: c.description_uz ?? '',
+            category: c.category,
+            slug: c.slug,
+            cover_url: c.cover_url ?? '',
+            teacher_id: c.teacher_id ? String(c.teacher_id) : '',
+            is_published: !!c.is_published,
+            price: String(c.price ?? 0),
+            level: c.level ?? '',
+            duration_text: c.duration_text ?? '',
+            outcomes_uz: c.outcomes_uz ?? '',
+            outcomes_ru: c.outcomes_ru ?? '',
+          }
         : blank,
     )
   }
@@ -85,13 +119,44 @@ export function AdminCoursesPage() {
             <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t('admin.fields.category')}>
-              <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Dasturlash" />
+            <Field label={t('admin.fields.direction')}>
+              <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                {DIRECTIONS.filter((d) => !d.href).map((d) => (
+                  <option key={d.slug} value={d.slug}>
+                    {d.icon} {t(`directions.${d.slug}`)}
+                  </option>
+                ))}
+                {!DIRECTIONS.some((d) => d.slug === form.category) && <option value={form.category}>{form.category}</option>}
+              </Select>
             </Field>
             <Field label={t('admin.fields.slug')}>
               <Input value={form.slug} disabled={editing !== 'new'} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="python-asoslari" />
             </Field>
           </div>
+          <div className="grid grid-cols-3 gap-3">
+            <Field label={t('admin.fields.price')}>
+              <Input type="number" min={0} step={1000} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+            </Field>
+            <Field label={t('admin.fields.level')}>
+              <Select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
+                <option value="">{t('admin.fields.noLevel')}</option>
+                {['beginner', 'intermediate', 'advanced'].map((l) => (
+                  <option key={l} value={l}>
+                    {t(`course.levels.${l}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t('admin.fields.durationText')}>
+              <Input value={form.duration_text} onChange={(e) => setForm({ ...form, duration_text: e.target.value })} placeholder="8 hafta" />
+            </Field>
+          </div>
+          <Field label={t('admin.fields.outcomesUz')}>
+            <Textarea rows={4} value={form.outcomes_uz} onChange={(e) => setForm({ ...form, outcomes_uz: e.target.value })} placeholder={'Python asoslarini o\'rganasiz\nKichik loyiha yaratasiz'} />
+          </Field>
+          <Field label={t('admin.fields.outcomesRu')}>
+            <Textarea rows={3} value={form.outcomes_ru} onChange={(e) => setForm({ ...form, outcomes_ru: e.target.value })} />
+          </Field>
           <Field label={t('admin.fields.teacher')}>
             <Select value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}>
               <option value="">{t('admin.fields.noTeacher')}</option>
