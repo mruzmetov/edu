@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../lib/auth'
-import { LuBookOpen, LuCalendarDays, LuFlaskConical, LuGraduationCap, LuHouse, LuImage, LuInbox, LuLayers, LuListChecks, LuLogOut, LuMenu, LuNewspaper, LuUsers, LuX } from 'react-icons/lu'
+import { LuBookOpen, LuCalendarDays, LuFlaskConical, LuGraduationCap, LuHouse, LuImage, LuInbox, LuLayers, LuLayoutGrid, LuListChecks, LuLogOut, LuMenu, LuNewspaper, LuUsers, LuX } from 'react-icons/lu'
 
 type Item = { to: string; label: string; icon: ReactNode; end?: boolean }
 
@@ -16,6 +16,7 @@ const ICONS = {
   award: ic(LuGraduationCap),
   flask: ic(LuFlaskConical),
   layers: ic(LuLayers),
+  fields: ic(LuLayoutGrid),
   list: ic(LuListChecks),
   image: ic(LuImage),
   users: ic(LuUsers),
@@ -56,6 +57,7 @@ export function PanelLayout() {
       ? [
           { to: '/admin/laboratoriyalar', label: t('admin.nav.labs'), icon: ICONS.flask },
           { to: '/admin/kurslar', label: t('admin.nav.courses'), icon: ICONS.layers },
+          { to: '/admin/sohalar', label: t('admin.nav.fields'), icon: ICONS.fields },
           { to: '/admin/fanlar', label: t('admin.nav.subjects'), icon: ICONS.list },
           { to: '/admin/bannerlar', label: t('admin.nav.banners'), icon: ICONS.image },
           { to: '/admin/arizalar', label: t('admin.nav.leads'), icon: ICONS.inbox },

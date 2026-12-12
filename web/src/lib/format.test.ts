@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatPrice } from './format'
-import { DIRECTIONS, directionHref, findDirection } from './directions'
+import { fieldHref, sectionHref } from './fields'
 
 describe('formatPrice', () => {
   it('groups thousands', () => {
@@ -9,10 +9,9 @@ describe('formatPrice', () => {
   })
 })
 
-describe('directions', () => {
-  it('links attestatsiya to its own section and others to /talim', () => {
-    expect(directionHref(findDirection('attestatsiya')!)).toBe('/attestatsiya')
-    expect(directionHref(findDirection('dasturlash')!)).toBe('/talim/dasturlash')
-    expect(new Set(DIRECTIONS.map((d) => d.slug)).size).toBe(DIRECTIONS.length)
+describe('fields', () => {
+  it('builds field and section links under /sohalar', () => {
+    expect(fieldHref('it')).toBe('/sohalar/it')
+    expect(sectionHref('talim', 'matematika')).toBe('/sohalar/talim/matematika')
   })
 })

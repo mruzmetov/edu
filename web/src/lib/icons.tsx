@@ -5,7 +5,11 @@ import {
   LuBaby,
   LuBookMarked,
   LuBookOpen,
+  LuBot,
+  LuBrain,
+  LuBriefcase,
   LuBrush,
+  LuCamera,
   LuCalculator,
   LuClapperboard,
   LuCode,
@@ -17,6 +21,7 @@ import {
   LuHeartPulse,
   LuLandmark,
   LuLanguages,
+  LuMegaphone,
   LuMicroscope,
   LuMonitor,
   LuMusic,
@@ -39,21 +44,18 @@ import {
   LuRuler,
 } from 'react-icons/lu'
 
-/** Ta'lim yo'nalishlari ikonkalari (slug bo'yicha). */
-export const DIRECTION_ICONS: Record<string, IconType> = {
-  attestatsiya: LuGraduationCap,
-  dasturlash: LuCode,
-  it: LuMonitor,
-  kiberxavfsizlik: LuShieldCheck,
-  tillar: LuLanguages,
-  matematika: LuSigma,
-  dizayn: LuPalette,
-  boshqa: LuSparkles,
-}
-
-/** Fan uchun tanlanadigan ikonkalar (admin paneldagi "Ikonka" maydoni shu kalitlardan birini saqlaydi). */
-export const SUBJECT_ICON_CHOICES: Record<string, IconType> = {
+/** Admin tanlaydigan ikonkalar (fan, soha va bo'limlarning "Ikonka" maydoni shu kalitlardan birini saqlaydi). */
+export const ICON_CHOICES: Record<string, IconType> = {
   book: LuBookOpen,
+  graduation: LuGraduationCap,
+  monitor: LuMonitor,
+  shield: LuShieldCheck,
+  bot: LuBot,
+  brain: LuBrain,
+  megaphone: LuMegaphone,
+  camera: LuCamera,
+  briefcase: LuBriefcase,
+  sparkles: LuSparkles,
   baby: LuBaby,
   toy: LuToyBrick,
   sport: LuPersonStanding,
@@ -78,8 +80,8 @@ export const SUBJECT_ICON_CHOICES: Record<string, IconType> = {
   puzzle: LuPuzzle,
 }
 
-/** Standart fanlar slug'i bo'yicha ikonka (bazada ikonka tanlanmagan bo'lsa). */
-const SUBJECT_DEFAULTS: Record<string, string> = {
+/** Standart fanlar/bo'limlar slug'i bo'yicha ikonka (bazada ikonka tanlanmagan bo'lsa). */
+const SLUG_DEFAULTS: Record<string, string> = {
   'boshlangich-talim': 'baby',
   'maktabgacha-talim': 'toy',
   'jismoniy-madaniyat': 'sport',
@@ -111,8 +113,8 @@ export const ACHIEVEMENT_ICONS: Record<string, IconType> = {
   level_5: LuTrophy,
 }
 
-export const directionIcon = (slug?: string | null): IconType => (slug && DIRECTION_ICONS[slug]) || LuBookOpen
-/** Fan ikonkasi: avval admin tanlagan kalit, keyin slug bo'yicha standart, oxirida kitob. */
-export const subjectIcon = (slug?: string | null, key?: string | null): IconType =>
-  (key && SUBJECT_ICON_CHOICES[key]) || (slug && SUBJECT_ICON_CHOICES[SUBJECT_DEFAULTS[slug]]) || LuBookOpen
+/** Ikonka: avval admin tanlagan kalit, keyin slug bo'yicha standart, oxirida kitob. */
+export const pickIcon = (slug?: string | null, key?: string | null): IconType =>
+  (key && ICON_CHOICES[key]) || (slug && ICON_CHOICES[SLUG_DEFAULTS[slug]]) || LuBookOpen
+export const subjectIcon = pickIcon
 export const achievementIcon = (id: string): IconType => ACHIEVEMENT_ICONS[id] ?? LuAward

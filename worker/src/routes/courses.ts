@@ -3,31 +3,16 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { outcomesList } from '../lib/leads'
+import { COURSE_SUMMARY_SQL, courseSection, courseSummary } from '../lib/catalog'
 
 export const courses = new Hono<AppEnv>()
 
 courses.get('/', async (c) => {
   const locale = pickLocale(c.req.query('lang'))
-  const { results } = await c.env.DB.prepare(
-    `SELECT c.*, (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id AND l.is_published = 1) AS lab_count,
-            (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS student_count
-     FROM courses c WHERE c.is_published = 1 ORDER BY c.created_at DESC LIMIT 200`,
-  ).all<Record<string, unknown>>()
+  const { results } = await c.env.DB.prepare(`${COURSE_SUMMARY_SQL} WHERE c.is_published = 1 ORDER BY c.created_at DESC LIMIT 200`).all<Record<string, unknown>>()
   c.header('Cache-Control', 'public, max-age=60')
   return c.json({
-    data: results.map((r) => ({
-      id: r.id,
-      slug: r.slug,
-      title: localized(r, 'title', locale),
-      description: localized(r, 'description', locale),
-      category: r.category,
-      coverUrl: r.cover_url,
-      price: r.price ?? 0,
-      level: r.level,
-      durationText: r.duration_text,
-      labCount: r.lab_count,
-      studentCount: r.student_count,
-    })),
+    data: results.map((r) => courseSummary(r, locale)),
   })
 })
 
@@ -36,8 +21,12 @@ courses.get('/:slug', async (c) => {
   const user = c.get('user')
   const course = await c.env.DB.prepare(
     `SELECT c.*, u.first_name AS teacher_first, u.last_name AS teacher_last,
+            s.slug AS section_slug, s.icon AS section_icon, s.name_uz AS section_name_uz, s.name_ru AS section_name_ru,
+            f.slug AS field_slug, f.name_uz AS field_name_uz, f.name_ru AS field_name_ru,
             (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS student_count
-     FROM courses c LEFT JOIN users u ON u.id = c.teacher_id WHERE c.slug = ?1 AND c.is_published = 1`,
+     FROM courses c LEFT JOIN users u ON u.id = c.teacher_id
+     LEFT JOIN field_sections s ON s.id = c.section_id LEFT JOIN fields f ON f.id = s.field_id
+     WHERE c.slug = ?1 AND c.is_published = 1`,
   )
     .bind(c.req.param('slug'))
     .first<Record<string, unknown>>()
@@ -73,6 +62,7 @@ courses.get('/:slug', async (c) => {
       outcomes: outcomesList(localized(course, 'outcomes', locale)),
       teacher: course.teacher_first ? [course.teacher_first, course.teacher_last].filter(Boolean).join(' ') : null,
       studentCount: course.student_count,
+      ...courseSection(course, locale),
     },
     enrolled,
     labs: labs.map((l) => ({

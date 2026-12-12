@@ -5,19 +5,22 @@ import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArrowIcon } from './ArrowIcon'
 import { useAuth } from '../lib/auth'
-import { DIRECTIONS, directionHref } from '../lib/directions'
-import { LuArrowRight, LuChevronDown, LuMenu, LuX } from 'react-icons/lu'
+import { fieldHref, sectionHref, useFields } from '../lib/fields'
+import { pickIcon } from '../lib/icons'
+import { LuArrowRight, LuChevronDown, LuChevronRight, LuMenu, LuX } from 'react-icons/lu'
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
   `rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-brand-500/10 text-brand-600' : 'text-ink-300 hover:text-ink-100'}`
 
-/** Ta'lim ochiladigan menyusi: yo'nalishlar ro'yxati */
-function EducationMenu() {
+/** "Sohalar" ochiladigan menyusi: chapda sohalar, o'ngda tanlangan sohaning bo'limlari */
+function FieldsMenu() {
   const { t } = useTranslation()
+  const fields = useFields()
   const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
-  const active = pathname.startsWith('/talim') || pathname.startsWith('/attestatsiya')
+  const active = pathname.startsWith('/sohalar') || pathname.startsWith('/attestatsiya')
 
   useEffect(() => {
     setOpen(false)
@@ -35,6 +38,8 @@ function EducationMenu() {
     }
   }, [open])
 
+  const field = fields?.[current]
+
   return (
     <div ref={ref} className="relative" onMouseLeave={() => setOpen(false)}>
       <button
@@ -45,29 +50,80 @@ function EducationMenu() {
         onMouseEnter={() => setOpen(true)}
         className={`flex items-center gap-1 ${linkCls({ isActive: active })}`}
       >
-        {t('nav.education')}
+        {t('nav.fields')}
         <LuChevronDown className={`size-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute top-full left-1/2 z-40 w-[520px] -translate-x-1/2 pt-3">
-          <div className="grid grid-cols-2 gap-1 rounded-3xl border border-ink-100/10 bg-ink-900 p-3 shadow-2xl shadow-ink-100/10">
-            {DIRECTIONS.map((d) => (
-              <Link key={d.slug} to={directionHref(d)} className="flex items-start gap-3 rounded-2xl p-3 transition hover:bg-ink-800">
-                <span className={`grid size-10 shrink-0 place-items-center rounded-xl text-brand-600 ${d.tone}`} aria-hidden="true">
-                  <d.icon className="size-5" />
-                </span>
-                <span>
-                  <span className="block text-sm font-bold text-ink-100">{t(`directions.${d.slug}`)}</span>
-                  <span className="block text-xs text-ink-500">{t(`directions.${d.slug}Desc`)}</span>
-                </span>
-              </Link>
-            ))}
-            <Link to="/talim" className="col-span-2 mt-1 rounded-2xl bg-ink-800 px-4 py-2.5 text-center text-sm font-semibold text-brand-600 hover:bg-brand-500/10">
-              {t('nav.allDirections')} <LuArrowRight className="inline-block size-4 align-[-0.2em]" aria-hidden="true" />
-            </Link>
+        <div className="absolute top-full left-1/2 z-40 w-[760px] -translate-x-1/2 pt-3">
+          <div className="grid grid-cols-[230px_1fr] overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 shadow-2xl shadow-ink-100/10">
+            <ul className="space-y-1 bg-lavender-100 p-3">
+              {(fields ?? []).map((f, i) => {
+                const Icon = pickIcon(f.slug, f.icon)
+                return (
+                  <li key={f.slug}>
+                    <Link
+                      to={fieldHref(f.slug)}
+                      onMouseEnter={() => setCurrent(i)}
+                      onFocus={() => setCurrent(i)}
+                      className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-bold transition ${i === current ? 'bg-ink-900 text-brand-600 shadow-sm' : 'text-ink-100 hover:bg-ink-900/60'}`}
+                    >
+                      <Icon className="size-5 shrink-0" aria-hidden="true" />
+                      <span className="flex-1">{f.name}</span>
+                      <LuChevronRight className="size-4 text-ink-500" aria-hidden="true" />
+                    </Link>
+                  </li>
+                )
+              })}
+              <li>
+                <Link to="/sohalar" className="mt-2 flex items-center gap-2 px-3 py-2 text-sm font-semibold text-brand-600 hover:underline">
+                  {t('nav.allFields')} <LuArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </li>
+            </ul>
+            <div className="max-h-[420px] overflow-y-auto p-4">
+              {field && (
+                <>
+                  <p className="px-2 text-xs font-bold tracking-wide text-ink-500 uppercase">{field.name}</p>
+                  {field.description && <p className="mt-1 px-2 text-xs text-ink-500">{field.description}</p>}
+                  <div className="mt-3 grid grid-cols-2 gap-1">
+                    {field.sections.map((s) => {
+                      const Icon = pickIcon(s.slug, s.icon)
+                      return (
+                        <Link key={s.slug} to={sectionHref(field.slug, s.slug)} className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-ink-800">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-lavender-100 text-brand-600" aria-hidden="true">
+                            <Icon className="size-[18px]" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold text-ink-100">{s.name}</span>
+                            <span className="block text-xs text-ink-500">{t('fields.courseCount', { count: s.courseCount })}</span>
+                          </span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function MobileFields() {
+  const fields = useFields()
+  return (
+    <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+      {(fields ?? []).map((f) => {
+        const Icon = pickIcon(f.slug, f.icon)
+        return (
+          <Link key={f.slug} to={fieldHref(f.slug)} className="flex items-center gap-2 rounded-xl py-2 text-sm text-ink-100">
+            <Icon className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
+            {f.name}
+          </Link>
+        )
+      })}
     </div>
   )
 }
@@ -90,7 +146,7 @@ export function Header() {
           <NavLink to="/" end className={linkCls}>
             {t('nav.home')}
           </NavLink>
-          <EducationMenu />
+          <FieldsMenu />
           <NavLink to="/kurslar" className={linkCls}>
             {t('nav.courses')}
           </NavLink>
@@ -146,15 +202,8 @@ export function Header() {
           <Link to="/" className="block py-2.5 text-sm font-semibold text-ink-100">
             {t('nav.home')}
           </Link>
-          <p className="pt-2.5 pb-1 text-xs font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.education')}</p>
-          <div className="grid grid-cols-2 gap-1">
-            {DIRECTIONS.map((d) => (
-              <Link key={d.slug} to={directionHref(d)} className="flex items-center gap-2 rounded-xl py-2 text-sm text-ink-100">
-                <d.icon className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
-                {t(`directions.${d.slug}`)}
-              </Link>
-            ))}
-          </div>
+          <p className="pt-2.5 pb-1 text-xs font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.fields')}</p>
+          <MobileFields />
           {(
             [
               ['/kurslar', 'nav.courses'],

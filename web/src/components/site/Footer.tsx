@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../Logo'
-import { DIRECTIONS, directionHref } from '../../lib/directions'
+import { fieldHref, useFields } from '../../lib/fields'
 import { FaTelegramPlane } from 'react-icons/fa'
 import { LuCircleHelp, LuClock } from 'react-icons/lu'
 
@@ -9,6 +9,7 @@ const BOT = 'ixtidor_bot'
 
 export function Footer() {
   const { t } = useTranslation()
+  const fields = useFields()
   const col = 'text-sm font-bold text-ink-100'
   const a = 'text-sm text-ink-300 transition hover:text-brand-600'
   return (
@@ -36,15 +37,20 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className={col}>{t('footer.education')}</p>
+          <p className={col}>{t('nav.fields')}</p>
           <ul className="mt-4 space-y-2.5">
-            {DIRECTIONS.slice(0, 6).map((d) => (
-              <li key={d.slug}>
-                <Link to={directionHref(d)} className={a}>
-                  {t(`directions.${d.slug}`)}
+            {(fields ?? []).map((f) => (
+              <li key={f.slug}>
+                <Link to={fieldHref(f.slug)} className={a}>
+                  {f.name}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link to="/attestatsiya" className={a}>
+                {t('nav.attestation')}
+              </Link>
+            </li>
           </ul>
         </div>
         <div>

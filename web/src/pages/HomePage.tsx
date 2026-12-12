@@ -10,7 +10,8 @@ import { BlogCard, type BlogPostSummary } from '../components/site/BlogCard'
 import { useBanners } from '../lib/useBanners'
 import { useApi } from '../lib/useApi'
 import { useAuth } from '../lib/auth'
-import { DIRECTIONS, directionHref } from '../lib/directions'
+import { fieldHref, sectionHref, useFields } from '../lib/fields'
+import { pickIcon } from '../lib/icons'
 import { LuArrowRight, LuBookOpen, LuCalendarDays, LuCompass, LuFlaskConical, LuGraduationCap, LuLogIn, LuPlus, LuTrophy, LuUsers } from 'react-icons/lu'
 
 interface Stats {
@@ -89,28 +90,38 @@ function Hero() {
   )
 }
 
-function Directions() {
+function Fields() {
   const { t } = useTranslation()
+  const fields = useFields()
   return (
     <section className="mx-auto max-w-7xl px-5 py-16">
-      <SectionTitle center eyebrow={t('nav.education')} title={t('directions.title')} lead={t('directions.lead')} />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {DIRECTIONS.map((d) => (
-          <Link
-            key={d.slug}
-            to={directionHref(d)}
-            className={`group rounded-3xl border border-ink-100/10 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 ${d.tone}`}
-          >
-            <span className="grid size-12 place-items-center rounded-2xl bg-ink-900 text-brand-600 shadow-sm" aria-hidden="true">
-              <d.icon className="size-6" />
-            </span>
-            <h3 className="mt-5 text-lg font-bold text-ink-100">{t(`directions.${d.slug}`)}</h3>
-            <p className="mt-1 text-sm text-ink-300">{t(`directions.${d.slug}Desc`)}</p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-              {t('directions.open')} <LuArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
-            </span>
-          </Link>
-        ))}
+      <SectionTitle center eyebrow={t('nav.fields')} title={t('fields.title')} lead={t('fields.lead')} />
+      <div className="mt-10 grid gap-5 lg:grid-cols-3">
+        {(fields ?? []).map((f) => {
+          const Icon = pickIcon(f.slug, f.icon)
+          return (
+            <div key={f.slug} className="flex flex-col rounded-3xl border border-ink-100/10 bg-lavender-100 p-6">
+              <span className="grid size-12 place-items-center rounded-2xl bg-ink-900 text-brand-600 shadow-sm" aria-hidden="true">
+                <Icon className="size-6" />
+              </span>
+              <h3 className="mt-5 text-xl font-bold text-ink-100">{f.name}</h3>
+              {f.description && <p className="mt-1 text-sm text-ink-300">{f.description}</p>}
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {f.sections.slice(0, 6).map((s) => (
+                  <li key={s.slug}>
+                    <Link to={sectionHref(f.slug, s.slug)} className="inline-block rounded-full bg-ink-900 px-3 py-1 text-xs font-semibold text-ink-300 hover:text-brand-600">
+                      {s.name}
+                    </Link>
+                  </li>
+                ))}
+                {f.sections.length > 6 && <li className="self-center text-xs text-ink-500">+{f.sections.length - 6}</li>}
+              </ul>
+              <Link to={fieldHref(f.slug)} className="group mt-auto inline-flex items-center gap-1 pt-6 text-sm font-semibold text-brand-600">
+                {t('fields.open')} <LuArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </div>
+          )
+        })}
       </div>
     </section>
   )
@@ -119,7 +130,7 @@ function Directions() {
 function Tour() {
   const { t } = useTranslation()
   const steps = [
-    { n: 1, to: '/talim', color: 'bg-lavender-100 text-brand-600', icon: LuCompass },
+    { n: 1, to: '/sohalar', color: 'bg-lavender-100 text-brand-600', icon: LuCompass },
     { n: 2, to: '/kurslar', color: 'bg-lavender-100 text-brand-600', icon: LuBookOpen },
     { n: 3, to: '/kirish', color: 'bg-lavender-100 text-brand-600', icon: LuLogIn },
     { n: 4, to: '/attestatsiya', color: 'bg-lavender-100 text-brand-600', icon: LuGraduationCap },
@@ -186,7 +197,7 @@ function Why() {
       <div>
         <SectionTitle eyebrow={t('brand.name')} title={t('home.whyTitle')} lead={t('home.whyLead')} />
         <Link to="/attestatsiya" className="mt-8 inline-flex items-center gap-2 rounded-full border border-ink-100/20 bg-ink-900 px-5 py-2.5 text-sm font-bold text-ink-100 hover:border-brand-400">
-          <LuGraduationCap className="size-4 text-brand-600" aria-hidden="true" /> {t('directions.attestatsiya')} <LuArrowRight className="size-4" aria-hidden="true" />
+          <LuGraduationCap className="size-4 text-brand-600" aria-hidden="true" /> {t('nav.attestation')} <LuArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -283,7 +294,7 @@ export function HomePage() {
     <>
       <Hero />
       <CategoryMarquee />
-      <Directions />
+      <Fields />
       <Tour />
       <PopularCourses />
       <Why />

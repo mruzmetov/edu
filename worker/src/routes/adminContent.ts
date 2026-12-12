@@ -34,10 +34,11 @@ function slugify(s: string) {
 
 const LEVELS = ['beginner', 'intermediate', 'advanced']
 
-/** price, level, duration_text, outcomes_uz, outcomes_ru */
+/** price, level, duration_text, outcomes_uz, outcomes_ru, section_id */
 function courseExtras(b: Record<string, unknown>) {
   const level = typeof b.level === 'string' && LEVELS.includes(b.level) ? b.level : null
-  return [Math.max(0, int(b.price)), level, str(b.duration_text, 60), str(b.outcomes_uz, 4000), str(b.outcomes_ru, 4000)] as const
+  const section = int(b.section_id)
+  return [Math.max(0, int(b.price)), level, str(b.duration_text, 60), str(b.outcomes_uz, 4000), str(b.outcomes_ru, 4000), section > 0 ? section : null] as const
 }
 
 // ---------- Kurslar ----------
@@ -60,8 +61,8 @@ adminContent.post('/courses', async (c) => {
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
     `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id,
-                          price, level, duration_text, outcomes_uz, outcomes_ru)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id, slug`,
+                          price, level, duration_text, outcomes_uz, outcomes_ru, section_id)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) RETURNING id, slug`,
   )
     .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, ...courseExtras(b))
     .first()
@@ -76,7 +77,7 @@ adminContent.put('/courses/:id', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const res = await c.env.DB.prepare(
     `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8, teacher_id = ?9,
-            price = ?10, level = ?11, duration_text = ?12, outcomes_uz = ?13, outcomes_ru = ?14 WHERE id = ?1`,
+            price = ?10, level = ?11, duration_text = ?12, outcomes_uz = ?13, outcomes_ru = ?14, section_id = ?15 WHERE id = ?1`,
   )
     .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, ...courseExtras(b))
     .run()
@@ -302,6 +303,93 @@ adminContent.put('/subjects/:id', async (c) => {
 
 adminContent.delete('/subjects/:id', async (c) => {
   await c.env.DB.prepare(`DELETE FROM attestation_subjects WHERE id = ?1`).bind(int(c.req.param('id'))).run()
+  return c.json({ ok: true })
+})
+
+// ---------- Sohalar va bo'limlar ----------
+adminContent.get('/fields', async (c) => {
+  const [f, s] = await c.env.DB.batch([
+    c.env.DB.prepare(`SELECT * FROM fields ORDER BY sort_order, id`),
+    c.env.DB.prepare(
+      `SELECT s.*, (SELECT COUNT(*) FROM courses c WHERE c.section_id = s.id) AS course_count FROM field_sections s ORDER BY s.sort_order, s.id`,
+    ),
+  ])
+  return c.json({ data: f.results, sections: s.results })
+})
+
+function fieldValues(b: Record<string, unknown>) {
+  return [str(b.name_uz, 120), str(b.name_ru, 120), str(b.description_uz, 500), str(b.description_ru, 500), str(b.icon, 24), int(b.sort_order), b.is_active === false ? 0 : 1] as const
+}
+
+const dupOr = (e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e))
+
+adminContent.post('/fields', async (c) => {
+  const b = await c.req.json<Record<string, unknown>>()
+  const v = fieldValues(b)
+  if (!v[0]) return c.json({ error: 'title_required' }, 400)
+  const slug = slugify(str(b.slug, 60) ?? v[0]) || `soha-${Date.now()}`
+  const r = await c.env.DB.prepare(
+    `INSERT INTO fields (name_uz, name_ru, description_uz, description_ru, icon, sort_order, is_active, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id`,
+  )
+    .bind(...v, slug)
+    .first()
+    .catch(dupOr)
+  if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
+  return c.json({ data: r }, 201)
+})
+
+adminContent.put('/fields/:id', async (c) => {
+  const v = fieldValues(await c.req.json<Record<string, unknown>>())
+  if (!v[0]) return c.json({ error: 'title_required' }, 400)
+  const r = await c.env.DB.prepare(
+    `UPDATE fields SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, icon = ?6, sort_order = ?7, is_active = ?8 WHERE id = ?1`,
+  )
+    .bind(int(c.req.param('id')), ...v)
+    .run()
+  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
+})
+
+adminContent.delete('/fields/:id', async (c) => {
+  await c.env.DB.prepare(`DELETE FROM fields WHERE id = ?1`).bind(int(c.req.param('id'))).run()
+  return c.json({ ok: true })
+})
+
+adminContent.post('/sections', async (c) => {
+  const b = await c.req.json<Record<string, unknown>>()
+  const v = fieldValues(b)
+  if (!v[0]) return c.json({ error: 'title_required' }, 400)
+  const fieldId = int(b.field_id)
+  if (fieldId <= 0) return c.json({ error: 'field_required' }, 400)
+  const slug = slugify(str(b.slug, 60) ?? v[0]) || `bolim-${Date.now()}`
+  const r = await c.env.DB.prepare(
+    `INSERT INTO field_sections (name_uz, name_ru, description_uz, description_ru, icon, sort_order, is_active, slug, field_id)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id`,
+  )
+    .bind(...v, slug, fieldId)
+    .first()
+    .catch(dupOr)
+  if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
+  return c.json({ data: r }, 201)
+})
+
+adminContent.put('/sections/:id', async (c) => {
+  const b = await c.req.json<Record<string, unknown>>()
+  const v = fieldValues(b)
+  if (!v[0]) return c.json({ error: 'title_required' }, 400)
+  const fieldId = int(b.field_id)
+  if (fieldId <= 0) return c.json({ error: 'field_required' }, 400)
+  const r = await c.env.DB.prepare(
+    `UPDATE field_sections SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, icon = ?6, sort_order = ?7, is_active = ?8, field_id = ?9 WHERE id = ?1`,
+  )
+    .bind(int(c.req.param('id')), ...v, fieldId)
+    .run()
+    .catch(dupOr)
+  if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
+  return r.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
+})
+
+adminContent.delete('/sections/:id', async (c) => {
+  await c.env.DB.prepare(`DELETE FROM field_sections WHERE id = ?1`).bind(int(c.req.param('id'))).run()
   return c.json({ ok: true })
 })
 

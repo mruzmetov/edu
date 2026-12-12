@@ -5,11 +5,11 @@ import { HomePage } from './pages/HomePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { LoginPage } from './pages/LoginPage'
-import { DashboardPage } from './pages/DashboardPage'
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 import { RequireAuth } from './components/RequireAuth'
 import { PanelLayout } from './components/PanelLayout'
 import { Footer } from './components/site/Footer'
-import { TalimPage } from './pages/TalimPage'
+import { FieldsPage } from './pages/FieldsPage'
 import { BlogPage } from './pages/BlogPage'
 import { BlogPostPage } from './pages/BlogPostPage'
 import { ContactPage } from './pages/ContactPage'
@@ -21,6 +21,7 @@ const LabPage = lazy(() => import('./pages/LabPage').then((m) => ({ default: m.L
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })))
 import { AttestationPage } from './pages/AttestationPage'
 import { SubjectPage } from './pages/SubjectPage'
+const AdminFieldsPage = lazy(() => import('./pages/admin/AdminFieldsPage').then((m) => ({ default: m.AdminFieldsPage })))
 const AdminSubjectsPage = lazy(() => import('./pages/admin/AdminSubjectsPage').then((m) => ({ default: m.AdminSubjectsPage })))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
 const AdminLabsPage = lazy(() => import('./pages/admin/AdminLabsPage').then((m) => ({ default: m.AdminLabsPage })))
@@ -60,9 +61,11 @@ export function App() {
       <Route element={<Layout />}>
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="talim" element={<TalimPage />} />
-          <Route path="talim/:slug" element={<TalimPage />} />
-          <Route path="yonalishlar" element={<Navigate to="/talim" replace />} />
+          <Route path="sohalar" element={<FieldsPage />} />
+          <Route path="sohalar/:field" element={<FieldsPage />} />
+          <Route path="sohalar/:field/:section" element={<FieldsPage />} />
+          <Route path="talim/*" element={<Navigate to="/sohalar" replace />} />
+          <Route path="yonalishlar" element={<Navigate to="/sohalar" replace />} />
           <Route path="kurslar" element={<CoursesPage />} />
           <Route path="kurslar/:slug" element={<CoursePage />} />
           <Route path="attestatsiya" element={<AttestationPage />} />
@@ -85,6 +88,7 @@ export function App() {
             <Route path="laboratoriyalar" element={<AdminLabsPage />} />
             <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
             <Route path="kurslar" element={<AdminCoursesPage />} />
+            <Route path="sohalar" element={<AdminFieldsPage />} />
             <Route path="fanlar" element={<AdminSubjectsPage />} />
             <Route path="bannerlar" element={<AdminBannersPage />} />
             <Route path="foydalanuvchilar" element={<AdminUsersPage />} />

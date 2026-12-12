@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { ApiError, apiPost } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
-import { findDirection } from '../lib/directions'
+import { pickIcon } from '../lib/icons'
+import { fieldHref, sectionHref } from '../lib/fields'
 import { formatPrice } from '../lib/format'
 import { PageHero } from '../components/site/PageHero'
 import { LeadForm } from '../components/site/LeadForm'
@@ -26,6 +27,8 @@ interface CourseDetail {
     outcomes: string[]
     teacher: string | null
     studentCount: number
+    section: { slug: string; name: string | null; icon: string | null } | null
+    field: { slug: string; name: string | null } | null
   }
   enrolled: boolean
   labs: {
@@ -104,11 +107,10 @@ export function CoursePage() {
   if (!data) return <div className="mx-auto mt-14 h-72 max-w-7xl animate-pulse rounded-3xl bg-ink-800" />
 
   const { course, labs, enrolled } = data
-  const dir = findDirection(course.category)
-  const DirIcon = dir?.icon ?? LuBookOpen
+  const DirIcon = pickIcon(course.section?.slug, course.section?.icon)
   const paid = course.price > 0
   const canSelfEnroll = !paid || (user && user.role !== 'student')
-  const related = (all?.data ?? []).filter((c) => c.id !== course.id && c.category === course.category).slice(0, 3)
+  const related = (all?.data ?? []).filter((c) => c.id !== course.id && !!course.section && c.section?.slug === course.section.slug).slice(0, 3)
   const firstOpen = labs.find((l) => !l.progress.test) ?? labs[0]
 
   const enroll = async () => {
@@ -174,8 +176,12 @@ export function CoursePage() {
       <PageHero
         title={course.title}
         crumbs={[
-          { to: '/kurslar', label: t('courses.title') },
-          ...(dir ? [{ to: dir.href ?? `/talim/${dir.slug}`, label: t(`directions.${dir.slug}`) }] : []),
+          ...(course.field && course.section
+            ? [
+                { to: fieldHref(course.field.slug), label: course.field.name ?? '' },
+                { to: sectionHref(course.field.slug, course.section.slug), label: course.section.name ?? '' },
+              ]
+            : [{ to: '/kurslar', label: t('courses.title') }]),
         ]}
       />
       <section className="mx-auto grid max-w-7xl items-start gap-8 px-5 py-12 lg:grid-cols-[1fr_360px]">

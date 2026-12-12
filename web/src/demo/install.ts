@@ -39,7 +39,7 @@ async function handle(url: URL, method: string, body: Json): Promise<Response> {
     }
     const hit = lookup(path, lang)
     if (hit && !('__status' in hit)) return json(hit)
-    if (path.startsWith('/site/blog/') || path.startsWith('/attestation/subjects/')) return json({ error: 'not_found' }, 404)
+    if (path.startsWith('/site/blog/') || path.startsWith('/attestation/subjects/') || path.startsWith('/fields/')) return json({ error: 'not_found' }, 404)
     return json({ error: 'demo_unavailable' }, 404)
   }
 

@@ -3,8 +3,18 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Button, Field, Input, Select, Textarea, Toggle, StatusPill, errorMessage } from './ui'
-import { DIRECTIONS } from '../../lib/directions'
 import { LuPlus } from 'react-icons/lu'
+
+interface AdminField {
+  id: number
+  slug: string
+  name_uz: string
+}
+interface AdminSection {
+  id: number
+  field_id: number
+  name_uz: string
+}
 
 interface Course {
   id: number
@@ -13,6 +23,7 @@ interface Course {
   title_ru: string | null
   description_uz: string | null
   category: string
+  section_id: number | null
   cover_url: string | null
   teacher_id: number | null
   is_published: number
@@ -28,7 +39,7 @@ const blank = {
   title_uz: '',
   title_ru: '',
   description_uz: '',
-  category: 'dasturlash',
+  section_id: '',
   slug: '',
   cover_url: '',
   teacher_id: '',
@@ -44,6 +55,12 @@ export function AdminCoursesPage() {
   const { t } = useTranslation()
   const { data, reload } = useApi<{ data: Course[] }>('/admin/courses')
   const { data: teachers } = useApi<{ data: { id: number; first_name: string; last_name: string | null }[] }>('/admin/teachers')
+  const { data: tree } = useApi<{ data: AdminField[]; sections: AdminSection[] }>('/admin/fields')
+  const sectionName = (id: number | null) => {
+    const s = tree?.sections.find((x) => x.id === id)
+    const f = s && tree?.data.find((x) => x.id === s.field_id)
+    return s ? `${f?.name_uz ?? ''} / ${s.name_uz}` : t('admin.fields.noSection')
+  }
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState<string | null>(null)
@@ -57,7 +74,7 @@ export function AdminCoursesPage() {
             title_uz: c.title_uz,
             title_ru: c.title_ru ?? '',
             description_uz: c.description_uz ?? '',
-            category: c.category,
+            section_id: c.section_id ? String(c.section_id) : '',
             slug: c.slug,
             cover_url: c.cover_url ?? '',
             teacher_id: c.teacher_id ? String(c.teacher_id) : '',
@@ -75,8 +92,10 @@ export function AdminCoursesPage() {
   async function save(e: FormEvent) {
     e.preventDefault()
     try {
-      if (editing === 'new') await apiPost('/admin/courses', form)
-      else await apiPut(`/admin/courses/${editing}`, form)
+      const s = tree?.sections.find((x) => String(x.id) === form.section_id)
+      const body = { ...form, category: tree?.data.find((f) => f.id === s?.field_id)?.slug ?? 'boshqa' }
+      if (editing === 'new') await apiPost('/admin/courses', body)
+      else await apiPut(`/admin/courses/${editing}`, body)
       setEditing(null)
       reload()
     } catch (x) {
@@ -97,7 +116,7 @@ export function AdminCoursesPage() {
               <div className="flex-1">
                 <p className="font-semibold text-ink-100">{c.title_uz}</p>
                 <p className="text-xs text-ink-500">
-                  /{c.slug} · {c.category} · {t('courses.labs', { count: c.lab_count })}
+                  /{c.slug} · {sectionName(c.section_id)} · {t('courses.labs', { count: c.lab_count })}
                 </p>
               </div>
               <StatusPill on={!!c.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />
@@ -120,14 +139,20 @@ export function AdminCoursesPage() {
             <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t('admin.fields.direction')}>
-              <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                {DIRECTIONS.filter((d) => !d.href).map((d) => (
-                  <option key={d.slug} value={d.slug}>
-                    {t(`directions.${d.slug}`)}
-                  </option>
+            <Field label={t('admin.fields.section')}>
+              <Select value={form.section_id} onChange={(e) => setForm({ ...form, section_id: e.target.value })}>
+                <option value="">{t('admin.fields.noSection')}</option>
+                {tree?.data.map((f) => (
+                  <optgroup key={f.id} label={f.name_uz}>
+                    {tree.sections
+                      .filter((s) => s.field_id === f.id)
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name_uz}
+                        </option>
+                      ))}
+                  </optgroup>
                 ))}
-                {!DIRECTIONS.some((d) => d.slug === form.category) && <option value={form.category}>{form.category}</option>}
               </Select>
             </Field>
             <Field label={t('admin.fields.slug')}>

@@ -19,10 +19,10 @@
     "admin": "Admin",
     "calendar": "Kalendar",
     "home": "Asosiy",
-    "education": "Ta'lim",
     "blog": "Blog",
     "contact": "Bog'lanish",
-    "allDirections": "Barcha yo'nalishlar"
+    "fields": "Sohalar",
+    "allFields": "Barcha sohalar"
   },
   "hero": {
     "eyebrow": "O'zbek tilidagi onlayn ta'lim platformasi",
@@ -204,7 +204,8 @@
       "users": "Foydalanuvchilar",
       "subjects": "Attestatsiya fanlari",
       "blog": "Blog",
-      "leads": "Arizalar"
+      "leads": "Arizalar",
+      "fields": "Sohalar"
     },
     "new": "Yangi qo'shish",
     "edit": "Tahrirlash",
@@ -248,8 +249,8 @@
       "subject": "Attestatsiya fani",
       "noSubject": "Fanga bog'lanmagan",
       "icon": "Ikonka",
-      "nameUz": "Fan nomi (o'zbekcha)",
-      "nameRu": "Fan nomi (ruscha)",
+      "nameUz": "Nomi (o'zbekcha)",
+      "nameRu": "Nomi (ruscha)",
       "price": "Narxi (so'm, 0 = bepul)",
       "level": "Daraja",
       "durationText": "Davomiyligi",
@@ -261,8 +262,10 @@
       "bodyRu": "Matn (ruscha)",
       "tag": "Turi",
       "publishedAt": "Sana",
-      "direction": "Yo'nalish",
-      "noLevel": "Ko'rsatilmagan"
+      "noLevel": "Ko'rsatilmagan",
+      "section": "Soha / bo'lim",
+      "noSection": "Bo'lim tanlanmagan",
+      "field": "Soha"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",
@@ -288,7 +291,13 @@
         "contacted": "Bog'lanildi",
         "closed": "Yopildi"
       }
-    }
+    },
+    "fieldsHint": "Navbardagi \"Sohalar\" menyusi: soha → bo'lim → kurslar",
+    "newField": "Yangi soha",
+    "newSection": "Bo'lim qo'shish",
+    "fieldForm": "Soha",
+    "sectionForm": "Bo'lim",
+    "confirmDeleteField": "Soha va uning barcha bo'limlari o'chiriladi. Kurslar o'chmaydi, faqat bo'limsiz qoladi. Davom etasizmi?"
   },
   "errors": {
     "title_required": "Nomini kiriting.",
@@ -414,29 +423,6 @@
     "close": "Menyuni yopish",
     "label": "Panel menyusi"
   },
-  "directions": {
-    "title": "Ta'lim yo'nalishlari",
-    "lead": "O'zingizga mos yo'nalishni tanlang: har birida video darslar, virtual laboratoriyalar va testlar bor.",
-    "attestatsiya": "Attestatsiya",
-    "it": "IT asoslari",
-    "dasturlash": "Dasturlash",
-    "kiberxavfsizlik": "Kiberxavfsizlik",
-    "tillar": "Xorijiy tillar",
-    "matematika": "Matematika",
-    "dizayn": "Dizayn",
-    "boshqa": "Boshqa",
-    "attestatsiyaDesc": "Pedagoglar uchun fanlar bo'yicha tayyorgarlik",
-    "itDesc": "Kompyuter savodxonligi va ofis dasturlari",
-    "dasturlashDesc": "Python, veb va algoritmlar",
-    "kiberxavfsizlikDesc": "Tarmoq xavfsizligi va himoya asoslari",
-    "tillarDesc": "Ingliz, rus va boshqa tillar",
-    "matematikaDesc": "Maktab va abituriyent matematikasi",
-    "dizaynDesc": "Grafik va UI/UX dizayn",
-    "boshqaDesc": "Boshqa foydali kurslar",
-    "courses": "{{count}} ta kurs",
-    "open": "Ko'rish",
-    "notFound": "Bunday yo'nalish topilmadi."
-  },
   "home": {
     "statsCourses": "kurs",
     "statsLabs": "virtual laboratoriya",
@@ -444,8 +430,8 @@
     "statsUsers": "foydalanuvchi",
     "tourTitle": "Platforma bo'ylab sayohat",
     "tourLead": "Ro'yxatdan o'tmasdan ham platformani ko'rib chiqishingiz mumkin. Qayerdan boshlashni tanlang.",
-    "tour1": "Yo'nalishni tanlang",
-    "tour1Desc": "Ta'lim bo'limida o'zingizga kerakli sohani toping.",
+    "tour1": "Sohani tanlang",
+    "tour1Desc": "Sohalar menyusida o'zingizga kerakli bo'limni toping.",
     "tour2": "Kursni ko'rib chiqing",
     "tour2Desc": "Kurs tavsifi, dasturi va kursni tugatib nimalarga erishishingizni o'qing.",
     "tour3": "Telegram orqali kiring",
@@ -550,9 +536,21 @@
   "footer": {
     "about": "Ixtidor Akademiyasi: virtual laboratoriyalar, attestatsiyaga tayyorgarlik va onlayn kurslar o'zbek tilida.",
     "platform": "Platforma",
-    "education": "Ta'lim",
     "help": "Yordam",
     "rights": "Barcha huquqlar himoyalangan.",
     "credit": "Sahifa tuzilmasi Eduleb (MIT) shablonidan ilhomlangan."
+  },
+  "fields": {
+    "title": "Sohalar",
+    "lead": "Sohani tanlang, so'ng uning bo'limlari va har bir bo'limdagi kurslarni ko'ring.",
+    "open": "Sohani ochish",
+    "courseCount_one": "{{count}} ta kurs",
+    "courseCount_other": "{{count}} ta kurs",
+    "sections": "Bo'limlar",
+    "noCourses": "Bu bo'limga kurslar tez orada qo'shiladi.",
+    "attestation": "Attestatsiya materiallari",
+    "attestationHint": "Bu fan bo'yicha attestatsiyaga tayyorgarlik materiallarini ko'ring",
+    "otherSections": "{{field}} sohasining boshqa bo'limlari",
+    "notFound": "Bunday soha yoki bo'lim topilmadi."
   }
 }

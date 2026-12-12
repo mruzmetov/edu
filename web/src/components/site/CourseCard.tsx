@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { findDirection } from '../../lib/directions'
+import { pickIcon } from '../../lib/icons'
 import { formatPrice } from '../../lib/format'
-import { LuBookOpen, LuClock, LuFlaskConical, LuSignal } from 'react-icons/lu'
+import { LuClock, LuFlaskConical, LuSignal } from 'react-icons/lu'
 
 export interface CourseSummary {
   id: number
@@ -16,12 +16,13 @@ export interface CourseSummary {
   durationText: string | null
   labCount: number
   studentCount: number
+  section: { slug: string; name: string | null; icon: string | null } | null
+  field: { slug: string; name: string | null } | null
 }
 
 export function CourseCard({ c }: { c: CourseSummary }) {
   const { t } = useTranslation()
-  const dir = findDirection(c.category)
-  const Icon = dir?.icon ?? LuBookOpen
+  const Icon = pickIcon(c.section?.slug, c.section?.icon)
   return (
     <Link
       to={`/kurslar/${c.slug}`}
@@ -38,9 +39,9 @@ export function CourseCard({ c }: { c: CourseSummary }) {
         >
           {c.price > 0 ? formatPrice(c.price) : t('course.free')}
         </span>
-        {dir && (
+        {c.section && (
           <span className="absolute bottom-3 left-3 rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold tracking-wide text-ink-100 uppercase">
-            {t(`directions.${dir.slug}`)}
+            {c.section.name}
           </span>
         )}
       </div>

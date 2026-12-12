@@ -9,6 +9,7 @@ import { telegram } from './routes/telegram'
 import { admin } from './routes/admin'
 import { adminContent } from './routes/adminContent'
 import { courses } from './routes/courses'
+import { fields } from './routes/fields'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
 import { calendar } from './routes/calendar'
@@ -30,6 +31,7 @@ app.get('/health', (c) => c.json({ ok: true, app: c.env.APP_NAME }))
 app.route('/banners', banners)
 app.route('/auth', auth)
 app.route('/courses', courses)
+app.route('/fields', fields)
 app.route('/labs', labs)
 app.route('/dashboard', dashboard)
 app.route('/calendar', calendar)

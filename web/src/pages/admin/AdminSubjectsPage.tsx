@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Button, Field, Input, Textarea, Toggle, StatusPill, errorMessage } from './ui'
-import { SUBJECT_ICON_CHOICES } from '../../lib/icons'
+import { IconPicker } from '../../components/IconPicker'
 import { SubjectBadge } from '../../components/SubjectBadge'
 import { LuPlus } from 'react-icons/lu'
 
@@ -88,21 +88,7 @@ export function AdminSubjectsPage() {
             <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
           </Field>
           <Field label={t('admin.fields.icon')}>
-            <div className="flex flex-wrap gap-1.5">
-              {Object.entries(SUBJECT_ICON_CHOICES).map(([key, Icon]) => (
-                <button
-                  key={key}
-                  type="button"
-                  title={key}
-                  aria-label={key}
-                  aria-pressed={form.icon === key}
-                  onClick={() => setForm({ ...form, icon: key })}
-                  className={`grid size-10 place-items-center rounded-xl border transition ${form.icon === key ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-100/10 bg-ink-800 text-ink-300 hover:text-brand-600'}`}
-                >
-                  <Icon className="size-5" />
-                </button>
-              ))}
-            </div>
+            <IconPicker value={form.icon} onChange={(icon) => setForm({ ...form, icon })} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('admin.fields.category')}>
