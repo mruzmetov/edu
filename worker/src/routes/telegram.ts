@@ -86,3 +86,43 @@ telegram.post('/webhook', async (c) => {
     `Salom, ${escapeHtml(from.first_name)}!\n\nIxtidor Akademiyasiga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
   )
 })
+
+/**
+ * Bir martalik sozlash: brauzerda /api/telegram/setup?key=<TELEGRAM_WEBHOOK_SECRET> ni ochish
+ * botni shu saytga ulaydi (setWebhook) va bot tavsifi/buyruqlarini o'rnatadi.
+ * Terminal yoki tokenni qo'lda yozish shart emas: token Cloudflare secret dan olinadi.
+ */
+telegram.get('/setup', async (c) => {
+  const secret = c.env.TELEGRAM_WEBHOOK_SECRET
+  const token = c.env.TELEGRAM_BOT_TOKEN
+  if (!secret || !token) {
+    return c.text("TELEGRAM_BOT_TOKEN va TELEGRAM_WEBHOOK_SECRET Cloudflare'da secret sifatida kiritilmagan.", 503)
+  }
+  if (!safeEqual(c.req.query('key') ?? '', secret)) return c.text("Kalit noto'g'ri.", 403)
+  if (!/^[A-Za-z0-9_-]{16,256}$/.test(secret)) {
+    return c.text("TELEGRAM_WEBHOOK_SECRET kamida 16 belgi bo'lsin va faqat lotin harflari, raqamlar, _ va - dan iborat bo'lsin.", 400)
+  }
+  const origin = new URL(c.req.url).origin
+  const call = async (method: string, body: unknown) => {
+    const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }).catch(() => null)
+    if (!r) return `${method}: XATO (Telegram bilan aloqa yo'q)`
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; description?: string }
+    return `${method}: ${j.ok ? 'OK' : `XATO (${j.description ?? r.status})`}`
+  }
+  const lines = [
+    await call('setWebhook', { url: `${origin}/api/telegram/webhook`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true }),
+    await call('setMyDescription', { description: 'Ixtidor Akademiyasi: saytga kirish uchun bir martalik kod beruvchi bot.' }),
+    await call('setMyCommands', {
+      commands: [
+        { command: 'start', description: 'Boshlash' },
+        { command: 'id', description: 'Telegram ID raqamim' },
+      ],
+    }),
+  ]
+  const ok = lines.every((l) => l.endsWith(': OK'))
+  return c.text(`${ok ? `✅ Bot ${origin} saytiga ulandi.` : '⚠️ Botni ulashda xato bor:'}\n\n${lines.join('\n')}`, ok ? 200 : 502)
+})
