@@ -67,7 +67,7 @@ export function DashboardPage() {
   if (!user) return null
 
   return (
-    <section className="mx-auto max-w-7xl space-y-8 px-5 py-12">
+    <section className="space-y-8 px-5 py-8 lg:px-10">
       <div>
         <span className="rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
           {t(`user.roles.${user.role}`)}
