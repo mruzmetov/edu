@@ -18,7 +18,9 @@ function EducationMenu() {
   const { pathname } = useLocation()
   const active = pathname.startsWith('/talim') || pathname.startsWith('/attestatsiya')
 
-  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
   useEffect(() => {
     if (!open) return
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -76,7 +78,9 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const { user } = useAuth()
   const { pathname } = useLocation()
-  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-100/5 bg-ink-950/85 backdrop-blur">

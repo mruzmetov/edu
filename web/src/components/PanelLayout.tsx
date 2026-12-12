@@ -35,7 +35,9 @@ export function PanelLayout() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
 
-  useEffect(() => setOpen(false), [location.pathname])
+  useEffect(() => {
+    setOpen(false)
+  }, [location.pathname])
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)

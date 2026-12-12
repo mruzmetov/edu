@@ -6,3 +6,4 @@ dist
 *.tsbuildinfo
 .dev.vars*
 !.dev.vars.example
+dist-demo
