@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "edu",
+  "name": "ixtidor-akademiyasi",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
   // Bitta Worker: SPA statik fayllarini (bepul) va /api/* ni xizmat qiladi
@@ -13,14 +13,14 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "edu-db",
-      // `npx wrangler d1 create edu-db` dan keyin haqiqiy ID ni qo'ying
+      "database_name": "ixtidor-db",
+      // `npx wrangler d1 create ixtidor-db` dan keyin haqiqiy ID ni qo'ying
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
-    "APP_NAME": "Edu"
+    "APP_NAME": "Ixtidor Akademiyasi"
   }
   // Maxfiy qiymatlar (hech qachon shu faylga yozilmaydi):
   //   npx wrangler secret put TELEGRAM_BOT_TOKEN

@@ -1,4 +1,4 @@
-# Edu
+# Ixtidor Akademiyasi
 
 O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi, admin.
 
@@ -32,7 +32,7 @@ Tekshiruvlar: `npm run typecheck`, `npm test`.
 
 ```bash
 npx wrangler login
-npx wrangler d1 create edu-db           # chiqqan database_id ni wrangler.jsonc ga qo'ying
+npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.jsonc ga qo'ying
 npm run db:migrate:remote
 npx wrangler secret put TELEGRAM_BOT_TOKEN   # tokenni faqat shu yerda kiriting
 npm run deploy

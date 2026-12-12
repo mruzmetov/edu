@@ -1,5 +1,5 @@
 {
-  "name": "edu",
+  "name": "ixtidor-akademiyasi",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "db:migrate:local": "wrangler d1 migrations apply edu-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply edu-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply ixtidor-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ixtidor-db --remote",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
