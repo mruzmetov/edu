@@ -52,23 +52,23 @@ export function AdminSubjectsPage() {
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">{t('admin.nav.subjects')}</h2>
+          <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.subjects')}</h2>
           <Button onClick={() => open()}>+ {t('admin.new')}</Button>
         </div>
         <ul className="mt-5 space-y-2">
           {data?.data.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-900 px-4 py-3">
+            <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
               <span className="text-xl" aria-hidden="true">
                 {s.icon ?? '📘'}
               </span>
               <div className="flex-1">
-                <p className="font-semibold text-white">{s.name_uz}</p>
+                <p className="font-semibold text-ink-100">{s.name_uz}</p>
                 <p className="text-xs text-ink-500">
                   {s.category} · {t('attestation.materials', { count: s.lab_count })}
                 </p>
               </div>
               <StatusPill on={!!s.is_active} onLabel={t('admin.active')} offLabel={t('admin.draft')} />
-              <button type="button" className="text-sm font-semibold text-brand-300 hover:underline" onClick={() => open(s)}>
+              <button type="button" className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => open(s)}>
                 {t('admin.edit')}
               </button>
             </li>
@@ -76,7 +76,7 @@ export function AdminSubjectsPage() {
         </ul>
       </div>
       {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-white/10 bg-ink-900 p-5">
+        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink-100/10 bg-ink-900 p-5">
           <Field label={t('admin.fields.nameUz')}>
             <Input required value={form.name_uz} onChange={(e) => setForm({ ...form, name_uz: e.target.value })} />
           </Field>
@@ -98,7 +98,7 @@ export function AdminSubjectsPage() {
             </Field>
           </div>
           <Toggle checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} label={t('admin.fields.isActive')} />
-          {err && <p className="text-sm text-red-300">{err}</p>}
+          {err && <p className="text-sm text-red-600">{err}</p>}
           <div className="flex gap-2">
             <Button type="submit">{t('admin.save')}</Button>
             <Button variant="ghost" onClick={() => setEditing(null)}>

@@ -21,7 +21,7 @@ export function Header() {
   const { user, logout } = useAuth()
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-950/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-ink-100/5 bg-ink-950/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5">
         <Logo />
         <nav className="hidden flex-1 items-center gap-6 lg:flex" aria-label="Asosiy">
@@ -30,7 +30,7 @@ export function Header() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `text-sm font-medium transition-colors ${isActive ? 'text-white' : 'text-ink-300 hover:text-white'}`
+                `text-sm font-medium transition-colors ${isActive ? 'text-ink-100' : 'text-ink-300 hover:text-ink-100'}`
               }
             >
               {t(item.key)}
@@ -43,36 +43,36 @@ export function Header() {
             <>
               <Link
                 to="/panel"
-                className="hidden items-center gap-2 rounded-full border border-white/15 py-1 pr-4 pl-1 text-sm font-semibold text-white hover:border-brand-400 sm:flex"
+                className="hidden items-center gap-2 rounded-full border border-ink-100/15 py-1 pr-4 pl-1 text-sm font-semibold text-ink-100 hover:border-brand-400 sm:flex"
               >
                 <span className="grid size-7 place-items-center rounded-full bg-brand-500 text-xs font-bold">
                   {user.firstName.slice(0, 1).toUpperCase()}
                 </span>
                 {user.firstName}
               </Link>
-              <Link to="/kalendar" className="hidden text-sm font-semibold text-ink-100 hover:text-white md:block">
+              <Link to="/kalendar" className="hidden text-sm font-semibold text-ink-100 hover:text-ink-100 md:block">
                 {t('nav.calendar')}
               </Link>
               {user.role === 'admin' && (
-                <Link to="/admin" className="hidden text-sm font-semibold text-brand-300 hover:text-white sm:block">
+                <Link to="/admin" className="hidden text-sm font-semibold text-brand-600 hover:text-ink-100 sm:block">
                   {t('nav.admin')}
                 </Link>
               )}
-              <button type="button" onClick={logout} className="hidden text-sm text-ink-300 hover:text-white sm:block">
+              <button type="button" onClick={logout} className="hidden text-sm text-ink-300 hover:text-ink-100 sm:block">
                 {t('user.logout')}
               </button>
             </>
           ) : (
             <>
-              <Link to="/kirish" className="hidden text-sm font-semibold text-ink-100 hover:text-white sm:block">
+              <Link to="/kirish" className="hidden text-sm font-semibold text-ink-100 hover:text-ink-100 sm:block">
                 {t('nav.login')}
               </Link>
               <Link
                 to="/kirish"
-                className="hidden items-center gap-2 rounded-full border border-white/25 py-1.5 pr-1.5 pl-4 text-xs font-bold tracking-wide text-white uppercase transition hover:border-brand-400 sm:flex"
+                className="hidden items-center gap-2 rounded-full border border-ink-100/25 py-1.5 pr-1.5 pl-4 text-xs font-bold tracking-wide text-ink-100 uppercase transition hover:border-brand-400 sm:flex"
               >
                 {t('nav.register')}
-                <span className="grid size-6 place-items-center rounded-full bg-brand-500">
+                <span className="grid size-6 place-items-center rounded-full bg-brand-500 text-white">
                   <ArrowIcon className="size-3" />
                 </span>
               </Link>
@@ -93,7 +93,7 @@ export function Header() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" className="border-t border-white/5 px-5 pb-4 lg:hidden" aria-label="Mobil">
+        <nav id="mobile-nav" className="border-t border-ink-100/5 px-5 pb-4 lg:hidden" aria-label="Mobil">
           {NAV.map((item) => (
             <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block py-2.5 text-sm text-ink-100">
               {t(item.key)}
@@ -105,11 +105,11 @@ export function Header() {
             </Link>
           )}
           {user ? (
-            <Link to="/panel" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-300">
+            <Link to="/panel" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-600">
               {t('user.dashboard')}
             </Link>
           ) : (
-            <Link to="/kirish" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-300">
+            <Link to="/kirish" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-600">
               {t('nav.login')} / {t('nav.register')}
             </Link>
           )}

@@ -21,7 +21,7 @@ interface CourseDetail {
 
 function Check({ on, label }: { on: boolean; label: string }) {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/5 text-ink-500'}`}>
+    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? 'bg-emerald-500/15 text-emerald-700' : 'bg-ink-100/5 text-ink-500'}`}>
       {on ? '✓ ' : ''}
       {label}
     </span>
@@ -48,8 +48,8 @@ export function CoursePage() {
 
   return (
     <section className="mx-auto max-w-5xl px-5 py-14">
-      <span className="text-xs font-bold tracking-wide text-brand-300 uppercase">{course.category}</span>
-      <h1 className="mt-2 text-4xl font-extrabold text-white">{course.title}</h1>
+      <span className="text-xs font-bold tracking-wide text-brand-600 uppercase">{course.category}</span>
+      <h1 className="mt-2 text-4xl font-extrabold text-ink-100">{course.title}</h1>
       {course.description && <p className="mt-4 max-w-3xl leading-relaxed text-ink-300">{course.description}</p>}
       <div className="mt-6">
         {!user ? (
@@ -57,7 +57,7 @@ export function CoursePage() {
             {t('courses.loginToEnroll')}
           </Link>
         ) : enrolled ? (
-          <span className="inline-block rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-300">✓ {t('courses.enrolled')}</span>
+          <span className="inline-block rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-700">✓ {t('courses.enrolled')}</span>
         ) : (
           <button type="button" disabled={busy} onClick={enroll} className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-400 disabled:opacity-60">
             {t('courses.enroll')}
@@ -65,13 +65,13 @@ export function CoursePage() {
         )}
       </div>
 
-      <h2 className="mt-12 text-xl font-bold text-white">{t('courses.contents')}</h2>
+      <h2 className="mt-12 text-xl font-bold text-ink-100">{t('courses.contents')}</h2>
       <ol className="mt-4 space-y-3">
         {labs.map((l, i) => (
-          <li key={l.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-900 p-5 sm:flex-row sm:items-center">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 font-bold text-brand-300">{i + 1}</span>
+          <li key={l.id} className="flex flex-col gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-5 sm:flex-row sm:items-center">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 font-bold text-brand-600">{i + 1}</span>
             <div className="flex-1">
-              <h3 className="font-bold text-white">{l.title}</h3>
+              <h3 className="font-bold text-ink-100">{l.title}</h3>
               {l.summary && <p className="mt-1 text-sm text-ink-300">{l.summary}</p>}
               {user && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -85,7 +85,7 @@ export function CoursePage() {
             </div>
             <Link
               to={user ? `/lab/${l.id}` : '/kirish'}
-              className="rounded-full border border-white/20 px-4 py-2 text-center text-sm font-semibold text-white hover:border-brand-400"
+              className="rounded-full border border-ink-100/20 px-4 py-2 text-center text-sm font-semibold text-ink-100 hover:border-brand-400"
             >
               {t('courses.open')}
             </Link>

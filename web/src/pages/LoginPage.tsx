@@ -99,9 +99,9 @@ export function LoginPage() {
       <BannerCarousel banners={banners} className="hidden min-h-[520px] lg:block" />
 
       <section className="flex items-center justify-center">
-        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-ink-900 p-8 shadow-2xl shadow-black/40">
+        <div className="w-full max-w-md rounded-3xl border border-ink-100/10 bg-ink-900 p-8 shadow-2xl shadow-ink-100/10">
           <Logo />
-          <h1 className="mt-8 text-3xl font-extrabold text-white">{t('auth.title')}</h1>
+          <h1 className="mt-8 text-3xl font-extrabold text-ink-100">{t('auth.title')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-300">{t('auth.subtitle')}</p>
 
           {!request ? (
@@ -109,7 +109,7 @@ export function LoginPage() {
               type="button"
               onClick={start}
               disabled={busy}
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-[#229ED9] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#1b8cc2] disabled:opacity-60"
+              className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-brand-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-60"
             >
               <TelegramIcon />
               {busy ? t('auth.opening') : t('auth.telegramButton')}
@@ -119,14 +119,14 @@ export function LoginPage() {
               <ol className="space-y-3 text-sm text-ink-100">
                 {[t('auth.step1'), t('auth.step2')].map((s, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-500/20 text-xs font-bold text-brand-300">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-500/20 text-xs font-bold text-brand-600">
                       {i + 1}
                     </span>
                     <span className="pt-0.5">{s}</span>
                   </li>
                 ))}
               </ol>
-              <div className="hidden items-center gap-4 rounded-2xl border border-white/10 bg-ink-950 p-3 sm:flex">
+              <div className="hidden items-center gap-4 rounded-2xl border border-ink-100/10 bg-ink-950 p-3 sm:flex">
                 <QrCode value={request.botUrl} label={t('auth.qrAlt')} className="size-28 shrink-0" />
                 <p className="text-sm text-ink-300">{t('auth.qr')}</p>
               </div>
@@ -134,7 +134,7 @@ export function LoginPage() {
                 href={request.botUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#5fb8e6] hover:underline"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline"
               >
                 <TelegramIcon className="size-4" />
                 {t('auth.reopen')}
@@ -151,7 +151,7 @@ export function LoginPage() {
                   autoComplete="one-time-code"
                   autoFocus
                   placeholder="••••••"
-                  className="mt-2 w-full rounded-2xl border border-white/10 bg-ink-950 px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-white placeholder:text-ink-700 focus:border-brand-400 focus:outline-none"
+                  className="mt-2 w-full rounded-2xl border border-ink-100/10 bg-ink-950 px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-ink-100 placeholder:text-ink-700 focus:border-brand-400 focus:outline-none"
                 />
               </div>
               <button
@@ -165,7 +165,7 @@ export function LoginPage() {
                 type="button"
                 onClick={start}
                 disabled={cooldown > 0 || busy}
-                className="w-full text-xs font-semibold text-ink-300 hover:text-white disabled:cursor-not-allowed disabled:text-ink-500"
+                className="w-full text-xs font-semibold text-ink-300 hover:text-ink-100 disabled:cursor-not-allowed disabled:text-ink-500"
               >
                 {cooldown > 0 ? t('auth.resendIn', { s: cooldown }) : t('auth.newLink')}
               </button>
@@ -173,7 +173,7 @@ export function LoginPage() {
           )}
 
           {error && (
-            <p role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            <p role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">
               {error}
             </p>
           )}

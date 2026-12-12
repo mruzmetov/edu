@@ -55,18 +55,18 @@ export function AdminBannersPage() {
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">{t('admin.nav.banners')}</h2>
+          <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.banners')}</h2>
           <Button onClick={() => open()}>+ {t('admin.new')}</Button>
         </div>
         <ul className="mt-5 space-y-2">
           {data?.data.map((b) => (
-            <li key={b.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-900 px-4 py-3">
+            <li key={b.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
               <span className="w-24 shrink-0 text-xs text-ink-500">
                 {b.placement === 'hero' ? t('admin.placementHero') : t('admin.placementLogin')} · #{b.sort_order}
               </span>
-              <p className="flex-1 text-sm font-semibold text-white">{b.title_uz}</p>
+              <p className="flex-1 text-sm font-semibold text-ink-100">{b.title_uz}</p>
               <StatusPill on={!!b.is_active} onLabel={t('admin.active')} offLabel={t('admin.draft')} />
-              <button type="button" className="text-sm font-semibold text-brand-300 hover:underline" onClick={() => open(b)}>
+              <button type="button" className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => open(b)}>
                 {t('admin.edit')}
               </button>
             </li>
@@ -74,7 +74,7 @@ export function AdminBannersPage() {
         </ul>
       </div>
       {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-white/10 bg-ink-900 p-5">
+        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink-100/10 bg-ink-900 p-5">
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('admin.fields.placement')}>
               <Select {...f('placement')}>
@@ -110,7 +110,7 @@ export function AdminBannersPage() {
             <Input {...f('image_url')} placeholder="https://..." />
           </Field>
           <Toggle checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} label={t('admin.fields.isActive')} />
-          {err && <p className="text-sm text-red-300">{err}</p>}
+          {err && <p className="text-sm text-red-600">{err}</p>}
           <div className="flex gap-2">
             <Button type="submit">{t('admin.save')}</Button>
             <Button variant="ghost" onClick={() => setEditing(null)}>

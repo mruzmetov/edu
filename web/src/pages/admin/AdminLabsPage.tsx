@@ -20,12 +20,12 @@ export function AdminLabsPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-white">{t('admin.nav.labs')}</h2>
+        <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.labs')}</h2>
         <Link to="/admin/laboratoriyalar/yangi" className="rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-400">
           + {t('admin.new')}
         </Link>
       </div>
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-white/10">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-ink-100/10">
         <table className="w-full text-left text-sm">
           <thead className="bg-ink-900 text-xs text-ink-500 uppercase">
             <tr>
@@ -35,17 +35,17 @@ export function AdminLabsPage() {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-ink-100/5">
             {data?.data.map((r) => (
-              <tr key={r.id} className="hover:bg-white/[0.02]">
-                <td className="px-4 py-3 font-semibold text-white">{r.title_uz}</td>
+              <tr key={r.id} className="hover:bg-ink-100/[0.03]">
+                <td className="px-4 py-3 font-semibold text-ink-100">{r.title_uz}</td>
                 <td className="px-4 py-3 text-ink-300">{r.course_title ?? '—'}</td>
                 <td className="px-4 py-3 text-ink-300">
                   {r.youtube_id ? '✓' : '—'} · {r.presentation_url ? '✓' : '—'} · {r.question_count}
                 </td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   <StatusPill on={!!r.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />
-                  <Link to={`/admin/laboratoriyalar/${r.id}`} className="ml-3 font-semibold text-brand-300 hover:underline">
+                  <Link to={`/admin/laboratoriyalar/${r.id}`} className="ml-3 font-semibold text-brand-600 hover:underline">
                     {t('admin.edit')}
                   </Link>
                 </td>

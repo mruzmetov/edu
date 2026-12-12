@@ -64,8 +64,8 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl border border-white/10 bg-ink-900 p-6">
-        <h2 className="text-xl font-bold text-white">{event ? t('calendar.editEvent') : t('calendar.newEvent')}</h2>
+      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl border border-ink-100/10 bg-ink-900 p-6">
+        <h2 className="text-xl font-bold text-ink-100">{event ? t('calendar.editEvent') : t('calendar.newEvent')}</h2>
         <Field label={t('calendar.fields.title')}>
           <Input required autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         </Field>
@@ -123,7 +123,7 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
           <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
         <p className="text-xs text-ink-500">🔔 {t('calendar.reminderNote')}</p>
-        {err && <p className="text-sm text-red-300">{err}</p>}
+        {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex gap-2">
           <Button type="submit" disabled={busy}>
             {t('admin.save')}

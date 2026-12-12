@@ -41,7 +41,7 @@ export function AdminUsersPage() {
           ))}
         </Select>
       </div>
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-white/10">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-ink-100/10">
         <table className="w-full text-left text-sm">
           <thead className="bg-ink-900 text-xs text-ink-500 uppercase">
             <tr>
@@ -51,11 +51,11 @@ export function AdminUsersPage() {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-ink-100/5">
             {data?.data.map((u) => (
               <tr key={u.id} className={u.is_blocked ? 'opacity-50' : ''}>
                 <td className="px-4 py-3">
-                  <p className="font-semibold text-white">
+                  <p className="font-semibold text-ink-100">
                     {u.first_name} {u.last_name}
                   </p>
                   {u.username && <p className="text-xs text-ink-500">@{u.username}</p>}
@@ -72,7 +72,7 @@ export function AdminUsersPage() {
                 <td className="px-4 py-3 text-ink-300">{u.last_login_at ? new Date(u.last_login_at).toLocaleString('uz-UZ') : '—'}</td>
                 <td className="px-4 py-3 text-right">
                   {u.id !== me?.id && (
-                    <button type="button" onClick={() => update(u.id, { isBlocked: !u.is_blocked })} className="text-sm font-semibold text-red-300 hover:underline">
+                    <button type="button" onClick={() => update(u.id, { isBlocked: !u.is_blocked })} className="text-sm font-semibold text-red-600 hover:underline">
                       {u.is_blocked ? t('admin.unblock') : t('admin.block')}
                     </button>
                   )}

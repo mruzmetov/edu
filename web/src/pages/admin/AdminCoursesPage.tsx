@@ -53,20 +53,20 @@ export function AdminCoursesPage() {
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">{t('admin.nav.courses')}</h2>
+          <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.courses')}</h2>
           <Button onClick={() => open()}>+ {t('admin.new')}</Button>
         </div>
         <ul className="mt-5 space-y-2">
           {data?.data.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-ink-900 px-4 py-3">
+            <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
               <div className="flex-1">
-                <p className="font-semibold text-white">{c.title_uz}</p>
+                <p className="font-semibold text-ink-100">{c.title_uz}</p>
                 <p className="text-xs text-ink-500">
                   /{c.slug} · {c.category} · {t('courses.labs', { count: c.lab_count })}
                 </p>
               </div>
               <StatusPill on={!!c.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />
-              <button type="button" className="text-sm font-semibold text-brand-300 hover:underline" onClick={() => open(c)}>
+              <button type="button" className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => open(c)}>
                 {t('admin.edit')}
               </button>
             </li>
@@ -74,7 +74,7 @@ export function AdminCoursesPage() {
         </ul>
       </div>
       {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-white/10 bg-ink-900 p-5">
+        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink-100/10 bg-ink-900 p-5">
           <Field label={t('admin.fields.titleUz')}>
             <Input required value={form.title_uz} onChange={(e) => setForm({ ...form, title_uz: e.target.value })} />
           </Field>
@@ -106,7 +106,7 @@ export function AdminCoursesPage() {
             <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
           </Field>
           <Toggle checked={form.is_published} onChange={(v) => setForm({ ...form, is_published: v })} label={t('admin.fields.isPublished')} />
-          {err && <p className="text-sm text-red-300">{err}</p>}
+          {err && <p className="text-sm text-red-600">{err}</p>}
           <div className="flex gap-2">
             <Button type="submit">{t('admin.save')}</Button>
             <Button variant="ghost" onClick={() => setEditing(null)}>

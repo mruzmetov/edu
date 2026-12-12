@@ -4,7 +4,7 @@ import { SUPPORTED_LOCALES } from '../i18n'
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
   return (
-    <label className="relative flex items-center text-xs font-semibold text-ink-300 hover:text-white">
+    <label className="relative flex items-center text-xs font-semibold text-ink-300 hover:text-ink-100">
       <span className="sr-only">{t('lang.label')}</span>
       <span aria-hidden="true" className="pr-4 uppercase">{i18n.language}</span>
       <select
