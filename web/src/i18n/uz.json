@@ -371,5 +371,13 @@
     "loginHint": "Materiallarni ochish uchun Telegram orqali kiring.",
     "back": "Barcha fanlar",
     "subjects": "Fanlar"
+  },
+  "sidebar": {
+    "main": "Asosiy",
+    "manage": "Boshqaruv",
+    "dashboard": "Bosh panel",
+    "open": "Menyuni ochish",
+    "close": "Menyuni yopish",
+    "label": "Panel menyusi"
   }
 }

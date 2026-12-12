@@ -96,7 +96,7 @@ export function CalendarPage() {
   const dayEnrollments = (data?.enrollments ?? []).filter((e) => e.day === selected)
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-10">
+    <section className="px-5 py-8 lg:px-10">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-3xl font-extrabold text-ink-100">{t('calendar.title')}</h1>
         <a href="/api/calendar/export.ics" title={t('calendar.exportHint')} className="rounded-full border border-ink-100/15 px-4 py-2 text-sm font-semibold text-ink-100 hover:border-brand-400">

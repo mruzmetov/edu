@@ -6,6 +6,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { RequireAuth } from './components/RequireAuth'
+import { PanelLayout } from './components/PanelLayout'
 import { CoursesPage } from './pages/CoursesPage'
 import { CoursePage } from './pages/CoursePage'
 import { LabPage } from './pages/LabPage'
@@ -46,16 +47,18 @@ export function App() {
         <Route path="oqituvchilar" element={<PlaceholderPage titleKey="nav.forTeachers" />} />
         <Route path="yordam" element={<PlaceholderPage titleKey="nav.help" />} />
         <Route path="kirish" element={<LoginPage />} />
-        <Route path="kalendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
-        <Route path="panel" element={<RequireAuth><DashboardPage /></RequireAuth>} />
-        <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
-          <Route index element={<Navigate to="laboratoriyalar" replace />} />
-          <Route path="laboratoriyalar" element={<AdminLabsPage />} />
-          <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
-          <Route path="kurslar" element={<AdminCoursesPage />} />
-          <Route path="fanlar" element={<AdminSubjectsPage />} />
-          <Route path="bannerlar" element={<AdminBannersPage />} />
-          <Route path="foydalanuvchilar" element={<AdminUsersPage />} />
+        <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
+          <Route path="panel" element={<DashboardPage />} />
+          <Route path="kalendar" element={<CalendarPage />} />
+          <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
+            <Route index element={<Navigate to="laboratoriyalar" replace />} />
+            <Route path="laboratoriyalar" element={<AdminLabsPage />} />
+            <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
+            <Route path="kurslar" element={<AdminCoursesPage />} />
+            <Route path="fanlar" element={<AdminSubjectsPage />} />
+            <Route path="bannerlar" element={<AdminBannersPage />} />
+            <Route path="foydalanuvchilar" element={<AdminUsersPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
