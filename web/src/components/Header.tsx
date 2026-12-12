@@ -50,6 +50,9 @@ export function Header() {
                 </span>
                 {user.firstName}
               </Link>
+              <Link to="/kalendar" className="hidden text-sm font-semibold text-ink-100 hover:text-white md:block">
+                {t('nav.calendar')}
+              </Link>
               {user.role === 'admin' && (
                 <Link to="/admin" className="hidden text-sm font-semibold text-brand-300 hover:text-white sm:block">
                   {t('nav.admin')}
@@ -96,6 +99,11 @@ export function Header() {
               {t(item.key)}
             </Link>
           ))}
+          {user && (
+            <Link to="/kalendar" onClick={() => setOpen(false)} className="block py-2.5 text-sm text-ink-100">
+              {t('nav.calendar')}
+            </Link>
+          )}
           {user ? (
             <Link to="/panel" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-300">
               {t('user.dashboard')}

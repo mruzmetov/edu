@@ -16,7 +16,8 @@
     "login": "Kirish",
     "register": "Ro'yxatdan o'tish",
     "menu": "Menyu",
-    "admin": "Admin"
+    "admin": "Admin",
+    "calendar": "Kalendar"
   },
   "hero": {
     "eyebrow": "O'zbek tilidagi onlayn ta'lim platformasi",
@@ -234,7 +235,8 @@
       "image": "Rasm havolasi",
       "isActive": "Faol",
       "teacher": "O'qituvchi",
-      "noTeacher": "Biriktirilmagan"
+      "noTeacher": "Biriktirilmagan",
+      "dueAt": "Topshirish muddati (ixtiyoriy)"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",
@@ -260,6 +262,91 @@
     "question_options_invalid": "Har bir savolda kamida 2 ta to'ldirilgan variant bo'lsin.",
     "question_correct_invalid": "Har bir savol uchun to'g'ri javobni belgilang.",
     "slug_taken": "Bu URL nomi band.",
-    "unknown": "Xatolik yuz berdi."
+    "unknown": "Xatolik yuz berdi.",
+    "invalid_start": "Boshlanish vaqtini kiriting.",
+    "invalid_end": "Tugash vaqti boshlanishdan keyin bo'lsin.",
+    "course_required": "Kursni tanlang.",
+    "invalid_url": "Havola https:// bilan boshlanishi kerak.",
+    "forbidden": "Bunga ruxsatingiz yo'q."
+  },
+  "calendar": {
+    "title": "Kalendar",
+    "today": "Bugun",
+    "prev": "Oldingi",
+    "next": "Keyingi",
+    "views": {
+      "month": "Oy",
+      "week": "Hafta",
+      "list": "Ro'yxat"
+    },
+    "weekdays": [
+      "Du",
+      "Se",
+      "Ch",
+      "Pa",
+      "Ju",
+      "Sh",
+      "Ya"
+    ],
+    "months": [
+      "Yanvar",
+      "Fevral",
+      "Mart",
+      "Aprel",
+      "May",
+      "Iyun",
+      "Iyul",
+      "Avgust",
+      "Sentabr",
+      "Oktabr",
+      "Noyabr",
+      "Dekabr"
+    ],
+    "kinds": {
+      "live": "Jonli dars",
+      "consultation": "Konsultatsiya",
+      "deadline": "Muddat",
+      "announcement": "E'lon",
+      "event": "Tadbir",
+      "lab": "Laboratoriya muddati"
+    },
+    "metrics": {
+      "xp": "Yig'ilgan XP",
+      "active": "Faol foydalanuvchilar",
+      "registrations": "Ro'yxatdan o'tganlar",
+      "enrollments": "Kursga yozilganlar",
+      "labsPassed": "Topshirilgan laboratoriyalar"
+    },
+    "heat": "Issiqlik xaritasi",
+    "noItems": "Bu kunda hech narsa yo'q.",
+    "newEvent": "Yangi tadbir",
+    "editEvent": "Tadbirni tahrirlash",
+    "export": ".ics yuklab olish",
+    "exportHint": "Google Calendar, Apple yoki Outlook'ga import qiling",
+    "newEnrollments": "Yangi qo'shilganlar",
+    "dayStats": "Kun statistikasi",
+    "done": "Bajarildi",
+    "open": "Ochish",
+    "join": "Qo'shilish",
+    "fields": {
+      "title": "Nomi",
+      "description": "Tavsif",
+      "kind": "Turi",
+      "start": "Boshlanishi",
+      "end": "Tugashi (ixtiyoriy)",
+      "allDay": "Butun kun",
+      "location": "Havola (Zoom, Meet, Telegram)",
+      "audience": "Kimlar uchun",
+      "course": "Kurs"
+    },
+    "audiences": {
+      "all": "Hamma",
+      "students": "O'quvchilar",
+      "teachers": "O'qituvchilar",
+      "course": "Kurs o'quvchilari"
+    },
+    "reminderNote": "Telegram orqali eslatma tadbirdan oldin avtomatik yuboriladi.",
+    "xpEarned": "+{{n}} XP",
+    "wasActive": "Faol kun"
   }
 }

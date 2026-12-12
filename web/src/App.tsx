@@ -9,6 +9,7 @@ import { RequireAuth } from './components/RequireAuth'
 import { CoursesPage } from './pages/CoursesPage'
 import { CoursePage } from './pages/CoursePage'
 import { LabPage } from './pages/LabPage'
+import { CalendarPage } from './pages/CalendarPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
 import { AdminLabsPage } from './pages/admin/AdminLabsPage'
 import { AdminLabEditPage } from './pages/admin/AdminLabEditPage'
@@ -41,6 +42,7 @@ export function App() {
         <Route path="oqituvchilar" element={<PlaceholderPage titleKey="nav.forTeachers" />} />
         <Route path="yordam" element={<PlaceholderPage titleKey="nav.help" />} />
         <Route path="kirish" element={<LoginPage />} />
+        <Route path="kalendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
         <Route path="panel" element={<RequireAuth><DashboardPage /></RequireAuth>} />
         <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
           <Route index element={<Navigate to="laboratoriyalar" replace />} />

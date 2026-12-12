@@ -160,13 +160,14 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
     Math.min(100, Math.max(1, int(b.pass_percent, 70))),
     int(b.sort_order),
     bool(b.is_published),
+    typeof b.due_at === 'string' && b.due_at && !Number.isNaN(Date.parse(b.due_at)) ? new Date(b.due_at).toISOString() : null,
   ]
 
   let labId = id
   if (labId === null) {
     const r = await c.env.DB.prepare(
-      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, created_by)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) RETURNING id`,
+      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, created_by)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id`,
     )
       .bind(...params, c.get('user')!.id)
       .first<{ id: number }>()
@@ -175,7 +176,7 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
     const r = await c.env.DB.prepare(
       `UPDATE labs SET course_id = ?2, title_uz = ?3, title_ru = ?4, summary_uz = ?5, summary_ru = ?6, youtube_id = ?7,
          transcript_json = COALESCE(?8, transcript_json), presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
-         sort_order = ?12, is_published = ?13, updated_at = datetime('now') WHERE id = ?1`,
+         sort_order = ?12, is_published = ?13, due_at = ?14, updated_at = datetime('now') WHERE id = ?1`,
     )
       .bind(labId, ...params)
       .run()

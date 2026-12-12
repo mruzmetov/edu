@@ -11,6 +11,9 @@ import { adminContent } from './routes/adminContent'
 import { courses } from './routes/courses'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
+import { calendar } from './routes/calendar'
+import { sendReminders } from './reminders'
+import type { Env } from './env'
 
 const app = new Hono<AppEnv>().basePath('/api')
 
@@ -27,6 +30,7 @@ app.route('/auth', auth)
 app.route('/courses', courses)
 app.route('/labs', labs)
 app.route('/dashboard', dashboard)
+app.route('/calendar', calendar)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
 
@@ -37,4 +41,9 @@ app.onError((err, c) => {
   return c.json({ error: 'internal_error' }, 500)
 })
 
-export default app
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(sendReminders(env))
+  },
+} satisfies ExportedHandler<Env>

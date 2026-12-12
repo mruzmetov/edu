@@ -19,6 +19,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Soatlik: Telegram eslatmalari (bepul tarifda Cron Triggers mavjud)
+  "triggers": { "crons": ["5 * * * *"] },
   "vars": {
     "APP_NAME": "Ixtidor Akademiyasi",
     // Bot foydalanuvchi nomi, @ belgisisiz

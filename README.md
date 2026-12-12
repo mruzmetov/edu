@@ -70,3 +70,16 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
+
+## Kalendar
+
+`/kalendar` (mehmondan tashqari barcha rollar). Oy, hafta va ro'yxat ko'rinishlari, tanlangan kun paneli, `.ics` eksport.
+
+| Rol | Ko'radi | Issiqlik xaritasi |
+| --- | --- | --- |
+| O'quvchi | umumiy va o'z kurslari tadbirlari, laboratoriya muddatlari (bajarilgani ✓) | kunlik XP |
+| O'qituvchi | o'z kurslari tadbirlari, qaysi kuni kim qaysi kursga qo'shilgani; o'z kursi uchun jonli dars/konsultatsiya yaratadi | kursga yozilganlar |
+| Admin | barcha tadbirlar; kunlik ro'yxatdan o'tish, faol foydalanuvchi, yozilish, topshirilgan lab | tanlanadigan ko'rsatkich |
+
+Telegram eslatmalari: soatlik Cron (`5 * * * *`) vaqtli tadbirlardan 3 soat, butun kunlik tadbirlardan 24 soat oldin xabar yuboradi.
+Bepul tarifda bitta ishga tushishda 50 ta tashqi so'rov mumkinligi sababli har soatda 40 tagacha xabar yuboriladi (Workers Paid da oshirish mumkin).

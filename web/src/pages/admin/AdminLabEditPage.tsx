@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
+import { isoToLocalInput, localInputToIso } from '../../lib/dates'
 import { Button, Field, Input, Select, Textarea, Toggle, errorMessage } from './ui'
 
 interface Question {
@@ -31,6 +32,7 @@ export function AdminLabEditPage() {
     simulation_url: '',
     pass_percent: 70,
     sort_order: 0,
+    due_at: '',
     is_published: false,
   })
   const [transcriptText, setTranscriptText] = useState('')
@@ -53,6 +55,7 @@ export function AdminLabEditPage() {
         simulation_url: String(l.simulation_url ?? ''),
         pass_percent: Number(l.pass_percent ?? 70),
         sort_order: Number(l.sort_order ?? 0),
+        due_at: isoToLocalInput(l.due_at as string | null),
         is_published: !!l.is_published,
       })
       setExistingCues(l.transcript.length)
@@ -67,7 +70,7 @@ export function AdminLabEditPage() {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
-    const body = { ...form, course_id: form.course_id ? Number(form.course_id) : null, transcript_text: transcriptText || undefined, questions }
+    const body = { ...form, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, transcript_text: transcriptText || undefined, questions }
     try {
       if (isNew) {
         const r = await apiPost<{ data: { id: number } }>('/admin/labs', body)
@@ -166,6 +169,9 @@ export function AdminLabEditPage() {
             <Input type="number" value={form.sort_order} onChange={(e) => set('sort_order', Number(e.target.value))} />
           </Field>
         </div>
+        <Field label={t('admin.fields.dueAt')}>
+          <Input type="datetime-local" value={form.due_at} onChange={(e) => set('due_at', e.target.value)} />
+        </Field>
         <Toggle checked={form.is_published} onChange={(v) => set('is_published', v)} label={t('admin.fields.isPublished')} />
       </div>
 
