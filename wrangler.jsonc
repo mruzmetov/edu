@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ixtidor-akademiyasi",
+  "name": "edu",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
   // Bitta Worker: SPA statik fayllarini (bepul) va /api/* ni xizmat qiladi
