@@ -9,8 +9,8 @@ export function ContactPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const cards = [
-    { icon: FaTelegramPlane, title: t('contact.telegram'), body: '@ixtidor_bot', desc: t('contact.telegramDesc'), href: 'https://t.me/ixtidor_bot', tone: 'bg-brand-100 text-brand-600' },
-    { icon: LuClock, title: t('contact.hours'), body: t('contact.hoursValue'), tone: 'bg-sand-300/60 text-sand-500' },
+    { icon: FaTelegramPlane, title: t('contact.telegram'), body: '@ixtidor_bot', desc: t('contact.telegramDesc'), href: 'https://t.me/ixtidor_bot', tone: 'bg-lavender-100 text-brand-600' },
+    { icon: LuClock, title: t('contact.hours'), body: t('contact.hoursValue'), tone: 'bg-lavender-100 text-brand-600' },
   ]
   return (
     <>

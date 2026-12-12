@@ -83,7 +83,7 @@ export function PanelLayout() {
 
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
-      <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-lavender-300/60 to-rose-300/40 p-3">
+      <div className="flex items-center gap-3 rounded-2xl bg-lavender-100 p-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white">
           {user.firstName.slice(0, 1).toUpperCase()}
         </span>
@@ -107,7 +107,7 @@ export function PanelLayout() {
       <button
         type="button"
         onClick={logout}
-        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-300 transition hover:bg-rose-300/30 hover:text-ink-100"
+        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-300 transition hover:bg-lavender-100 hover:text-ink-100"
       >
         {ICONS.logout}
         {t('user.logout')}

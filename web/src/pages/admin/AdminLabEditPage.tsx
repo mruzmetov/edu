@@ -214,7 +214,7 @@ export function AdminLabEditPage() {
                   checked={q.correct_index === oi}
                   onChange={() => setQ(qi, { correct_index: oi })}
                   title={t('admin.correct')}
-                  className="size-4 accent-emerald-500"
+                  className="size-4 accent-sand-500"
                 />
                 <Input
                   value={o}
@@ -261,7 +261,7 @@ export function AdminLabEditPage() {
               </Button>
             </>
           )}
-          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
+          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-sand-700' : 'text-red-600'}`}>{msg.text}</p>}
         </div>
       </div>
     </form>

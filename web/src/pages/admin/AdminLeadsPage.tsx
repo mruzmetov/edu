@@ -19,7 +19,7 @@ interface Lead {
 }
 
 const STATUSES = ['new', 'contacted', 'closed'] as const
-const TONE = { new: 'bg-rose-300/40 text-ink-100', contacted: 'bg-sand-300/60 text-ink-100', closed: 'bg-ink-100/5 text-ink-500' }
+const TONE = { new: 'bg-rose-500 text-ink-100', contacted: 'bg-rose-100 text-rose-700', closed: 'bg-ink-100/5 text-ink-500' }
 
 export function AdminLeadsPage() {
   const { t } = useTranslation()
@@ -67,7 +67,7 @@ export function AdminLeadsPage() {
                   )}
                 </p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-500">
-                  {l.kind === 'course' ? <LuFileText className="size-3.5 text-brand-600" aria-hidden="true" /> : <LuMail className="size-3.5 text-rose-500" aria-hidden="true" />}
+                  {l.kind === 'course' ? <LuFileText className="size-3.5 text-brand-600" aria-hidden="true" /> : <LuMail className="size-3.5 text-brand-600" aria-hidden="true" />}
                   {l.kind === 'course' ? `${l.course_title ?? '—'}${l.course_price ? ` · ${formatPrice(l.course_price)}` : ''}` : t('admin.leads.contact')} · {l.created_at.slice(0, 16)}
                 </p>
                 {l.message && <p className="mt-2 text-sm whitespace-pre-line text-ink-300">{l.message}</p>}

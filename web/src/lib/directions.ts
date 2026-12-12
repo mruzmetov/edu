@@ -12,14 +12,14 @@ export interface Direction {
 }
 
 export const DIRECTIONS: Direction[] = [
-  { slug: 'attestatsiya', icon: DIRECTION_ICONS.attestatsiya, tone: 'from-lavender-300/70 to-white', href: '/attestatsiya' },
-  { slug: 'dasturlash', icon: DIRECTION_ICONS.dasturlash, tone: 'from-brand-100 to-white' },
-  { slug: 'it', icon: DIRECTION_ICONS.it, tone: 'from-sand-300/60 to-white' },
-  { slug: 'kiberxavfsizlik', icon: DIRECTION_ICONS.kiberxavfsizlik, tone: 'from-rose-300/50 to-white' },
-  { slug: 'tillar', icon: DIRECTION_ICONS.tillar, tone: 'from-lavender-300/70 to-white' },
-  { slug: 'matematika', icon: DIRECTION_ICONS.matematika, tone: 'from-sand-300/60 to-white' },
-  { slug: 'dizayn', icon: DIRECTION_ICONS.dizayn, tone: 'from-rose-300/50 to-white' },
-  { slug: 'boshqa', icon: DIRECTION_ICONS.boshqa, tone: 'from-brand-100 to-white' },
+  { slug: 'attestatsiya', icon: DIRECTION_ICONS.attestatsiya, tone: 'bg-lavender-100', href: '/attestatsiya' },
+  { slug: 'dasturlash', icon: DIRECTION_ICONS.dasturlash, tone: 'bg-lavender-100' },
+  { slug: 'it', icon: DIRECTION_ICONS.it, tone: 'bg-lavender-100' },
+  { slug: 'kiberxavfsizlik', icon: DIRECTION_ICONS.kiberxavfsizlik, tone: 'bg-lavender-100' },
+  { slug: 'tillar', icon: DIRECTION_ICONS.tillar, tone: 'bg-lavender-100' },
+  { slug: 'matematika', icon: DIRECTION_ICONS.matematika, tone: 'bg-lavender-100' },
+  { slug: 'dizayn', icon: DIRECTION_ICONS.dizayn, tone: 'bg-lavender-100' },
+  { slug: 'boshqa', icon: DIRECTION_ICONS.boshqa, tone: 'bg-lavender-100' },
 ]
 
 export const directionHref = (d: Direction) => d.href ?? `/talim/${d.slug}`

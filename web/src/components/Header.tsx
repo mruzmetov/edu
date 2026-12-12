@@ -53,7 +53,7 @@ function EducationMenu() {
           <div className="grid grid-cols-2 gap-1 rounded-3xl border border-ink-100/10 bg-ink-900 p-3 shadow-2xl shadow-ink-100/10">
             {DIRECTIONS.map((d) => (
               <Link key={d.slug} to={directionHref(d)} className="flex items-start gap-3 rounded-2xl p-3 transition hover:bg-ink-800">
-                <span className={`grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-brand-600 ${d.tone}`} aria-hidden="true">
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl text-brand-600 ${d.tone}`} aria-hidden="true">
                   <d.icon className="size-5" />
                 </span>
                 <span>

@@ -4,7 +4,11 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-brand: 'Space Grotesk', 'Manrope', sans-serif;
   --font-brand-sub: 'DM Sans', 'Manrope', sans-serif;
-  /* Palitra: indigo (asosiy), pushti, qum-oltin, lavanda */
+  /* Palitra: har bir rangning bitta vazifasi bor, ranglar aralashtirilmaydi (gradient yo'q).
+     indigo  #5154DA: tugmalar, havolalar, faol menyu, ikonkalar
+     lavanda #94A1DC: fonlar (hero, bo'limlar, kartochka rasm joyi, ikonka plitkalari)
+     pushti  #DD87AD: yorliqlar (badge, teg, kategoriya, holat)
+     qum     #DA9E71: progress va yutuqlar (progress bar, XP, nishonlar, bajarildi) */
   --color-brand-50: #eff0fd;
   --color-brand-100: #e0e2fb;
   --color-brand-300: #a9b0ee;
@@ -12,10 +16,15 @@
   --color-brand-500: #5154da;
   --color-brand-600: #3f41c0;
   --color-brand-700: #31339a;
+  --color-rose-100: #f9e9f0;
   --color-rose-300: #ecbcd2;
   --color-rose-500: #dd87ad;
+  --color-rose-700: #9b3f68;
+  --color-sand-100: #f8ece2;
   --color-sand-300: #ecc9ab;
   --color-sand-500: #da9e71;
+  --color-sand-700: #8a5528;
+  --color-lavender-100: #eef0fa;
   --color-lavender-300: #c7cfef;
   --color-lavender-500: #94a1dc;
   /* Yorug' rejim: ink-950 eng och fon, ink-100 eng to'q matn */

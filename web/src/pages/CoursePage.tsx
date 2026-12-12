@@ -41,7 +41,7 @@ interface CourseDetail {
 
 function Check({ on, label }: { on: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? 'bg-emerald-500/15 text-emerald-700' : 'bg-ink-100/5 text-ink-500'}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? 'bg-sand-100 text-sand-700' : 'bg-ink-100/5 text-ink-500'}`}>
       {on && <LuCheck className="size-3" aria-hidden="true" />}
       {label}
     </span>
@@ -65,7 +65,7 @@ function ApplyDialog({ courseId, title, name, onClose }: { courseId: number; tit
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{t('lead.title')}</p>
+            <p className="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-bold tracking-wide text-rose-700 uppercase">{t('lead.title')}</p>
             <h2 className="mt-1 text-xl font-extrabold">{title}</h2>
           </div>
           <button type="button" onClick={() => ref.current?.close()} className="grid size-9 shrink-0 place-items-center rounded-full bg-ink-800 text-ink-300 hover:text-ink-100" aria-label={t('lead.close')}>
@@ -147,7 +147,7 @@ export function CoursePage() {
     </>
   ) : enrolled ? (
     <>
-      <p className="mb-3 flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/10 py-2 text-sm font-semibold text-emerald-700">
+      <p className="mb-3 flex items-center justify-center gap-1.5 rounded-full bg-sand-100 py-2 text-sm font-semibold text-sand-700">
         <LuCircleCheck className="size-4" aria-hidden="true" /> {t('course.enrolled')}
       </p>
       {firstOpen && (
@@ -180,7 +180,7 @@ export function CoursePage() {
       />
       <section className="mx-auto grid max-w-7xl items-start gap-8 px-5 py-12 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-10">
-          <div className={`relative grid aspect-[16/7] place-items-center overflow-hidden rounded-3xl bg-gradient-to-br ${dir?.tone ?? 'from-lavender-300 to-white'}`}>
+          <div className={`relative grid aspect-[16/7] place-items-center overflow-hidden rounded-3xl bg-lavender-100`}>
             {course.coverUrl ? (
               <img src={course.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
             ) : (
@@ -194,7 +194,7 @@ export function CoursePage() {
           </div>
 
           {course.outcomes.length > 0 && (
-            <div className="rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/40 to-ink-900 p-6 sm:p-8">
+            <div className="rounded-3xl border border-ink-100/10 bg-lavender-100 p-6 sm:p-8">
               <h2 className="text-2xl font-extrabold text-ink-100">{t('course.outcomes')}</h2>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {course.outcomes.map((o, i) => (
@@ -217,7 +217,7 @@ export function CoursePage() {
               <ol className="mt-5 space-y-3">
                 {labs.map((l, i) => (
                   <li key={l.id} className="flex flex-col gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-5 sm:flex-row sm:items-center">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 font-bold text-brand-600">{i + 1}</span>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender-100 font-bold text-brand-600">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-bold text-ink-100">{l.title}</h3>
                       {l.summary && <p className="mt-1 text-sm text-ink-300">{l.summary}</p>}
@@ -243,9 +243,9 @@ export function CoursePage() {
 
         <aside className="space-y-5 lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 shadow-xl shadow-brand-500/5">
-            <div className="bg-brand-500 px-6 py-4">
-              <p className="text-xs font-bold tracking-wide text-white/70 uppercase">{t('course.features')}</p>
-              <p className="mt-1 text-2xl font-extrabold text-white">{paid ? formatPrice(course.price) : t('course.free')}</p>
+            <div className="bg-lavender-100 px-6 py-4">
+              <p className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('course.features')}</p>
+              <p className="mt-1 text-2xl font-extrabold text-ink-100">{paid ? formatPrice(course.price) : t('course.free')}</p>
             </div>
             <dl className="divide-y divide-ink-100/5 px-6">
               {features.map((f) => (
@@ -264,8 +264,8 @@ export function CoursePage() {
             </div>
           </div>
 
-          <Link to="/boglanish" className="flex items-center gap-3 rounded-3xl border border-ink-100/10 bg-gradient-to-br from-rose-300/40 to-ink-900 p-5 text-sm font-semibold text-ink-100 hover:border-brand-400">
-            <span className="grid size-10 place-items-center rounded-2xl bg-ink-900 text-rose-500" aria-hidden="true">
+          <Link to="/boglanish" className="flex items-center gap-3 rounded-3xl border border-ink-100/10 bg-lavender-100 p-5 text-sm font-semibold text-ink-100 hover:border-brand-400">
+            <span className="grid size-10 place-items-center rounded-2xl bg-ink-900 text-brand-600" aria-hidden="true">
               <LuMessageCircle className="size-5" />
             </span>
             <span className="flex-1">{t('course.contactUs')}</span>

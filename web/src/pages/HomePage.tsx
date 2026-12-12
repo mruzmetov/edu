@@ -26,19 +26,16 @@ function Hero() {
   const { user } = useAuth()
   const { data: stats } = useApi<Stats>('/site/stats')
   const items = [
-    { value: stats?.courses, label: t('home.statsCourses'), color: 'bg-brand-500', icon: LuBookOpen },
-    { value: stats?.labs, label: t('home.statsLabs'), color: 'bg-rose-500', icon: LuFlaskConical },
-    { value: stats?.subjects, label: t('home.statsSubjects'), color: 'bg-sand-500', icon: LuGraduationCap },
-    { value: stats?.users, label: t('home.statsUsers'), color: 'bg-lavender-500', icon: LuUsers },
+    { value: stats?.courses, label: t('home.statsCourses'), color: 'bg-lavender-100 text-brand-600', icon: LuBookOpen },
+    { value: stats?.labs, label: t('home.statsLabs'), color: 'bg-lavender-100 text-brand-600', icon: LuFlaskConical },
+    { value: stats?.subjects, label: t('home.statsSubjects'), color: 'bg-lavender-100 text-brand-600', icon: LuGraduationCap },
+    { value: stats?.users, label: t('home.statsUsers'), color: 'bg-lavender-100 text-brand-600', icon: LuUsers },
   ]
   return (
     <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute top-0 left-1/3 h-[480px] w-[640px] rounded-full bg-rose-300/30 blur-[120px]" />
-      <div className="pointer-events-none absolute right-0 bottom-0 h-[360px] w-[520px] rounded-full bg-lavender-300/35 blur-[120px]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <div>
-          <p className="flex items-center gap-2 text-sm font-semibold text-brand-600">
-            <span className="size-1.5 rounded-full bg-brand-400" />
+          <p className="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-bold tracking-wide text-rose-700 uppercase">
             {t('hero.eyebrow')}
           </p>
           <h1 className="mt-6 text-5xl leading-[1.02] font-extrabold tracking-tight text-ink-100 sm:text-6xl xl:text-7xl">
@@ -46,7 +43,7 @@ function Hero() {
             <br />
             {t('hero.line2')}
             <br />
-            <span className="bg-gradient-to-r from-brand-500 via-rose-500 to-sand-500 bg-clip-text text-transparent">{t('hero.line3')}</span>
+            <span className="text-brand-500">{t('hero.line3')}</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-300">{t('hero.lead')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -77,7 +74,7 @@ function Hero() {
         <dl className="grid grid-cols-2 gap-3 rounded-3xl border border-ink-100/10 bg-ink-900 p-4 shadow-xl shadow-brand-500/5 sm:grid-cols-4 sm:p-6">
           {items.map((s) => (
             <div key={s.label} className="flex items-center gap-3 rounded-2xl p-2">
-              <span className={`grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-md ${s.color}`} aria-hidden="true">
+              <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${s.color}`} aria-hidden="true">
                 <s.icon className="size-5" />
               </span>
               <div>
@@ -102,7 +99,7 @@ function Directions() {
           <Link
             key={d.slug}
             to={directionHref(d)}
-            className={`group rounded-3xl border border-ink-100/10 bg-gradient-to-br p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 ${d.tone}`}
+            className={`group rounded-3xl border border-ink-100/10 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 ${d.tone}`}
           >
             <span className="grid size-12 place-items-center rounded-2xl bg-ink-900 text-brand-600 shadow-sm" aria-hidden="true">
               <d.icon className="size-6" />
@@ -122,13 +119,13 @@ function Directions() {
 function Tour() {
   const { t } = useTranslation()
   const steps = [
-    { n: 1, to: '/talim', color: 'bg-brand-500', icon: LuCompass },
-    { n: 2, to: '/kurslar', color: 'bg-rose-500', icon: LuBookOpen },
-    { n: 3, to: '/kirish', color: 'bg-sand-500', icon: LuLogIn },
-    { n: 4, to: '/attestatsiya', color: 'bg-lavender-500', icon: LuGraduationCap },
+    { n: 1, to: '/talim', color: 'bg-lavender-100 text-brand-600', icon: LuCompass },
+    { n: 2, to: '/kurslar', color: 'bg-lavender-100 text-brand-600', icon: LuBookOpen },
+    { n: 3, to: '/kirish', color: 'bg-lavender-100 text-brand-600', icon: LuLogIn },
+    { n: 4, to: '/attestatsiya', color: 'bg-lavender-100 text-brand-600', icon: LuGraduationCap },
   ]
   return (
-    <section className="bg-gradient-to-br from-lavender-300/40 via-ink-950 to-rose-300/30">
+    <section className="bg-lavender-100">
       <div className="mx-auto max-w-7xl px-5 py-16">
         <SectionTitle center title={t('home.tourTitle')} lead={t('home.tourLead')} />
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -136,7 +133,7 @@ function Tour() {
             <li key={s.n}>
               <Link to={s.to} className="group flex h-full flex-col rounded-3xl border border-ink-100/10 bg-ink-900 p-6 transition hover:shadow-xl hover:shadow-brand-500/10">
                 <span className="flex items-center justify-between">
-                  <span className={`grid size-11 place-items-center rounded-2xl text-white shadow-md ${s.color}`} aria-hidden="true">
+                  <span className={`grid size-11 place-items-center rounded-2xl ${s.color}`} aria-hidden="true">
                     <s.icon className="size-5" />
                   </span>
                   <span className="text-3xl font-extrabold text-ink-100/10">0{s.n}</span>
@@ -179,10 +176,10 @@ function PopularCourses() {
 function Why() {
   const { t } = useTranslation()
   const items = [
-    { n: 1, icon: LuFlaskConical, tone: 'bg-brand-100 text-brand-600' },
-    { n: 2, icon: LuTrophy, tone: 'bg-sand-300/60 text-sand-500' },
-    { n: 3, icon: LuCalendarDays, tone: 'bg-rose-300/50 text-rose-500' },
-    { n: 4, icon: LuGraduationCap, tone: 'bg-lavender-300 text-brand-600' },
+    { n: 1, icon: LuFlaskConical, tone: 'bg-lavender-100 text-brand-600' },
+    { n: 2, icon: LuTrophy, tone: 'bg-lavender-100 text-brand-600' },
+    { n: 3, icon: LuCalendarDays, tone: 'bg-lavender-100 text-brand-600' },
+    { n: 4, icon: LuGraduationCap, tone: 'bg-lavender-100 text-brand-600' },
   ]
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2">
@@ -270,12 +267,10 @@ function Cta() {
   const { user } = useAuth()
   return (
     <section className="mx-auto max-w-7xl px-5">
-      <div className="relative overflow-hidden rounded-[2rem] bg-brand-500 px-8 py-12 text-center sm:px-16">
-        <div className="pointer-events-none absolute -top-20 -left-10 size-64 rounded-full bg-rose-500/50 blur-3xl" />
-        <div className="pointer-events-none absolute -right-10 -bottom-24 size-64 rounded-full bg-sand-500/50 blur-3xl" />
-        <h2 className="relative text-3xl font-extrabold text-white sm:text-4xl">{t('home.ctaTitle')}</h2>
-        <p className="relative mx-auto mt-3 max-w-xl text-white/80">{t('home.ctaLead')}</p>
-        <Link to={user ? '/panel' : '/kirish'} className="relative mt-7 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-brand-600 shadow-lg hover:bg-brand-50">
+      <div className="relative overflow-hidden rounded-[2rem] bg-lavender-300 px-8 py-12 text-center sm:px-16">
+        <h2 className="relative text-3xl font-extrabold text-ink-100 sm:text-4xl">{t('home.ctaTitle')}</h2>
+        <p className="relative mx-auto mt-3 max-w-xl text-ink-300">{t('home.ctaLead')}</p>
+        <Link to={user ? '/panel' : '/kirish'} className="relative mt-7 inline-flex items-center gap-2 rounded-full bg-brand-500 px-7 py-3 text-sm font-bold text-white shadow-lg hover:bg-brand-600">
           {t('home.ctaButton')} <LuArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>

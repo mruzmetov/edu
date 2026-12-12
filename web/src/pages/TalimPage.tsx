@@ -57,7 +57,7 @@ export function TalimPage() {
       <PageHero title={t('directions.title')} lead={t('directions.lead')} crumbs={[{ label: t('nav.education') }]} />
       <section className="mx-auto grid max-w-7xl gap-5 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
         {DIRECTIONS.map((d) => (
-          <Link key={d.slug} to={directionHref(d)} className={`group rounded-3xl border border-ink-100/10 bg-gradient-to-br p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 ${d.tone}`}>
+          <Link key={d.slug} to={directionHref(d)} className={`group rounded-3xl border border-ink-100/10 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 ${d.tone}`}>
             <span className="grid size-12 place-items-center rounded-2xl bg-ink-900 text-brand-600 shadow-sm" aria-hidden="true">
               <d.icon className="size-6" />
             </span>

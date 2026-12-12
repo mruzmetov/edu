@@ -45,14 +45,12 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
     <section
       aria-roledescription="carousel"
       aria-label={t('banner.region')}
-      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/60 via-ink-900 to-rose-300/40 ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-lavender-100 ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-rose-300/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-sand-300/40 blur-3xl" />
 
       <div className="relative grid h-full" aria-live={paused || hovered ? 'polite' : 'off'}>
         {banners.map((b, i) => {
@@ -72,7 +70,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                 <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
               )}
               {b.badge && (
-                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
+                <span className="w-fit rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold tracking-wide text-ink-100 uppercase">
                   {b.badge}
                 </span>
               )}

@@ -39,7 +39,7 @@ export function Button({ variant = 'primary', ...p }: React.ButtonHTMLAttributes
 
 export function StatusPill({ on, onLabel, offLabel }: { on: boolean; onLabel: string; offLabel: string }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${on ? 'bg-emerald-500/15 text-emerald-700' : 'bg-ink-100/5 text-ink-500'}`}>
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${on ? 'bg-sand-100 text-sand-700' : 'bg-ink-100/5 text-ink-500'}`}>
       {on ? onLabel : offLabel}
     </span>
   )

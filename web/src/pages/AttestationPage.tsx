@@ -27,9 +27,8 @@ export function AttestationPage() {
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-12">
-      <div className="relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/70 via-ink-900 to-sand-300/50 p-8 sm:p-10">
-        <div className="pointer-events-none absolute -top-20 -right-20 size-72 rounded-full bg-rose-300/40 blur-3xl" />
-        <span className="relative rounded-full bg-ink-100/10 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">{t('attestation.bannerBadge')}</span>
+      <div className="relative overflow-hidden rounded-3xl border border-ink-100/10 bg-lavender-100 p-8 sm:p-10">
+        <span className="relative rounded-full bg-rose-500 px-3 py-1 text-xs font-bold tracking-wide text-ink-100 uppercase">{t('attestation.bannerBadge')}</span>
         <h1 className="relative mt-4 max-w-3xl text-3xl leading-tight font-extrabold text-ink-100 sm:text-4xl">{t('attestation.bannerTitle')}</h1>
         <p className="relative mt-3 max-w-2xl text-ink-100">{t('attestation.bannerText')}</p>
       </div>
@@ -75,7 +74,7 @@ export function AttestationPage() {
                   {s.labCount > 0 ? (
                     <>
                       <div className="h-1.5 overflow-hidden rounded-full bg-ink-100/10">
-                        <div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-sand-500" style={{ width: `${pct}%` }} />
                       </div>
                       <p className="mt-2 text-xs text-ink-300">
                         {t('attestation.materials', { count: s.labCount })} · {t('attestation.progress', { done: s.done, total: s.labCount })}

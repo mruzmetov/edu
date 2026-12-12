@@ -7,8 +7,7 @@ import { LuChevronRight } from 'react-icons/lu'
 export function PageHero({ title, lead, crumbs = [], icon: Icon }: { title: string; lead?: string | null; crumbs?: { to?: string; label: string }[]; icon?: IconType }) {
   const { t } = useTranslation()
   return (
-    <section className="relative overflow-hidden border-b border-ink-100/5 bg-gradient-to-br from-lavender-300/60 via-ink-950 to-rose-300/40">
-      <div className="pointer-events-none absolute -top-24 right-10 size-72 rounded-full bg-sand-300/40 blur-3xl" />
+    <section className="relative overflow-hidden border-b border-ink-100/5 bg-lavender-100">
       <div className="relative mx-auto max-w-7xl px-5 py-14 text-center sm:py-20">
         <nav aria-label="breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-sm text-ink-500">
           <Link to="/" className="hover:text-brand-600">

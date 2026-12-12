@@ -27,19 +27,19 @@ export function CourseCard({ c }: { c: CourseSummary }) {
       to={`/kurslar/${c.slug}`}
       className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10"
     >
-      <div className={`relative grid aspect-[16/9] place-items-center bg-gradient-to-br ${dir?.tone ?? 'from-lavender-300 to-white'}`}>
+      <div className={`relative grid aspect-[16/9] place-items-center bg-lavender-100`}>
         {c.coverUrl ? (
           <img src={c.coverUrl} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
         ) : (
           <Icon className="size-14 text-brand-600/80" aria-hidden="true" />
         )}
         <span
-          className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${c.price > 0 ? 'bg-ink-900 text-ink-100' : 'bg-emerald-500 text-white'}`}
+          className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${c.price > 0 ? 'bg-ink-900 text-ink-100' : 'bg-rose-500 text-ink-100'}`}
         >
           {c.price > 0 ? formatPrice(c.price) : t('course.free')}
         </span>
         {dir && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-ink-900/90 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-600 uppercase">
+          <span className="absolute bottom-3 left-3 rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold tracking-wide text-ink-100 uppercase">
             {t(`directions.${dir.slug}`)}
           </span>
         )}

@@ -27,7 +27,7 @@ export function LeadForm({ courseId, defaultName = '', onDone }: { courseId?: nu
 
   if (state === 'done')
     return (
-      <p role="status" className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 p-5 text-sm font-semibold text-emerald-800">
+      <p role="status" className="flex items-center gap-2 rounded-2xl bg-sand-100 p-5 text-sm font-semibold text-sand-700">
         <LuCircleCheck className="size-5 shrink-0" aria-hidden="true" /> {t(courseId ? 'lead.success' : 'lead.contactSuccess')}
       </p>
     )

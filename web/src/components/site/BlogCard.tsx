@@ -14,18 +14,18 @@ export interface BlogPostSummary {
 }
 
 const TAG_TONE: Record<string, string> = {
-  yangilik: 'from-lavender-300 to-rose-300/60',
-  yangilanish: 'from-brand-100 to-lavender-300',
-  maqola: 'from-sand-300 to-rose-300/50',
+  yangilik: 'bg-lavender-100',
+  yangilanish: 'bg-lavender-100',
+  maqola: 'bg-lavender-100',
 }
 
 export function BlogCard({ p }: { p: BlogPostSummary }) {
   const { t, i18n } = useTranslation()
   return (
     <Link to={`/blog/${p.slug}`} className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10">
-      <div className={`relative aspect-[16/9] bg-gradient-to-br ${TAG_TONE[p.tag] ?? TAG_TONE.yangilik}`}>
+      <div className={`relative aspect-[16/9] ${TAG_TONE[p.tag] ?? TAG_TONE.yangilik}`}>
         {p.coverUrl && <img src={p.coverUrl} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />}
-        <span className="absolute top-3 left-3 rounded-full bg-ink-900/90 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-600 uppercase">{t(`blog.tags.${p.tag}`)}</span>
+        <span className="absolute top-3 left-3 rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold tracking-wide text-ink-100 uppercase">{t(`blog.tags.${p.tag}`)}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <time className="text-xs text-ink-500" dateTime={p.publishedAt}>

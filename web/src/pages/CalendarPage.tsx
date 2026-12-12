@@ -263,7 +263,7 @@ export function CalendarPage() {
               <dl className="mt-2 grid grid-cols-2 gap-2">
                 {Object.entries(dayStats).map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-ink-950 p-3">
-                    <dd className="text-xl font-extrabold text-ink-100">{k === 'active' && role === 'student' ? <LuCircleCheck className="size-6 text-emerald-600" aria-label="✓" /> : v}</dd>
+                    <dd className="text-xl font-extrabold text-ink-100">{k === 'active' && role === 'student' ? <LuCircleCheck className="size-6 text-sand-700" aria-label="✓" /> : v}</dd>
                     <dt className="text-[11px] text-ink-500">{k === 'active' && role === 'student' ? t('calendar.wasActive') : t(`calendar.metrics.${k}`)}</dt>
                   </div>
                 ))}
@@ -305,7 +305,7 @@ export function CalendarPage() {
                   <p className="text-xs text-ink-500">{it.dl.course.title}</p>
                   <div className="mt-2 text-sm">
                     {it.dl.done ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-sand-700">
                         <LuCircleCheck className="size-4" aria-hidden="true" /> {t('calendar.done')}
                       </span>
                     ) : (

@@ -43,11 +43,11 @@ export function AdminLabsPage() {
                 <td className="px-4 py-3 text-ink-300">{r.course_title ?? '—'}</td>
                 <td className="px-4 py-3 text-ink-300">
                   <span className="inline-flex items-center gap-3">
-                    <span className={`inline-flex items-center gap-1 ${r.youtube_id ? 'text-emerald-700' : 'text-ink-500/60'}`} title="Video">
+                    <span className={`inline-flex items-center gap-1 ${r.youtube_id ? 'text-sand-700' : 'text-ink-500/60'}`} title="Video">
                       <LuPlay className="size-4" aria-hidden="true" />
                       {r.youtube_id ? <LuCheck className="size-3.5" aria-label="✓" /> : <LuMinus className="size-3.5" aria-label="—" />}
                     </span>
-                    <span className={`inline-flex items-center gap-1 ${r.presentation_url ? 'text-emerald-700' : 'text-ink-500/60'}`} title="Slides">
+                    <span className={`inline-flex items-center gap-1 ${r.presentation_url ? 'text-sand-700' : 'text-ink-500/60'}`} title="Slides">
                       <LuPresentation className="size-4" aria-hidden="true" />
                       {r.presentation_url ? <LuCheck className="size-3.5" aria-label="✓" /> : <LuMinus className="size-3.5" aria-label="—" />}
                     </span>

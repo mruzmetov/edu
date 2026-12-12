@@ -12,7 +12,7 @@ export function Footer() {
   const col = 'text-sm font-bold text-ink-100'
   const a = 'text-sm text-ink-300 transition hover:text-brand-600'
   return (
-    <footer className="mt-24 border-t border-ink-100/10 bg-gradient-to-b from-ink-900 to-lavender-300/30">
+    <footer className="mt-24 border-t border-ink-100/10 bg-lavender-100">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo />
