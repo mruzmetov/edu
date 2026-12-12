@@ -100,7 +100,51 @@
   },
   "dashboard": {
     "greeting": "Xush kelibsiz, {{name}}!",
-    "soon": "Ball, yutuqlar, kalendar va kurslaringiz shu yerda ko'rinadi."
+    "pointsTitle": "Ballar va yutuqlar",
+    "level": "{{level}}-daraja",
+    "xpToNext": "Keyingi darajagacha {{n}} XP",
+    "streak": "Seriya",
+    "days": "{{count}} kun",
+    "longest": "Eng uzun: {{count}} kun",
+    "rank": "Reyting",
+    "labsPassed": "Laboratoriyalar",
+    "badges": "Nishonlar",
+    "myCourses": "Mening kurslarim",
+    "noCourses": "Hali kursga yozilmagansiz.",
+    "browse": "Kurslarni ko'rish",
+    "progress": "{{done}}/{{total}} laboratoriya",
+    "recent": "So'nggi ballar",
+    "teaching": "Men o'qitayotgan kurslar",
+    "students": "O'quvchilar",
+    "newWeek": "Shu hafta yangi",
+    "noTeaching": "Sizga hali kurs biriktirilmagan. Admin kurs sozlamalarida biriktiradi.",
+    "platform": "Platforma statistikasi",
+    "stats": {
+      "users": "Jami foydalanuvchilar",
+      "activeToday": "Bugun faol",
+      "active30": "30 kunda faol",
+      "newToday": "Bugun ro'yxatdan o'tgan",
+      "newMonth": "30 kunda yangi",
+      "enrollments30": "30 kunda kursga yozilish",
+      "labsPassed30": "30 kunda topshirilgan lab"
+    },
+    "sources": {
+      "lab_video": "Video ko'rildi",
+      "lab_slides": "Prezentatsiya",
+      "lab_test": "Test topshirildi",
+      "lab_sim": "Simulyatsiya"
+    },
+    "ach": {
+      "first_step": "Birinchi qadam",
+      "first_video": "Birinchi video",
+      "first_lab": "Birinchi laboratoriya",
+      "labs_5": "5 ta laboratoriya",
+      "perfect": "A'lochi (100%)",
+      "streak_3": "3 kunlik seriya",
+      "streak_7": "Haftalik seriya",
+      "level_2": "2-daraja",
+      "level_5": "5-daraja"
+    }
   },
   "courses": {
     "title": "Kurslar",
@@ -188,7 +232,9 @@
       "cta": "Tugma matni",
       "link": "Havola",
       "image": "Rasm havolasi",
-      "isActive": "Faol"
+      "isActive": "Faol",
+      "teacher": "O'qituvchi",
+      "noTeacher": "Biriktirilmagan"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",

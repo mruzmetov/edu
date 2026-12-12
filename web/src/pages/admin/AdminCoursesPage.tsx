@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { Button, Field, Input, Textarea, Toggle, StatusPill, errorMessage } from './ui'
+import { Button, Field, Input, Select, Textarea, Toggle, StatusPill, errorMessage } from './ui'
 
 interface Course {
   id: number
@@ -12,15 +12,17 @@ interface Course {
   description_uz: string | null
   category: string
   cover_url: string | null
+  teacher_id: number | null
   is_published: number
   lab_count: number
 }
 
-const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', is_published: false }
+const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', is_published: false }
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
   const { data, reload } = useApi<{ data: Course[] }>('/admin/courses')
+  const { data: teachers } = useApi<{ data: { id: number; first_name: string; last_name: string | null }[] }>('/admin/teachers')
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState<string | null>(null)
@@ -30,7 +32,7 @@ export function AdminCoursesPage() {
     setEditing(c ? c.id : 'new')
     setForm(
       c
-        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', is_published: !!c.is_published }
+        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', is_published: !!c.is_published }
         : blank,
     )
   }
@@ -90,6 +92,16 @@ export function AdminCoursesPage() {
               <Input value={form.slug} disabled={editing !== 'new'} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="python-asoslari" />
             </Field>
           </div>
+          <Field label={t('admin.fields.teacher')}>
+            <Select value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}>
+              <option value="">{t('admin.fields.noTeacher')}</option>
+              {teachers?.data.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.first_name} {u.last_name ?? ''}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field label={t('admin.fields.coverUrl')}>
             <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
           </Field>

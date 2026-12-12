@@ -33,6 +33,11 @@ function slugify(s: string) {
 }
 
 // ---------- Kurslar ----------
+adminContent.get('/teachers', async (c) => {
+  const { results } = await c.env.DB.prepare(`SELECT id, first_name, last_name FROM users WHERE role IN ('teacher', 'admin') ORDER BY first_name`).all()
+  return c.json({ data: results })
+})
+
 adminContent.get('/courses', async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT c.*, (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id) AS lab_count FROM courses c ORDER BY c.created_at DESC`,
@@ -46,10 +51,10 @@ adminContent.post('/courses', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id, slug`,
+    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id, slug`,
   )
-    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published))
+    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
     .first()
     .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -61,9 +66,9 @@ adminContent.put('/courses/:id', async (c) => {
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
   const res = await c.env.DB.prepare(
-    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8 WHERE id = ?1`,
+    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8, teacher_id = ?9 WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published))
+    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })

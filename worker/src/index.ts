@@ -10,6 +10,7 @@ import { admin } from './routes/admin'
 import { adminContent } from './routes/adminContent'
 import { courses } from './routes/courses'
 import { labs } from './routes/labs'
+import { dashboard } from './routes/dashboard'
 
 const app = new Hono<AppEnv>().basePath('/api')
 
@@ -25,6 +26,7 @@ app.route('/banners', banners)
 app.route('/auth', auth)
 app.route('/courses', courses)
 app.route('/labs', labs)
+app.route('/dashboard', dashboard)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
 

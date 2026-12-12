@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { createSession, destroySession } from '../lib/session'
 import { randomToken, safeEqual, sha256 } from '../lib/crypto'
+import { recordActivity } from './dashboard'
 
 /** Kirish so'rovi (deep link) amal qilish muddati */
 const REQUEST_TTL_MS = 10 * 60_000
@@ -123,6 +124,7 @@ auth.get('/me', (c) => {
   const u = c.get('user')
   c.header('Cache-Control', 'no-store')
   if (!u) return c.json({ user: null })
+  c.executionCtx.waitUntil(recordActivity(c.env.DB, u.id))
   const { telegramId: _t, ...pub } = u
   return c.json({ user: pub })
 })
