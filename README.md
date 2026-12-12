@@ -38,8 +38,8 @@ npx wrangler secret put TELEGRAM_BOT_TOKEN       # tokenni faqat shu yerda kirit
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # o'zingiz o'ylab topgan uzun tasodifiy satr
 npx wrangler secret put ADMIN_CLAIM_SECRET       # birinchi adminni tayinlash uchun (pastga qarang)
 npm run deploy
-# Botni saytga ulash (bir marta):
-TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://<sayt-manzili>
+# Botni saytga ulash (bir marta), brauzerda oching:
+#   https://<sayt-manzili>/api/telegram/setup?key=<TELEGRAM_WEBHOOK_SECRET>
 ```
 
 ### Telegram orqali kirish qanday ishlaydi
