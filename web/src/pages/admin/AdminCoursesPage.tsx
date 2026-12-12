@@ -4,6 +4,7 @@ import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Button, Field, Input, Select, Textarea, Toggle, StatusPill, errorMessage } from './ui'
 import { DIRECTIONS } from '../../lib/directions'
+import { LuPlus } from 'react-icons/lu'
 
 interface Course {
   id: number
@@ -88,7 +89,7 @@ export function AdminCoursesPage() {
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.courses')}</h2>
-          <Button onClick={() => open()}>+ {t('admin.new')}</Button>
+          <Button onClick={() => open()}><LuPlus className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('admin.new')}</Button>
         </div>
         <ul className="mt-5 space-y-2">
           {data?.data.map((c) => (
@@ -123,7 +124,7 @@ export function AdminCoursesPage() {
               <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                 {DIRECTIONS.filter((d) => !d.href).map((d) => (
                   <option key={d.slug} value={d.slug}>
-                    {d.icon} {t(`directions.${d.slug}`)}
+                    {t(`directions.${d.slug}`)}
                   </option>
                 ))}
                 {!DIRECTIONS.some((d) => d.slug === form.category) && <option value={form.category}>{form.category}</option>}

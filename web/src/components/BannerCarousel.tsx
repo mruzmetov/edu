@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Banner } from '../../../shared/types'
 import { BANNER_INTERVAL_MS, nextIndex } from '../lib/rotation'
 import { ArrowIcon } from './ArrowIcon'
+import { LuPause, LuPlay } from 'react-icons/lu'
 
 interface Props {
   banners: Banner[]
@@ -123,9 +124,9 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
             aria-label={paused ? t('banner.play') : t('banner.pause')}
           >
             {paused ? (
-              <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor" /></svg>
+              <LuPlay className="size-3.5" aria-hidden="true" />
             ) : (
-              <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /></svg>
+              <LuPause className="size-3.5" aria-hidden="true" />
             )}
           </button>
         </div>

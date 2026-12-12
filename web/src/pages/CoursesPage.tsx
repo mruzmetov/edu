@@ -22,7 +22,7 @@ export function CoursesPage() {
     setParams(next, { replace: true })
   }
   const chip = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold transition ${active ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:text-ink-100'}`
+    `inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${active ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:text-ink-100'}`
 
   return (
     <>
@@ -35,7 +35,7 @@ export function CoursesPage() {
             </button>
             {present.map((d) => (
               <button key={d.slug} type="button" className={chip(filter === d.slug)} onClick={() => set('yonalish', d.slug)}>
-                {d.icon} {t(`directions.${d.slug}`)}
+                <d.icon className="size-4" aria-hidden="true" /> {t(`directions.${d.slug}`)}
               </button>
             ))}
           </div>

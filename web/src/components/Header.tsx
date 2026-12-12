@@ -6,6 +6,7 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArrowIcon } from './ArrowIcon'
 import { useAuth } from '../lib/auth'
 import { DIRECTIONS, directionHref } from '../lib/directions'
+import { LuArrowRight, LuChevronDown, LuMenu, LuX } from 'react-icons/lu'
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
   `rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-brand-500/10 text-brand-600' : 'text-ink-300 hover:text-ink-100'}`
@@ -45,17 +46,15 @@ function EducationMenu() {
         className={`flex items-center gap-1 ${linkCls({ isActive: active })}`}
       >
         {t('nav.education')}
-        <svg viewBox="0 0 20 20" className={`size-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true">
-          <path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <LuChevronDown className={`size-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute top-full left-1/2 z-40 w-[520px] -translate-x-1/2 pt-3">
           <div className="grid grid-cols-2 gap-1 rounded-3xl border border-ink-100/10 bg-ink-900 p-3 shadow-2xl shadow-ink-100/10">
             {DIRECTIONS.map((d) => (
               <Link key={d.slug} to={directionHref(d)} className="flex items-start gap-3 rounded-2xl p-3 transition hover:bg-ink-800">
-                <span className={`grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-xl ${d.tone}`} aria-hidden="true">
-                  {d.icon}
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-brand-600 ${d.tone}`} aria-hidden="true">
+                  <d.icon className="size-5" />
                 </span>
                 <span>
                   <span className="block text-sm font-bold text-ink-100">{t(`directions.${d.slug}`)}</span>
@@ -64,7 +63,7 @@ function EducationMenu() {
               </Link>
             ))}
             <Link to="/talim" className="col-span-2 mt-1 rounded-2xl bg-ink-800 px-4 py-2.5 text-center text-sm font-semibold text-brand-600 hover:bg-brand-500/10">
-              {t('nav.allDirections')} →
+              {t('nav.allDirections')} <LuArrowRight className="inline-block size-4 align-[-0.2em]" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -137,9 +136,7 @@ export function Header() {
             onClick={() => setOpen((v) => !v)}
           >
             <span className="sr-only">{t('nav.menu')}</span>
-            <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            {open ? <LuX className="size-5" aria-hidden="true" /> : <LuMenu className="size-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -153,7 +150,7 @@ export function Header() {
           <div className="grid grid-cols-2 gap-1">
             {DIRECTIONS.map((d) => (
               <Link key={d.slug} to={directionHref(d)} className="flex items-center gap-2 rounded-xl py-2 text-sm text-ink-100">
-                <span aria-hidden="true">{d.icon}</span>
+                <d.icon className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
                 {t(`directions.${d.slug}`)}
               </Link>
             ))}

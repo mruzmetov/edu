@@ -8,6 +8,7 @@ import { useBanners } from '../lib/useBanners'
 import { BannerCarousel } from '../components/BannerCarousel'
 import { Logo } from '../components/Logo'
 import { QrCode } from '../components/QrCode'
+import { FaTelegramPlane } from 'react-icons/fa'
 
 /** Yangi havola olishdan oldin kutish (dizayn: 60 s) */
 const RESEND_SECONDS = 60
@@ -18,14 +19,7 @@ interface StartResponse {
 }
 
 function TelegramIcon({ className = 'size-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.34-1.79.84l-4.94-3.64-2.38 2.3c-.26.26-.48.48-.99.48l.35-5.03 9.15-8.27c.4-.35-.09-.55-.62-.2L6.17 13.2 1.3 11.68c-1.06-.33-1.08-1.06.22-1.57L20.55 2.8c.88-.33 1.65.2 1.39 1.5Z"
-      />
-    </svg>
-  )
+  return <FaTelegramPlane className={className} aria-hidden="true" />
 }
 
 export function LoginPage() {

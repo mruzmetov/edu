@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Button, Field, Input, Select, Toggle, StatusPill, errorMessage } from './ui'
+import { LuPlus } from 'react-icons/lu'
 
 interface BannerRow {
   id: number
@@ -56,7 +57,7 @@ export function AdminBannersPage() {
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.banners')}</h2>
-          <Button onClick={() => open()}>+ {t('admin.new')}</Button>
+          <Button onClick={() => open()}><LuPlus className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('admin.new')}</Button>
         </div>
         <ul className="mt-5 space-y-2">
           {data?.data.map((b) => (

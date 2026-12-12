@@ -1,3 +1,4 @@
+import type { IconType } from 'react-icons'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,7 @@ import { formatPrice } from '../lib/format'
 import { PageHero } from '../components/site/PageHero'
 import { LeadForm } from '../components/site/LeadForm'
 import { CourseCard, type CourseSummary } from '../components/site/CourseCard'
+import { LuArrowLeft, LuArrowRight, LuBookOpen, LuCheck, LuCircleCheck, LuClock, LuFileText, LuFlaskConical, LuLogIn, LuMessageCircle, LuPlay, LuSignal, LuUser, LuUserPlus, LuUsers, LuWallet, LuX } from 'react-icons/lu'
 
 interface CourseDetail {
   course: {
@@ -39,8 +41,8 @@ interface CourseDetail {
 
 function Check({ on, label }: { on: boolean; label: string }) {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? 'bg-emerald-500/15 text-emerald-700' : 'bg-ink-100/5 text-ink-500'}`}>
-      {on ? '✓ ' : ''}
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? 'bg-emerald-500/15 text-emerald-700' : 'bg-ink-100/5 text-ink-500'}`}>
+      {on && <LuCheck className="size-3" aria-hidden="true" />}
       {label}
     </span>
   )
@@ -67,7 +69,7 @@ function ApplyDialog({ courseId, title, name, onClose }: { courseId: number; tit
             <h2 className="mt-1 text-xl font-extrabold">{title}</h2>
           </div>
           <button type="button" onClick={() => ref.current?.close()} className="grid size-9 shrink-0 place-items-center rounded-full bg-ink-800 text-ink-300 hover:text-ink-100" aria-label={t('lead.close')}>
-            ✕
+            <LuX className="size-4" aria-hidden="true" />
           </button>
         </div>
         <p className="mt-3 text-sm text-ink-300">{t('course.paidHint')}</p>
@@ -95,7 +97,7 @@ export function CoursePage() {
       <section className="mx-auto max-w-3xl px-5 py-24 text-center">
         <p className="text-ink-300">{t('courses.notFound')}</p>
         <Link to="/kurslar" className="mt-6 inline-block font-semibold text-brand-600">
-          ← {t('home.allCourses')}
+          <LuArrowLeft className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('home.allCourses')}
         </Link>
       </section>
     )
@@ -103,6 +105,7 @@ export function CoursePage() {
 
   const { course, labs, enrolled } = data
   const dir = findDirection(course.category)
+  const DirIcon = dir?.icon ?? LuBookOpen
   const paid = course.price > 0
   const canSelfEnroll = !paid || (user && user.role !== 'student')
   const related = (all?.data ?? []).filter((c) => c.id !== course.id && c.category === course.category).slice(0, 3)
@@ -123,42 +126,44 @@ export function CoursePage() {
   }
 
   const features = [
-    { icon: '💰', label: t('course.price'), value: paid ? formatPrice(course.price) : t('course.free') },
-    course.durationText && { icon: '⏱', label: t('course.duration'), value: course.durationText },
-    course.level && { icon: '📶', label: t('course.level'), value: t(`course.levels.${course.level}`) },
-    { icon: '🧪', label: t('course.labs'), value: String(labs.length) },
-    { icon: '👥', label: t('course.students'), value: String(course.studentCount) },
-    course.teacher && { icon: '👩‍🏫', label: t('course.teacher'), value: course.teacher },
-  ].filter(Boolean) as { icon: string; label: string; value: string }[]
+    { icon: LuWallet, label: t('course.price'), value: paid ? formatPrice(course.price) : t('course.free') },
+    course.durationText && { icon: LuClock, label: t('course.duration'), value: course.durationText },
+    course.level && { icon: LuSignal, label: t('course.level'), value: t(`course.levels.${course.level}`) },
+    { icon: LuFlaskConical, label: t('course.labs'), value: String(labs.length) },
+    { icon: LuUsers, label: t('course.students'), value: String(course.studentCount) },
+    course.teacher && { icon: LuUser, label: t('course.teacher'), value: course.teacher },
+  ].filter(Boolean) as { icon: IconType; label: string; value: string }[]
 
   const cta = !user ? (
     <>
       <Link
         to="/kirish"
         state={{ from: location.pathname }}
-        className="block w-full rounded-full bg-brand-500 py-3 text-center text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600"
       >
-        {t('course.loginFirst')}
+        <LuLogIn className="size-4" aria-hidden="true" /> {t('course.loginFirst')}
       </Link>
       <p className="mt-3 text-center text-xs text-ink-500">{t('course.loginHint')}</p>
     </>
   ) : enrolled ? (
     <>
-      <p className="mb-3 rounded-full bg-emerald-500/10 py-2 text-center text-sm font-semibold text-emerald-700">✓ {t('course.enrolled')}</p>
+      <p className="mb-3 flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/10 py-2 text-sm font-semibold text-emerald-700">
+        <LuCircleCheck className="size-4" aria-hidden="true" /> {t('course.enrolled')}
+      </p>
       {firstOpen && (
-        <Link to={`/lab/${firstOpen.id}`} className="block w-full rounded-full bg-brand-500 py-3 text-center text-sm font-bold text-white hover:bg-brand-600">
-          {t('course.continue')} →
+        <Link to={`/lab/${firstOpen.id}`} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-bold text-white hover:bg-brand-600">
+          <LuPlay className="size-4" aria-hidden="true" /> {t('course.continue')}
         </Link>
       )}
     </>
   ) : canSelfEnroll ? (
-    <button type="button" disabled={busy} onClick={enroll} className="w-full rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600 disabled:opacity-60">
-      {t('course.join')}
+    <button type="button" disabled={busy} onClick={enroll} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600 disabled:opacity-60">
+      <LuUserPlus className="size-4" aria-hidden="true" /> {t('course.join')}
     </button>
   ) : (
     <>
-      <button type="button" onClick={() => setApplying(true)} className="w-full rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600">
-        {t('course.apply')}
+      <button type="button" onClick={() => setApplying(true)} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600">
+        <LuFileText className="size-4" aria-hidden="true" /> {t('course.apply')}
       </button>
       <p className="mt-3 text-center text-xs text-ink-500">{t('course.paidHint')}</p>
     </>
@@ -179,9 +184,7 @@ export function CoursePage() {
             {course.coverUrl ? (
               <img src={course.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
             ) : (
-              <span className="text-7xl" aria-hidden="true">
-                {dir?.icon ?? '📘'}
-              </span>
+              <DirIcon className="size-20 text-brand-600/80" aria-hidden="true" />
             )}
           </div>
 
@@ -196,8 +199,8 @@ export function CoursePage() {
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {course.outcomes.map((o, i) => (
                   <li key={i} className="flex items-start gap-3 text-sm text-ink-100">
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-500 text-[11px] font-bold text-white" aria-hidden="true">
-                      ✓
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-500 text-white" aria-hidden="true">
+                      <LuCheck className="size-3" />
                     </span>
                     {o}
                   </li>
@@ -248,7 +251,7 @@ export function CoursePage() {
               {features.map((f) => (
                 <div key={f.label} className="flex items-center justify-between gap-4 py-3 text-sm">
                   <dt className="flex items-center gap-2 text-ink-300">
-                    <span aria-hidden="true">{f.icon}</span>
+                    <f.icon className="size-4 text-brand-600" aria-hidden="true" />
                     {f.label}
                   </dt>
                   <dd className="text-right font-semibold text-ink-100">{f.value}</dd>
@@ -262,10 +265,11 @@ export function CoursePage() {
           </div>
 
           <Link to="/boglanish" className="flex items-center gap-3 rounded-3xl border border-ink-100/10 bg-gradient-to-br from-rose-300/40 to-ink-900 p-5 text-sm font-semibold text-ink-100 hover:border-brand-400">
-            <span className="grid size-10 place-items-center rounded-2xl bg-ink-900 text-xl" aria-hidden="true">
-              💬
+            <span className="grid size-10 place-items-center rounded-2xl bg-ink-900 text-rose-500" aria-hidden="true">
+              <LuMessageCircle className="size-5" />
             </span>
-            {t('course.contactUs')} →
+            <span className="flex-1">{t('course.contactUs')}</span>
+            <LuArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </aside>
       </section>

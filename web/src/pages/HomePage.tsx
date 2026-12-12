@@ -11,6 +11,7 @@ import { useBanners } from '../lib/useBanners'
 import { useApi } from '../lib/useApi'
 import { useAuth } from '../lib/auth'
 import { DIRECTIONS, directionHref } from '../lib/directions'
+import { LuArrowRight, LuBookOpen, LuCalendarDays, LuCompass, LuFlaskConical, LuGraduationCap, LuLogIn, LuPlus, LuTrophy, LuUsers } from 'react-icons/lu'
 
 interface Stats {
   courses: number
@@ -25,10 +26,10 @@ function Hero() {
   const { user } = useAuth()
   const { data: stats } = useApi<Stats>('/site/stats')
   const items = [
-    { value: stats?.courses, label: t('home.statsCourses'), color: 'bg-brand-500' },
-    { value: stats?.labs, label: t('home.statsLabs'), color: 'bg-rose-500' },
-    { value: stats?.subjects, label: t('home.statsSubjects'), color: 'bg-sand-500' },
-    { value: stats?.users, label: t('home.statsUsers'), color: 'bg-lavender-500' },
+    { value: stats?.courses, label: t('home.statsCourses'), color: 'bg-brand-500', icon: LuBookOpen },
+    { value: stats?.labs, label: t('home.statsLabs'), color: 'bg-rose-500', icon: LuFlaskConical },
+    { value: stats?.subjects, label: t('home.statsSubjects'), color: 'bg-sand-500', icon: LuGraduationCap },
+    { value: stats?.users, label: t('home.statsUsers'), color: 'bg-lavender-500', icon: LuUsers },
   ]
   return (
     <section className="relative overflow-hidden">
@@ -76,7 +77,9 @@ function Hero() {
         <dl className="grid grid-cols-2 gap-3 rounded-3xl border border-ink-100/10 bg-ink-900 p-4 shadow-xl shadow-brand-500/5 sm:grid-cols-4 sm:p-6">
           {items.map((s) => (
             <div key={s.label} className="flex items-center gap-3 rounded-2xl p-2">
-              <span className={`size-10 shrink-0 rounded-2xl ${s.color} opacity-90`} aria-hidden="true" />
+              <span className={`grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-md ${s.color}`} aria-hidden="true">
+                <s.icon className="size-5" />
+              </span>
               <div>
                 <dd className="text-2xl font-extrabold text-ink-100">{s.value ?? '—'}</dd>
                 <dt className="text-xs text-ink-500">{s.label}</dt>
@@ -101,13 +104,13 @@ function Directions() {
             to={directionHref(d)}
             className={`group rounded-3xl border border-ink-100/10 bg-gradient-to-br p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 ${d.tone}`}
           >
-            <span className="grid size-12 place-items-center rounded-2xl bg-ink-900 text-2xl shadow-sm" aria-hidden="true">
-              {d.icon}
+            <span className="grid size-12 place-items-center rounded-2xl bg-ink-900 text-brand-600 shadow-sm" aria-hidden="true">
+              <d.icon className="size-6" />
             </span>
             <h3 className="mt-5 text-lg font-bold text-ink-100">{t(`directions.${d.slug}`)}</h3>
             <p className="mt-1 text-sm text-ink-300">{t(`directions.${d.slug}Desc`)}</p>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-              {t('directions.open')} <span className="transition group-hover:translate-x-1">→</span>
+              {t('directions.open')} <LuArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
             </span>
           </Link>
         ))}
@@ -119,10 +122,10 @@ function Directions() {
 function Tour() {
   const { t } = useTranslation()
   const steps = [
-    { n: 1, to: '/talim', color: 'bg-brand-500' },
-    { n: 2, to: '/kurslar', color: 'bg-rose-500' },
-    { n: 3, to: '/kirish', color: 'bg-sand-500' },
-    { n: 4, to: '/attestatsiya', color: 'bg-lavender-500' },
+    { n: 1, to: '/talim', color: 'bg-brand-500', icon: LuCompass },
+    { n: 2, to: '/kurslar', color: 'bg-rose-500', icon: LuBookOpen },
+    { n: 3, to: '/kirish', color: 'bg-sand-500', icon: LuLogIn },
+    { n: 4, to: '/attestatsiya', color: 'bg-lavender-500', icon: LuGraduationCap },
   ]
   return (
     <section className="bg-gradient-to-br from-lavender-300/40 via-ink-950 to-rose-300/30">
@@ -132,7 +135,12 @@ function Tour() {
           {steps.map((s) => (
             <li key={s.n}>
               <Link to={s.to} className="group flex h-full flex-col rounded-3xl border border-ink-100/10 bg-ink-900 p-6 transition hover:shadow-xl hover:shadow-brand-500/10">
-                <span className={`grid size-10 place-items-center rounded-full text-sm font-extrabold text-white ${s.color}`}>{s.n}</span>
+                <span className="flex items-center justify-between">
+                  <span className={`grid size-11 place-items-center rounded-2xl text-white shadow-md ${s.color}`} aria-hidden="true">
+                    <s.icon className="size-5" />
+                  </span>
+                  <span className="text-3xl font-extrabold text-ink-100/10">0{s.n}</span>
+                </span>
                 <h3 className="mt-4 font-bold text-ink-100 group-hover:text-brand-600">{t(`home.tour${s.n}`)}</h3>
                 <p className="mt-1 text-sm text-ink-300">{t(`home.tour${s.n}Desc`)}</p>
               </Link>
@@ -156,8 +164,8 @@ function PopularCourses() {
         title={t('home.popular')}
         lead={t('home.popularLead')}
         action={
-          <Link to="/kurslar" className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600">
-            {t('home.allCourses')} →
+          <Link to="/kurslar" className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600">
+            {t('home.allCourses')} <LuArrowRight className="size-4" aria-hidden="true" />
           </Link>
         }
       />
@@ -171,24 +179,24 @@ function PopularCourses() {
 function Why() {
   const { t } = useTranslation()
   const items = [
-    { n: 1, icon: '🧪', tone: 'bg-brand-100' },
-    { n: 2, icon: '🏆', tone: 'bg-sand-300/60' },
-    { n: 3, icon: '📅', tone: 'bg-rose-300/50' },
-    { n: 4, icon: '🎓', tone: 'bg-lavender-300' },
+    { n: 1, icon: LuFlaskConical, tone: 'bg-brand-100 text-brand-600' },
+    { n: 2, icon: LuTrophy, tone: 'bg-sand-300/60 text-sand-500' },
+    { n: 3, icon: LuCalendarDays, tone: 'bg-rose-300/50 text-rose-500' },
+    { n: 4, icon: LuGraduationCap, tone: 'bg-lavender-300 text-brand-600' },
   ]
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2">
       <div>
         <SectionTitle eyebrow={t('brand.name')} title={t('home.whyTitle')} lead={t('home.whyLead')} />
         <Link to="/attestatsiya" className="mt-8 inline-flex items-center gap-2 rounded-full border border-ink-100/20 bg-ink-900 px-5 py-2.5 text-sm font-bold text-ink-100 hover:border-brand-400">
-          🎓 {t('directions.attestatsiya')} →
+          <LuGraduationCap className="size-4 text-brand-600" aria-hidden="true" /> {t('directions.attestatsiya')} <LuArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map((it) => (
           <div key={it.n} className="rounded-3xl border border-ink-100/10 bg-ink-900 p-6">
-            <span className={`grid size-12 place-items-center rounded-2xl text-2xl ${it.tone}`} aria-hidden="true">
-              {it.icon}
+            <span className={`grid size-12 place-items-center rounded-2xl ${it.tone}`} aria-hidden="true">
+              <it.icon className="size-6" />
             </span>
             <h3 className="mt-4 font-bold text-ink-100">{t(`home.why${it.n}`)}</h3>
             <p className="mt-1 text-sm text-ink-300">{t(`home.why${it.n}Desc`)}</p>
@@ -219,7 +227,7 @@ function Faq() {
                 >
                   {t(`home.faq${n}q`)}
                   <span className={`grid size-7 shrink-0 place-items-center rounded-full text-sm transition ${isOpen ? 'rotate-45 bg-brand-500 text-white' : 'bg-ink-800 text-ink-300'}`} aria-hidden="true">
-                    +
+                    <LuPlus className="size-4" />
                   </span>
                 </button>
               </h3>
@@ -243,8 +251,8 @@ function LatestBlog() {
         title={t('home.blogTitle')}
         lead={t('home.blogLead')}
         action={
-          <Link to="/blog" className="text-sm font-bold text-brand-600 hover:underline">
-            {t('home.allPosts')} →
+          <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:underline">
+            {t('home.allPosts')} <LuArrowRight className="size-4" aria-hidden="true" />
           </Link>
         }
       />
@@ -267,8 +275,8 @@ function Cta() {
         <div className="pointer-events-none absolute -right-10 -bottom-24 size-64 rounded-full bg-sand-500/50 blur-3xl" />
         <h2 className="relative text-3xl font-extrabold text-white sm:text-4xl">{t('home.ctaTitle')}</h2>
         <p className="relative mx-auto mt-3 max-w-xl text-white/80">{t('home.ctaLead')}</p>
-        <Link to={user ? '/panel' : '/kirish'} className="relative mt-7 inline-block rounded-full bg-white px-7 py-3 text-sm font-bold text-brand-600 shadow-lg hover:bg-brand-50">
-          {t('home.ctaButton')} →
+        <Link to={user ? '/panel' : '/kirish'} className="relative mt-7 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-brand-600 shadow-lg hover:bg-brand-50">
+          {t('home.ctaButton')} <LuArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </section>

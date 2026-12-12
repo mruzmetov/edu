@@ -267,7 +267,7 @@ function subjectValues(b: Record<string, unknown>) {
     str(b.description_uz),
     str(b.description_ru),
     str(b.category, 60) ?? 'boshqa',
-    str(b.icon, 8),
+    str(b.icon, 24),
     int(b.sort_order),
     b.is_active === false ? 0 : 1,
   ] as const

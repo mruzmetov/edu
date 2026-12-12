@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApi } from '../lib/useApi'
+import { SubjectBadge } from '../components/SubjectBadge'
 
 interface Subject {
   id: number
@@ -67,9 +68,7 @@ export function AttestationPage() {
           return (
             <li key={s.id}>
               <Link to={`/attestatsiya/${s.slug}`} className="group flex h-full flex-col rounded-2xl border border-ink-100/10 bg-ink-900 p-5 transition hover:border-brand-400/60">
-                <span className="grid size-12 place-items-center rounded-xl bg-ink-100/5 text-2xl" aria-hidden="true">
-                  {s.icon ?? '📘'}
-                </span>
+                <SubjectBadge slug={s.slug} icon={s.icon} />
                 <h3 className="mt-4 font-bold text-ink-100 group-hover:text-brand-600">{s.name}</h3>
                 <p className="mt-1 text-xs text-ink-500">{s.category}</p>
                 <div className="mt-auto pt-5">

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiPost } from '../../lib/api'
 import { errorMessage, inputCls } from '../../pages/admin/ui'
+import { LuCircleCheck } from 'react-icons/lu'
 
 /** Ariza formasi: courseId berilsa kursga ariza, aks holda aloqa xabari. */
 export function LeadForm({ courseId, defaultName = '', onDone }: { courseId?: number; defaultName?: string; onDone?: () => void }) {
@@ -26,8 +27,8 @@ export function LeadForm({ courseId, defaultName = '', onDone }: { courseId?: nu
 
   if (state === 'done')
     return (
-      <p role="status" className="rounded-2xl bg-emerald-500/10 p-5 text-sm font-semibold text-emerald-800">
-        ✓ {t(courseId ? 'lead.success' : 'lead.contactSuccess')}
+      <p role="status" className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 p-5 text-sm font-semibold text-emerald-800">
+        <LuCircleCheck className="size-5 shrink-0" aria-hidden="true" /> {t(courseId ? 'lead.success' : 'lead.contactSuccess')}
       </p>
     )
 

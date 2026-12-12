@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { apiPatch } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { formatPrice } from '../../lib/format'
+import { LuFileText, LuMail } from 'react-icons/lu'
 
 interface Lead {
   id: number
@@ -65,8 +66,9 @@ export function AdminLeadsPage() {
                     </a>
                   )}
                 </p>
-                <p className="mt-0.5 text-xs text-ink-500">
-                  {l.kind === 'course' ? `📝 ${l.course_title ?? '—'}${l.course_price ? ` · ${formatPrice(l.course_price)}` : ''}` : `✉️ ${t('admin.leads.contact')}`} · {l.created_at.slice(0, 16)}
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-500">
+                  {l.kind === 'course' ? <LuFileText className="size-3.5 text-brand-600" aria-hidden="true" /> : <LuMail className="size-3.5 text-rose-500" aria-hidden="true" />}
+                  {l.kind === 'course' ? `${l.course_title ?? '—'}${l.course_price ? ` · ${formatPrice(l.course_price)}` : ''}` : t('admin.leads.contact')} · {l.created_at.slice(0, 16)}
                 </p>
                 {l.message && <p className="mt-2 text-sm whitespace-pre-line text-ink-300">{l.message}</p>}
               </div>

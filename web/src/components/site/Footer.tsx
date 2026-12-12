@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../Logo'
 import { DIRECTIONS, directionHref } from '../../lib/directions'
+import { FaTelegramPlane } from 'react-icons/fa'
+import { LuCircleHelp, LuClock } from 'react-icons/lu'
 
 const BOT = 'ixtidor_bot'
 
@@ -21,7 +23,7 @@ export function Footer() {
             rel="noreferrer"
             className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
           >
-            ✈️ @{BOT}
+            <FaTelegramPlane className="size-4" aria-hidden="true" /> @{BOT}
           </a>
         </div>
         <div>
@@ -48,8 +50,14 @@ export function Footer() {
         <div>
           <p className={col}>{t('footer.help')}</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink-300">
-            <li><Link to="/#faq" className={a}>{t('home.faqTitle')}</Link></li>
-            <li>{t('contact.hours')}: {t('contact.hoursValue')}</li>
+            <li>
+              <Link to="/#faq" className={`inline-flex items-center gap-2 ${a}`}>
+                <LuCircleHelp className="size-4" aria-hidden="true" /> {t('home.faqTitle')}
+              </Link>
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <LuClock className="size-4" aria-hidden="true" /> {t('contact.hours')}: {t('contact.hoursValue')}
+            </li>
           </ul>
         </div>
       </div>

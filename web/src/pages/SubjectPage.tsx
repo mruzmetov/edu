@@ -2,6 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
+import { LuArrowLeft, LuCircle, LuCircleCheck } from 'react-icons/lu'
+import { SubjectBadge } from '../components/SubjectBadge'
 
 interface SubjectDetail {
   subject: { id: number; slug: string; name: string; description: string | null; category: string; icon: string | null }
@@ -28,13 +30,11 @@ export function SubjectPage() {
 
   return (
     <section className="mx-auto max-w-5xl px-5 py-12">
-      <Link to="/attestatsiya" className="text-sm font-semibold text-brand-600 hover:underline">
-        ← {t('attestation.back')}
+      <Link to="/attestatsiya" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline">
+        <LuArrowLeft className="size-4" aria-hidden="true" /> {t('attestation.back')}
       </Link>
       <div className="mt-4 flex items-center gap-4">
-        <span className="grid size-16 place-items-center rounded-2xl bg-ink-100/5 text-3xl" aria-hidden="true">
-          {subject.icon ?? '📘'}
-        </span>
+        <SubjectBadge slug={subject.slug} icon={subject.icon} size="lg" />
         <div>
           <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{subject.category}</p>
           <h1 className="text-3xl font-extrabold text-ink-100 sm:text-4xl">{subject.name}</h1>
@@ -54,14 +54,19 @@ export function SubjectPage() {
                 <h2 className="font-bold text-ink-100">{l.title}</h2>
                 {l.summary && <p className="mt-1 text-sm text-ink-300">{l.summary}</p>}
                 {user && (
-                  <p className="mt-2 text-xs text-ink-500">
-                    {[
-                      l.hasVideo && `${l.progress.video ? '✓' : '○'} ${t('lab.tabs.video')}`,
-                      l.hasSlides && `${l.progress.slides ? '✓' : '○'} ${t('lab.tabs.slides')}`,
-                      l.questionCount > 0 && `${l.progress.test ? '✓' : '○'} ${t('lab.tabs.test')}${l.progress.bestScore !== null ? ` ${l.progress.bestScore}%` : ''}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                  <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-500">
+                    {(
+                      [
+                        l.hasVideo && { done: l.progress.video, label: t('lab.tabs.video') },
+                        l.hasSlides && { done: l.progress.slides, label: t('lab.tabs.slides') },
+                        l.questionCount > 0 && { done: l.progress.test, label: `${t('lab.tabs.test')}${l.progress.bestScore !== null ? ` ${l.progress.bestScore}%` : ''}` },
+                      ].filter(Boolean) as { done: boolean; label: string }[]
+                    ).map((p) => (
+                      <span key={p.label} className={`inline-flex items-center gap-1 ${p.done ? 'font-semibold text-emerald-700' : ''}`}>
+                        {p.done ? <LuCircleCheck className="size-3.5" aria-hidden="true" /> : <LuCircle className="size-3.5" aria-hidden="true" />}
+                        {p.label}
+                      </span>
+                    ))}
                   </p>
                 )}
               </div>

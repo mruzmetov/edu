@@ -4,6 +4,7 @@ import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api'
 import { isoToLocalInput, localInputToIso } from '../../lib/dates'
 import { Button, Field, Input, Select, Textarea, Toggle, errorMessage } from '../../pages/admin/ui'
 import type { CalEvent } from './types'
+import { LuBell } from 'react-icons/lu'
 
 interface Props {
   event: CalEvent | null
@@ -122,7 +123,9 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
         <Field label={t('calendar.fields.description')}>
           <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
-        <p className="text-xs text-ink-500">🔔 {t('calendar.reminderNote')}</p>
+        <p className="flex items-center gap-1.5 text-xs text-ink-500">
+          <LuBell className="size-4 shrink-0 text-brand-600" aria-hidden="true" /> {t('calendar.reminderNote')}
+        </p>
         {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex gap-2">
           <Button type="submit" disabled={busy}>

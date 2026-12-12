@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../../lib/format'
+import { LuArrowRight } from 'react-icons/lu'
 
 export interface BlogPostSummary {
   id: number
@@ -32,7 +33,7 @@ export function BlogCard({ p }: { p: BlogPostSummary }) {
         </time>
         <h3 className="mt-2 text-lg leading-snug font-bold text-ink-100 group-hover:text-brand-600">{p.title}</h3>
         {p.excerpt && <p className="mt-2 line-clamp-3 text-sm text-ink-300">{p.excerpt}</p>}
-        <span className="mt-auto pt-4 text-sm font-semibold text-brand-600">{t('blog.readMore')} →</span>
+        <span className="mt-auto pt-4 text-sm font-semibold text-brand-600">{t('blog.readMore')} <LuArrowRight className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /></span>
       </div>
     </Link>
   )

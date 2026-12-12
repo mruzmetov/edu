@@ -1,31 +1,29 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { IconType } from 'react-icons'
+import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../lib/auth'
+import { LuBookOpen, LuCalendarDays, LuFlaskConical, LuGraduationCap, LuHouse, LuImage, LuInbox, LuLayers, LuListChecks, LuLogOut, LuMenu, LuNewspaper, LuUsers, LuX } from 'react-icons/lu'
 
 type Item = { to: string; label: string; icon: ReactNode; end?: boolean }
 
-const svg = (d: string) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0" aria-hidden="true">
-    <path d={d} />
-  </svg>
-)
+const ic = (Icon: IconType) => <Icon className="size-5 shrink-0" aria-hidden="true" />
 
 const ICONS = {
-  home: svg('M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'),
-  calendar: svg('M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'),
-  book: svg('M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5'),
-  award: svg('M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14 7 22l5-3 5 3-1.5-8'),
-  flask: svg('M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10'),
-  layers: svg('M12 3 2 8l10 5 10-5zM2 13l10 5 10-5'),
-  list: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
-  image: svg('M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01'),
-  users: svg('M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'),
-  news: svg('M4 4h13a1 1 0 0 1 1 1v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM18 8h2a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4'),
-  inbox: svg('M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-6z'),
-  logout: svg('M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3'),
-  menu: svg('M4 6h16M4 12h16M4 18h16'),
-  close: svg('M6 6l12 12M18 6 6 18'),
+  home: ic(LuHouse),
+  calendar: ic(LuCalendarDays),
+  book: ic(LuBookOpen),
+  award: ic(LuGraduationCap),
+  flask: ic(LuFlaskConical),
+  layers: ic(LuLayers),
+  list: ic(LuListChecks),
+  image: ic(LuImage),
+  users: ic(LuUsers),
+  news: ic(LuNewspaper),
+  inbox: ic(LuInbox),
+  logout: ic(LuLogOut),
+  menu: ic(LuMenu),
+  close: ic(LuX),
 }
 
 /** Kabinet sahifalari uchun chap sidebar: barcha rollar uchun asosiy bo'lim, admin uchun boshqaruv bo'limi. */
@@ -150,7 +148,9 @@ export function PanelLayout() {
             {t('nav.menu')}
           </button>
         </div>
-        <Outlet />
+        <Suspense fallback={<div className="p-10 text-ink-500">…</div>}>
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   )

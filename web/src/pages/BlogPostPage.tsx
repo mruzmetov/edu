@@ -4,6 +4,7 @@ import { PageHero } from '../components/site/PageHero'
 import { BlogCard, type BlogPostSummary } from '../components/site/BlogCard'
 import { useApi } from '../lib/useApi'
 import { formatDate } from '../lib/format'
+import { LuArrowLeft } from 'react-icons/lu'
 
 export function BlogPostPage() {
   const { slug } = useParams()
@@ -16,7 +17,7 @@ export function BlogPostPage() {
       <section className="mx-auto max-w-3xl px-5 py-24 text-center">
         <p className="text-ink-300">{t('blog.notFound')}</p>
         <Link to="/blog" className="mt-6 inline-block font-semibold text-brand-600">
-          ← {t('blog.back')}
+          <LuArrowLeft className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('blog.back')}
         </Link>
       </section>
     )
@@ -44,7 +45,7 @@ export function BlogPostPage() {
           ))}
         </div>
         <Link to="/blog" className="mt-10 inline-block font-semibold text-brand-600 hover:underline">
-          ← {t('blog.back')}
+          <LuArrowLeft className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('blog.back')}
         </Link>
       </article>
       {others.length > 0 && (

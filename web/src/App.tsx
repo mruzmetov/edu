@@ -17,8 +17,8 @@ const AdminBlogPage = lazy(() => import('./pages/admin/AdminBlogPage').then((m) 
 const AdminLeadsPage = lazy(() => import('./pages/admin/AdminLeadsPage').then((m) => ({ default: m.AdminLeadsPage })))
 import { CoursesPage } from './pages/CoursesPage'
 import { CoursePage } from './pages/CoursePage'
-import { LabPage } from './pages/LabPage'
-import { CalendarPage } from './pages/CalendarPage'
+const LabPage = lazy(() => import('./pages/LabPage').then((m) => ({ default: m.LabPage })))
+const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })))
 import { AttestationPage } from './pages/AttestationPage'
 import { SubjectPage } from './pages/SubjectPage'
 const AdminSubjectsPage = lazy(() => import('./pages/admin/AdminSubjectsPage').then((m) => ({ default: m.AdminSubjectsPage })))
@@ -75,7 +75,7 @@ export function App() {
           <Route path="yordam" element={<Navigate to="/boglanish" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route path="lab/:id" element={<RequireAuth><LabPage /></RequireAuth>} />
+        <Route path="lab/:id" element={<RequireAuth><Suspense fallback={<div className="p-10 text-ink-500">…</div>}><LabPage /></Suspense></RequireAuth>} />
         <Route path="kirish" element={<LoginPage />} />
         <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
           <Route path="panel" element={<DashboardPage />} />

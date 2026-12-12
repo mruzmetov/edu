@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { Button, Field, Input, Textarea, Toggle, StatusPill, errorMessage } from './ui'
+import { SUBJECT_ICON_CHOICES } from '../../lib/icons'
+import { SubjectBadge } from '../../components/SubjectBadge'
+import { LuPlus } from 'react-icons/lu'
 
 interface SubjectRow {
   id: number
@@ -53,14 +56,12 @@ export function AdminSubjectsPage() {
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.subjects')}</h2>
-          <Button onClick={() => open()}>+ {t('admin.new')}</Button>
+          <Button onClick={() => open()}><LuPlus className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('admin.new')}</Button>
         </div>
         <ul className="mt-5 space-y-2">
           {data?.data.map((s) => (
             <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink-800 text-2xl leading-none" aria-hidden="true">
-                {s.icon ?? '📘'}
-              </span>
+              <SubjectBadge slug={s.slug} icon={s.icon} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-ink-100">{s.name_uz}</p>
                 <p className="text-xs text-ink-500">
@@ -86,12 +87,26 @@ export function AdminSubjectsPage() {
           <Field label={t('admin.fields.descriptionUz')}>
             <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
           </Field>
-          <div className="grid grid-cols-3 gap-3">
+          <Field label={t('admin.fields.icon')}>
+            <div className="flex flex-wrap gap-1.5">
+              {Object.entries(SUBJECT_ICON_CHOICES).map(([key, Icon]) => (
+                <button
+                  key={key}
+                  type="button"
+                  title={key}
+                  aria-label={key}
+                  aria-pressed={form.icon === key}
+                  onClick={() => setForm({ ...form, icon: key })}
+                  className={`grid size-10 place-items-center rounded-xl border transition ${form.icon === key ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-100/10 bg-ink-800 text-ink-300 hover:text-brand-600'}`}
+                >
+                  <Icon className="size-5" />
+                </button>
+              ))}
+            </div>
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
             <Field label={t('admin.fields.category')}>
               <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
-            </Field>
-            <Field label={t('admin.fields.icon')}>
-              <Input value={form.icon} maxLength={8} onChange={(e) => setForm({ ...form, icon: e.target.value })} />
             </Field>
             <Field label={t('admin.fields.sortOrder')}>
               <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} />

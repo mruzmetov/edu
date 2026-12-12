@@ -2,13 +2,15 @@ import { useTranslation } from 'react-i18next'
 import { PageHero } from '../components/site/PageHero'
 import { LeadForm } from '../components/site/LeadForm'
 import { useAuth } from '../lib/auth'
+import { FaTelegramPlane } from 'react-icons/fa'
+import { LuClock } from 'react-icons/lu'
 
 export function ContactPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const cards = [
-    { icon: '✈️', title: t('contact.telegram'), body: '@ixtidor_bot', desc: t('contact.telegramDesc'), href: 'https://t.me/ixtidor_bot', tone: 'bg-brand-100' },
-    { icon: '🕘', title: t('contact.hours'), body: t('contact.hoursValue'), tone: 'bg-sand-300/60' },
+    { icon: FaTelegramPlane, title: t('contact.telegram'), body: '@ixtidor_bot', desc: t('contact.telegramDesc'), href: 'https://t.me/ixtidor_bot', tone: 'bg-brand-100 text-brand-600' },
+    { icon: LuClock, title: t('contact.hours'), body: t('contact.hoursValue'), tone: 'bg-sand-300/60 text-sand-500' },
   ]
   return (
     <>
@@ -17,8 +19,8 @@ export function ContactPage() {
         <div className="space-y-4">
           {cards.map((c) => (
             <div key={c.title} className="flex gap-4 rounded-3xl border border-ink-100/10 bg-ink-900 p-6">
-              <span className={`grid size-12 shrink-0 place-items-center rounded-2xl text-2xl ${c.tone}`} aria-hidden="true">
-                {c.icon}
+              <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${c.tone}`} aria-hidden="true">
+                <c.icon className="size-6" />
               </span>
               <div>
                 <p className="text-xs font-bold tracking-wide text-ink-500 uppercase">{c.title}</p>
