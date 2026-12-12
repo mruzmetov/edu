@@ -98,8 +98,8 @@ export function CalendarPage() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-10">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-3xl font-extrabold text-white">{t('calendar.title')}</h1>
-        <a href="/api/calendar/export.ics" title={t('calendar.exportHint')} className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-brand-400">
+        <h1 className="mr-auto text-3xl font-extrabold text-ink-100">{t('calendar.title')}</h1>
+        <a href="/api/calendar/export.ics" title={t('calendar.exportHint')} className="rounded-full border border-ink-100/15 px-4 py-2 text-sm font-semibold text-ink-100 hover:border-brand-400">
           ⬇ {t('calendar.export')}
         </a>
         {canCreate && (
@@ -111,10 +111,10 @@ export function CalendarPage() {
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1">
-          <button type="button" aria-label={t('calendar.prev')} onClick={() => shift(-1)} className="grid size-9 place-items-center rounded-full border border-white/15 text-white hover:border-brand-400">
+          <button type="button" aria-label={t('calendar.prev')} onClick={() => shift(-1)} className="grid size-9 place-items-center rounded-full border border-ink-100/15 text-ink-100 hover:border-brand-400">
             ‹
           </button>
-          <button type="button" aria-label={t('calendar.next')} onClick={() => shift(1)} className="grid size-9 place-items-center rounded-full border border-white/15 text-white hover:border-brand-400">
+          <button type="button" aria-label={t('calendar.next')} onClick={() => shift(1)} className="grid size-9 place-items-center rounded-full border border-ink-100/15 text-ink-100 hover:border-brand-400">
             ›
           </button>
           <button
@@ -123,20 +123,20 @@ export function CalendarPage() {
               setCursor(today)
               setSelected(today)
             }}
-            className="ml-1 rounded-full border border-white/15 px-3 py-1.5 text-sm text-white hover:border-brand-400"
+            className="ml-1 rounded-full border border-ink-100/15 px-3 py-1.5 text-sm text-ink-100 hover:border-brand-400"
           >
             {t('calendar.today')}
           </button>
         </div>
-        <h2 className="text-lg font-bold text-white">{title}</h2>
-        <div className="ml-auto flex rounded-full border border-white/10 p-1">
+        <h2 className="text-lg font-bold text-ink-100">{title}</h2>
+        <div className="ml-auto flex rounded-full border border-ink-100/10 p-1">
           {(['month', 'week', 'list'] as const).map((v) => (
             <button
               key={v}
               type="button"
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className={`rounded-full px-3 py-1 text-sm font-semibold ${view === v ? 'bg-brand-500 text-white' : 'text-ink-300 hover:text-white'}`}
+              className={`rounded-full px-3 py-1 text-sm font-semibold ${view === v ? 'bg-brand-500 text-white' : 'text-ink-300 hover:text-ink-100'}`}
             >
               {t(`calendar.views.${v}`)}
             </button>
@@ -149,7 +149,7 @@ export function CalendarPage() {
           <span className="inline-block size-3 rounded-sm bg-brand-500/60" />
           {t('calendar.heat')}:
           {METRICS[role].length > 1 ? (
-            <select value={activeMetric} onChange={(e) => setMetric(e.target.value)} className="rounded-md border border-white/10 bg-ink-900 px-2 py-1 text-white">
+            <select value={activeMetric} onChange={(e) => setMetric(e.target.value)} className="rounded-md border border-ink-100/10 bg-ink-900 px-2 py-1 text-ink-100">
               {METRICS[role].map((k) => (
                 <option key={k} value={k}>
                   {t(`calendar.metrics.${k}`)}
@@ -157,7 +157,7 @@ export function CalendarPage() {
               ))}
             </select>
           ) : (
-            <b className="text-white">{t(`calendar.metrics.${activeMetric}`)}</b>
+            <b className="text-ink-100">{t(`calendar.metrics.${activeMetric}`)}</b>
           )}
         </label>
         {(['live', 'consultation', 'deadline', 'announcement', 'event', 'lab'] as const).map((k) => (
@@ -171,7 +171,7 @@ export function CalendarPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className={data ? '' : 'animate-pulse opacity-60'}>
           {view === 'month' && (
-            <div className="overflow-hidden rounded-2xl border border-white/10">
+            <div className="overflow-hidden rounded-2xl border border-ink-100/10">
               <div className="grid grid-cols-7 bg-ink-900 text-center text-xs font-semibold text-ink-500">
                 {(t('calendar.weekdays', { returnObjects: true }) as string[]).map((w) => (
                   <div key={w} className="py-2">
@@ -191,7 +191,7 @@ export function CalendarPage() {
                       style={heatStyle(d)}
                       aria-pressed={selected === d}
                       aria-label={d}
-                      className={`flex min-h-24 flex-col gap-1 border-t border-l border-white/5 p-1.5 text-left transition first:border-l-0 hover:bg-white/5 sm:min-h-28 ${
+                      className={`flex min-h-24 flex-col gap-1 border-t border-l border-ink-100/5 p-1.5 text-left transition first:border-l-0 hover:bg-ink-100/5 sm:min-h-28 ${
                         selected === d ? 'ring-2 ring-brand-400 ring-inset' : ''
                       } ${inMonth ? '' : 'opacity-40'}`}
                     >
@@ -226,10 +226,10 @@ export function CalendarPage() {
                   type="button"
                   onClick={() => setSelected(d)}
                   style={heatStyle(d)}
-                  className={`flex min-h-40 flex-col gap-1.5 rounded-2xl border p-2.5 text-left ${selected === d ? 'border-brand-400' : 'border-white/10'} bg-ink-900/60`}
+                  className={`flex min-h-40 flex-col gap-1.5 rounded-2xl border p-2.5 text-left ${selected === d ? 'border-brand-400' : 'border-ink-100/10'} bg-ink-900/60`}
                 >
                   <span className="text-xs text-ink-500">{(t('calendar.weekdays', { returnObjects: true }) as string[])[i]}</span>
-                  <span className={`text-lg font-bold ${d === today ? 'text-brand-300' : 'text-white'}`}>{Number(d.slice(8))}</span>
+                  <span className={`text-lg font-bold ${d === today ? 'text-brand-600' : 'text-ink-100'}`}>{Number(d.slice(8))}</span>
                   {(byDay[d] ?? []).map((it) => chip(it))}
                 </button>
               ))}
@@ -241,8 +241,8 @@ export function CalendarPage() {
               {grid
                 .filter((d) => Number(d.slice(5, 7)) === m && (byDay[d]?.length ?? 0) > 0)
                 .map((d) => (
-                  <li key={d} className="rounded-2xl border border-white/10 bg-ink-900 p-4">
-                    <button type="button" onClick={() => setSelected(d)} className={`text-sm font-bold ${d === today ? 'text-brand-300' : 'text-white'}`}>
+                  <li key={d} className="rounded-2xl border border-ink-100/10 bg-ink-900 p-4">
+                    <button type="button" onClick={() => setSelected(d)} className={`text-sm font-bold ${d === today ? 'text-brand-600' : 'text-ink-100'}`}>
                       {d.split('-').reverse().join('.')}
                     </button>
                     <div className="mt-2 flex flex-col gap-1.5">{byDay[d].map((it) => chip(it))}</div>
@@ -253,8 +253,8 @@ export function CalendarPage() {
           )}
         </div>
 
-        <aside className="space-y-4 rounded-2xl border border-white/10 bg-ink-900 p-5 lg:sticky lg:top-20 lg:self-start">
-          <h3 className="text-lg font-bold text-white">{selected.split('-').reverse().join('.')}</h3>
+        <aside className="space-y-4 rounded-2xl border border-ink-100/10 bg-ink-900 p-5 lg:sticky lg:top-20 lg:self-start">
+          <h3 className="text-lg font-bold text-ink-100">{selected.split('-').reverse().join('.')}</h3>
 
           {Object.keys(dayStats).length > 0 && (
             <div>
@@ -262,7 +262,7 @@ export function CalendarPage() {
               <dl className="mt-2 grid grid-cols-2 gap-2">
                 {Object.entries(dayStats).map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-ink-950 p-3">
-                    <dd className="text-xl font-extrabold text-white">{k === 'active' && role === 'student' ? '✓' : v}</dd>
+                    <dd className="text-xl font-extrabold text-ink-100">{k === 'active' && role === 'student' ? '✓' : v}</dd>
                     <dt className="text-[11px] text-ink-500">{k === 'active' && role === 'student' ? t('calendar.wasActive') : t(`calendar.metrics.${k}`)}</dt>
                   </div>
                 ))}
@@ -279,17 +279,17 @@ export function CalendarPage() {
                   <p className="text-[11px] font-bold uppercase" style={{ color: KIND_COLORS[it.ev.kind] }}>
                     {t(`calendar.kinds.${it.ev.kind}`)} · {it.ev.allDay ? t('calendar.fields.allDay') : `${timeHM(it.ev.startsAt)}${it.ev.endsAt ? `–${timeHM(it.ev.endsAt)}` : ''}`}
                   </p>
-                  <p className="mt-1 font-semibold text-white">{it.ev.title}</p>
+                  <p className="mt-1 font-semibold text-ink-100">{it.ev.title}</p>
                   {it.ev.course && <p className="text-xs text-ink-500">{it.ev.course.title}</p>}
                   {it.ev.description && <p className="mt-1 text-sm text-ink-300">{it.ev.description}</p>}
                   <div className="mt-2 flex gap-3 text-sm">
                     {it.ev.locationUrl && (
-                      <a href={it.ev.locationUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand-300 hover:underline">
+                      <a href={it.ev.locationUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">
                         {t('calendar.join')} ↗
                       </a>
                     )}
                     {it.ev.canEdit && (
-                      <button type="button" onClick={() => setModal({ event: it.ev })} className="text-ink-300 hover:text-white">
+                      <button type="button" onClick={() => setModal({ event: it.ev })} className="text-ink-300 hover:text-ink-100">
                         {t('admin.edit')}
                       </button>
                     )}
@@ -300,13 +300,13 @@ export function CalendarPage() {
                   <p className="text-[11px] font-bold uppercase" style={{ color: KIND_COLORS.lab }}>
                     {t('calendar.kinds.lab')} · {timeHM(it.dl.dueAt)}
                   </p>
-                  <p className="mt-1 font-semibold text-white">{it.dl.title}</p>
+                  <p className="mt-1 font-semibold text-ink-100">{it.dl.title}</p>
                   <p className="text-xs text-ink-500">{it.dl.course.title}</p>
                   <div className="mt-2 text-sm">
                     {it.dl.done ? (
-                      <span className="font-semibold text-emerald-300">✓ {t('calendar.done')}</span>
+                      <span className="font-semibold text-emerald-700">✓ {t('calendar.done')}</span>
                     ) : (
-                      <Link to={`/lab/${it.dl.labId}`} className="font-semibold text-brand-300 hover:underline">
+                      <Link to={`/lab/${it.dl.labId}`} className="font-semibold text-brand-600 hover:underline">
                         {t('calendar.open')} →
                       </Link>
                     )}
@@ -324,7 +324,7 @@ export function CalendarPage() {
               <ul className="mt-2 space-y-1.5">
                 {dayEnrollments.map((e, i) => (
                   <li key={i} className="flex justify-between gap-2 rounded-lg bg-ink-950 px-3 py-2 text-sm">
-                    <span className="text-white">{e.name}</span>
+                    <span className="text-ink-100">{e.name}</span>
                     <span className="truncate text-xs text-ink-500">{e.course}</span>
                   </li>
                 ))}

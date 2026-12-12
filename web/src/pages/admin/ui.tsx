@@ -3,7 +3,7 @@ import { ApiError } from '../../lib/api'
 import i18n from '../../i18n'
 
 export const inputCls =
-  'w-full rounded-xl border border-white/10 bg-ink-950 px-3.5 py-2.5 text-sm text-white placeholder:text-ink-500 focus:border-brand-400 focus:outline-none'
+  'w-full rounded-xl border border-ink-100/10 bg-ink-950 px-3.5 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-400 focus:outline-none'
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -31,15 +31,15 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 export function Button({ variant = 'primary', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' }) {
   const cls = {
     primary: 'bg-brand-500 text-white hover:bg-brand-400',
-    ghost: 'border border-white/15 text-white hover:border-brand-400',
-    danger: 'border border-red-500/40 text-red-300 hover:bg-red-500/10',
+    ghost: 'border border-ink-100/15 text-ink-100 hover:border-brand-400',
+    danger: 'border border-red-500/40 text-red-600 hover:bg-red-500/10',
   }[variant]
   return <button type="button" {...p} className={`rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${cls} ${p.className ?? ''}`} />
 }
 
 export function StatusPill({ on, onLabel, offLabel }: { on: boolean; onLabel: string; offLabel: string }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${on ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/5 text-ink-500'}`}>
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${on ? 'bg-emerald-500/15 text-emerald-700' : 'bg-ink-100/5 text-ink-500'}`}>
       {on ? onLabel : offLabel}
     </span>
   )

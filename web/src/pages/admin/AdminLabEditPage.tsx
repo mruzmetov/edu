@@ -100,7 +100,7 @@ export function AdminLabEditPage() {
   return (
     <form onSubmit={save} className="grid gap-8 lg:grid-cols-[1fr_1fr]">
       <div className="space-y-5">
-        <h2 className="text-xl font-bold text-white">{isNew ? t('admin.new') : t('admin.edit')}</h2>
+        <h2 className="text-xl font-bold text-ink-100">{isNew ? t('admin.new') : t('admin.edit')}</h2>
         <Field label={t('admin.fields.titleUz')}>
           <Input required value={form.title_uz} onChange={(e) => set('title_uz', e.target.value)} />
         </Field>
@@ -132,8 +132,8 @@ export function AdminLabEditPage() {
           </Select>
         </Field>
 
-        <div className="rounded-2xl border border-white/10 p-4">
-          <p className="mb-3 text-sm font-bold text-white">1 · {t('lab.tabs.video')}</p>
+        <div className="rounded-2xl border border-ink-100/10 p-4">
+          <p className="mb-3 text-sm font-bold text-ink-100">1 · {t('lab.tabs.video')}</p>
           <div className="space-y-4">
             <Field label={t('admin.fields.youtube')}>
               <Input value={form.youtube} onChange={(e) => set('youtube', e.target.value)} placeholder="https://youtu.be/..." />
@@ -150,7 +150,7 @@ export function AdminLabEditPage() {
               <input
                 type="file"
                 accept=".vtt,.srt,text/vtt"
-                className="mb-2 block text-xs text-ink-300 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-white"
+                className="mb-2 block text-xs text-ink-300 file:mr-3 file:rounded-full file:border-0 file:bg-ink-100/10 file:px-3 file:py-1.5 file:text-ink-100"
                 onChange={async (e) => {
                   const f = e.target.files?.[0]
                   if (f) setTranscriptText(await f.text())
@@ -161,15 +161,15 @@ export function AdminLabEditPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/10 p-4">
-          <p className="mb-3 text-sm font-bold text-white">2 · {t('lab.tabs.slides')}</p>
+        <div className="rounded-2xl border border-ink-100/10 p-4">
+          <p className="mb-3 text-sm font-bold text-ink-100">2 · {t('lab.tabs.slides')}</p>
           <Field label={t('admin.fields.presentation')}>
             <Input value={form.presentation_url} onChange={(e) => set('presentation_url', e.target.value)} placeholder="https://docs.google.com/presentation/d/.../embed" />
           </Field>
         </div>
 
-        <div className="rounded-2xl border border-white/10 p-4">
-          <p className="mb-3 text-sm font-bold text-white">4 · {t('lab.tabs.sim')}</p>
+        <div className="rounded-2xl border border-ink-100/10 p-4">
+          <p className="mb-3 text-sm font-bold text-ink-100">4 · {t('lab.tabs.sim')}</p>
           <Field label={t('admin.fields.simulation')}>
             <Input value={form.simulation_url} onChange={(e) => set('simulation_url', e.target.value)} placeholder="https://phet.colorado.edu/sims/html/..." />
           </Field>
@@ -191,16 +191,16 @@ export function AdminLabEditPage() {
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">3 · {t('admin.questions')}</h2>
+          <h2 className="text-xl font-bold text-ink-100">3 · {t('admin.questions')}</h2>
           <Button variant="ghost" onClick={() => setQuestions((q) => [...q, emptyQuestion()])}>
             + {t('admin.addQuestion')}
           </Button>
         </div>
         {questions.map((q, qi) => (
-          <fieldset key={qi} className="space-y-3 rounded-2xl border border-white/10 bg-ink-900 p-4">
+          <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-4">
             <div className="flex items-center justify-between">
               <legend className="text-xs font-bold text-ink-500 uppercase">{t('lab.question', { n: qi + 1 })}</legend>
-              <button type="button" className="text-xs text-red-300 hover:underline" onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== qi))}>
+              <button type="button" className="text-xs text-red-600 hover:underline" onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== qi))}>
                 {t('admin.removeQuestion')}
               </button>
             </div>
@@ -224,7 +224,7 @@ export function AdminLabEditPage() {
                   <button
                     type="button"
                     aria-label={t('admin.delete')}
-                    className="px-2 text-ink-500 hover:text-red-300"
+                    className="px-2 text-ink-500 hover:text-red-600"
                     onClick={() =>
                       setQ(qi, {
                         options: q.options.filter((_, j) => j !== oi),
@@ -238,7 +238,7 @@ export function AdminLabEditPage() {
               </div>
             ))}
             {q.options.length < 8 && (
-              <button type="button" className="text-xs font-semibold text-brand-300 hover:underline" onClick={() => setQ(qi, { options: [...q.options, ''] })}>
+              <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => setQ(qi, { options: [...q.options, ''] })}>
                 + {t('admin.addOption')}
               </button>
             )}
@@ -246,13 +246,13 @@ export function AdminLabEditPage() {
           </fieldset>
         ))}
 
-        <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-ink-900/95 p-4 backdrop-blur">
+        <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900/95 p-4 backdrop-blur">
           <Button type="submit" disabled={busy}>
             {t('admin.save')}
           </Button>
           {!isNew && (
             <>
-              <a href={`/lab/${id}`} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-white">
+              <a href={`/lab/${id}`} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-ink-100">
                 {t('courses.open')} ↗
               </a>
               <Button variant="danger" onClick={remove} className="ml-auto">
@@ -260,7 +260,7 @@ export function AdminLabEditPage() {
               </Button>
             </>
           )}
-          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-emerald-300' : 'text-red-300'}`}>{msg.text}</p>}
+          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
         </div>
       </div>
     </form>

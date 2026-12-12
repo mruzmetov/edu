@@ -44,14 +44,14 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
     <section
       aria-roledescription="carousel"
       aria-label={t('banner.region')}
-      className={`relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-ink-800 via-ink-900 to-ink-950 ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/60 via-ink-900 to-rose-300/40 ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-500/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-brand-700/25 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-rose-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-sand-300/40 blur-3xl" />
 
       <div className="relative grid h-full" aria-live={paused || hovered ? 'polite' : 'off'}>
         {banners.map((b, i) => {
@@ -71,17 +71,17 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                 <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
               )}
               {b.badge && (
-                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-300 uppercase">
+                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
                   {b.badge}
                 </span>
               )}
-              <h2 className="text-2xl leading-tight font-extrabold text-white sm:text-3xl">{b.title}</h2>
+              <h2 className="text-2xl leading-tight font-extrabold text-ink-100 sm:text-3xl">{b.title}</h2>
               {b.subtitle && <p className="max-w-md text-sm text-ink-300">{b.subtitle}</p>}
               {b.cta && b.linkUrl && (
                 <Link
                   to={b.linkUrl}
                   tabIndex={active ? 0 : -1}
-                  className="flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink-950 transition hover:bg-brand-100"
+                  className="flex w-fit items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-600"
                 >
                   {b.cta}
                   <ArrowIcon />
@@ -102,7 +102,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                 onClick={() => go(i)}
                 aria-label={t('banner.goTo', { n: i + 1 })}
                 aria-current={i === index}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-white/15"
+                className="h-1 flex-1 overflow-hidden rounded-full bg-ink-100/15"
               >
                 <span
                   key={`${index}-${paused}-${hovered}`}
@@ -119,7 +119,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="grid size-7 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            className="grid size-7 place-items-center rounded-full bg-ink-100/10 text-ink-100 hover:bg-ink-100/20"
             aria-label={paused ? t('banner.play') : t('banner.pause')}
           >
             {paused ? (

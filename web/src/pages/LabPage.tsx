@@ -103,19 +103,19 @@ export function LabPage() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-10">
       {!lab.course && lab.subject && (
-        <Link to={`/attestatsiya/${lab.subject.slug}`} className="text-sm font-semibold text-brand-300 hover:underline">
+        <Link to={`/attestatsiya/${lab.subject.slug}`} className="text-sm font-semibold text-brand-600 hover:underline">
           ← {lab.subject.name}
         </Link>
       )}
       {lab.course && (
-        <Link to={`/kurslar/${lab.course.slug}`} className="text-sm font-semibold text-brand-300 hover:underline">
+        <Link to={`/kurslar/${lab.course.slug}`} className="text-sm font-semibold text-brand-600 hover:underline">
           ← {lab.course.title}
         </Link>
       )}
-      <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-4xl">{lab.title}</h1>
+      <h1 className="mt-3 text-3xl font-extrabold text-ink-100 sm:text-4xl">{lab.title}</h1>
       {lab.summary && <p className="mt-3 max-w-3xl text-ink-300">{lab.summary}</p>}
 
-      <div role="tablist" className="mt-8 flex gap-1 overflow-x-auto border-b border-white/10">
+      <div role="tablist" className="mt-8 flex gap-1 overflow-x-auto border-b border-ink-100/10">
         {tabs.map((k, i) => (
           <button
             key={k}
@@ -124,10 +124,10 @@ export function LabPage() {
             aria-selected={current === k}
             onClick={() => setTab(k)}
             className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold whitespace-nowrap ${
-              current === k ? 'border-brand-500 text-white' : 'border-transparent text-ink-300 hover:text-white'
+              current === k ? 'border-brand-500 text-ink-100' : 'border-transparent text-ink-300 hover:text-ink-100'
             }`}
           >
-            <span className={`grid size-5 place-items-center rounded-full text-[10px] ${done[k] ? 'bg-emerald-500 text-white' : 'bg-white/10'}`}>
+            <span className={`grid size-5 place-items-center rounded-full text-[10px] ${done[k] ? 'bg-emerald-500 text-white' : 'bg-ink-100/10'}`}>
               {done[k] ? '✓' : i + 1}
             </span>
             {t(`lab.tabs.${k}`)}
@@ -145,7 +145,7 @@ export function LabPage() {
             <iframe
               src={embedUrl(lab.presentationUrl)}
               title={t('lab.tabs.slides')}
-              className="aspect-[16/10] w-full rounded-2xl border border-white/10 bg-white"
+              className="aspect-[16/10] w-full rounded-2xl border border-ink-100/10 bg-white"
               allowFullScreen
             />
             <div className="flex flex-wrap items-center gap-3">
@@ -157,7 +157,7 @@ export function LabPage() {
               >
                 {progress.slides ? `✓ ${t('lab.slidesDoneShort')}` : t('lab.slidesDone')}
               </button>
-              <a href={lab.presentationUrl} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-white">
+              <a href={lab.presentationUrl} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-ink-100">
                 {t('lab.openExternal')} ↗
               </a>
             </div>
@@ -174,10 +174,10 @@ export function LabPage() {
                 return (
                   <fieldset
                     key={q.id}
-                    className={`rounded-2xl border p-5 ${rv ? (rv.ok ? 'border-emerald-500/40' : 'border-red-500/40') : 'border-white/10'} bg-ink-900`}
+                    className={`rounded-2xl border p-5 ${rv ? (rv.ok ? 'border-emerald-500/40' : 'border-red-500/40') : 'border-ink-100/10'} bg-ink-900`}
                   >
                     <legend className="px-1 text-xs font-bold tracking-wide text-ink-500 uppercase">{t('lab.question', { n: qi + 1 })}</legend>
-                    <p className="font-semibold text-white">{q.prompt}</p>
+                    <p className="font-semibold text-ink-100">{q.prompt}</p>
                     <div className="mt-3 space-y-2">
                       {q.options.map((o, oi) => {
                         const isCorrect = rv?.correct === oi
@@ -186,10 +186,10 @@ export function LabPage() {
                             key={oi}
                             className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-sm ${
                               isCorrect
-                                ? 'border-emerald-500/60 bg-emerald-500/10 text-white'
+                                ? 'border-emerald-500/60 bg-emerald-500/10 text-ink-100'
                                 : answers[qi] === oi
-                                  ? 'border-brand-400 bg-brand-500/10 text-white'
-                                  : 'border-white/10 text-ink-100 hover:border-white/25'
+                                  ? 'border-brand-400 bg-brand-500/10 text-ink-100'
+                                  : 'border-ink-100/10 text-ink-100 hover:border-ink-100/25'
                             }`}
                           >
                             <input
@@ -214,7 +214,7 @@ export function LabPage() {
               })}
 
               {result && (
-                <div role="status" className={`rounded-2xl p-5 ${result.passed ? 'bg-emerald-500/10 text-emerald-200' : 'bg-red-500/10 text-red-200'}`}>
+                <div role="status" className={`rounded-2xl p-5 ${result.passed ? 'bg-emerald-500/10 text-emerald-800' : 'bg-red-500/10 text-red-700'}`}>
                   <p className="font-bold">{t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}</p>
                   <p className="mt-1 text-sm">{result.passed ? t('lab.passed') : t('lab.failed', { pass: lab.passPercent })}</p>
                 </div>
@@ -239,7 +239,7 @@ export function LabPage() {
               src={lab.simulationUrl}
               title={t('lab.tabs.sim')}
               sandbox="allow-scripts allow-same-origin allow-forms"
-              className="aspect-video w-full rounded-2xl border border-white/10 bg-white"
+              className="aspect-video w-full rounded-2xl border border-ink-100/10 bg-white"
             />
             <button type="button" onClick={() => complete('sim')} className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-400">
               {t('lab.simDone')}

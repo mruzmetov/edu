@@ -85,9 +85,9 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
       <div ref={host} className="aspect-video overflow-hidden rounded-2xl bg-black [&>div]:size-full [&_iframe]:size-full" />
       <p className="text-xs text-ink-500">{t('lab.watchHint')}</p>
 
-      <section className="rounded-2xl border border-white/10 bg-ink-900">
-        <header className="flex items-center justify-between border-b border-white/5 px-4 py-3">
-          <h3 className="text-sm font-bold text-white">{t('lab.transcript')}</h3>
+      <section className="rounded-2xl border border-ink-100/10 bg-ink-900">
+        <header className="flex items-center justify-between border-b border-ink-100/5 px-4 py-3">
+          <h3 className="text-sm font-bold text-ink-100">{t('lab.transcript')}</h3>
           <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-300">
             <input type="checkbox" checked={autoScroll} onChange={(e) => setAutoScroll(e.target.checked)} className="accent-brand-500" />
             {t('lab.autoScroll')}
@@ -113,13 +113,13 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
                     data-end={c.e}
                     className={`flex w-full gap-3 rounded-lg px-3 py-2 text-left text-sm leading-relaxed transition-colors ${
                       state === 'now'
-                        ? 'bg-brand-500/20 text-white'
+                        ? 'bg-brand-500/20 text-ink-100'
                         : state === 'done'
-                          ? 'text-ink-500 hover:bg-white/5'
-                          : 'text-ink-100 hover:bg-white/5'
+                          ? 'text-ink-500 hover:bg-ink-100/5'
+                          : 'text-ink-100 hover:bg-ink-100/5'
                     }`}
                   >
-                    <span className={`w-10 shrink-0 font-mono text-xs ${state === 'now' ? 'text-brand-300' : 'text-ink-500'}`}>
+                    <span className={`w-10 shrink-0 font-mono text-xs ${state === 'now' ? 'text-brand-600' : 'text-ink-500'}`}>
                       {state === 'done' ? '✓' : formatTime(c.s)}
                     </span>
                     <span>{c.t}</span>

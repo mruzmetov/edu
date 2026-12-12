@@ -13,14 +13,14 @@ export function AdminLayout() {
   const { t } = useTranslation()
   return (
     <section className="mx-auto max-w-7xl px-5 py-10">
-      <h1 className="text-3xl font-extrabold text-white">{t('admin.title')}</h1>
-      <nav className="mt-6 flex gap-1 overflow-x-auto border-b border-white/10">
+      <h1 className="text-3xl font-extrabold text-ink-100">{t('admin.title')}</h1>
+      <nav className="mt-6 flex gap-1 overflow-x-auto border-b border-ink-100/10">
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}
             className={({ isActive }) =>
-              `-mb-px border-b-2 px-4 py-3 text-sm font-semibold whitespace-nowrap ${isActive ? 'border-brand-500 text-white' : 'border-transparent text-ink-300 hover:text-white'}`
+              `-mb-px border-b-2 px-4 py-3 text-sm font-semibold whitespace-nowrap ${isActive ? 'border-brand-500 text-ink-100' : 'border-transparent text-ink-300 hover:text-ink-100'}`
             }
           >
             {t(tab.key)}

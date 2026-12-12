@@ -4,24 +4,32 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-brand: 'Space Grotesk', 'Manrope', sans-serif;
   --font-brand-sub: 'DM Sans', 'Manrope', sans-serif;
-  --color-brand-50: #fff4ed;
-  --color-brand-100: #ffe5d3;
-  --color-brand-300: #f8a26b;
-  --color-brand-400: #e8742f;
-  --color-brand-500: #c94e0a;
-  --color-brand-600: #a83f07;
-  --color-brand-700: #85320a;
-  --color-ink-950: #0e0c0b;
-  --color-ink-900: #161311;
-  --color-ink-800: #211c19;
-  --color-ink-700: #2e2723;
-  --color-ink-500: #6b625c;
-  --color-ink-300: #b5aca6;
-  --color-ink-100: #ece7e3;
+  /* Palitra: indigo (asosiy), pushti, qum-oltin, lavanda */
+  --color-brand-50: #eff0fd;
+  --color-brand-100: #e0e2fb;
+  --color-brand-300: #a9b0ee;
+  --color-brand-400: #757ee5;
+  --color-brand-500: #5154da;
+  --color-brand-600: #3f41c0;
+  --color-brand-700: #31339a;
+  --color-rose-300: #ecbcd2;
+  --color-rose-500: #dd87ad;
+  --color-sand-300: #ecc9ab;
+  --color-sand-500: #da9e71;
+  --color-lavender-300: #c7cfef;
+  --color-lavender-500: #94a1dc;
+  /* Yorug' rejim: ink-950 eng och fon, ink-100 eng to'q matn */
+  --color-ink-950: #fbf7fa;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #f4eff6;
+  --color-ink-700: #e7e0ee;
+  --color-ink-500: #6b6782;
+  --color-ink-300: #4a4662;
+  --color-ink-100: #1d1a33;
 }
 
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: light; }
   body { @apply bg-ink-950 text-ink-100 font-sans antialiased; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-400; }
 }
