@@ -363,10 +363,10 @@ adminContent.post('/sections', async (c) => {
   if (fieldId <= 0) return c.json({ error: 'field_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? v[0]) || `bolim-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO field_sections (name_uz, name_ru, description_uz, description_ru, icon, sort_order, is_active, slug, field_id)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id`,
+    `INSERT INTO field_sections (name_uz, name_ru, description_uz, description_ru, icon, sort_order, is_active, slug, field_id, cover_url)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) RETURNING id`,
   )
-    .bind(...v, slug, fieldId)
+    .bind(...v, slug, fieldId, safeUrl(b.cover_url))
     .first()
     .catch(dupOr)
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -380,9 +380,9 @@ adminContent.put('/sections/:id', async (c) => {
   const fieldId = int(b.field_id)
   if (fieldId <= 0) return c.json({ error: 'field_required' }, 400)
   const r = await c.env.DB.prepare(
-    `UPDATE field_sections SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, icon = ?6, sort_order = ?7, is_active = ?8, field_id = ?9 WHERE id = ?1`,
+    `UPDATE field_sections SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, icon = ?6, sort_order = ?7, is_active = ?8, field_id = ?9, cover_url = ?10 WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), ...v, fieldId)
+    .bind(int(c.req.param('id')), ...v, fieldId, safeUrl(b.cover_url))
     .run()
     .catch(dupOr)
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)

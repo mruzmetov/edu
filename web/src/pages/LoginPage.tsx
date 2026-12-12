@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type { PublicUser } from '../../../shared/types'
 import { ApiError, apiPost } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useBanners } from '../lib/useBanners'
-import { BannerCarousel } from '../components/BannerCarousel'
 import { Logo } from '../components/Logo'
 import { QrCode } from '../components/QrCode'
 import { FaTelegramPlane } from 'react-icons/fa'
@@ -30,7 +28,6 @@ export function LoginPage() {
   // Kirishdan keyin foydalanuvchi kelgan sahifaga qaytadi (faqat ichki yo'llar)
   const from = (location.state as { from?: unknown } | null)?.from
   const backTo = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/kirish' ? from : '/panel'
-  const banners = useBanners('login')
   const [request, setRequest] = useState<StartResponse | null>(null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -93,9 +90,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl gap-8 px-5 py-10 lg:grid-cols-2 lg:items-stretch">
-      <BannerCarousel banners={banners} className="hidden min-h-[520px] lg:block" />
-
+    <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl px-5 py-10">
       <section className="flex items-center justify-center">
         <div className="w-full max-w-md rounded-3xl border border-ink-100/10 bg-ink-900 p-8 shadow-2xl shadow-ink-100/10">
           <Logo />

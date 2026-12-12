@@ -12,6 +12,7 @@ import { PageHero } from '../components/site/PageHero'
 import { LeadForm } from '../components/site/LeadForm'
 import { CourseCard, type CourseSummary } from '../components/site/CourseCard'
 import { LuArrowLeft, LuArrowRight, LuBookOpen, LuCheck, LuCircleCheck, LuClock, LuFileText, LuFlaskConical, LuLogIn, LuMessageCircle, LuPlay, LuSignal, LuUser, LuUserPlus, LuUsers, LuWallet, LuX } from 'react-icons/lu'
+import { assetUrl } from '../lib/asset'
 
 interface CourseDetail {
   course: {
@@ -27,7 +28,7 @@ interface CourseDetail {
     outcomes: string[]
     teacher: string | null
     studentCount: number
-    section: { slug: string; name: string | null; icon: string | null } | null
+    section: { slug: string; name: string | null; icon: string | null; coverUrl?: string | null } | null
     field: { slug: string; name: string | null } | null
   }
   enrolled: boolean
@@ -174,6 +175,7 @@ export function CoursePage() {
   return (
     <>
       <PageHero
+        image={course.section?.coverUrl || course.coverUrl}
         title={course.title}
         crumbs={[
           ...(course.field && course.section
@@ -188,7 +190,7 @@ export function CoursePage() {
         <div className="min-w-0 space-y-10">
           <div className={`relative grid aspect-[16/7] place-items-center overflow-hidden rounded-3xl bg-lavender-100`}>
             {course.coverUrl ? (
-              <img src={course.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+              <img src={assetUrl(course.coverUrl)} alt="" className="absolute inset-0 size-full object-cover" />
             ) : (
               <DirIcon className="size-20 text-brand-600/80" aria-hidden="true" />
             )}

@@ -299,7 +299,7 @@
     "fieldForm": "Soha",
     "sectionForm": "Bo'lim",
     "confirmDeleteField": "Soha va uning barcha bo'limlari o'chiriladi. Kurslar o'chmaydi, faqat bo'limsiz qoladi. Davom etasizmi?",
-    "fieldCoverHint": "Soha sahifasi sarlavhasining fon rasmi. Matn o'qilishi uchun rasm ustiga to'q qatlam qo'yiladi."
+    "fieldCoverHint": "Sahifa sarlavhasining fon rasmi. Bo'lim rasmi o'z rasmi yo'q kurslarda ham ko'rinadi. Matn o'qilishi uchun rasm ustiga to'q qatlam qo'yiladi."
   },
   "errors": {
     "title_required": "Nomini kiriting.",

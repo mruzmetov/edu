@@ -21,7 +21,7 @@ courses.get('/:slug', async (c) => {
   const user = c.get('user')
   const course = await c.env.DB.prepare(
     `SELECT c.*, u.first_name AS teacher_first, u.last_name AS teacher_last,
-            s.slug AS section_slug, s.icon AS section_icon, s.name_uz AS section_name_uz, s.name_ru AS section_name_ru,
+            s.slug AS section_slug, s.icon AS section_icon, s.cover_url AS section_cover, s.name_uz AS section_name_uz, s.name_ru AS section_name_ru,
             f.slug AS field_slug, f.name_uz AS field_name_uz, f.name_ru AS field_name_ru,
             (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS student_count
      FROM courses c LEFT JOIN users u ON u.id = c.teacher_id

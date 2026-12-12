@@ -80,7 +80,6 @@ export function AdminBannersPage() {
             <Field label={t('admin.fields.placement')}>
               <Select {...f('placement')}>
                 <option value="hero">{t('admin.placementHero')}</option>
-                <option value="login">{t('admin.placementLogin')}</option>
               </Select>
             </Field>
             <Field label={t('admin.fields.sortOrder')}>

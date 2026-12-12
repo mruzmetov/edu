@@ -10,7 +10,7 @@ import { assetUrl } from '../lib/asset'
 
 interface FieldDetail {
   field: { slug: string; name: string; description: string | null; icon: string | null; coverUrl: string | null }
-  sections: { id: number; slug: string; name: string; description: string | null; icon: string | null; courses: CourseSummary[] }[]
+  sections: { id: number; slug: string; name: string; description: string | null; icon: string | null; coverUrl: string | null; courses: CourseSummary[] }[]
 }
 
 function NotFound() {
@@ -126,18 +126,26 @@ function FieldView({ data }: { data: FieldDetail }) {
       <div className="mx-auto max-w-7xl space-y-12 px-5 py-12">
         {sections.map((s) => (
           <section key={s.slug} id={s.slug} className="scroll-mt-36">
-            <div className="flex flex-wrap items-center gap-4">
-              <SectionIcon slug={s.slug} icon={s.icon} size="lg" />
-              <div className="flex-1">
-                <h2 className="text-2xl font-extrabold text-ink-100">
-                  <Link to={sectionHref(field.slug, s.slug)} className="hover:text-brand-600">
+            <div className={`relative flex flex-wrap items-center gap-4 overflow-hidden ${s.coverUrl ? 'rounded-3xl bg-ink-100 px-6 py-8 sm:px-8' : ''}`}>
+              {s.coverUrl && (
+                <>
+                  <img src={assetUrl(s.coverUrl)} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
+                  <div className="absolute inset-0 bg-ink-100/65" aria-hidden="true" />
+                </>
+              )}
+              <div className="relative">
+                <SectionIcon slug={s.slug} icon={s.icon} size="lg" />
+              </div>
+              <div className="relative flex-1">
+                <h2 className={`text-2xl font-extrabold ${s.coverUrl ? 'text-white' : 'text-ink-100'}`}>
+                  <Link to={sectionHref(field.slug, s.slug)} className={s.coverUrl ? 'hover:underline' : 'hover:text-brand-600'}>
                     {s.name}
                   </Link>
                 </h2>
-                {s.description && <p className="text-sm text-ink-300">{s.description}</p>}
+                {s.description && <p className={`text-sm ${s.coverUrl ? 'text-white/85' : 'text-ink-300'}`}>{s.description}</p>}
               </div>
               {attestation.has(s.slug) && (
-                <Link to={`/attestatsiya/${s.slug}`} className="inline-flex items-center gap-2 rounded-full border border-ink-100/15 bg-ink-900 px-4 py-2 text-sm font-semibold text-brand-600 hover:border-brand-400">
+                <Link to={`/attestatsiya/${s.slug}`} className="relative inline-flex items-center gap-2 rounded-full border border-ink-100/15 bg-ink-900 px-4 py-2 text-sm font-semibold text-brand-600 hover:border-brand-400">
                   <LuGraduationCap className="size-4" aria-hidden="true" /> {t('fields.attestation')}
                 </Link>
               )}
@@ -169,7 +177,7 @@ function SectionView({ data, slug }: { data: FieldDetail; slug: string }) {
     <>
       <PageHero
         icon={pickIcon(s.slug, s.icon)}
-        image={field.coverUrl}
+        image={s.coverUrl || field.coverUrl}
         title={s.name}
         lead={s.description}
         crumbs={[{ to: '/sohalar', label: t('nav.fields') }, { to: fieldHref(field.slug), label: field.name }, { label: s.name }]}

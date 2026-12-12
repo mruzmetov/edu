@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { pickIcon } from '../../lib/icons'
 import { formatPrice } from '../../lib/format'
 import { LuClock, LuFlaskConical, LuSignal } from 'react-icons/lu'
+import { assetUrl } from '../../lib/asset'
 
 export interface CourseSummary {
   id: number
@@ -16,21 +17,23 @@ export interface CourseSummary {
   durationText: string | null
   labCount: number
   studentCount: number
-  section: { slug: string; name: string | null; icon: string | null } | null
+  section: { slug: string; name: string | null; icon: string | null; coverUrl?: string | null } | null
   field: { slug: string; name: string | null } | null
 }
 
 export function CourseCard({ c }: { c: CourseSummary }) {
   const { t } = useTranslation()
   const Icon = pickIcon(c.section?.slug, c.section?.icon)
+  // Kursning o'z rasmi bo'lmasa, bo'lim fon rasmi ishlatiladi
+  const cover = c.coverUrl || c.section?.coverUrl
   return (
     <Link
       to={`/kurslar/${c.slug}`}
       className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10"
     >
       <div className={`relative grid aspect-[16/9] place-items-center bg-lavender-100`}>
-        {c.coverUrl ? (
-          <img src={c.coverUrl} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
+        {cover ? (
+          <img src={assetUrl(cover)} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
         ) : (
           <Icon className="size-14 text-brand-600/80" aria-hidden="true" />
         )}

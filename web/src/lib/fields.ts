@@ -8,6 +8,7 @@ export interface SectionSummary {
   name: string
   description: string | null
   icon: string | null
+  coverUrl: string | null
   courseCount: number
 }
 

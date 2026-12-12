@@ -156,9 +156,9 @@ export function AdminFieldsPage() {
           <Field label={t('admin.fields.descriptionUz')}>
             <Textarea rows={2} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
           </Field>
-          {editing.kind === 'field' && (
+          {editing && (
             <Field label={t('admin.fields.cover')} hint={t('admin.fieldCoverHint')}>
-              <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://… yoki /fields/it.jpg" />
+              <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder={editing.kind === 'field' ? 'https://… yoki /fields/it.jpg' : 'https://… yoki /sections/fizika.jpg'} />
             </Field>
           )}
           <Field label={t('admin.fields.icon')}>
