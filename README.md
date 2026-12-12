@@ -34,9 +34,21 @@ Tekshiruvlar: `npm run typecheck`, `npm test`.
 npx wrangler login
 npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.jsonc ga qo'ying
 npm run db:migrate:remote
-npx wrangler secret put TELEGRAM_BOT_TOKEN   # tokenni faqat shu yerda kiriting
+npx wrangler secret put TELEGRAM_BOT_TOKEN       # tokenni faqat shu yerda kiriting
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # o'zingiz o'ylab topgan uzun tasodifiy satr
+# wrangler.jsonc: TELEGRAM_BOT_USERNAME va ADMIN_TELEGRAM_IDS ni to'ldiring
 npm run deploy
+# Botni saytga ulash (bir marta):
+TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://<sayt-manzili>
 ```
+
+### Telegram orqali kirish qanday ishlaydi
+
+1. Saytda "Telegram orqali kirish" bosiladi, server tasodifiy so'rov ID yaratadi va `t.me/<bot>?start=<ID>` havolasini ochadi.
+2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
+3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
+
+O'z Telegram ID ingizni `ADMIN_TELEGRAM_IDS` ga yozsangiz, birinchi kirishda admin bo'lasiz.
 
 > Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
 > Mahalliy sinov uchun ular `.dev.vars` faylida saqlanadi (u `.gitignore` da).
