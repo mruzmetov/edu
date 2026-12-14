@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApi } from '../lib/useApi'
+import { courseCover } from '../lib/images'
 
 interface CourseCard {
   id: number
@@ -35,8 +36,15 @@ export function CoursesPage() {
                 to={`/kurslar/${c.slug}`}
                 className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 transition hover:border-brand-400/60"
               >
-                <div className="relative aspect-[16/9] bg-gradient-to-br from-lavender-300 via-rose-300/50 to-sand-300/60">
-                  {c.coverUrl && <img src={c.coverUrl} alt="" loading="lazy" className="size-full object-cover" />}
+                <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-lavender-300 via-rose-300/50 to-sand-300/60">
+                  <img
+                    src={courseCover(c.category, c.coverUrl)}
+                    alt=""
+                    loading="lazy"
+                    width={800}
+                    height={450}
+                    className="size-full object-cover transition duration-500 group-hover:scale-105"
+                  />
                   <span className="absolute top-3 left-3 rounded-full bg-ink-950/80 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-600 uppercase">
                     {c.category}
                   </span>

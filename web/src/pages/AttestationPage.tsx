@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApi } from '../lib/useApi'
+import { ATTESTATION_HERO, subjectImage } from '../lib/images'
 
 interface Subject {
   id: number
@@ -26,11 +27,12 @@ export function AttestationPage() {
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-12">
-      <div className="relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/70 via-ink-900 to-sand-300/50 p-8 sm:p-10">
-        <div className="pointer-events-none absolute -top-20 -right-20 size-72 rounded-full bg-rose-300/40 blur-3xl" />
-        <span className="relative rounded-full bg-ink-100/10 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">{t('attestation.bannerBadge')}</span>
-        <h1 className="relative mt-4 max-w-3xl text-3xl leading-tight font-extrabold text-ink-100 sm:text-4xl">{t('attestation.bannerTitle')}</h1>
-        <p className="relative mt-3 max-w-2xl text-ink-100">{t('attestation.bannerText')}</p>
+      <div className="relative overflow-hidden rounded-3xl border border-ink-100/10 p-8 sm:p-10">
+        <img src={ATTESTATION_HERO} alt="" width={1600} height={600} className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1d1a33]/90 via-[#1d1a33]/70 to-[#1d1a33]/25" />
+        <span className="relative rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">{t('attestation.bannerBadge')}</span>
+        <h1 className="relative mt-4 max-w-3xl text-3xl leading-tight font-extrabold text-white sm:text-4xl">{t('attestation.bannerTitle')}</h1>
+        <p className="relative mt-3 max-w-2xl text-white/85">{t('attestation.bannerText')}</p>
       </div>
 
       <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
@@ -66,11 +68,22 @@ export function AttestationPage() {
           const pct = s.labCount ? Math.round((s.done / s.labCount) * 100) : 0
           return (
             <li key={s.id}>
-              <Link to={`/attestatsiya/${s.slug}`} className="group flex h-full flex-col rounded-2xl border border-ink-100/10 bg-ink-900 p-5 transition hover:border-brand-400/60">
-                <span className="grid size-12 place-items-center rounded-xl bg-ink-100/5 text-2xl" aria-hidden="true">
-                  {s.icon ?? '📘'}
-                </span>
-                <h3 className="mt-4 font-bold text-ink-100 group-hover:text-brand-600">{s.name}</h3>
+              <Link to={`/attestatsiya/${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink-100/10 bg-ink-900 transition hover:border-brand-400/60">
+                <div className="relative aspect-[16/9] overflow-hidden bg-ink-800">
+                  <img
+                    src={subjectImage(s.slug)}
+                    alt=""
+                    loading="lazy"
+                    width={800}
+                    height={450}
+                    className="size-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-3 left-3 grid size-10 place-items-center rounded-xl bg-white/90 text-xl shadow-sm" aria-hidden="true">
+                    {s.icon ?? '📘'}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5 pt-4">
+                <h3 className="font-bold text-ink-100 group-hover:text-brand-600">{s.name}</h3>
                 <p className="mt-1 text-xs text-ink-500">{s.category}</p>
                 <div className="mt-auto pt-5">
                   {s.labCount > 0 ? (
@@ -85,6 +98,7 @@ export function AttestationPage() {
                   ) : (
                     <p className="text-xs text-ink-500">{t('attestation.soon')}</p>
                   )}
+                </div>
                 </div>
               </Link>
             </li>
