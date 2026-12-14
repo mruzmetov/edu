@@ -76,7 +76,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                     width={1400}
                     height={900}
                     loading={i === 0 ? 'eager' : 'lazy'}
-                    className="absolute inset-0 size-full object-cover object-[75%_center]"
+                    className="absolute inset-0 size-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a33]/95 via-[#1d1a33]/60 to-[#1d1a33]/10" />
                 </>
