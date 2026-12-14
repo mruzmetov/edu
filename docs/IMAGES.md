@@ -4,14 +4,16 @@ Barcha fotosuratlar [Unsplash](https://unsplash.com) saytidan olingan va [Unspla
 
 Fayllar WebP formatida, kerakli o'lchamga kesilgan va siqilgan (bannerlar 1400×900, kurs va fan rasmlari 800×450).
 
+Bannerlar O'zbekiston manzaralari: Samarqanddagi Sherdor madrasasi va Registon, Toshkent City va Toshkent panoramasi.
+
 Logo va belgi: `web/public/brand/` (Ixtidor brend fayllari, loyihaning o'zi).
 
 | Fayl | Unsplash sahifasi |
 |---|---|
-| `web/public/img/banners/attestatsiya.webp` | https://unsplash.com/photos/TXxiFuQLBKQ |
-| `web/public/img/banners/kiberxavfsizlik.webp` | https://unsplash.com/photos/C5pXRFEjq3w |
-| `web/public/img/banners/python.webp` | https://unsplash.com/photos/8qEB0fTe9Vw |
-| `web/public/img/banners/attestatsiya-hero.webp` | https://unsplash.com/photos/hpRGrfOIybc |
+| `web/public/img/banners/attestatsiya.webp` | https://unsplash.com/photos/BCFjECB6geA |
+| `web/public/img/banners/kiberxavfsizlik.webp` | https://unsplash.com/photos/enYMbY3lNsg |
+| `web/public/img/banners/python.webp` | https://unsplash.com/photos/t6UpMUYPJwk |
+| `web/public/img/banners/attestatsiya-hero.webp` | https://unsplash.com/photos/tsb708Iy7W8 |
 | `web/public/img/courses/dasturlash.webp` | https://unsplash.com/photos/f77Bh3inUpE |
 | `web/public/img/courses/ingliz-tili.webp` | https://unsplash.com/photos/ucUB9wxkPgY |
 | `web/public/img/courses/matematika.webp` | https://unsplash.com/photos/05A-kdOH6Hw |
