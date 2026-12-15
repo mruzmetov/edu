@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-/** Brend lockup: «IX uchquni» belgisi + «Ixtidor» (Space Grotesk) + «AKADEMIYASI» (DM Sans) */
+/** Brend lockup: «IX uchquni» belgisi + «Try Merge» (Space Grotesk) + «ACADEMY» (DM Sans) */
 export function Logo() {
   const { t } = useTranslation()
   return (
