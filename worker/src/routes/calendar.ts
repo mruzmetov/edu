@@ -251,9 +251,9 @@ calendar.get('/export.ics', async (c) => {
   const [events, deadlines] = await Promise.all([loadEvents(c.env.DB, user, startIso, endIso), loadDeadlines(c.env.DB, user, startIso, endIso)])
   const origin = new URL(c.req.url).origin
   const ics = buildIcs('Try Merge Academy', [
-    ...events.map((e) => ({ uid: `event-${e.id}@ixtidor`, title: e.title, description: e.description, start: e.startsAt, end: e.endsAt, allDay: e.allDay, url: e.locationUrl })),
+    ...events.map((e) => ({ uid: `event-${e.id}@trymerge`, title: e.title, description: e.description, start: e.startsAt, end: e.endsAt, allDay: e.allDay, url: e.locationUrl })),
     ...deadlines.map((d) => ({
-      uid: `lab-${d.labId}@ixtidor`,
+      uid: `lab-${d.labId}@trymerge`,
       title: `Muddat: ${d.title}`,
       description: String(d.course.title ?? ''),
       start: String(d.dueAt),
