@@ -4,7 +4,7 @@ Barcha fotosuratlar [Unsplash](https://unsplash.com) saytidan olingan va [Unspla
 
 Fayllar WebP formatida, kerakli o'lchamga kesilgan va siqilgan (bannerlar 1400×900, kurs va fan rasmlari 800×450).
 
-Logo va belgi: `web/public/brand/` (Ixtidor brend fayllari, loyihaning o'zi).
+Logo va belgi: `web/public/brand/` (Try Merge brend fayllari, loyihaning o'zi).
 
 | Fayl | Unsplash sahifasi |
 |---|---|
