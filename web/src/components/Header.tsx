@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArrowIcon } from './ArrowIcon'
+import { TelegramChannelLink } from './TelegramIcon'
 import { useAuth } from '../lib/auth'
 import { fieldHref, useFields } from '../lib/fields'
 import { pickIcon } from '../lib/icons'
@@ -130,6 +131,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center justify-end gap-3">
+          <TelegramChannelLink label={t('nav.telegram')} />
           <LanguageSwitcher />
           {user ? (
             <Link

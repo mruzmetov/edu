@@ -1,9 +1,9 @@
 {
   "brand": {
-    "name": "Ixtidor Akademiyasi",
-    "short": "Ixtidor",
-    "suffix": "Akademiyasi",
-    "mark": "I",
+    "name": "Try Merge Academy",
+    "short": "Try Merge",
+    "suffix": "Academy",
+    "mark": "T",
     "tagline": "O'qish · Mahorat · Sertifikat"
   },
   "nav": {
@@ -17,6 +17,7 @@
     "register": "Ro'yxatdan o'tish",
     "menu": "Menyu",
     "admin": "Admin",
+    "telegram": "Telegram kanalimiz",
     "calendar": "Kalendar",
     "home": "Asosiy",
     "blog": "Blog",
@@ -443,7 +444,7 @@
     "popular": "Mashhur kurslar",
     "popularLead": "Eng ko'p tanlanayotgan kurslar bilan tanishing.",
     "allCourses": "Barcha kurslar",
-    "whyTitle": "Nega Ixtidor Akademiyasi?",
+    "whyTitle": "Nega Try Merge Academy?",
     "whyLead": "Platforma o'qishni qiziqarli va natijali qilish uchun yaratilgan.",
     "why1": "Virtual laboratoriyalar",
     "why1Desc": "Video, jonli transkripsiya, prezentatsiya va test bir joyda.",
@@ -536,7 +537,7 @@
     "hoursValue": "Dushanba–Shanba, 9:00–18:00"
   },
   "footer": {
-    "about": "Ixtidor Akademiyasi: virtual laboratoriyalar, attestatsiyaga tayyorgarlik va onlayn kurslar o'zbek tilida.",
+    "about": "Try Merge Academy: virtual laboratoriyalar, attestatsiyaga tayyorgarlik va onlayn kurslar o'zbek tilida.",
     "platform": "Platforma",
     "help": "Yordam",
     "rights": "Barcha huquqlar himoyalangan.",

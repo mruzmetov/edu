@@ -6,7 +6,7 @@ import { ApiError, apiPost } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { Logo } from '../components/Logo'
 import { QrCode } from '../components/QrCode'
-import { FaTelegramPlane } from 'react-icons/fa'
+import { TelegramIcon } from '../components/TelegramIcon'
 
 /** Yangi havola olishdan oldin kutish (dizayn: 60 s) */
 const RESEND_SECONDS = 60
@@ -14,10 +14,6 @@ const RESEND_SECONDS = 60
 interface StartResponse {
   requestId: string
   botUrl: string
-}
-
-function TelegramIcon({ className = 'size-5' }: { className?: string }) {
-  return <FaTelegramPlane className={className} aria-hidden="true" />
 }
 
 export function LoginPage() {
