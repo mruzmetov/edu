@@ -1,9 +1,9 @@
 {
   "brand": {
-    "name": "Ixtidor Akademiyasi",
-    "short": "Ixtidor",
+    "name": "Try Merge Academy",
+    "short": "Try Merge",
     "suffix": "Академия",
-    "mark": "I",
+    "mark": "T",
     "tagline": "Учёба · Навыки · Сертификат"
   },
   "nav": {
@@ -17,6 +17,7 @@
     "register": "Регистрация",
     "menu": "Меню",
     "admin": "Админ",
+    "telegram": "Наш Telegram-канал",
     "calendar": "Календарь"
   },
   "hero": {

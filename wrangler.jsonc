@@ -22,7 +22,7 @@
   // Soatlik: Telegram eslatmalari (bepul tarifda Cron Triggers mavjud)
   "triggers": { "crons": ["5 * * * *"] },
   "vars": {
-    "APP_NAME": "Ixtidor Akademiyasi",
+    "APP_NAME": "Try Merge Academy",
     // Bot foydalanuvchi nomi, @ belgisisiz
     "TELEGRAM_BOT_USERNAME": "ixtidor_bot",
     // Kirganda admin bo'ladigan Telegram ID lar (vergul bilan)

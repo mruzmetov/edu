@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Telegram bot webhook ni Worker manziliga ulaydi.
 // Ishlatish (token faqat muhit o'zgaruvchisida, repozitoriyga yozilmaydi):
-//   TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://ixtidor.example.com
+//   TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://trymerge.example.com
 const [, , baseUrl] = process.argv
 const token = process.env.TELEGRAM_BOT_TOKEN
 const secret = process.env.TELEGRAM_WEBHOOK_SECRET
@@ -24,6 +24,8 @@ await call('setWebhook', {
   allowed_updates: ['message'],
   drop_pending_updates: true,
 })
+await call('setMyName', { name: 'Try Merge Academy' })
+await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi' })
 await call('setMyDescription', {
-  description: "Ixtidor Akademiyasi: saytga kirish uchun bir martalik kod beruvchi bot.",
+  description: "Try Merge Academy: saytga kirish uchun bir martalik kod beruvchi bot.",
 })
