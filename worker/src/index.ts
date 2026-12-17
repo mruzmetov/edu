@@ -9,10 +9,12 @@ import { telegram } from './routes/telegram'
 import { admin } from './routes/admin'
 import { adminContent } from './routes/adminContent'
 import { courses } from './routes/courses'
+import { fields } from './routes/fields'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
 import { calendar } from './routes/calendar'
 import { attestation } from './routes/attestation'
+import { site } from './routes/site'
 import { sendReminders } from './reminders'
 import type { Env } from './env'
 
@@ -29,10 +31,12 @@ app.get('/health', (c) => c.json({ ok: true, app: c.env.APP_NAME }))
 app.route('/banners', banners)
 app.route('/auth', auth)
 app.route('/courses', courses)
+app.route('/fields', fields)
 app.route('/labs', labs)
 app.route('/dashboard', dashboard)
 app.route('/calendar', calendar)
 app.route('/attestation', attestation)
+app.route('/site', site)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
 

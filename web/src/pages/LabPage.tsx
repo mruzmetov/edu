@@ -5,6 +5,7 @@ import { apiPost } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import type { Cue } from '../lib/transcript'
 import { VideoWithTranscript } from '../components/VideoWithTranscript'
+import { LuArrowLeft, LuCheck, LuCircleCheck, LuExternalLink, LuPresentation } from 'react-icons/lu'
 
 interface LabData {
   lab: {
@@ -104,12 +105,12 @@ export function LabPage() {
     <section className="mx-auto max-w-6xl px-5 py-10">
       {!lab.course && lab.subject && (
         <Link to={`/attestatsiya/${lab.subject.slug}`} className="text-sm font-semibold text-brand-600 hover:underline">
-          ← {lab.subject.name}
+          <LuArrowLeft className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {lab.subject.name}
         </Link>
       )}
       {lab.course && (
         <Link to={`/kurslar/${lab.course.slug}`} className="text-sm font-semibold text-brand-600 hover:underline">
-          ← {lab.course.title}
+          <LuArrowLeft className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {lab.course.title}
         </Link>
       )}
       <h1 className="mt-3 text-3xl font-extrabold text-ink-100 sm:text-4xl">{lab.title}</h1>
@@ -127,8 +128,8 @@ export function LabPage() {
               current === k ? 'border-brand-500 text-ink-100' : 'border-transparent text-ink-300 hover:text-ink-100'
             }`}
           >
-            <span className={`grid size-5 place-items-center rounded-full text-[10px] ${done[k] ? 'bg-emerald-500 text-white' : 'bg-ink-100/10'}`}>
-              {done[k] ? '✓' : i + 1}
+            <span className={`grid size-5 place-items-center rounded-full text-[10px] ${done[k] ? 'bg-sand-500 text-ink-100' : 'bg-ink-100/10'}`}>
+              {done[k] ? <LuCheck className="size-3" aria-hidden="true" /> : i + 1}
             </span>
             {t(`lab.tabs.${k}`)}
           </button>
@@ -153,12 +154,13 @@ export function LabPage() {
                 type="button"
                 disabled={progress.slides}
                 onClick={() => complete('slides')}
-                className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-400 disabled:bg-emerald-600/80"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-400 disabled:bg-sand-500 disabled:text-ink-100"
               >
-                {progress.slides ? `✓ ${t('lab.slidesDoneShort')}` : t('lab.slidesDone')}
+                {progress.slides ? <LuCircleCheck className="size-4" aria-hidden="true" /> : <LuPresentation className="size-4" aria-hidden="true" />}
+                {progress.slides ? t('lab.slidesDoneShort') : t('lab.slidesDone')}
               </button>
-              <a href={lab.presentationUrl} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-ink-100">
-                {t('lab.openExternal')} ↗
+              <a href={lab.presentationUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-ink-100">
+                {t('lab.openExternal')} <LuExternalLink className="size-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -174,7 +176,7 @@ export function LabPage() {
                 return (
                   <fieldset
                     key={q.id}
-                    className={`rounded-2xl border p-5 ${rv ? (rv.ok ? 'border-emerald-500/40' : 'border-red-500/40') : 'border-ink-100/10'} bg-ink-900`}
+                    className={`rounded-2xl border p-5 ${rv ? (rv.ok ? 'border-sand-500' : 'border-red-500/40') : 'border-ink-100/10'} bg-ink-900`}
                   >
                     <legend className="px-1 text-xs font-bold tracking-wide text-ink-500 uppercase">{t('lab.question', { n: qi + 1 })}</legend>
                     <p className="font-semibold text-ink-100">{q.prompt}</p>
@@ -186,7 +188,7 @@ export function LabPage() {
                             key={oi}
                             className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-sm ${
                               isCorrect
-                                ? 'border-emerald-500/60 bg-emerald-500/10 text-ink-100'
+                                ? 'border-sand-500 bg-sand-100 text-ink-100'
                                 : answers[qi] === oi
                                   ? 'border-brand-400 bg-brand-500/10 text-ink-100'
                                   : 'border-ink-100/10 text-ink-100 hover:border-ink-100/25'
@@ -214,7 +216,7 @@ export function LabPage() {
               })}
 
               {result && (
-                <div role="status" className={`rounded-2xl p-5 ${result.passed ? 'bg-emerald-500/10 text-emerald-800' : 'bg-red-500/10 text-red-700'}`}>
+                <div role="status" className={`rounded-2xl p-5 ${result.passed ? 'bg-sand-100 text-sand-700' : 'bg-red-500/10 text-red-700'}`}>
                   <p className="font-bold">{t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}</p>
                   <p className="mt-1 text-sm">{result.passed ? t('lab.passed') : t('lab.failed', { pass: lab.passPercent })}</p>
                 </div>

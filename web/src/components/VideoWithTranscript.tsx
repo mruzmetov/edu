@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadYouTubeApi, type YTPlayer } from '../lib/youtube'
 import { activeCueIndex, formatTime, type Cue } from '../lib/transcript'
+import { LuCheck } from 'react-icons/lu'
 
 interface Props {
   videoId: string
@@ -120,7 +121,7 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
                     }`}
                   >
                     <span className={`w-10 shrink-0 font-mono text-xs ${state === 'now' ? 'text-brand-600' : 'text-ink-500'}`}>
-                      {state === 'done' ? '✓' : formatTime(c.s)}
+                      {state === 'done' ? <LuCheck className="size-4 text-sand-700" aria-label="✓" /> : formatTime(c.s)}
                     </span>
                     <span>{c.t}</span>
                   </button>

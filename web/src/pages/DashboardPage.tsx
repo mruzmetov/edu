@@ -1,7 +1,10 @@
+import type { IconType } from 'react-icons'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
+import { LuActivity, LuArrowRight, LuBookOpen, LuCalendarPlus, LuChartLine, LuFlame, LuFlaskConical, LuListChecks, LuMedal, LuMousePointerClick, LuPlay, LuPresentation, LuTrendingUp, LuUserPlus, LuUsers, LuZap } from 'react-icons/lu'
+import { achievementIcon } from '../lib/icons'
 
 interface Dash {
   role: 'student' | 'teacher' | 'admin'
@@ -27,19 +30,13 @@ function LevelRing({ value, level }: { value: number; level: number }) {
         cy="50"
         r={r}
         fill="none"
-        stroke="url(#ring)"
+        stroke="#DA9E71"
         strokeWidth="8"
         strokeLinecap="round"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - value)}
         transform="rotate(-90 50 50)"
       />
-      <defs>
-        <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#DD87AD" />
-          <stop offset="1" stopColor="#5154DA" />
-        </linearGradient>
-      </defs>
       <text x="50" y="47" textAnchor="middle" className="fill-ink-100 text-[22px] font-extrabold">
         {level}
       </text>
@@ -50,13 +47,56 @@ function LevelRing({ value, level }: { value: number; level: number }) {
   )
 }
 
-function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
+const PLATFORM_ICONS: Record<string, IconType> = {
+  users: LuUsers,
+  activeToday: LuActivity,
+  active30: LuChartLine,
+  newToday: LuUserPlus,
+  newMonth: LuCalendarPlus,
+  enrollments30: LuBookOpen,
+  labsPassed30: LuFlaskConical,
+}
+
+const SOURCE_ICONS: Record<string, IconType> = {
+  lab_video: LuPlay,
+  lab_slides: LuPresentation,
+  lab_test: LuListChecks,
+  lab_sim: LuMousePointerClick,
+}
+
+function Stat({ label, value, sub, icon: Icon }: { label: string; value: string | number; sub?: string; icon: IconType }) {
   return (
     <div className="rounded-2xl bg-ink-950/60 p-4">
-      <p className="text-xs font-semibold text-ink-500 uppercase">{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-500 uppercase">
+        <Icon className="size-4 text-brand-600" aria-hidden="true" />
+        {label}
+      </p>
       <p className="mt-1 text-2xl font-extrabold text-ink-100">{value}</p>
       {sub && <p className="text-xs text-ink-500">{sub}</p>}
     </div>
+  )
+}
+
+function PlatformIcon({ k }: { k: string }) {
+  const Icon = PLATFORM_ICONS[k] ?? LuChartLine
+  return (
+    <span className="grid size-9 place-items-center rounded-xl bg-lavender-100 text-brand-600" aria-hidden="true">
+      <Icon className="size-5" />
+    </span>
+  )
+}
+
+function SourceIcon({ source }: { source: string }) {
+  const Icon = SOURCE_ICONS[source] ?? LuZap
+  return <Icon className="size-4 text-brand-600" aria-hidden="true" />
+}
+
+function AchievementIcon({ id, earned }: { id: string; earned: boolean }) {
+  const Icon = achievementIcon(id)
+  return (
+    <span className={`grid size-6 place-items-center rounded-full ${earned ? 'bg-sand-500 text-ink-100' : 'bg-ink-100/5 text-ink-500'}`} aria-hidden="true">
+      <Icon className="size-3.5" />
+    </span>
   )
 }
 
@@ -69,7 +109,7 @@ export function DashboardPage() {
   return (
     <section className="space-y-8 px-5 py-8 lg:px-10">
       <div>
-        <span className="rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
+        <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold tracking-wide text-rose-700 uppercase">
           {t(`user.roles.${user.role}`)}
         </span>
         <h1 className="mt-4 text-4xl font-extrabold text-ink-100">{t('dashboard.greeting', { name: user.firstName })}</h1>
@@ -85,7 +125,8 @@ export function DashboardPage() {
               <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
                 {Object.entries(data.platform).map(([k, v]) => (
                   <div key={k} className="rounded-2xl border border-ink-100/10 bg-ink-900 p-4">
-                    <p className="text-2xl font-extrabold text-ink-100">{v.toLocaleString('uz-UZ')}</p>
+                    <PlatformIcon k={k} />
+                    <p className="mt-3 text-2xl font-extrabold text-ink-100">{v.toLocaleString('uz-UZ')}</p>
                     <p className="mt-1 text-xs text-ink-300">{t(`dashboard.stats.${k}`)}</p>
                   </div>
                 ))}
@@ -106,11 +147,13 @@ export function DashboardPage() {
                         {c.title}
                       </Link>
                       <div className="mt-3 flex gap-6 text-sm">
-                        <span className="text-ink-300">
+                        <span className="inline-flex items-center gap-1.5 text-ink-300">
+                          <LuUsers className="size-4" aria-hidden="true" />
                           {t('dashboard.students')}: <b className="text-ink-100">{c.students}</b>
                         </span>
-                        <span className="text-ink-300">
-                          {t('dashboard.newWeek')}: <b className="text-emerald-700">+{c.newWeek}</b>
+                        <span className="inline-flex items-center gap-1.5 text-ink-300">
+                          <LuTrendingUp className="size-4" aria-hidden="true" />
+                          {t('dashboard.newWeek')}: <b className="text-sand-700">+{c.newWeek}</b>
                         </span>
                       </div>
                     </li>
@@ -120,7 +163,7 @@ export function DashboardPage() {
             </section>
           )}
 
-          <section className="rounded-3xl border border-ink-100/10 bg-gradient-to-br from-ink-800 to-ink-900 p-6">
+          <section className="rounded-3xl border border-ink-100/10 bg-ink-900 p-6">
             <h2 className="text-lg font-bold text-ink-100">{t('dashboard.pointsTitle')}</h2>
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-center">
               <div className="flex items-center gap-5">
@@ -131,9 +174,9 @@ export function DashboardPage() {
                 </div>
               </div>
               <div className="grid flex-1 grid-cols-3 gap-3">
-                <Stat label={`🔥 ${t('dashboard.streak')}`} value={t('dashboard.days', { count: data.streak.current })} sub={t('dashboard.longest', { count: data.streak.longest })} />
-                <Stat label={t('dashboard.rank')} value={`#${data.rank}`} />
-                <Stat label={t('dashboard.labsPassed')} value={data.labsPassed} />
+                <Stat icon={LuFlame} label={t('dashboard.streak')} value={t('dashboard.days', { count: data.streak.current })} sub={t('dashboard.longest', { count: data.streak.longest })} />
+                <Stat icon={LuMedal} label={t('dashboard.rank')} value={`#${data.rank}`} />
+                <Stat icon={LuFlaskConical} label={t('dashboard.labsPassed')} value={data.labsPassed} />
               </div>
             </div>
             <h3 className="mt-6 text-xs font-semibold text-ink-500 uppercase">{t('dashboard.badges')}</h3>
@@ -143,12 +186,10 @@ export function DashboardPage() {
                   key={a.id}
                   title={t(`dashboard.ach.${a.id}`)}
                   className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                    a.earned ? 'border-brand-400/50 bg-brand-500/15 text-ink-100' : 'border-ink-100/10 text-ink-500 grayscale'
+                    a.earned ? 'border-sand-500 bg-sand-100 text-ink-100' : 'border-ink-100/10 text-ink-500'
                   }`}
                 >
-                  <span aria-hidden="true" className={a.earned ? '' : 'opacity-40'}>
-                    {a.icon}
-                  </span>
+                  <AchievementIcon id={a.id} earned={a.earned} />
                   {t(`dashboard.ach.${a.id}`)}
                 </li>
               ))}
@@ -162,7 +203,7 @@ export function DashboardPage() {
                 <p className="mt-3 text-sm text-ink-500">
                   {t('dashboard.noCourses')}{' '}
                   <Link to="/kurslar" className="font-semibold text-brand-600 hover:underline">
-                    {t('dashboard.browse')} →
+                    {t('dashboard.browse')} <LuArrowRight className="inline size-3.5" aria-hidden="true" />
                   </Link>
                 </p>
               ) : (
@@ -172,10 +213,10 @@ export function DashboardPage() {
                     return (
                       <li key={c.id}>
                         <Link to={`/kurslar/${c.slug}`} className="block rounded-2xl border border-ink-100/10 bg-ink-900 p-5 hover:border-brand-400/60">
-                          <p className="text-[11px] font-bold text-brand-600 uppercase">{c.category}</p>
+                          <p className="w-fit rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold tracking-wide text-ink-100 uppercase">{c.category}</p>
                           <p className="mt-1 font-bold text-ink-100">{c.title}</p>
                           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-ink-100/10">
-                            <div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} />
+                            <div className="h-full rounded-full bg-sand-500" style={{ width: `${pct}%` }} />
                           </div>
                           <p className="mt-2 text-xs text-ink-500">{t('dashboard.progress', { done: c.done, total: c.total })}</p>
                         </Link>
@@ -190,8 +231,11 @@ export function DashboardPage() {
               <ul className="mt-4 space-y-2">
                 {data.recent.map((r, i) => (
                   <li key={i} className="flex items-center justify-between rounded-xl bg-ink-900 px-4 py-2.5 text-sm">
-                    <span className="text-ink-100">{t(`dashboard.sources.${r.source}`)}</span>
-                    <span className="font-bold text-brand-600">+{r.points} XP</span>
+                    <span className="flex items-center gap-2 text-ink-100">
+                      <SourceIcon source={r.source} />
+                      {t(`dashboard.sources.${r.source}`)}
+                    </span>
+                    <span className="font-bold text-sand-700">+{r.points} XP</span>
                   </li>
                 ))}
               </ul>

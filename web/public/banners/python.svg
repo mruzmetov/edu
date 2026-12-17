@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Dasturlash: noutbuk va kod">
+  <rect width="600" height="300" fill="#EEF0FA"/>
+  <!-- noutbuk -->
+  <rect x="150" y="40" width="300" height="190" rx="16" fill="#31339A"/>
+  <rect x="164" y="54" width="272" height="162" rx="8" fill="#FFFFFF"/>
+  <path d="M110 232 H490 L470 258 H130 Z" fill="#5154DA"/>
+  <rect x="270" y="232" width="60" height="8" rx="4" fill="#94A1DC"/>
+  <!-- kod qatorlari -->
+  <g>
+    <rect x="182" y="72" width="44" height="10" rx="5" fill="#5154DA"/><rect x="232" y="72" width="90" height="10" rx="5" fill="#94A1DC"/>
+    <rect x="198" y="94" width="60" height="10" rx="5" fill="#DD87AD"/><rect x="264" y="94" width="110" height="10" rx="5" fill="#C7CFEF"/>
+    <rect x="198" y="116" width="36" height="10" rx="5" fill="#5154DA"/><rect x="240" y="116" width="70" height="10" rx="5" fill="#C7CFEF"/>
+    <rect x="214" y="138" width="120" height="10" rx="5" fill="#94A1DC"/>
+    <rect x="214" y="160" width="80" height="10" rx="5" fill="#DD87AD"/><rect x="300" y="160" width="50" height="10" rx="5" fill="#C7CFEF"/>
+    <rect x="182" y="182" width="64" height="10" rx="5" fill="#5154DA"/>
+  </g>
+  <!-- belgilar -->
+  <g fill="none" stroke="#5154DA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M86 96 L56 126 L86 156"/>
+    <path d="M514 96 L544 126 L514 156"/>
+  </g>
+  <!-- natija belgisi -->
+  <circle cx="440" cy="58" r="30" fill="#DA9E71"/>
+  <path d="M426 58 l10 10 l18 -20" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- raketa -->
+  <g transform="translate(92 196) rotate(-35)">
+    <path d="M0 -40 C14 -26 16 -6 12 10 H-12 C-16 -6 -14 -26 0 -40 Z" fill="#5154DA"/>
+    <circle cx="0" cy="-14" r="6" fill="#FFFFFF"/>
+    <path d="M-12 0 L-22 14 L-12 12 Z M12 0 L22 14 L12 12 Z" fill="#94A1DC"/>
+    <path d="M-7 12 L0 28 L7 12 Z" fill="#DA9E71"/>
+  </g>
+  <g fill="#94A1DC"><circle cx="520" cy="210" r="5"/><circle cx="548" cy="240" r="3"/><circle cx="60" cy="50" r="4"/></g>
+</svg>

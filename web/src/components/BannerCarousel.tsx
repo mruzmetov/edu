@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import type { Banner } from '../../../shared/types'
 import { BANNER_INTERVAL_MS, nextIndex } from '../lib/rotation'
 import { ArrowIcon } from './ArrowIcon'
+import { LuPause, LuPlay } from 'react-icons/lu'
+import { assetUrl } from '../lib/asset'
 
 interface Props {
   banners: Banner[]
@@ -44,14 +46,12 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
     <section
       aria-roledescription="carousel"
       aria-label={t('banner.region')}
-      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/60 via-ink-900 to-rose-300/40 ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-lavender-100 ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
     >
-      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-rose-300/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-sand-300/40 blur-3xl" />
 
       <div className="relative grid h-full" aria-live={paused || hovered ? 'polite' : 'off'}>
         {banners.map((b, i) => {
@@ -63,19 +63,19 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${count}`}
               aria-hidden={!active}
-              className={`col-start-1 row-start-1 flex flex-col justify-center gap-4 p-7 pt-16 transition-all duration-700 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
+              className={`col-start-1 row-start-1 flex flex-col justify-center gap-4 p-7 pt-14 transition-all duration-700 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
                 active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
               }`}
             >
               {b.imageUrl && (
-                <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
+                <img src={assetUrl(b.imageUrl)} alt="" className="aspect-[2/1] w-full rounded-2xl bg-ink-900 object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
               )}
               {b.badge && (
-                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
+                <span className="w-fit rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold tracking-wide text-ink-100 uppercase">
                   {b.badge}
                 </span>
               )}
-              <h2 className="text-2xl leading-tight font-extrabold text-ink-100 sm:text-3xl">{b.title}</h2>
+              <h2 className={`leading-tight font-extrabold text-ink-100 ${b.imageUrl ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'}`}>{b.title}</h2>
               {b.subtitle && <p className="max-w-md text-sm text-ink-300">{b.subtitle}</p>}
               {b.cta && b.linkUrl && (
                 <Link
@@ -123,9 +123,9 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
             aria-label={paused ? t('banner.play') : t('banner.pause')}
           >
             {paused ? (
-              <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M3 2l7 4-7 4z" fill="currentColor" /></svg>
+              <LuPlay className="size-3.5" aria-hidden="true" />
             ) : (
-              <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /></svg>
+              <LuPause className="size-3.5" aria-hidden="true" />
             )}
           </button>
         </div>

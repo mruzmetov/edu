@@ -11,7 +11,8 @@
     "db:migrate:local": "wrangler d1 migrations apply ixtidor-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply ixtidor-db --remote",
     "deploy": "npm run build && wrangler deploy",
-    "cf:deploy": "wrangler d1 migrations apply ixtidor-db --remote && wrangler deploy"
+    "cf:deploy": "wrangler d1 migrations apply ixtidor-db --remote && wrangler deploy",
+    "build:demo": "VITE_DEMO=1 vite build"
   },
   "dependencies": {
     "hono": "^5.0.1",
@@ -20,6 +21,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
+    "react-icons": "^5.7.0",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {

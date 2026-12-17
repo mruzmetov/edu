@@ -4,7 +4,7 @@ export function CategoryMarquee() {
   const { t } = useTranslation()
   const items = t('categories', { returnObjects: true }) as string[]
   const loop = [...items, ...items]
-  const dots = ['bg-rose-500', 'bg-sand-500', 'bg-brand-500', 'bg-lavender-500']
+  const dots = ['bg-lavender-500', 'bg-lavender-500', 'bg-lavender-500', 'bg-lavender-500']
   return (
     <div className="overflow-hidden border-y border-ink-100/5 bg-ink-900 py-4" aria-label={t('nav.directions')}>
       <ul className="animate-marquee flex w-max gap-14 pr-14">

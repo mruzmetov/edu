@@ -6,6 +6,7 @@ import { useApi } from '../lib/useApi'
 import { addDaysKey, monthGrid, tashkentDayKey, timeHM, todayKey, weekDays } from '../lib/dates'
 import { EventModal } from '../components/calendar/EventModal'
 import { KIND_COLORS, type CalData, type CalEvent, type Deadline } from '../components/calendar/types'
+import { LuArrowRight, LuCircleCheck, LuPencil, LuPlus, LuVideo } from 'react-icons/lu'
 
 type View = 'month' | 'week' | 'list'
 type Item = { type: 'event'; key: string; day: string; at: string; ev: CalEvent } | { type: 'lab'; key: string; day: string; at: string; dl: Deadline }
@@ -104,7 +105,7 @@ export function CalendarPage() {
         </a>
         {canCreate && (
           <button type="button" onClick={() => setModal({ event: null })} className="rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-400">
-            + {t('calendar.newEvent')}
+            <LuPlus className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('calendar.newEvent')}
           </button>
         )}
       </div>
@@ -262,7 +263,7 @@ export function CalendarPage() {
               <dl className="mt-2 grid grid-cols-2 gap-2">
                 {Object.entries(dayStats).map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-ink-950 p-3">
-                    <dd className="text-xl font-extrabold text-ink-100">{k === 'active' && role === 'student' ? '✓' : v}</dd>
+                    <dd className="text-xl font-extrabold text-ink-100">{k === 'active' && role === 'student' ? <LuCircleCheck className="size-6 text-sand-700" aria-label="✓" /> : v}</dd>
                     <dt className="text-[11px] text-ink-500">{k === 'active' && role === 'student' ? t('calendar.wasActive') : t(`calendar.metrics.${k}`)}</dt>
                   </div>
                 ))}
@@ -284,13 +285,13 @@ export function CalendarPage() {
                   {it.ev.description && <p className="mt-1 text-sm text-ink-300">{it.ev.description}</p>}
                   <div className="mt-2 flex gap-3 text-sm">
                     {it.ev.locationUrl && (
-                      <a href={it.ev.locationUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">
-                        {t('calendar.join')} ↗
+                      <a href={it.ev.locationUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline">
+                        <LuVideo className="size-4" aria-hidden="true" /> {t('calendar.join')}
                       </a>
                     )}
                     {it.ev.canEdit && (
-                      <button type="button" onClick={() => setModal({ event: it.ev })} className="text-ink-300 hover:text-ink-100">
-                        {t('admin.edit')}
+                      <button type="button" onClick={() => setModal({ event: it.ev })} className="inline-flex items-center gap-1 text-ink-300 hover:text-ink-100">
+                        <LuPencil className="size-3.5" aria-hidden="true" /> {t('admin.edit')}
                       </button>
                     )}
                   </div>
@@ -304,10 +305,12 @@ export function CalendarPage() {
                   <p className="text-xs text-ink-500">{it.dl.course.title}</p>
                   <div className="mt-2 text-sm">
                     {it.dl.done ? (
-                      <span className="font-semibold text-emerald-700">✓ {t('calendar.done')}</span>
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-sand-700">
+                        <LuCircleCheck className="size-4" aria-hidden="true" /> {t('calendar.done')}
+                      </span>
                     ) : (
-                      <Link to={`/lab/${it.dl.labId}`} className="font-semibold text-brand-600 hover:underline">
-                        {t('calendar.open')} →
+                      <Link to={`/lab/${it.dl.labId}`} className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline">
+                        {t('calendar.open')} <LuArrowRight className="size-4" aria-hidden="true" />
                       </Link>
                     )}
                   </div>

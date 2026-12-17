@@ -1,11 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { PublicUser } from '../../../shared/types'
 import { ApiError, apiPost } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useBanners } from '../lib/useBanners'
-import { BannerCarousel } from '../components/BannerCarousel'
 import { Logo } from '../components/Logo'
 import { QrCode } from '../components/QrCode'
 import { TelegramIcon } from '../components/TelegramIcon'
@@ -22,7 +20,10 @@ export function LoginPage() {
   const { t } = useTranslation()
   const { user, setUser } = useAuth()
   const navigate = useNavigate()
-  const banners = useBanners('login')
+  const location = useLocation()
+  // Kirishdan keyin foydalanuvchi kelgan sahifaga qaytadi (faqat ichki yo'llar)
+  const from = (location.state as { from?: unknown } | null)?.from
+  const backTo = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/kirish' ? from : '/panel'
   const [request, setRequest] = useState<StartResponse | null>(null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -35,7 +36,7 @@ export function LoginPage() {
     return () => window.clearTimeout(id)
   }, [cooldown])
 
-  if (user) return <Navigate to="/panel" replace />
+  if (user) return <Navigate to={backTo} replace />
 
   const errorText = (e: unknown) => {
     if (e instanceof ApiError) {
@@ -75,7 +76,7 @@ export function LoginPage() {
     try {
       const r = await apiPost<{ user: PublicUser }>('/auth/telegram/verify', { requestId: request.requestId, code })
       setUser(r.user)
-      navigate('/panel', { replace: true })
+      navigate(backTo, { replace: true })
     } catch (err) {
       setError(errorText(err))
       if (err instanceof ApiError && ['expired', 'too_many_attempts'].includes(err.code)) setRequest(null)
@@ -85,9 +86,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl gap-8 px-5 py-10 lg:grid-cols-2 lg:items-stretch">
-      <BannerCarousel banners={banners} className="hidden min-h-[520px] lg:block" />
-
+    <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl px-5 py-10">
       <section className="flex items-center justify-center">
         <div className="w-full max-w-md rounded-3xl border border-ink-100/10 bg-ink-900 p-8 shadow-2xl shadow-ink-100/10">
           <Logo />

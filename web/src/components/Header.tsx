@@ -1,80 +1,157 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ArrowIcon } from './ArrowIcon'
 import { TelegramChannelLink } from './TelegramIcon'
 import { useAuth } from '../lib/auth'
+import { fieldHref, useFields } from '../lib/fields'
+import { pickIcon } from '../lib/icons'
+import { LuArrowRight, LuChevronDown, LuChevronRight, LuMenu, LuX } from 'react-icons/lu'
 
-const NAV = [
-  { to: '/yonalishlar', key: 'nav.directions' },
-  { to: '/kurslar', key: 'nav.courses' },
-  { to: '/attestatsiya', key: 'nav.attestation' },
-  { to: '/qanday-ishlaydi', key: 'nav.howItWorks' },
-  { to: '/oqituvchilar', key: 'nav.forTeachers' },
-  { to: '/yordam', key: 'nav.help' },
-] as const
+const linkCls = ({ isActive }: { isActive: boolean }) =>
+  `rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-brand-500/10 text-brand-600' : 'text-ink-300 hover:text-ink-100'}`
+
+/** "Sohalar" ochiladigan menyusi: faqat sohalar, bosilganda soha sahifasiga o'tadi */
+function FieldsMenu() {
+  const { t } = useTranslation()
+  const fields = useFields()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const active = pathname.startsWith('/sohalar') || pathname.startsWith('/attestatsiya')
+
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative" onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen(true)}
+        onMouseEnter={() => setOpen(true)}
+        className={`flex items-center gap-1 ${linkCls({ isActive: active })}`}
+      >
+        {t('nav.fields')}
+        <LuChevronDown className={`size-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="absolute top-full left-1/2 z-40 w-[340px] -translate-x-1/2 pt-3">
+          <ul className="space-y-1 rounded-3xl border border-ink-100/10 bg-ink-900 p-2 shadow-2xl shadow-ink-100/10">
+            {(fields ?? []).map((f) => {
+              const Icon = pickIcon(f.slug, f.icon)
+              return (
+                <li key={f.slug}>
+                  <Link to={fieldHref(f.slug)} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-lavender-100">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender-100 text-brand-600 group-hover:bg-ink-900" aria-hidden="true">
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold text-ink-100 group-hover:text-brand-600">{f.name}</span>
+                      <span className="block text-xs text-ink-500">{t('fields.sectionCount', { count: f.sections.length })}</span>
+                    </span>
+                    <LuChevronRight className="size-4 text-ink-500" aria-hidden="true" />
+                  </Link>
+                </li>
+              )
+            })}
+            <li>
+              <Link to="/sohalar" className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-ink-800 px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-lavender-100">
+                {t('nav.allFields')} <LuArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MobileFields() {
+  const fields = useFields()
+  return (
+    <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+      {(fields ?? []).map((f) => {
+        const Icon = pickIcon(f.slug, f.icon)
+        return (
+          <Link key={f.slug} to={fieldHref(f.slug)} className="flex items-center gap-2 rounded-xl py-2 text-sm text-ink-100">
+            <Icon className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
+            {f.name}
+          </Link>
+        )
+      })}
+    </div>
+  )
+}
 
 export function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-100/5 bg-ink-950/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5">
+      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-5 lg:grid-cols-[1fr_auto_1fr]">
         <Logo />
-        <nav className="hidden flex-1 items-center gap-6 lg:flex" aria-label="Asosiy">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `text-sm font-medium transition-colors ${isActive ? 'text-ink-100' : 'text-ink-300 hover:text-ink-100'}`
-              }
-            >
-              {t(item.key)}
-            </NavLink>
-          ))}
+
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.menu')}>
+          <NavLink to="/" end className={linkCls}>
+            {t('nav.home')}
+          </NavLink>
+          <FieldsMenu />
+          <NavLink to="/kurslar" className={linkCls}>
+            {t('nav.courses')}
+          </NavLink>
+          <NavLink to="/blog" className={linkCls}>
+            {t('nav.blog')}
+          </NavLink>
+          <NavLink to="/boglanish" className={linkCls}>
+            {t('nav.contact')}
+          </NavLink>
         </nav>
-        <div className="ml-auto flex items-center gap-4">
+
+        <div className="flex items-center justify-end gap-3">
           <TelegramChannelLink label={t('nav.telegram')} />
           <LanguageSwitcher />
           {user ? (
-            <>
-              <Link
-                to="/panel"
-                className="hidden items-center gap-2 rounded-full border border-ink-100/15 py-1 pr-4 pl-1 text-sm font-semibold text-ink-100 hover:border-brand-400 sm:flex"
-              >
-                <span className="grid size-7 place-items-center rounded-full bg-brand-500 text-xs font-bold">
-                  {user.firstName.slice(0, 1).toUpperCase()}
-                </span>
-                {user.firstName}
-              </Link>
-              <Link to="/kalendar" className="hidden text-sm font-semibold text-ink-100 hover:text-ink-100 md:block">
-                {t('nav.calendar')}
-              </Link>
-              {user.role === 'admin' && (
-                <Link to="/admin" className="hidden text-sm font-semibold text-brand-600 hover:text-ink-100 sm:block">
-                  {t('nav.admin')}
-                </Link>
-              )}
-              <button type="button" onClick={logout} className="hidden text-sm text-ink-300 hover:text-ink-100 sm:block">
-                {t('user.logout')}
-              </button>
-            </>
+            <Link
+              to="/panel"
+              className="flex items-center gap-2 rounded-full border border-ink-100/10 bg-ink-900 py-1 pr-3 pl-1 text-sm font-semibold text-ink-100 hover:border-brand-400"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white">{user.firstName.slice(0, 1).toUpperCase()}</span>
+              <span className="hidden sm:inline">{t('user.dashboard')}</span>
+            </Link>
           ) : (
             <>
-              <Link to="/kirish" className="hidden text-sm font-semibold text-ink-100 hover:text-ink-100 sm:block">
+              <Link to="/kirish" className="hidden text-sm font-semibold text-ink-100 hover:text-brand-600 sm:block">
                 {t('nav.login')}
               </Link>
               <Link
                 to="/kirish"
-                className="hidden items-center gap-2 rounded-full border border-ink-100/25 py-1.5 pr-1.5 pl-4 text-xs font-bold tracking-wide text-ink-100 uppercase transition hover:border-brand-400 sm:flex"
+                className="hidden items-center gap-2 rounded-full bg-brand-500 py-1.5 pr-1.5 pl-4 text-xs font-bold tracking-wide text-white uppercase shadow-md shadow-brand-500/25 transition hover:bg-brand-600 sm:flex"
               >
                 {t('nav.register')}
-                <span className="grid size-6 place-items-center rounded-full bg-brand-500 text-white">
+                <span className="grid size-6 place-items-center rounded-full bg-white/20">
                   <ArrowIcon className="size-3" />
                 </span>
               </Link>
@@ -88,33 +165,32 @@ export function Header() {
             onClick={() => setOpen((v) => !v)}
           >
             <span className="sr-only">{t('nav.menu')}</span>
-            <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            {open ? <LuX className="size-5" aria-hidden="true" /> : <LuMenu className="size-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
+
       {open && (
-        <nav id="mobile-nav" className="border-t border-ink-100/5 px-5 pb-4 lg:hidden" aria-label="Mobil">
-          {NAV.map((item) => (
-            <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block py-2.5 text-sm text-ink-100">
-              {t(item.key)}
+        <nav id="mobile-nav" className="max-h-[75dvh] overflow-y-auto border-t border-ink-100/5 px-5 pb-5 lg:hidden" aria-label={t('nav.menu')}>
+          <Link to="/" className="block py-2.5 text-sm font-semibold text-ink-100">
+            {t('nav.home')}
+          </Link>
+          <p className="pt-2.5 pb-1 text-xs font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.fields')}</p>
+          <MobileFields />
+          {(
+            [
+              ['/kurslar', 'nav.courses'],
+              ['/blog', 'nav.blog'],
+              ['/boglanish', 'nav.contact'],
+            ] as const
+          ).map(([to, key]) => (
+            <Link key={to} to={to} className="block py-2.5 text-sm font-semibold text-ink-100">
+              {t(key)}
             </Link>
           ))}
-          {user && (
-            <Link to="/kalendar" onClick={() => setOpen(false)} className="block py-2.5 text-sm text-ink-100">
-              {t('nav.calendar')}
-            </Link>
-          )}
-          {user ? (
-            <Link to="/panel" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-600">
-              {t('user.dashboard')}
-            </Link>
-          ) : (
-            <Link to="/kirish" onClick={() => setOpen(false)} className="mt-2 block py-2.5 text-sm font-semibold text-brand-600">
-              {t('nav.login')} / {t('nav.register')}
-            </Link>
-          )}
+          <Link to={user ? '/panel' : '/kirish'} className="mt-3 block rounded-full bg-brand-500 py-2.5 text-center text-sm font-bold text-white">
+            {user ? t('user.dashboard') : `${t('nav.login')} / ${t('nav.register')}`}
+          </Link>
         </nav>
       )}
     </header>

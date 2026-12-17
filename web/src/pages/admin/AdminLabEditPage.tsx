@@ -5,6 +5,7 @@ import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { isoToLocalInput, localInputToIso } from '../../lib/dates'
 import { Button, Field, Input, Select, Textarea, Toggle, errorMessage } from './ui'
+import { LuExternalLink, LuPlus } from 'react-icons/lu'
 
 interface Question {
   prompt_uz: string
@@ -193,7 +194,7 @@ export function AdminLabEditPage() {
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-ink-100">3 · {t('admin.questions')}</h2>
           <Button variant="ghost" onClick={() => setQuestions((q) => [...q, emptyQuestion()])}>
-            + {t('admin.addQuestion')}
+            <LuPlus className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('admin.addQuestion')}
           </Button>
         </div>
         {questions.map((q, qi) => (
@@ -213,7 +214,7 @@ export function AdminLabEditPage() {
                   checked={q.correct_index === oi}
                   onChange={() => setQ(qi, { correct_index: oi })}
                   title={t('admin.correct')}
-                  className="size-4 accent-emerald-500"
+                  className="size-4 accent-sand-500"
                 />
                 <Input
                   value={o}
@@ -239,7 +240,7 @@ export function AdminLabEditPage() {
             ))}
             {q.options.length < 8 && (
               <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => setQ(qi, { options: [...q.options, ''] })}>
-                + {t('admin.addOption')}
+                <LuPlus className="inline-block size-4 align-[-0.2em]" aria-hidden="true" /> {t('admin.addOption')}
               </button>
             )}
             <Input placeholder={t('admin.explanation')} value={q.explanation} onChange={(e) => setQ(qi, { explanation: e.target.value })} />
@@ -253,14 +254,14 @@ export function AdminLabEditPage() {
           {!isNew && (
             <>
               <a href={`/lab/${id}`} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-ink-100">
-                {t('courses.open')} ↗
+                {t('courses.open')} <LuExternalLink className="inline-block size-4 align-[-0.2em]" aria-hidden="true" />
               </a>
               <Button variant="danger" onClick={remove} className="ml-auto">
                 {t('admin.delete')}
               </Button>
             </>
           )}
-          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
+          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-sand-700' : 'text-red-600'}`}>{msg.text}</p>}
         </div>
       </div>
     </form>
