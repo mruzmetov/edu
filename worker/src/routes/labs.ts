@@ -3,6 +3,9 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
+import { tashkentDay } from '../lib/gamification'
+import { addDays } from '../lib/learning'
+import { maybeIssueCertificate } from '../lib/certificates'
 
 export const labs = new Hono<AppEnv>()
 labs.use('*', requireRole())
@@ -102,10 +105,10 @@ labs.post('/:id/test', async (c) => {
   const labId = lab.id as number
 
   const { results } = await c.env.DB.prepare(
-    `SELECT correct_index, explanation FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`,
+    `SELECT id, correct_index, explanation FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`,
   )
     .bind(labId)
-    .all<{ correct_index: number; explanation: string | null }>()
+    .all<{ id: number; correct_index: number; explanation: string | null }>()
   if (results.length === 0) return c.json({ error: 'no_questions' }, 400)
 
   const score = scoreTest(results.map((r) => r.correct_index), body.answers)
@@ -123,11 +126,28 @@ labs.post('/:id/test', async (c) => {
     .bind(user.id, labId, score.percent, passed ? 1 : 0)
     .run()
 
+  // Xato javoblar takrorlash navbatiga tushadi (ertaga, 1-quti). Ular faqat test topshirilgach ko'rsatiladi.
+  const tomorrow = addDays(tashkentDay(), 1)
+  const wrong = results.filter((r, i) => !(Array.isArray(body.answers) && body.answers[i] === r.correct_index))
+  if (wrong.length) {
+    await c.env.DB.batch(
+      wrong.map((r) =>
+        c.env.DB.prepare(
+          `INSERT INTO review_items (user_id, question_id, lab_id, box, due_day, lapses) VALUES (?1, ?2, ?3, 1, ?4, 1)
+           ON CONFLICT (user_id, question_id) DO UPDATE SET box = 1, due_day = MIN(due_day, ?4), lapses = lapses + 1, updated_at = datetime('now')`,
+        ).bind(user.id, r.id, labId, tomorrow),
+      ),
+    )
+  }
+
   const gained = passed ? await award(c.env.DB, user.id, 'lab_test', labId) : 0
+  const certificate = passed && lab.course_id ? await maybeIssueCertificate(c.env.DB, user.id, lab.course_id as number) : null
   return c.json({
     ...score,
     passed,
     gained,
+    certificate,
+    reviewQueued: wrong.length,
     // To'g'ri javoblar faqat test muvaffaqiyatli topshirilgach ko'rsatiladi,
     // aks holda faqat qaysi savol xato ekanligi (javobni ko'chirib qayta topshirib bo'lmaydi)
     review: results.map((r, i) => {

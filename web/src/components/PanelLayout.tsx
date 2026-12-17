@@ -21,6 +21,8 @@ const ICONS = {
   list: svg('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'),
   image: svg('M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01'),
   users: svg('M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'),
+  repeat: svg('M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3'),
+  trophy: svg('M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3'),
   logout: svg('M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3'),
   menu: svg('M4 6h16M4 12h16M4 18h16'),
   close: svg('M6 6l12 12M18 6 6 18'),
@@ -45,6 +47,8 @@ export function PanelLayout() {
 
   const main: Item[] = [
     { to: '/panel', label: t('sidebar.dashboard'), icon: ICONS.home, end: true },
+    { to: '/takrorlash', label: t('sidebar.review'), icon: ICONS.repeat },
+    { to: '/reyting', label: t('sidebar.leaderboard'), icon: ICONS.trophy },
     { to: '/kalendar', label: t('nav.calendar'), icon: ICONS.calendar },
     { to: '/kurslar', label: t('nav.courses'), icon: ICONS.book },
     { to: '/attestatsiya', label: t('nav.attestation'), icon: ICONS.award },

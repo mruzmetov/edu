@@ -4,6 +4,7 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { levelFor } from '../lib/points'
 import { achievements, currentStreak, longestStreak, tashkentDay } from '../lib/gamification'
+import { DAILY_GOAL_XP, tashkentDayStartUtc } from '../lib/learning'
 
 export const dashboard = new Hono<AppEnv>()
 dashboard.use('*', requireRole())
@@ -20,7 +21,7 @@ dashboard.get('/', async (c) => {
   const today = tashkentDay()
   c.executionCtx.waitUntil(recordActivity(db, user.id))
 
-  const [xpRow, days, labStats, rank, courses, recent] = await Promise.all([
+  const [xpRow, days, labStats, rank, courses, recent, learn, nextLab] = await Promise.all([
     db.prepare(`SELECT COALESCE(SUM(points), 0) AS xp FROM points_ledger WHERE user_id = ?1`).bind(user.id).first<{ xp: number }>(),
     db.prepare(`SELECT day FROM user_activity WHERE user_id = ?1 AND day >= date(?2, '-400 days') ORDER BY day`)
       .bind(user.id, today)
@@ -49,6 +50,32 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT source, ref_id, points, created_at FROM points_ledger WHERE user_id = ?1 ORDER BY id DESC LIMIT 8`)
       .bind(user.id)
       .all(),
+    // Kunlik maqsad, takrorlash navbati, sertifikatlar
+    db.prepare(
+      `SELECT
+         (SELECT COALESCE(SUM(points), 0) FROM points_ledger WHERE user_id = ?1 AND created_at >= ?2) AS today_xp,
+         (SELECT COUNT(*) FROM review_items r JOIN labs l ON l.id = r.lab_id AND l.is_published = 1
+            JOIN lab_progress p ON p.lab_id = r.lab_id AND p.user_id = r.user_id AND p.test_passed_at IS NOT NULL
+            WHERE r.user_id = ?1 AND r.due_day <= ?3) AS due_reviews,
+         (SELECT COUNT(*) FROM certificates WHERE user_id = ?1) AS certs,
+         (SELECT COUNT(*) FROM points_ledger WHERE user_id = ?1 AND source = 'review_day') AS review_days`,
+    )
+      .bind(user.id, tashkentDayStartUtc(today), today)
+      .first<{ today_xp: number; due_reviews: number; certs: number; review_days: number }>(),
+    // "Davom ettirish": yozilgan kurslardagi birinchi tugatilmagan laboratoriya (eng so'nggi faol kurs birinchi)
+    db.prepare(
+      `SELECT l.id, l.title_uz, l.title_ru, c.slug, c.title_uz AS c_title_uz, c.title_ru AS c_title_ru
+       FROM enrollments e JOIN courses c ON c.id = e.course_id AND c.is_published = 1
+       JOIN labs l ON l.course_id = c.id AND l.is_published = 1
+       LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = e.user_id
+       WHERE e.user_id = ?1 AND p.test_passed_at IS NULL
+       ORDER BY (SELECT MAX(p2.updated_at) FROM lab_progress p2 JOIN labs l2 ON l2.id = p2.lab_id
+                 WHERE p2.user_id = e.user_id AND l2.course_id = c.id) DESC NULLS LAST,
+                e.created_at DESC, l.sort_order, l.id
+       LIMIT 1`,
+    )
+      .bind(user.id)
+      .first<Record<string, unknown>>(),
   ])
 
   const dayList = days.results.map((d) => d.day)
@@ -60,6 +87,8 @@ dashboard.get('/', async (c) => {
     perfectTests: labStats?.perfect ?? 0,
     videos: labStats?.videos ?? 0,
     longestStreak: longestStreak(dayList),
+    certificates: learn?.certs ?? 0,
+    reviewDays: learn?.review_days ?? 0,
   }
 
   const base = {
@@ -78,6 +107,16 @@ dashboard.get('/', async (c) => {
       done: r.done,
     })),
     recent: recent.results,
+    dailyGoal: { xp: learn?.today_xp ?? 0, goal: DAILY_GOAL_XP },
+    dueReviews: learn?.due_reviews ?? 0,
+    certificates: stats.certificates,
+    nextLab: nextLab
+      ? {
+          id: nextLab.id,
+          title: localized(nextLab, 'title', locale),
+          course: { slug: nextLab.slug, title: localized({ title_uz: nextLab.c_title_uz, title_ru: nextLab.c_title_ru }, 'title', locale) },
+        }
+      : null,
   }
 
   if (user.role === 'student') return c.json({ role: 'student', ...base })
@@ -100,7 +139,7 @@ dashboard.get('/', async (c) => {
   }
 
   // admin: platforma statistikasi
-  const [users, activeToday, active30, newToday, newMonth, enroll30, passed30] = await db.batch<{ n: number }>([
+  const [users, activeToday, active30, newToday, newMonth, enroll30, passed30, certs30] = await db.batch<{ n: number }>([
     db.prepare(`SELECT COUNT(*) AS n FROM users`),
     db.prepare(`SELECT COUNT(*) AS n FROM user_activity WHERE day = ?1`).bind(today),
     db.prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM user_activity WHERE day >= date(?1, '-29 days')`).bind(today),
@@ -108,6 +147,7 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT COUNT(*) AS n FROM users WHERE created_at >= datetime('now', '-30 days')`),
     db.prepare(`SELECT COUNT(*) AS n FROM enrollments WHERE created_at >= datetime('now', '-30 days')`),
     db.prepare(`SELECT COUNT(*) AS n FROM lab_progress WHERE test_passed_at >= datetime('now', '-30 days')`),
+    db.prepare(`SELECT COUNT(*) AS n FROM certificates WHERE issued_at >= datetime('now', '-30 days')`),
   ])
   const n = (r: D1Result<{ n: number }>) => r.results[0]?.n ?? 0
   return c.json({
@@ -121,6 +161,7 @@ dashboard.get('/', async (c) => {
       newMonth: n(newMonth),
       enrollments30: n(enroll30),
       labsPassed30: n(passed30),
+      certificates30: n(certs30),
     },
   })
 })

@@ -20,6 +20,9 @@ import { AdminLabEditPage } from './pages/admin/AdminLabEditPage'
 import { AdminCoursesPage } from './pages/admin/AdminCoursesPage'
 import { AdminBannersPage } from './pages/admin/AdminBannersPage'
 import { AdminUsersPage } from './pages/admin/AdminUsersPage'
+import { ReviewPage } from './pages/ReviewPage'
+import { LeaderboardPage } from './pages/LeaderboardPage'
+import { CertificatePage } from './pages/CertificatePage'
 
 function Layout() {
   return (
@@ -47,9 +50,12 @@ export function App() {
         <Route path="oqituvchilar" element={<PlaceholderPage titleKey="nav.forTeachers" />} />
         <Route path="yordam" element={<PlaceholderPage titleKey="nav.help" />} />
         <Route path="kirish" element={<LoginPage />} />
+        <Route path="sertifikat/:code" element={<CertificatePage />} />
         <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
           <Route path="panel" element={<DashboardPage />} />
           <Route path="kalendar" element={<CalendarPage />} />
+          <Route path="takrorlash" element={<ReviewPage />} />
+          <Route path="reyting" element={<LeaderboardPage />} />
           <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
             <Route index element={<Navigate to="laboratoriyalar" replace />} />
             <Route path="laboratoriyalar" element={<AdminLabsPage />} />
