@@ -27,7 +27,8 @@
     "line3": "O'z sur'atingizda.",
     "lead": "Dasturlash, tillar, matematika va dizayn bo'yicha video darslar, amaliy vazifalar, virtual laboratoriyalar va QR kodli sertifikat. Birinchi dars har doim bepul.",
     "start": "Bepul boshlash",
-    "browse": "Kurslarni ko'rish"
+    "browse": "Kurslarni ko'rish",
+    "rotating": ["Istalgan vaqtda.", "Istalgan joyda.", "Qadam-baqadam.", "Orzuingiz sari.", "Bugun boshlang."]
   },
   "stats": {
     "rating": "o'rtacha baho",

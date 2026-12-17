@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BannerCarousel } from '../components/BannerCarousel'
 import { CategoryMarquee } from '../components/CategoryMarquee'
 import { ArrowIcon } from '../components/ArrowIcon'
+import { HeroSlogan } from '../components/HeroSlogan'
 import { useBanners } from '../lib/useBanners'
 
 export function HomePage() {
@@ -28,11 +29,7 @@ export function HomePage() {
               {t('hero.eyebrow')}
             </p>
             <h1 className="mt-6 text-5xl leading-[1.02] font-extrabold tracking-tight text-ink-100 sm:text-6xl xl:text-7xl">
-              {t('hero.line1')}
-              <br />
-              {t('hero.line2')}
-              <br />
-              {t('hero.line3')}
+              <HeroSlogan />
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-300">{t('hero.lead')}</p>
             <div className="mt-8 flex flex-wrap gap-3">
