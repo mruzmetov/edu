@@ -36,6 +36,8 @@ interface TestResult {
   percent: number
   passed: boolean
   gained: number
+  certificate: string | null
+  reviewQueued: number
   review: { ok: boolean; correct?: number; explanation?: string | null }[]
   xp: XpInfo
 }
@@ -217,6 +219,25 @@ export function LabPage() {
                 <div role="status" className={`rounded-2xl p-5 ${result.passed ? 'bg-emerald-500/10 text-emerald-800' : 'bg-red-500/10 text-red-700'}`}>
                   <p className="font-bold">{t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}</p>
                   <p className="mt-1 text-sm">{result.passed ? t('lab.passed') : t('lab.failed', { pass: lab.passPercent })}</p>
+                  {result.passed && result.reviewQueued > 0 && (
+                    <p className="mt-2 text-sm">
+                      {t('lab.reviewQueued', { n: result.reviewQueued })}{' '}
+                      <Link to="/takrorlash" className="font-semibold underline">
+                        {t('sidebar.review')} →
+                      </Link>
+                    </p>
+                  )}
+                </div>
+              )}
+              {result?.certificate && (
+                <div role="status" className="rounded-2xl bg-gradient-to-br from-lavender-300/60 to-rose-300/40 p-5">
+                  <p className="font-bold text-ink-100">{t('lab.certificateEarned')}</p>
+                  <Link
+                    to={`/sertifikat/${result.certificate}`}
+                    className="mt-3 inline-block rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-400"
+                  >
+                    {t('lab.viewCertificate')}
+                  </Link>
                 </div>
               )}
               {!result?.passed && (

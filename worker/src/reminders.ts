@@ -1,5 +1,6 @@
 import type { Env } from './env'
 import { escapeHtml } from './lib/telegram'
+import { tashkentDay } from './lib/gamification'
 
 /**
  * Soatlik cron: yaqinlashayotgan tadbirlar haqida Telegram eslatmasi.
@@ -70,7 +71,58 @@ export async function sendReminders(env: Env): Promise<number> {
       }
     }
   }
+  sent += await sendReviewNudges(env, now, BUDGET - sent)
+
   // Eski loglarni tozalash
   await db.prepare(`DELETE FROM reminder_log WHERE sent_at < datetime('now', '-60 days')`).run()
+  return sent
+}
+
+/** Takrorlash eslatmasi Toshkent vaqti bilan 19:00 dan keyin, kuniga bir marta yuboriladi */
+export const NUDGE_HOUR_TASHKENT = 19
+
+export function isNudgeHour(now: Date): boolean {
+  return (now.getUTCHours() + 5) % 24 >= NUDGE_HOUR_TASHKENT
+}
+
+/**
+ * Duolingo uslubidagi yumshoq eslatma: bugun takrorlash kerak bo'lgan savollari bor, lekin bugun hali
+ * platformaga kirmagan foydalanuvchilarga Telegram orqali bitta xabar.
+ */
+async function sendReviewNudges(env: Env, now: Date, budget: number): Promise<number> {
+  if (budget <= 0 || !isNudgeHour(now)) return 0
+  const db = env.DB
+  const today = tashkentDay(now)
+  const ref = `review:${today}`
+  const { results } = await db
+    .prepare(
+      `SELECT u.id, u.telegram_id, u.locale, COUNT(*) AS n FROM review_items r
+       JOIN users u ON u.id = r.user_id AND u.is_blocked = 0
+       JOIN labs l ON l.id = r.lab_id AND l.is_published = 1
+       JOIN lab_progress p ON p.lab_id = r.lab_id AND p.user_id = r.user_id AND p.test_passed_at IS NOT NULL
+       WHERE r.due_day <= ?1
+         AND NOT EXISTS (SELECT 1 FROM user_activity a WHERE a.user_id = u.id AND a.day = ?1)
+         AND NOT EXISTS (SELECT 1 FROM reminder_log g WHERE g.user_id = u.id AND g.ref = ?2)
+       GROUP BY u.id LIMIT ?3`,
+    )
+    .bind(today, ref, budget)
+    .all<{ id: number; telegram_id: number; locale: string; n: number }>()
+
+  let sent = 0
+  for (const u of results) {
+    const text =
+      u.locale === 'ru'
+        ? `🧠 Сегодня вас ждут вопросы на повторение: <b>${u.n}</b>. Пара минут, и серия 🔥 не прервётся!`
+        : `🧠 Bugun <b>${u.n}</b> ta savol takrorlashni kutmoqda. Bir necha daqiqa, va seriyangiz 🔥 uzilmaydi!`
+    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: u.telegram_id, text, parse_mode: 'HTML' }),
+    }).catch(() => null)
+    sent++
+    if (res && (res.ok || res.status === 403 || res.status === 400)) {
+      await db.prepare(`INSERT OR IGNORE INTO reminder_log (user_id, ref) VALUES (?1, ?2)`).bind(u.id, ref).run()
+    }
+  }
   return sent
 }

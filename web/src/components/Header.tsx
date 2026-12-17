@@ -22,7 +22,7 @@ export function Header() {
   const { user, logout } = useAuth()
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ink-100/5 bg-ink-950/85 backdrop-blur">
+    <header className="sticky top-0 z-30 print:hidden border-b border-ink-100/5 bg-ink-950/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5">
         <Logo />
         <nav className="hidden flex-1 items-center gap-6 lg:flex" aria-label="Asosiy">
