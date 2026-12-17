@@ -24,6 +24,8 @@ await call('setWebhook', {
   allowed_updates: ['message'],
   drop_pending_updates: true,
 })
+await call('setMyName', { name: 'Try Merge Academy' })
+await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi' })
 await call('setMyDescription', {
   description: "Try Merge Academy: saytga kirish uchun bir martalik kod beruvchi bot.",
 })

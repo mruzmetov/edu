@@ -39,19 +39,19 @@ CREATE INDEX idx_leads_status ON leads (status, created_at DESC);
 CREATE INDEX idx_leads_ip ON leads (ip_hash, created_at);
 
 INSERT INTO blog_posts (slug, title_uz, title_ru, excerpt_uz, excerpt_ru, body_uz, body_ru, tag, is_published) VALUES
-('ixtidor-akademiyasi-ishga-tushdi',
- 'Ixtidor Akademiyasi ishga tushdi',
- 'Ixtidor Akademiyasi запущена',
+('try-merge-academy-ishga-tushdi',
+ 'Try Merge Academy ishga tushdi',
+ 'Try Merge Academy запущена',
  'Virtual laboratoriyalar, attestatsiyaga tayyorgarlik va Telegram orqali kirish bilan yangi ta''lim platformasi.',
  'Новая образовательная платформа с виртуальными лабораториями, подготовкой к аттестации и входом через Telegram.',
- 'Ixtidor Akademiyasi o''qituvchilar va o''quvchilar uchun yangi onlayn platforma.
+ 'Try Merge Academy o''qituvchilar va o''quvchilar uchun yangi onlayn platforma.
 
 Platformada video darslar, jonli transkripsiya, prezentatsiya va testlardan iborat virtual laboratoriyalar bor. Har bir bosqich uchun ball va nishonlar beriladi.
 
 Attestatsiya bo''limida pedagoglar o''z fanlari bo''yicha tayyorgarlik materiallarini topadi.
 
 Kirish uchun parol kerak emas: Telegram botimiz bir martalik kod yuboradi.',
- 'Ixtidor Akademiyasi — новая онлайн-платформа для учителей и учеников.
+ 'Try Merge Academy — новая онлайн-платформа для учителей и учеников.
 
 На платформе есть виртуальные лаборатории: видео с живой транскрипцией, презентации и тесты. За каждый этап начисляются баллы и значки.
 
