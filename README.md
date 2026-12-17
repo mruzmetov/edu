@@ -1,4 +1,4 @@
-# Ixtidor Akademiyasi
+# Try Merge Academy
 
 O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi, admin.
 

@@ -43,7 +43,7 @@ telegram.post('/webhook', async (c) => {
   const requestId = parseStartParam(msg.text)
   if (!requestId) {
     return reply(
-      "Assalomu alaykum! Bu <b>Ixtidor Akademiyasi</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.",
+      "Assalomu alaykum! Bu <b>Try Merge Academy</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.",
     )
   }
 
@@ -83,7 +83,7 @@ telegram.post('/webhook', async (c) => {
     .run()
 
   return reply(
-    `Salom, ${escapeHtml(from.first_name)}!\n\nIxtidor Akademiyasiga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
+    `Salom, ${escapeHtml(from.first_name)}!\n\nTry Merge Academy'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
   )
 })
 
@@ -115,7 +115,7 @@ telegram.get('/setup', async (c) => {
   }
   const lines = [
     await call('setWebhook', { url: `${origin}/api/telegram/webhook`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true }),
-    await call('setMyDescription', { description: 'Ixtidor Akademiyasi: saytga kirish uchun bir martalik kod beruvchi bot.' }),
+    await call('setMyDescription', { description: 'Try Merge Academy: saytga kirish uchun bir martalik kod beruvchi bot.' }),
     await call('setMyCommands', {
       commands: [
         { command: 'start', description: 'Boshlash' },
