@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
+import { subjectImage } from '../lib/images'
 
 interface SubjectDetail {
   subject: { id: number; slug: string; name: string; description: string | null; category: string; icon: string | null }
@@ -31,13 +32,17 @@ export function SubjectPage() {
       <Link to="/attestatsiya" className="text-sm font-semibold text-brand-600 hover:underline">
         ← {t('attestation.back')}
       </Link>
-      <div className="mt-4 flex items-center gap-4">
-        <span className="grid size-16 place-items-center rounded-2xl bg-ink-100/5 text-3xl" aria-hidden="true">
-          {subject.icon ?? '📘'}
-        </span>
-        <div>
-          <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{subject.category}</p>
-          <h1 className="text-3xl font-extrabold text-ink-100 sm:text-4xl">{subject.name}</h1>
+      <div className="relative mt-4 overflow-hidden rounded-3xl">
+        <img src={subjectImage(subject.slug)} alt="" width={800} height={450} className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a33]/90 via-[#1d1a33]/55 to-[#1d1a33]/15" />
+        <div className="relative flex items-center gap-4 px-6 pt-28 pb-7 sm:px-8 sm:pt-36">
+          <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white/90 text-3xl" aria-hidden="true">
+            {subject.icon ?? '📘'}
+          </span>
+          <div>
+            <p className="text-xs font-bold tracking-wide text-white/80 uppercase">{subject.category}</p>
+            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">{subject.name}</h1>
+          </div>
         </div>
       </div>
       {subject.description && <p className="mt-4 max-w-3xl text-ink-300">{subject.description}</p>}

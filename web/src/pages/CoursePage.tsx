@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { apiPost } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
+import { courseCover } from '../lib/images'
 
 interface CourseDetail {
-  course: { id: number; slug: string; title: string; description: string | null; category: string }
+  course: { id: number; slug: string; title: string; description: string | null; category: string; coverUrl: string | null }
   enrolled: boolean
   labs: {
     id: number
@@ -48,8 +49,14 @@ export function CoursePage() {
 
   return (
     <section className="mx-auto max-w-5xl px-5 py-14">
-      <span className="text-xs font-bold tracking-wide text-brand-600 uppercase">{course.category}</span>
-      <h1 className="mt-2 text-4xl font-extrabold text-ink-100">{course.title}</h1>
+      <div className="relative overflow-hidden rounded-3xl">
+        <img src={courseCover(course.category, course.coverUrl)} alt="" width={800} height={450} className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a33]/90 via-[#1d1a33]/55 to-[#1d1a33]/20" />
+        <div className="relative px-6 pt-28 pb-7 sm:px-9 sm:pt-36">
+          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">{course.category}</span>
+          <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-4xl">{course.title}</h1>
+        </div>
+      </div>
       {course.description && <p className="mt-4 max-w-3xl leading-relaxed text-ink-300">{course.description}</p>}
       <div className="mt-6">
         {!user ? (

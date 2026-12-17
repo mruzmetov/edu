@@ -44,7 +44,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
     <section
       aria-roledescription="carousel"
       aria-label={t('banner.region')}
-      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/60 via-ink-900 to-rose-300/40 ${className}`}
+      className={`relative grid overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/60 via-ink-900 to-rose-300/40 ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
@@ -56,6 +56,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
       <div className="relative grid h-full" aria-live={paused || hovered ? 'polite' : 'off'}>
         {banners.map((b, i) => {
           const active = i === index
+          const photo = !!b.imageUrl
           return (
             <article
               key={b.id}
@@ -63,25 +64,39 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${count}`}
               aria-hidden={!active}
-              className={`col-start-1 row-start-1 flex flex-col justify-center gap-4 p-7 pt-16 transition-all duration-700 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
+              className={`relative col-start-1 row-start-1 flex flex-col gap-4 ${photo ? 'justify-end' : 'justify-center'} p-7 pt-16 transition-all duration-700 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
                 active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
               }`}
             >
-              {b.imageUrl && (
-                <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
+              {photo && (
+                <>
+                  <img
+                    src={b.imageUrl!}
+                    alt=""
+                    width={1400}
+                    height={900}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a33]/95 via-[#1d1a33]/60 to-[#1d1a33]/10" />
+                </>
               )}
               {b.badge && (
-                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
+                <span
+                  className={`relative w-fit rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase ${
+                    photo ? 'bg-white/90 text-brand-600' : 'bg-brand-500/15 text-brand-600'
+                  }`}
+                >
                   {b.badge}
                 </span>
               )}
-              <h2 className="text-2xl leading-tight font-extrabold text-ink-100 sm:text-3xl">{b.title}</h2>
-              {b.subtitle && <p className="max-w-md text-sm text-ink-300">{b.subtitle}</p>}
+              <h2 className={`relative text-2xl leading-tight font-extrabold sm:text-3xl ${photo ? 'text-white' : 'text-ink-100'}`}>{b.title}</h2>
+              {b.subtitle && <p className={`relative max-w-md text-sm ${photo ? 'text-white/85' : 'text-ink-300'}`}>{b.subtitle}</p>}
               {b.cta && b.linkUrl && (
                 <Link
                   to={b.linkUrl}
                   tabIndex={active ? 0 : -1}
-                  className="flex w-fit items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-600"
+                  className="relative flex w-fit items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-600"
                 >
                   {b.cta}
                   <ArrowIcon />
@@ -93,7 +108,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
       </div>
 
       {count > 1 && (
-        <div className="absolute top-5 right-5 left-7 flex items-center gap-3 sm:left-9">
+        <div className="absolute top-5 right-5 left-7 z-10 flex items-center gap-3 sm:left-9">
           <div className="flex flex-1 gap-1.5">
             {banners.map((b, i) => (
               <button
@@ -102,7 +117,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                 onClick={() => go(i)}
                 aria-label={t('banner.goTo', { n: i + 1 })}
                 aria-current={i === index}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-ink-100/15"
+                className="h-1 flex-1 overflow-hidden rounded-full bg-white/40 shadow-sm"
               >
                 <span
                   key={`${index}-${paused}-${hovered}`}
@@ -119,7 +134,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="grid size-7 place-items-center rounded-full bg-ink-100/10 text-ink-100 hover:bg-ink-100/20"
+            className="grid size-7 place-items-center rounded-full bg-white/80 text-ink-100 hover:bg-white"
             aria-label={paused ? t('banner.play') : t('banner.pause')}
           >
             {paused ? (
