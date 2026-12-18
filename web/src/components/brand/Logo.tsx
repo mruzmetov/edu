@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 export function Logo() {
   const { t } = useTranslation()
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label={t('brand.name')}>
+    <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label={t('brand.name')}>
       <img src="/brand/trymerge-mark.svg" alt="" width={36} height={36} className="size-9" />
       <span className="leading-none">
         <span className="font-brand block text-xl font-bold tracking-tight text-ink-100">{t('brand.short')}</span>

@@ -222,10 +222,12 @@ export function Header() {
               <Link to="/kirish" className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-100 hover:bg-ink-800 sm:block">
                 {t('nav.login')}
               </Link>
-              <ButtonLink to="/kirish" size="md" className="hidden sm:inline-flex">
-                {t('nav.register')}
-                <Icon name="arrowRight" className="size-4" />
-              </ButtonLink>
+              <span className="hidden sm:block">
+                <ButtonLink to="/kirish" size="md">
+                  {t('nav.register')}
+                  <Icon name="arrowRight" className="size-4" />
+                </ButtonLink>
+              </span>
             </>
           )}
           <button
