@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-/** Brend lockup: «T-merge» belgisi + «Try Merge» (Space Grotesk) + «ACADEMY» (DM Sans) */
+/** Brend lockup: «Burgut va globus» belgisi + «Try Merge» (Space Grotesk) + «ACADEMY» (DM Sans) */
 export function Logo() {
   const { t } = useTranslation()
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label={t('brand.name')}>
-      <img src="/brand/trymerge-mark.svg" alt="" width={36} height={36} className="size-9" />
+      <img src="/brand/trymerge-mark.svg" alt="" width={50} height={43} className="h-11 w-auto" />
       <span className="leading-none">
         <span className="font-brand block text-xl font-bold tracking-tight text-ink-100">{t('brand.short')}</span>
         <span className="font-brand-sub mt-1 block text-[9.5px] font-medium tracking-[0.22em] text-ink-300 uppercase">
