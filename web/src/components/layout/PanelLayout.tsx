@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { PageFallback } from './PageFallback'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
@@ -138,7 +139,9 @@ export function PanelLayout() {
               {t('nav.menu')}
             </button>
           </div>
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </div>
     </div>

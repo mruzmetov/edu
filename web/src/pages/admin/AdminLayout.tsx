@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { PageFallback } from '../../components/layout/PageFallback'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
@@ -52,7 +54,9 @@ export function AdminLayout() {
           )}
         </ol>
       </nav>
-      <Outlet />
+      <Suspense fallback={<PageFallback />}>
+        <Outlet />
+      </Suspense>
     </section>
   )
 }

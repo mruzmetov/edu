@@ -17,14 +17,18 @@ import { TeachersPage } from './pages/public/TeachersPage'
 import { HelpPage } from './pages/public/HelpPage'
 import { LabPage } from './pages/learn/LabPage'
 import { DashboardPage } from './pages/panel/DashboardPage'
-import { CalendarPage } from './pages/panel/CalendarPage'
-import { AdminLayout } from './pages/admin/AdminLayout'
-import { AdminSubjectsPage } from './pages/admin/AdminSubjectsPage'
-import { AdminLabsPage } from './pages/admin/AdminLabsPage'
-import { AdminLabEditPage } from './pages/admin/AdminLabEditPage'
-import { AdminCoursesPage } from './pages/admin/AdminCoursesPage'
-import { AdminBannersPage } from './pages/admin/AdminBannersPage'
-import { AdminUsersPage } from './pages/admin/AdminUsersPage'
+import { lazyPage } from './lib/lazyPage'
+
+// Kam ishlatiladigan og'ir bo'limlar alohida yuklanadi: admin panel (faqat adminlar) va kalendar
+const loadAdmin = () => import('./pages/admin')
+const AdminLayout = lazyPage(loadAdmin, 'AdminLayout')
+const AdminLabsPage = lazyPage(loadAdmin, 'AdminLabsPage')
+const AdminLabEditPage = lazyPage(loadAdmin, 'AdminLabEditPage')
+const AdminCoursesPage = lazyPage(loadAdmin, 'AdminCoursesPage')
+const AdminSubjectsPage = lazyPage(loadAdmin, 'AdminSubjectsPage')
+const AdminBannersPage = lazyPage(loadAdmin, 'AdminBannersPage')
+const AdminUsersPage = lazyPage(loadAdmin, 'AdminUsersPage')
+const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
 
 /** Umumiy sayt maketi: header, asosiy kontent va (ommaviy sahifalarda) footer */
 function SiteLayout({ footer }: { footer: boolean }) {

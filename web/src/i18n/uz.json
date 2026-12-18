@@ -385,6 +385,8 @@
     "label": "Panel menyusi"
   },
   "layout": {
+    "chunkError": "Sahifa yuklanmadi. Internet aloqasini tekshirib, qayta yuklang.",
+    "reload": "Qayta yuklash",
     "skip": "Asosiy kontentga o'tish",
     "home": "Bosh sahifa",
     "breadcrumb": "Yo'l",
