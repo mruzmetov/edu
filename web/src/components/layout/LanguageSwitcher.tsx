@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SUPPORTED_LOCALES } from '../i18n'
+import { SUPPORTED_LOCALES } from '../../i18n'
 
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation()

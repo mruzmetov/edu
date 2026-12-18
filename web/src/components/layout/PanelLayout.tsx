@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../lib/auth'
+import { useAuth } from '../../lib/auth'
 
 type Item = { to: string; label: string; icon: ReactNode; end?: boolean }
 

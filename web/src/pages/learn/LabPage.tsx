@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiPost } from '../lib/api'
-import { useApi } from '../lib/useApi'
-import type { Cue } from '../lib/transcript'
-import { VideoWithTranscript } from '../components/VideoWithTranscript'
+import { apiPost } from '../../lib/api'
+import { useApi } from '../../lib/useApi'
+import type { Cue } from '../../lib/transcript'
+import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
 
 interface LabData {
   lab: {

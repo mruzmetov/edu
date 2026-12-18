@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BannerCarousel } from '../components/BannerCarousel'
-import { CategoryMarquee } from '../components/CategoryMarquee'
-import { ArrowIcon } from '../components/ArrowIcon'
-import { useBanners } from '../lib/useBanners'
+import { BannerCarousel } from '../../components/home/BannerCarousel'
+import { CategoryMarquee } from '../../components/home/CategoryMarquee'
+import { ArrowIcon } from '../../components/icons/ArrowIcon'
+import { useBanners } from '../../lib/useBanners'
 
 export function HomePage() {
   const { t } = useTranslation()

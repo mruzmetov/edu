@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../lib/auth'
-import { useApi } from '../lib/useApi'
+import { useAuth } from '../../lib/auth'
+import { useApi } from '../../lib/useApi'
 
 interface SubjectDetail {
   subject: { id: number; slug: string; name: string; description: string | null; category: string; icon: string | null }

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiPost } from '../lib/api'
-import { useAuth } from '../lib/auth'
-import { useApi } from '../lib/useApi'
+import { apiPost } from '../../lib/api'
+import { useAuth } from '../../lib/auth'
+import { useApi } from '../../lib/useApi'
 
 interface CourseDetail {
   course: { id: number; slug: string; title: string; description: string | null; category: string }

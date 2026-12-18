@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useApi } from '../lib/useApi'
+import { useApi } from '../../lib/useApi'
 
 interface CourseCard {
   id: number

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { Banner } from '../../../shared/types'
-import { BANNER_INTERVAL_MS, nextIndex } from '../lib/rotation'
-import { ArrowIcon } from './ArrowIcon'
+import type { Banner } from '../../../../shared/types'
+import { BANNER_INTERVAL_MS, nextIndex } from '../../lib/rotation'
+import { ArrowIcon } from '../icons/ArrowIcon'
 
 interface Props {
   banners: Banner[]

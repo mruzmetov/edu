@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../lib/auth'
-import { useApi } from '../lib/useApi'
-import { addDaysKey, monthGrid, tashkentDayKey, timeHM, todayKey, weekDays } from '../lib/dates'
-import { EventModal } from '../components/calendar/EventModal'
-import { KIND_COLORS, type CalData, type CalEvent, type Deadline } from '../components/calendar/types'
+import { useAuth } from '../../lib/auth'
+import { useApi } from '../../lib/useApi'
+import { addDaysKey, monthGrid, tashkentDayKey, timeHM, todayKey, weekDays } from '../../lib/dates'
+import { EventModal } from '../../components/calendar/EventModal'
+import { KIND_COLORS, type CalData, type CalEvent, type Deadline } from '../../components/calendar/types'
 
 type View = 'month' | 'week' | 'list'
 type Item = { type: 'event'; key: string; day: string; at: string; ev: CalEvent } | { type: 'lab'; key: string; day: string; at: string; dl: Deadline }

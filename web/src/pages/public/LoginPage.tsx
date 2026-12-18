@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { PublicUser } from '../../../shared/types'
-import { ApiError, apiPost } from '../lib/api'
-import { useAuth } from '../lib/auth'
-import { useBanners } from '../lib/useBanners'
-import { BannerCarousel } from '../components/BannerCarousel'
-import { Logo } from '../components/Logo'
-import { QrCode } from '../components/QrCode'
-import { TelegramIcon } from '../components/TelegramIcon'
+import type { PublicUser } from '../../../../shared/types'
+import { ApiError, apiPost } from '../../lib/api'
+import { useAuth } from '../../lib/auth'
+import { useBanners } from '../../lib/useBanners'
+import { BannerCarousel } from '../../components/home/BannerCarousel'
+import { Logo } from '../../components/brand/Logo'
+import { QrCode } from '../../components/learn/QrCode'
+import { TelegramIcon } from '../../components/brand/TelegramIcon'
 
 /** Yangi havola olishdan oldin kutish (dizayn: 60 s) */
 const RESEND_SECONDS = 60

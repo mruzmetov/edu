@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../lib/auth'
-import { useApi } from '../lib/useApi'
+import { useAuth } from '../../lib/auth'
+import { useApi } from '../../lib/useApi'
 
 interface Dash {
   role: 'student' | 'teacher' | 'admin'

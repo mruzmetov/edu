@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { loadYouTubeApi, type YTPlayer } from '../lib/youtube'
-import { activeCueIndex, formatTime, type Cue } from '../lib/transcript'
+import { loadYouTubeApi, type YTPlayer } from '../../lib/youtube'
+import { activeCueIndex, formatTime, type Cue } from '../../lib/transcript'
 
 interface Props {
   videoId: string

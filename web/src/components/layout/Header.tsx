@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Logo } from './Logo'
+import { Logo } from '../brand/Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { ArrowIcon } from './ArrowIcon'
-import { TelegramChannelLink } from './TelegramIcon'
-import { useAuth } from '../lib/auth'
+import { ArrowIcon } from '../icons/ArrowIcon'
+import { TelegramChannelLink } from '../brand/TelegramIcon'
+import { useAuth } from '../../lib/auth'
 
 const NAV = [
   { to: '/yonalishlar', key: 'nav.directions' },

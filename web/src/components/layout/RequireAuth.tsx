@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import type { PublicUser } from '../../../shared/types'
-import { useAuth } from '../lib/auth'
+import type { PublicUser } from '../../../../shared/types'
+import { useAuth } from '../../lib/auth'
 
 export function RequireAuth({ roles, children }: { roles?: PublicUser['role'][]; children: ReactNode }) {
   const { user, loading } = useAuth()
