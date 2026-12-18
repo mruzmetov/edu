@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { directionHref } from '../../config/site'
+import { useDirectionLinks } from '../../lib/directions'
 import { Badge, cx } from '../ui'
 import { Icon, type IconName } from '../icons/Icon'
 
@@ -18,11 +18,9 @@ const ICONS: IconName[] = ['monitor', 'globe', 'target', 'image', 'trend', 'chat
 /** Yo'nalishlar ro'yxati: nom `categories` dan, qisqa tavsif `pub.directions.items` dan */
 export function useDirections(): Direction[] {
   const { t } = useTranslation()
-  const names = t('categories', { returnObjects: true }) as unknown
+  const links = useDirectionLinks()
   const texts = t('pub.directions.items', { returnObjects: true }) as unknown
-  if (!Array.isArray(names)) return []
-  return (names as string[]).map((name, i) => {
-    const href = directionHref(name)
+  return links.map(({ label: name, href }, i) => {
     return {
       name,
       href,

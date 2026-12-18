@@ -5,9 +5,10 @@ import { Logo } from '../brand/Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Icon } from '../icons/Icon'
 import { ButtonLink, cx } from '../ui'
-import { MAIN_NAV, directionHref } from '../../config/site'
+import { MAIN_NAV } from '../../config/site'
 import { useAuth } from '../../lib/auth'
 import { useDismiss } from './useDismiss'
+import { useDirectionLinks } from '../../lib/directions'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   cx(
@@ -25,7 +26,7 @@ function DirectionsMenu() {
   useDismiss(wrap, open, close, btn)
   const { pathname, search } = useLocation()
   useEffect(close, [pathname, search, close])
-  const items = t('categories', { returnObjects: true }) as string[]
+  const items = useDirectionLinks()
   const active = pathname.startsWith('/yonalishlar')
 
   return (
@@ -45,11 +46,11 @@ function DirectionsMenu() {
         <div id="directions-menu" className="animate-pop absolute top-full left-0 mt-2 w-[min(560px,90vw)] rounded-3xl border border-ink-100/8 bg-ink-900 p-3 shadow-pop">
           <p className="px-3 pt-1 pb-2 text-[11px] font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.directionsHint')}</p>
           <ul className="grid grid-cols-2 gap-1">
-            {items.map((name) => (
-              <li key={name}>
-                <Link to={directionHref(name)} className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-300 hover:bg-brand-50 hover:text-brand-700">
+            {items.map((d) => (
+              <li key={d.key}>
+                <Link to={d.href} className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-300 hover:bg-brand-50 hover:text-brand-700">
                   <span className="size-1.5 rounded-full bg-brand-400" aria-hidden="true" />
-                  {name}
+                  {d.label}
                 </Link>
               </li>
             ))}
@@ -119,22 +120,41 @@ function MobileNav({ onClose }: { onClose: () => void }) {
   const { user, logout } = useAuth()
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    // Menyu yopilganda fokus uni ochgan tugmaga qaytadi
+    const opener = document.activeElement as HTMLElement | null
     panel.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose()
+      // Fokus menyu ichida aylanadi (aria-modal)
+      if (e.key !== 'Tab' || !panel.current) return
+      const els = Array.from(panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary, select, input'))
+      if (els.length === 0) return
+      const first = els[0]
+      const last = els[els.length - 1]
+      const active = document.activeElement
+      if (e.shiftKey && (active === first || active === panel.current)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (active === last || !panel.current.contains(active))) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
+      if (opener && document.contains(opener)) opener.focus()
     }
   }, [onClose])
-  const items = t('categories', { returnObjects: true }) as string[]
+  const items = useDirectionLinks()
   const row = 'flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold text-ink-100 hover:bg-brand-50'
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
-      <button type="button" className="absolute inset-0 bg-ink-100/30 backdrop-blur-sm" aria-label={t('layout.closeMenu')} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="absolute inset-0 bg-ink-100/30 backdrop-blur-sm" aria-label={t('layout.closeMenu')} onClick={onClose} />
       <div ref={panel} tabIndex={-1} className="absolute inset-y-0 right-0 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-ink-900 p-4 shadow-2xl outline-none">
         <div className="mb-3 flex items-center justify-between">
           <Logo />
@@ -149,9 +169,9 @@ function MobileNav({ onClose }: { onClose: () => void }) {
               <Icon name="chevronDown" className="size-4 transition group-open:rotate-180" />
             </summary>
             <ul className="mt-1 mb-2 grid grid-cols-2 gap-1 pl-3">
-              {items.map((name) => (
-                <li key={name}>
-                  <Link to={directionHref(name)} onClick={onClose} className="block rounded-xl px-3 py-2 text-sm text-ink-300 hover:bg-brand-50 hover:text-brand-700">{name}</Link>
+              {items.map((d) => (
+                <li key={d.key}>
+                  <Link to={d.href} onClick={onClose} className="block rounded-xl px-3 py-2 text-sm text-ink-300 hover:bg-brand-50 hover:text-brand-700">{d.label}</Link>
                 </li>
               ))}
               <li className="col-span-2">

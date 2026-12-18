@@ -179,7 +179,8 @@ export function AdminLabEditPage() {
           </div>
           <Skeleton className="h-80 rounded-3xl" />
         </div>
-      ) : (
+      ) : loadErr ? null : (
+        // Yuklash xato bo'lsa forma ko'rsatilmaydi: bo'sh ma'lumot bilan ustidan yozib yuborilmasin
         <form onSubmit={save} className="space-y-6">
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="min-w-0 space-y-6">

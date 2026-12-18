@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
 import { Button, Container, EmptyState, cx } from '../../components/ui'
 import { useApi } from '../../lib/useApi'
+import { useDirectionLinks } from '../../lib/directions'
 
 const norm = (s: string) => s.trim().toLocaleLowerCase()
 
@@ -16,6 +17,9 @@ export function CoursesPage() {
   const [params, setParams] = useSearchParams()
   const direction = params.get('yonalish') ?? ''
   const query = params.get('q') ?? ''
+  // URL va bazada kategoriya o'zbekcha; ko'rsatishda joriy tildagi nom ishlatiladi
+  const links = useDirectionLinks()
+  const labelOf = (v: string) => links.find((l) => norm(l.key) === norm(v))?.label ?? v
 
   const all = useMemo(() => data?.data ?? [], [data])
   const categories = useMemo(() => {
@@ -43,8 +47,8 @@ export function CoursesPage() {
   return (
     <>
       <PageHeader
-        crumbs={direction ? [{ label: t('courses.title'), to: '/kurslar' }, { label: direction }] : [{ label: t('courses.title') }]}
-        eyebrow={direction || t('pub.courses.eyebrow')}
+        crumbs={direction ? [{ label: t('courses.title'), to: '/kurslar' }, { label: labelOf(direction) }] : [{ label: t('courses.title') }]}
+        eyebrow={direction ? labelOf(direction) : t('pub.courses.eyebrow')}
         title={t('courses.title')}
         lead={t('courses.lead')}
       >
@@ -78,7 +82,7 @@ export function CoursesPage() {
                       active ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:border-brand-300 hover:text-brand-700',
                     )}
                   >
-                    {c || t('pub.courses.all')}
+                    {c ? labelOf(c) : t('pub.courses.all')}
                   </button>
                 )
               })}
