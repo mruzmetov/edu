@@ -1,1 +1,54 @@
-{}
+{
+  "learnUi": {
+    "lab": {
+      "eyebrow": "Virtual laboratoriya",
+      "tabsLabel": "Laboratoriya bo'limlari",
+      "stepsTitle": "Laboratoriya bosqichlari",
+      "stepsDone": "{{done}} / {{total}} bosqich bajarildi",
+      "progressLabel": "Laboratoriya jarayoni",
+      "stepDone": "Bajarildi",
+      "stepTodo": "Bajarilmagan",
+      "stepCurrent": "Hozirgi bosqich",
+      "prev": "Oldingi",
+      "next": "Keyingi",
+      "passMark": "O'tish bali",
+      "bestScore": "Eng yaxshi natija",
+      "questions": "Savollar",
+      "answered": "{{n}} / {{total}} javob berildi",
+      "xpNote": "Har bir bosqich uchun XP beriladi",
+      "backToCourses": "Kurslarga qaytish",
+      "notFoundText": "Havola eskirgan yoki laboratoriya o'chirilgan bo'lishi mumkin.",
+      "toastTitle": "Yangi ball!"
+    },
+    "dashboard": {
+      "heroEyebrow": "O'quv jarayoni",
+      "totalXp": "Jami XP",
+      "levelProgress": "Daraja jarayoni",
+      "streakHint": "Ketma-ket faol kunlar",
+      "rankHint": "Umumiy reytingdagi o'rningiz",
+      "labsHint": "Muvaffaqiyatli topshirilgan",
+      "badgesHint": "Olingan nishonlar",
+      "badgesEarned": "{{earned}} / {{total}} olingan",
+      "locked": "Hali olinmagan",
+      "continue": "Davom etish",
+      "review": "Ko'rib chiqish",
+      "completed": "Yakunlangan",
+      "noRecent": "Hali ball to'planmagan. Birinchi laboratoriyani boshlang!",
+      "platformHint": "Platforma bo'yicha asosiy ko'rsatkichlar",
+      "teachingHint": "O'quvchilar soni va shu haftadagi yangi yozilishlar",
+      "coursesHint": "Laboratoriyalar bo'yicha jarayoningiz",
+      "recentHint": "Oxirgi faoliyatingiz uchun berilgan ballar",
+      "openCourse": "Kursni ochish",
+      "course": "Kurs"
+    },
+    "calendar": {
+      "subtitle": "Jonli darslar, muddatlar va tadbirlar bir joyda",
+      "legend": "Belgilar",
+      "viewLabel": "Ko'rinish",
+      "selectedDay": "Tanlangan kun",
+      "close": "Yopish",
+      "more": "yana {{n}} ta",
+      "events": "Tadbirlar va muddatlar"
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadYouTubeApi, type YTPlayer } from '../../lib/youtube'
 import { activeCueIndex, formatTime, type Cue } from '../../lib/transcript'
+import { Icon } from '../icons/Icon'
 
 interface Props {
   videoId: string
@@ -82,21 +83,29 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
 
   return (
     <div className="space-y-4">
-      <div ref={host} className="aspect-video overflow-hidden rounded-2xl bg-black [&>div]:size-full [&_iframe]:size-full" />
-      <p className="text-xs text-ink-500">{t('lab.watchHint')}</p>
+      <div ref={host} className="aspect-video overflow-hidden rounded-3xl bg-black shadow-pop [&>div]:size-full [&_iframe]:size-full" />
+      <p className="flex items-center gap-2 rounded-2xl bg-sand-300/30 px-4 py-2.5 text-xs font-medium text-sand-700">
+        <Icon name="sparkle" className="size-4 shrink-0" />
+        {t('lab.watchHint')}
+      </p>
 
-      <section className="rounded-2xl border border-ink-100/10 bg-ink-900">
-        <header className="flex items-center justify-between border-b border-ink-100/5 px-4 py-3">
-          <h3 className="text-sm font-bold text-ink-100">{t('lab.transcript')}</h3>
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-300">
-            <input type="checkbox" checked={autoScroll} onChange={(e) => setAutoScroll(e.target.checked)} className="accent-brand-500" />
+      <section className="overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card" aria-labelledby="transcript-title">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100/8 px-5 py-3.5">
+          <h3 id="transcript-title" className="flex items-center gap-2 text-sm font-bold text-ink-100">
+            <span className="grid size-7 place-items-center rounded-lg bg-brand-50 text-brand-600">
+              <Icon name="list" className="size-4" />
+            </span>
+            {t('lab.transcript')}
+          </h3>
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink-300">
+            <input type="checkbox" checked={autoScroll} onChange={(e) => setAutoScroll(e.target.checked)} className="size-4 accent-brand-500" />
             {t('lab.autoScroll')}
           </label>
         </header>
         {cues.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-ink-500">{t('lab.noTranscript')}</p>
+          <p className="px-5 py-8 text-center text-sm text-ink-500">{t('lab.noTranscript')}</p>
         ) : (
-          <ol ref={list} className="relative max-h-72 space-y-0.5 overflow-y-auto p-2">
+          <ol ref={list} className="relative max-h-80 space-y-0.5 overflow-y-auto p-2">
             {cues.map((c, i) => {
               const state = i === active ? 'now' : i < active ? 'done' : 'next'
               return (
@@ -111,16 +120,16 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
                     aria-current={state === 'now' ? 'true' : undefined}
                     data-start={c.s}
                     data-end={c.e}
-                    className={`flex w-full gap-3 rounded-lg px-3 py-2 text-left text-sm leading-relaxed transition-colors ${
+                    className={`flex w-full gap-3 rounded-xl px-3 py-2 text-left text-sm leading-relaxed transition-colors ${
                       state === 'now'
-                        ? 'bg-brand-500/20 text-ink-100'
+                        ? 'bg-brand-50 text-ink-100 ring-1 ring-brand-200'
                         : state === 'done'
-                          ? 'text-ink-500 hover:bg-ink-100/5'
-                          : 'text-ink-100 hover:bg-ink-100/5'
+                          ? 'text-ink-500 hover:bg-ink-800'
+                          : 'text-ink-100 hover:bg-ink-800'
                     }`}
                   >
-                    <span className={`w-10 shrink-0 font-mono text-xs ${state === 'now' ? 'text-brand-600' : 'text-ink-500'}`}>
-                      {state === 'done' ? '✓' : formatTime(c.s)}
+                    <span className={`flex w-11 shrink-0 items-center font-mono text-xs tabular-nums ${state === 'now' ? 'font-bold text-brand-600' : 'text-ink-500'}`}>
+                      {state === 'done' ? <Icon name="check" className="size-3.5 text-emerald-700" strokeWidth={2.6} /> : formatTime(c.s)}
                     </span>
                     <span>{c.t}</span>
                   </button>

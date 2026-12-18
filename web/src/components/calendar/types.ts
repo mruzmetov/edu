@@ -28,12 +28,20 @@ export interface CalData {
   enrollments: { day: string; at: string; name: string; course: string; slug: string }[]
 }
 
-/** Dizayndagi turlar ranglari (qorong'i fonga moslangan) */
+/**
+ * Tur ranglari (oq/lilak fonda o'qiladigan to'q tonlar, ko'k ishlatilmaydi).
+ * Har biri alohida rang oilasida: zumrad, atirgul, amber, binafsha, olxo'ri (plum), terrakota.
+ */
 export const KIND_COLORS: Record<string, string> = {
-  live: '#2F9E6A',
-  consultation: '#C2417A',
-  deadline: '#E8742F',
-  announcement: '#8B74EC',
-  event: '#6B7BD6',
-  lab: '#C94E0A',
+  live: '#1F7A52', // zumrad
+  consultation: '#B03A6F', // atirgul
+  deadline: '#9A6508', // amber
+  announcement: '#6A3DC8', // binafsha (brand-500)
+  event: '#A0359B', // olxo'ri / orxideya
+  lab: '#B23C0B', // terrakota (laboratoriya muddati)
+}
+
+/** Rangning shaffof foni (chip va kartochkalar uchun) */
+export function kindTint(color: string, percent = 14): string {
+  return `color-mix(in srgb, ${color} ${percent}%, transparent)`
 }
