@@ -1,8 +1,34 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { Button, Field, Input, Select, Toggle, StatusPill, errorMessage } from './ui'
+import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
+import { Badge, EmptyState, ErrorNote, cx } from '../../components/ui'
+import { Icon } from '../../components/icons/Icon'
+import {
+  Button,
+  Field,
+  FieldGroup,
+  FilterChips,
+  IconButton,
+  Input,
+  ListSkeleton,
+  Modal,
+  SearchField,
+  Select,
+  StatusPill,
+  TableCard,
+  Toggle,
+  Toolbar,
+  errorMessage,
+  norm,
+  tdCls,
+  thCls,
+  theadCls,
+  trCls,
+  useConfirm,
+  useCountLabel,
+} from './ui'
 
 interface BannerRow {
   id: number
@@ -21,12 +47,49 @@ interface BannerRow {
 type Form = Omit<BannerRow, 'id' | 'is_active'> & { is_active: boolean }
 const blank: Form = { placement: 'hero', badge_uz: '', title_uz: '', title_ru: '', subtitle_uz: '', cta_uz: '', link_url: '', image_url: '', sort_order: 0, is_active: true }
 
+type PlacementFilter = 'all' | 'hero' | 'login'
+
+/** Banner qanday ko'rinishini taxminiy ko'rsatuvchi kichik oldindan ko'rish */
+function BannerPreview({ form }: { form: Form }) {
+  const { t } = useTranslation()
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-brand-gradient p-5 text-white">
+      {form.image_url && <img src={form.image_url} alt="" className="absolute inset-y-0 right-0 h-full w-2/5 object-cover opacity-35" />}
+      <div className="relative max-w-[75%]">
+        {form.badge_uz && <Badge tone="onDark">{form.badge_uz}</Badge>}
+        <p className="mt-2 text-lg leading-snug font-extrabold">{form.title_uz || t('adminUi.banners.previewTitle')}</p>
+        {form.subtitle_uz && <p className="mt-1 text-sm text-white/80">{form.subtitle_uz}</p>}
+        {form.cta_uz && (
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-brand-700">
+            {form.cta_uz}
+            <Icon name="arrowRight" className="size-3.5" />
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function AdminBannersPage() {
   const { t } = useTranslation()
-  const { data, reload } = useApi<{ data: BannerRow[] }>('/admin/banners')
+  const { data, error, loading, reload } = useApi<{ data: BannerRow[] }>('/admin/banners')
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [form, setForm] = useState<Form>(blank)
   const [err, setErr] = useState<string | null>(null)
+  const [listErr, setListErr] = useState<string | null>(null)
+  const [q, setQ] = useState('')
+  const [placement, setPlacement] = useState<PlacementFilter>('all')
+  const { confirm, dialog } = useConfirm()
+  const countLabel = useCountLabel()
+
+  const rows = useMemo(() => data?.data ?? [], [data])
+  const heroCount = rows.filter((b) => b.placement === 'hero').length
+  const shown = useMemo(() => {
+    const needle = norm(q)
+    return rows.filter(
+      (b) => (placement === 'all' || b.placement === placement) && (!needle || norm(b.title_uz).includes(needle) || norm(b.badge_uz).includes(needle) || norm(b.subtitle_uz).includes(needle)),
+    )
+  }, [rows, q, placement])
 
   const open = (b?: BannerRow) => {
     setErr(null)
@@ -51,88 +114,209 @@ export function AdminBannersPage() {
     }
   }
 
+  /** O'chirish: avval tasdiqlash, keyin o'sha DELETE so'rovi */
+  async function remove(id: number, title: string, fromForm: boolean) {
+    if (!(await confirm(t('admin.confirmDelete'), { detail: title || undefined }))) return
+    try {
+      await apiDelete(`/admin/banners/${id}`)
+      if (fromForm) setEditing(null)
+      reload()
+    } catch (x) {
+      if (fromForm) setErr(errorMessage(x))
+      else setListErr(errorMessage(x))
+    }
+  }
+
+  const placementLabel = (p: BannerRow['placement']) => (p === 'hero' ? t('admin.placementHero') : t('admin.placementLogin'))
+
   return (
-    <div className={`grid items-start gap-8 ${editing !== null ? 'lg:grid-cols-[1.3fr_1fr]' : ''}`}>
-      <div>
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.banners')}</h2>
-          <Button onClick={() => open()}>+ {t('admin.new')}</Button>
-        </div>
-        <ul className="mt-5 space-y-2">
-          {data?.data.map((b) => (
-            <li key={b.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
-              <span className="w-24 shrink-0 text-xs text-ink-500">
-                {b.placement === 'hero' ? t('admin.placementHero') : t('admin.placementLogin')} · #{b.sort_order}
-              </span>
-              <p className="flex-1 text-sm font-semibold text-ink-100">{b.title_uz}</p>
-              <StatusPill on={!!b.is_active} onLabel={t('admin.active')} offLabel={t('admin.draft')} />
-              <button type="button" className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => open(b)}>
-                {t('admin.edit')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl lg:sticky lg:top-6 border border-ink-100/10 bg-ink-900 p-5">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('admin.fields.placement')}>
-              <Select {...f('placement')}>
-                <option value="hero">{t('admin.placementHero')}</option>
-                <option value="login">{t('admin.placementLogin')}</option>
-              </Select>
-            </Field>
-            <Field label={t('admin.fields.sortOrder')}>
-              <Input type="number" {...f('sort_order')} />
-            </Field>
-          </div>
-          <Field label={t('admin.fields.badge')}>
-            <Input {...f('badge_uz')} placeholder="Attestatsiya" />
-          </Field>
-          <Field label={t('admin.fields.titleUz')}>
-            <Input required {...f('title_uz')} />
-          </Field>
-          <Field label={t('admin.fields.titleRu')}>
-            <Input {...f('title_ru')} />
-          </Field>
-          <Field label={t('admin.fields.subtitle')}>
-            <Input {...f('subtitle_uz')} />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('admin.fields.cta')}>
-              <Input {...f('cta_uz')} placeholder="Batafsil" />
-            </Field>
-            <Field label={t('admin.fields.link')}>
-              <Input {...f('link_url')} placeholder="/attestatsiya" />
-            </Field>
-          </div>
-          <Field label={t('admin.fields.image')}>
-            <Input {...f('image_url')} placeholder="https://..." />
-          </Field>
-          <Toggle checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} label={t('admin.fields.isActive')} />
-          {err && <p className="text-sm text-red-600">{err}</p>}
-          <div className="flex gap-2">
-            <Button type="submit">{t('admin.save')}</Button>
-            <Button variant="ghost" onClick={() => setEditing(null)}>
-              {t('admin.cancel')}
+    <div className="space-y-6">
+      <PanelPageHeader
+        eyebrow={t('adminUi.groups.site')}
+        title={t('admin.nav.banners')}
+        subtitle={data ? `${t('adminUi.banners.subtitle')} · ${t('adminUi.common.total', { count: rows.length })}` : t('adminUi.banners.subtitle')}
+        actions={
+          <Button onClick={() => open()}>
+            <Icon name="plus" className="size-4" />
+            {t('admin.new')}
+          </Button>
+        }
+      />
+
+      <Toolbar>
+        <SearchField value={q} onChange={setQ} placeholder={t('adminUi.common.searchPlaceholder')} label={t('adminUi.common.searchLabel')} />
+        <FilterChips
+          label={t('adminUi.banners.placementFilter')}
+          value={placement}
+          onChange={setPlacement}
+          options={[
+            { value: 'all', label: t('adminUi.common.all'), count: rows.length },
+            { value: 'hero', label: t('admin.placementHero'), count: heroCount },
+            { value: 'login', label: t('admin.placementLogin'), count: rows.length - heroCount },
+          ]}
+        />
+      </Toolbar>
+
+      {listErr && <ErrorNote>{listErr}</ErrorNote>}
+      {error != null && <ErrorNote>{errorMessage(error)}</ErrorNote>}
+
+      {loading && !data ? (
+        <ListSkeleton rows={3} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon="image"
+          title={t('adminUi.banners.emptyTitle')}
+          text={t('adminUi.banners.emptyText')}
+          action={
+            <Button onClick={() => open()}>
+              <Icon name="plus" className="size-4" />
+              {t('admin.new')}
             </Button>
-            {editing !== 'new' && (
-              <Button
-                variant="danger"
-                className="ml-auto"
-                onClick={async () => {
-                  if (!window.confirm(t('admin.confirmDelete'))) return
-                  await apiDelete(`/admin/banners/${editing}`)
-                  setEditing(null)
-                  reload()
-                }}
-              >
-                {t('admin.delete')}
-              </Button>
-            )}
-          </div>
-        </form>
+          }
+        />
+      ) : shown.length === 0 ? (
+        <EmptyState icon="search" title={t('adminUi.common.noResults')} text={t('adminUi.common.noResultsText')} />
+      ) : (
+        <TableCard footer={countLabel(shown.length, rows.length)}>
+          <table className="w-full min-w-[680px] text-sm">
+            <thead className={theadCls}>
+              <tr>
+                <th scope="col" className={thCls}>
+                  {t('adminUi.banners.colBanner')}
+                </th>
+                <th scope="col" className={thCls}>
+                  {t('admin.fields.placement')}
+                </th>
+                <th scope="col" className={thCls}>
+                  {t('adminUi.common.status')}
+                </th>
+                <th scope="col" className={cx(thCls, 'text-right')}>
+                  <span className="sr-only">{t('adminUi.common.actions')}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink-100/6">
+              {shown.map((b) => (
+                <tr key={b.id} className={trCls}>
+                  <td className={tdCls}>
+                    <div className="flex items-center gap-3">
+                      {b.image_url ? (
+                        <img src={b.image_url} alt="" loading="lazy" className="h-10 w-16 shrink-0 rounded-xl bg-ink-800 object-cover" />
+                      ) : (
+                        <span className="grid h-10 w-16 shrink-0 place-items-center rounded-xl bg-brand-gradient text-white" aria-hidden="true">
+                          <Icon name="image" className="size-4" />
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <button type="button" onClick={() => open(b)} className="block max-w-[360px] truncate text-left font-semibold text-ink-100 hover:text-brand-700">
+                          {b.title_uz}
+                        </button>
+                        <p className="truncate text-xs text-ink-500">{[b.badge_uz, b.cta_uz].filter(Boolean).join(' · ') || b.link_url || '—'}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className={tdCls}>
+                    <div className="flex items-center gap-2 whitespace-nowrap">
+                      <Badge tone={b.placement === 'hero' ? 'brand' : 'amber'} className="normal-case tracking-normal">
+                        <Icon name={b.placement === 'hero' ? 'home' : 'user'} className="size-3.5" />
+                        {placementLabel(b.placement)}
+                      </Badge>
+                      <span className="text-xs text-ink-500 tabular-nums">#{b.sort_order}</span>
+                    </div>
+                  </td>
+                  <td className={tdCls}>
+                    <StatusPill on={!!b.is_active} onLabel={t('admin.active')} offLabel={t('admin.draft')} />
+                  </td>
+                  <td className={cx(tdCls, 'text-right')}>
+                    <div className="flex items-center justify-end gap-0.5">
+                      <IconButton icon="edit" label={t('adminUi.common.editItem', { name: b.title_uz })} onClick={() => open(b)} />
+                      <IconButton icon="trash" tone="danger" label={t('adminUi.common.deleteItem', { name: b.title_uz })} onClick={() => remove(b.id, b.title_uz, false)} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableCard>
       )}
+
+      {editing !== null && (
+        <Modal
+          icon="image"
+          size="lg"
+          title={editing === 'new' ? t('adminUi.banners.formNew') : t('adminUi.banners.formEdit')}
+          subtitle={editing === 'new' ? undefined : form.title_uz}
+          onClose={() => setEditing(null)}
+          onSubmit={save}
+          footer={
+            <>
+              {editing !== 'new' && (
+                <Button variant="danger" onClick={() => remove(editing, form.title_uz, true)}>
+                  <Icon name="trash" className="size-4" />
+                  {t('admin.delete')}
+                </Button>
+              )}
+              <div className="ml-auto flex gap-2">
+                <Button variant="ghost" onClick={() => setEditing(null)}>
+                  {t('admin.cancel')}
+                </Button>
+                <Button type="submit">
+                  <Icon name="check" className="size-4" />
+                  {t('admin.save')}
+                </Button>
+              </div>
+            </>
+          }
+        >
+          <div>
+            <p className="mb-2 text-[11px] font-bold tracking-[0.12em] text-ink-500 uppercase">{t('adminUi.banners.preview')}</p>
+            <BannerPreview form={form} />
+          </div>
+          <FieldGroup title={t('adminUi.banners.sections.placement')}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('admin.fields.placement')}>
+                <Select {...f('placement')}>
+                  <option value="hero">{t('admin.placementHero')}</option>
+                  <option value="login">{t('admin.placementLogin')}</option>
+                </Select>
+              </Field>
+              <Field label={t('admin.fields.sortOrder')}>
+                <Input type="number" {...f('sort_order')} />
+              </Field>
+            </div>
+            <Toggle checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} label={t('admin.fields.isActive')} />
+          </FieldGroup>
+          <FieldGroup title={t('adminUi.banners.sections.content')}>
+            <Field label={t('admin.fields.badge')}>
+              <Input {...f('badge_uz')} placeholder="Attestatsiya" />
+            </Field>
+            <Field label={t('admin.fields.titleUz')}>
+              <Input required {...f('title_uz')} />
+            </Field>
+            <Field label={t('admin.fields.titleRu')}>
+              <Input {...f('title_ru')} />
+            </Field>
+            <Field label={t('admin.fields.subtitle')}>
+              <Input {...f('subtitle_uz')} />
+            </Field>
+          </FieldGroup>
+          <FieldGroup title={t('adminUi.banners.sections.link')}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('admin.fields.cta')}>
+                <Input {...f('cta_uz')} placeholder="Batafsil" />
+              </Field>
+              <Field label={t('admin.fields.link')}>
+                <Input {...f('link_url')} placeholder="/attestatsiya" />
+              </Field>
+            </div>
+            <Field label={t('admin.fields.image')}>
+              <Input {...f('image_url')} placeholder="https://..." />
+            </Field>
+          </FieldGroup>
+          {err && <ErrorNote>{err}</ErrorNote>}
+        </Modal>
+      )}
+      {dialog}
     </div>
   )
 }

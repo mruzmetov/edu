@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { isoToLocalInput, localInputToIso } from '../../lib/dates'
-import { Button, Field, Input, Select, Textarea, Toggle, errorMessage } from './ui'
+import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
+import { Badge, ButtonLink, Card, ErrorNote, Skeleton, cx } from '../../components/ui'
+import { Icon } from '../../components/icons/Icon'
+import { Button, Field, FormSection, IconButton, Input, Select, StatusPill, Textarea, Toggle, errorMessage, useConfirm } from './ui'
 
 interface Question {
   prompt_uz: string
@@ -15,6 +18,28 @@ interface Question {
 
 const emptyQuestion = (): Question => ({ prompt_uz: '', options: ['', ''], correct_index: 0, explanation: '' })
 
+/** Tayyorlik ro'yxatidagi bitta qator */
+function Check({ state, label }: { state: 'ok' | 'missing' | 'optional'; label: string }) {
+  const { t } = useTranslation()
+  return (
+    <li className="flex items-center gap-2.5 py-1.5 text-sm">
+      <span
+        className={cx(
+          'grid size-6 shrink-0 place-items-center rounded-full',
+          state === 'ok' ? 'bg-emerald-500/12 text-emerald-700' : state === 'missing' ? 'bg-sand-300/50 text-sand-700' : 'bg-ink-800 text-ink-500',
+        )}
+        aria-hidden="true"
+      >
+        <Icon name={state === 'ok' ? 'check' : state === 'missing' ? 'help' : 'clock'} className="size-3.5" strokeWidth={2.4} />
+      </span>
+      <span className={cx('flex-1', state === 'ok' ? 'text-ink-100' : 'text-ink-300')}>{label}</span>
+      <span className={cx('text-xs font-semibold', state === 'ok' ? 'text-emerald-700' : state === 'missing' ? 'text-sand-700' : 'text-ink-500')}>
+        {state === 'ok' ? t('adminUi.labEdit.checkOk') : state === 'missing' ? t('adminUi.labEdit.checkMissing') : t('adminUi.labEdit.checkOptional')}
+      </span>
+    </li>
+  )
+}
+
 export function AdminLabEditPage() {
   const { id } = useParams()
   const isNew = id === 'yangi'
@@ -22,6 +47,7 @@ export function AdminLabEditPage() {
   const navigate = useNavigate()
   const { data: courses } = useApi<{ data: { id: number; title_uz: string }[] }>('/admin/courses')
   const { data: subjects } = useApi<{ data: { id: number; name_uz: string }[] }>('/admin/subjects')
+  const { confirm, dialog } = useConfirm()
 
   const [form, setForm] = useState({
     title_uz: '',
@@ -42,28 +68,37 @@ export function AdminLabEditPage() {
   const [questions, setQuestions] = useState<Question[]>([])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  // Faqat ko'rinish uchun: mavjud laboratoriya yuklanayotganini va yuklash xatosini ko'rsatish
+  const [loaded, setLoaded] = useState(isNew)
+  const [loadErr, setLoadErr] = useState<string | null>(null)
 
   useEffect(() => {
     if (isNew) return
-    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Question & { explanation: string | null })[] }>(`/admin/labs/${id}`).then((r) => {
-      const l = r.lab
-      setForm({
-        title_uz: String(l.title_uz ?? ''),
-        title_ru: String(l.title_ru ?? ''),
-        summary_uz: String(l.summary_uz ?? ''),
-        course_id: l.course_id ? String(l.course_id) : '',
-        subject_id: l.subject_id ? String(l.subject_id) : '',
-        youtube: l.youtube_id ? `https://youtu.be/${l.youtube_id}` : '',
-        presentation_url: String(l.presentation_url ?? ''),
-        simulation_url: String(l.simulation_url ?? ''),
-        pass_percent: Number(l.pass_percent ?? 70),
-        sort_order: Number(l.sort_order ?? 0),
-        due_at: isoToLocalInput(l.due_at as string | null),
-        is_published: !!l.is_published,
+    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Question & { explanation: string | null })[] }>(`/admin/labs/${id}`)
+      .then((r) => {
+        const l = r.lab
+        setForm({
+          title_uz: String(l.title_uz ?? ''),
+          title_ru: String(l.title_ru ?? ''),
+          summary_uz: String(l.summary_uz ?? ''),
+          course_id: l.course_id ? String(l.course_id) : '',
+          subject_id: l.subject_id ? String(l.subject_id) : '',
+          youtube: l.youtube_id ? `https://youtu.be/${l.youtube_id}` : '',
+          presentation_url: String(l.presentation_url ?? ''),
+          simulation_url: String(l.simulation_url ?? ''),
+          pass_percent: Number(l.pass_percent ?? 70),
+          sort_order: Number(l.sort_order ?? 0),
+          due_at: isoToLocalInput(l.due_at as string | null),
+          is_published: !!l.is_published,
+        })
+        setExistingCues(l.transcript.length)
+        setQuestions(r.questions.map((q) => ({ prompt_uz: q.prompt_uz, options: q.options, correct_index: q.correct_index, explanation: q.explanation ?? '' })))
+        setLoaded(true)
       })
-      setExistingCues(l.transcript.length)
-      setQuestions(r.questions.map((q) => ({ prompt_uz: q.prompt_uz, options: q.options, correct_index: q.correct_index, explanation: q.explanation ?? '' })))
-    })
+      .catch((x) => {
+        setLoadErr(errorMessage(x))
+        setLoaded(true)
+      })
   }, [id, isNew])
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }))
@@ -92,177 +127,286 @@ export function AdminLabEditPage() {
   }
 
   async function remove() {
-    if (!window.confirm(t('admin.confirmDelete'))) return
-    await apiDelete(`/admin/labs/${id}`)
-    navigate('/admin/laboratoriyalar')
+    if (!(await confirm(t('admin.confirmDelete'), { detail: form.title_uz || undefined }))) return
+    try {
+      await apiDelete(`/admin/labs/${id}`)
+      navigate('/admin/laboratoriyalar')
+    } catch (err) {
+      setMsg({ ok: false, text: errorMessage(err) })
+    }
   }
 
+  // Tayyorlik tekshiruvi (faqat maslahat, saqlashni to'smaydi)
+  const hasTranscript = transcriptText.trim().length > 0 || existingCues !== 0
+  const questionsComplete = questions.length > 0 && questions.every((q) => q.prompt_uz.trim() && q.options.filter((o) => o.trim()).length >= 2 && q.options[q.correct_index]?.trim())
+  const checks: { state: 'ok' | 'missing' | 'optional'; label: string }[] = [
+    { state: form.title_uz.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.title') },
+    { state: form.youtube.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.video') },
+    { state: hasTranscript ? 'ok' : 'optional', label: t('adminUi.labEdit.checks.transcript') },
+    { state: form.presentation_url.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.slides') },
+    { state: questions.length > 0 ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.questions') },
+    { state: questionsComplete ? 'ok' : questions.length === 0 ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.questionsComplete') },
+    { state: form.simulation_url.trim() ? 'ok' : 'optional', label: t('adminUi.labEdit.checks.simulation') },
+  ]
+  const ready = checks.filter((c) => c.state === 'ok').length
+
+  const pageTitle = isNew ? t('adminUi.labEdit.newTitle') : form.title_uz || t('admin.edit')
+
   return (
-    <form onSubmit={save} className="grid gap-8 lg:grid-cols-[1fr_1fr]">
-      <div className="space-y-5">
-        <h2 className="text-xl font-bold text-ink-100">{isNew ? t('admin.new') : t('admin.edit')}</h2>
-        <Field label={t('admin.fields.titleUz')}>
-          <Input required value={form.title_uz} onChange={(e) => set('title_uz', e.target.value)} />
-        </Field>
-        <Field label={t('admin.fields.titleRu')}>
-          <Input value={form.title_ru} onChange={(e) => set('title_ru', e.target.value)} />
-        </Field>
-        <Field label={t('admin.fields.summaryUz')}>
-          <Textarea rows={2} value={form.summary_uz} onChange={(e) => set('summary_uz', e.target.value)} />
-        </Field>
-        <Field label={t('admin.fields.course')}>
-          <Select value={form.course_id} onChange={(e) => set('course_id', e.target.value)}>
-            <option value="">{t('admin.fields.noCourse')}</option>
-            {courses?.data.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title_uz}
-              </option>
-            ))}
-          </Select>
-        </Field>
+    <div className="space-y-6">
+      <PanelPageHeader
+        eyebrow={t('adminUi.groups.content')}
+        title={pageTitle}
+        subtitle={isNew ? t('adminUi.labEdit.subtitleNew') : t('adminUi.labEdit.subtitleEdit')}
+        actions={
+          <>
+            {!isNew && loaded && <StatusPill on={form.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />}
+            <ButtonLink to="/admin/laboratoriyalar" variant="outline" size="sm">
+              <Icon name="chevronLeft" className="size-4" />
+              {t('adminUi.labEdit.backToList')}
+            </ButtonLink>
+          </>
+        }
+      />
 
-        <Field label={t('admin.fields.subject')}>
-          <Select value={form.subject_id} onChange={(e) => set('subject_id', e.target.value)}>
-            <option value="">{t('admin.fields.noSubject')}</option>
-            {subjects?.data.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name_uz}
-              </option>
-            ))}
-          </Select>
-        </Field>
+      {loadErr && <ErrorNote>{loadErr}</ErrorNote>}
 
-        <div className="rounded-2xl border border-ink-100/10 p-4">
-          <p className="mb-3 text-sm font-bold text-ink-100">1 · {t('lab.tabs.video')}</p>
-          <div className="space-y-4">
-            <Field label={t('admin.fields.youtube')}>
-              <Input value={form.youtube} onChange={(e) => set('youtube', e.target.value)} placeholder="https://youtu.be/..." />
-            </Field>
-            <Field
-              label={t('admin.fields.transcript')}
-              hint={
-                <>
-                  {t('admin.fields.transcriptHint')}
-                  {existingCues > 0 && <> {t('admin.fields.transcriptKeep', { n: existingCues })}</>}
-                </>
-              }
-            >
-              <input
-                type="file"
-                accept=".vtt,.srt,text/vtt"
-                className="mb-2 block text-xs text-ink-300 file:mr-3 file:rounded-full file:border-0 file:bg-ink-100/10 file:px-3 file:py-1.5 file:text-ink-100"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0]
-                  if (f) setTranscriptText(await f.text())
-                }}
-              />
-              <Textarea rows={5} value={transcriptText} onChange={(e) => setTranscriptText(e.target.value)} placeholder={'WEBVTT\n\n00:00:00.000 --> 00:00:04.000\n...'} className="font-mono text-xs" />
-            </Field>
+      {!loaded ? (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-6">
+            <Skeleton className="h-72 rounded-3xl" />
+            <Skeleton className="h-56 rounded-3xl" />
           </div>
+          <Skeleton className="h-80 rounded-3xl" />
         </div>
+      ) : (
+        <form onSubmit={save} className="space-y-6">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0 space-y-6">
+              <FormSection icon="book" title={t('adminUi.labEdit.sections.basics')} hint={t('adminUi.labEdit.sections.basicsHint')}>
+                <Field label={t('admin.fields.titleUz')}>
+                  <Input required value={form.title_uz} onChange={(e) => set('title_uz', e.target.value)} />
+                </Field>
+                <Field label={t('admin.fields.titleRu')}>
+                  <Input value={form.title_ru} onChange={(e) => set('title_ru', e.target.value)} />
+                </Field>
+                <Field label={t('admin.fields.summaryUz')}>
+                  <Textarea rows={2} value={form.summary_uz} onChange={(e) => set('summary_uz', e.target.value)} />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t('admin.fields.course')}>
+                    <Select value={form.course_id} onChange={(e) => set('course_id', e.target.value)}>
+                      <option value="">{t('admin.fields.noCourse')}</option>
+                      {courses?.data.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title_uz}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label={t('admin.fields.subject')}>
+                    <Select value={form.subject_id} onChange={(e) => set('subject_id', e.target.value)}>
+                      <option value="">{t('admin.fields.noSubject')}</option>
+                      {subjects?.data.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name_uz}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+              </FormSection>
 
-        <div className="rounded-2xl border border-ink-100/10 p-4">
-          <p className="mb-3 text-sm font-bold text-ink-100">2 · {t('lab.tabs.slides')}</p>
-          <Field label={t('admin.fields.presentation')}>
-            <Input value={form.presentation_url} onChange={(e) => set('presentation_url', e.target.value)} placeholder="https://docs.google.com/presentation/d/.../embed" />
-          </Field>
-        </div>
+              <FormSection id="video" icon="play" step={1} title={t('lab.tabs.video')} hint={t('adminUi.labEdit.sections.videoHint')}>
+                <Field label={t('admin.fields.youtube')}>
+                  <Input value={form.youtube} onChange={(e) => set('youtube', e.target.value)} placeholder="https://youtu.be/..." />
+                </Field>
+                <Field
+                  label={t('admin.fields.transcript')}
+                  hint={
+                    <>
+                      {t('admin.fields.transcriptHint')}
+                      {existingCues > 0 && <> {t('admin.fields.transcriptKeep', { n: existingCues })}</>}
+                    </>
+                  }
+                >
+                  <input
+                    type="file"
+                    accept=".vtt,.srt,text/vtt"
+                    aria-label={t('adminUi.labEdit.transcriptFile')}
+                    className="mb-2 block w-full text-xs text-ink-300 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0]
+                      if (f) setTranscriptText(await f.text())
+                    }}
+                  />
+                  <Textarea rows={5} value={transcriptText} onChange={(e) => setTranscriptText(e.target.value)} placeholder={'WEBVTT\n\n00:00:00.000 --> 00:00:04.000\n...'} className="font-mono text-xs" />
+                </Field>
+              </FormSection>
 
-        <div className="rounded-2xl border border-ink-100/10 p-4">
-          <p className="mb-3 text-sm font-bold text-ink-100">4 · {t('lab.tabs.sim')}</p>
-          <Field label={t('admin.fields.simulation')}>
-            <Input value={form.simulation_url} onChange={(e) => set('simulation_url', e.target.value)} placeholder="https://phet.colorado.edu/sims/html/..." />
-          </Field>
-        </div>
+              <FormSection id="slides" icon="slides" step={2} title={t('lab.tabs.slides')} hint={t('adminUi.labEdit.sections.slidesHint')}>
+                <Field label={t('admin.fields.presentation')}>
+                  <Input value={form.presentation_url} onChange={(e) => set('presentation_url', e.target.value)} placeholder="https://docs.google.com/presentation/d/.../embed" />
+                </Field>
+              </FormSection>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label={t('admin.fields.passPercent')}>
-            <Input type="number" min={1} max={100} value={form.pass_percent} onChange={(e) => set('pass_percent', Number(e.target.value))} />
-          </Field>
-          <Field label={t('admin.fields.sortOrder')}>
-            <Input type="number" value={form.sort_order} onChange={(e) => set('sort_order', Number(e.target.value))} />
-          </Field>
-        </div>
-        <Field label={t('admin.fields.dueAt')}>
-          <Input type="datetime-local" value={form.due_at} onChange={(e) => set('due_at', e.target.value)} />
-        </Field>
-        <Toggle checked={form.is_published} onChange={(v) => set('is_published', v)} label={t('admin.fields.isPublished')} />
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-ink-100">3 · {t('admin.questions')}</h2>
-          <Button variant="ghost" onClick={() => setQuestions((q) => [...q, emptyQuestion()])}>
-            + {t('admin.addQuestion')}
-          </Button>
-        </div>
-        {questions.map((q, qi) => (
-          <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-4">
-            <div className="flex items-center justify-between">
-              <legend className="text-xs font-bold text-ink-500 uppercase">{t('lab.question', { n: qi + 1 })}</legend>
-              <button type="button" className="text-xs text-red-600 hover:underline" onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== qi))}>
-                {t('admin.removeQuestion')}
-              </button>
-            </div>
-            <Textarea rows={2} placeholder={t('admin.prompt')} value={q.prompt_uz} onChange={(e) => setQ(qi, { prompt_uz: e.target.value })} />
-            {q.options.map((o, oi) => (
-              <div key={oi} className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name={`correct-${qi}`}
-                  checked={q.correct_index === oi}
-                  onChange={() => setQ(qi, { correct_index: oi })}
-                  title={t('admin.correct')}
-                  className="size-4 accent-emerald-500"
-                />
-                <Input
-                  value={o}
-                  placeholder={t('admin.option', { n: oi + 1 })}
-                  onChange={(e) => setQ(qi, { options: q.options.map((x, j) => (j === oi ? e.target.value : x)) })}
-                />
-                {q.options.length > 2 && (
-                  <button
-                    type="button"
-                    aria-label={t('admin.delete')}
-                    className="px-2 text-ink-500 hover:text-red-600"
-                    onClick={() =>
-                      setQ(qi, {
-                        options: q.options.filter((_, j) => j !== oi),
-                        correct_index: q.correct_index === oi ? 0 : q.correct_index > oi ? q.correct_index - 1 : q.correct_index,
-                      })
-                    }
-                  >
-                    ×
-                  </button>
+              <FormSection
+                id="test"
+                icon="test"
+                step={3}
+                title={t('admin.questions')}
+                hint={t('adminUi.labEdit.sections.testHint')}
+                action={<Badge tone={questions.length ? 'brand' : 'neutral'}>{t('adminUi.labEdit.questionCount', { count: questions.length })}</Badge>}
+              >
+                {questions.length === 0 && (
+                  <div className="rounded-2xl border border-dashed border-ink-100/12 bg-ink-950/60 px-5 py-8 text-center">
+                    <p className="font-semibold text-ink-100">{t('adminUi.labEdit.noQuestions')}</p>
+                    <p className="mt-1 text-sm text-ink-500">{t('adminUi.labEdit.noQuestionsText')}</p>
+                  </div>
                 )}
-              </div>
-            ))}
-            {q.options.length < 8 && (
-              <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => setQ(qi, { options: [...q.options, ''] })}>
-                + {t('admin.addOption')}
-              </button>
-            )}
-            <Input placeholder={t('admin.explanation')} value={q.explanation} onChange={(e) => setQ(qi, { explanation: e.target.value })} />
-          </fieldset>
-        ))}
+                {questions.map((q, qi) => (
+                  <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-100/8 bg-ink-950/60 p-4">
+                    <legend className="sr-only">{t('lab.question', { n: qi + 1 })}</legend>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-brand-700 uppercase" aria-hidden="true">
+                        <span className="grid size-6 place-items-center rounded-lg bg-brand-500 text-[11px] text-white tabular-nums">{qi + 1}</span>
+                        {t('lab.question', { n: qi + 1 })}
+                      </p>
+                      <IconButton icon="trash" tone="danger" label={t('admin.removeQuestion')} onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== qi))} />
+                    </div>
+                    <Textarea rows={2} aria-label={t('admin.prompt')} placeholder={t('admin.prompt')} value={q.prompt_uz} onChange={(e) => setQ(qi, { prompt_uz: e.target.value })} />
+                    <div className="space-y-2">
+                      {q.options.map((o, oi) => {
+                        const correct = q.correct_index === oi
+                        return (
+                          <div key={oi} className={cx('flex items-center gap-2 rounded-2xl border px-2 py-1.5 transition', correct ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent')}>
+                            <input
+                              type="radio"
+                              name={`correct-${qi}`}
+                              checked={correct}
+                              onChange={() => setQ(qi, { correct_index: oi })}
+                              title={t('admin.correct')}
+                              aria-label={t('adminUi.labEdit.correctOption', { n: oi + 1 })}
+                              className="ml-1 size-4 shrink-0 accent-emerald-500"
+                            />
+                            <Input
+                              value={o}
+                              aria-label={t('admin.option', { n: oi + 1 })}
+                              placeholder={t('admin.option', { n: oi + 1 })}
+                              onChange={(e) => setQ(qi, { options: q.options.map((x, j) => (j === oi ? e.target.value : x)) })}
+                            />
+                            {correct && (
+                              <Badge tone="success" className="hidden shrink-0 normal-case tracking-normal sm:inline-flex">
+                                {t('admin.correct')}
+                              </Badge>
+                            )}
+                            {q.options.length > 2 && (
+                              <IconButton
+                                icon="close"
+                                tone="danger"
+                                label={t('adminUi.labEdit.removeOption', { n: oi + 1 })}
+                                onClick={() =>
+                                  setQ(qi, {
+                                    options: q.options.filter((_, j) => j !== oi),
+                                    correct_index: q.correct_index === oi ? 0 : q.correct_index > oi ? q.correct_index - 1 : q.correct_index,
+                                  })
+                                }
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                    {q.options.length < 8 && (
+                      <button type="button" className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50" onClick={() => setQ(qi, { options: [...q.options, ''] })}>
+                        <Icon name="plus" className="size-3.5" />
+                        {t('admin.addOption')}
+                      </button>
+                    )}
+                    <Input aria-label={t('admin.explanation')} placeholder={t('admin.explanation')} value={q.explanation} onChange={(e) => setQ(qi, { explanation: e.target.value })} />
+                  </fieldset>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setQuestions((q) => [...q, emptyQuestion()])}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+                >
+                  <Icon name="plus" className="size-4" />
+                  {t('admin.addQuestion')}
+                </button>
+              </FormSection>
 
-        <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900/95 p-4 backdrop-blur">
-          <Button type="submit" disabled={busy}>
-            {t('admin.save')}
-          </Button>
-          {!isNew && (
-            <>
-              <a href={`/lab/${id}`} target="_blank" rel="noreferrer" className="text-sm text-ink-300 hover:text-ink-100">
-                {t('courses.open')} ↗
+              <FormSection id="sim" icon="monitor" step={4} title={t('lab.tabs.sim')} hint={t('adminUi.labEdit.sections.simHint')}>
+                <Field label={t('admin.fields.simulation')}>
+                  <Input value={form.simulation_url} onChange={(e) => set('simulation_url', e.target.value)} placeholder="https://phet.colorado.edu/sims/html/..." />
+                </Field>
+              </FormSection>
+            </div>
+
+            <aside className="space-y-6 lg:sticky lg:top-20">
+              <FormSection icon="target" title={t('adminUi.labEdit.sections.publish')}>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t('admin.fields.passPercent')}>
+                    <Input type="number" min={1} max={100} value={form.pass_percent} onChange={(e) => set('pass_percent', Number(e.target.value))} />
+                  </Field>
+                  <Field label={t('admin.fields.sortOrder')}>
+                    <Input type="number" value={form.sort_order} onChange={(e) => set('sort_order', Number(e.target.value))} />
+                  </Field>
+                </div>
+                <Field label={t('admin.fields.dueAt')}>
+                  <Input type="datetime-local" value={form.due_at} onChange={(e) => set('due_at', e.target.value)} />
+                </Field>
+                <div className="rounded-2xl bg-ink-950/80 px-3.5 py-3">
+                  <Toggle checked={form.is_published} onChange={(v) => set('is_published', v)} label={t('admin.fields.isPublished')} />
+                </div>
+              </FormSection>
+
+              <Card>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-ink-100">{t('adminUi.labEdit.sections.checks')}</h2>
+                    <p className="text-xs text-ink-500">{t('adminUi.labEdit.sections.checksHint')}</p>
+                  </div>
+                  <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 tabular-nums">
+                    {ready}/{checks.length}
+                  </span>
+                </div>
+                <ul className="mt-3 divide-y divide-ink-100/6">
+                  {checks.map((c) => (
+                    <Check key={c.label} state={c.state} label={c.label} />
+                  ))}
+                </ul>
+              </Card>
+            </aside>
+          </div>
+
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-ink-100/8 bg-ink-900/95 p-3 pl-4 shadow-pop backdrop-blur">
+            <Button type="submit" disabled={busy}>
+              <Icon name="check" className="size-4" />
+              {busy ? t('adminUi.common.saving') : t('admin.save')}
+            </Button>
+            {!isNew && (
+              <a href={`/lab/${id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-ink-300 hover:bg-brand-50 hover:text-brand-700">
+                <Icon name="external" className="size-4" />
+                {t('courses.open')}
               </a>
+            )}
+            {msg && (
+              <p role={msg.ok ? 'status' : 'alert'} className={cx('inline-flex items-center gap-1.5 text-sm font-semibold', msg.ok ? 'text-emerald-700' : 'text-red-700')}>
+                <Icon name={msg.ok ? 'checkCircle' : 'help'} className="size-4" />
+                {msg.text}
+              </p>
+            )}
+            {!isNew && (
               <Button variant="danger" onClick={remove} className="ml-auto">
+                <Icon name="trash" className="size-4" />
                 {t('admin.delete')}
               </Button>
-            </>
-          )}
-          {msg && <p className={`w-full text-sm ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</p>}
-        </div>
-      </div>
-    </form>
+            )}
+          </div>
+        </form>
+      )}
+      {dialog}
+    </div>
   )
 }
