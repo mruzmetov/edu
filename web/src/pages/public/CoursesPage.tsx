@@ -1,60 +1,133 @@
-import { Link } from 'react-router-dom'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../../components/icons/Icon'
+import { PageHeader } from '../../components/layout/PageHeader'
+import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
+import { Button, Container, EmptyState, cx } from '../../components/ui'
 import { useApi } from '../../lib/useApi'
 
-interface CourseCard {
-  id: number
-  slug: string
-  title: string
-  description: string | null
-  category: string
-  coverUrl: string | null
-  labCount: number
-  studentCount: number
-}
+const norm = (s: string) => s.trim().toLocaleLowerCase()
 
 export function CoursesPage() {
   const { t, i18n } = useTranslation()
-  const { data, loading } = useApi<{ data: CourseCard[] }>(`/courses?lang=${i18n.language}`)
+  const { data, loading } = useApi<{ data: CourseCardData[] }>(`/courses?lang=${i18n.language}`)
+  // Filtrlar faqat brauzerda: ?yonalish=<kategoriya> (header menyusidan) va ?q=<qidiruv>
+  const [params, setParams] = useSearchParams()
+  const direction = params.get('yonalish') ?? ''
+  const query = params.get('q') ?? ''
+
+  const all = useMemo(() => data?.data ?? [], [data])
+  const categories = useMemo(() => {
+    const seen = new Map<string, string>()
+    for (const c of all) if (!seen.has(norm(c.category))) seen.set(norm(c.category), c.category)
+    if (direction && !seen.has(norm(direction))) seen.set(norm(direction), direction)
+    return [...seen.values()]
+  }, [all, direction])
+
+  const shown = all.filter((c) => {
+    if (direction && norm(c.category) !== norm(direction)) return false
+    const q = norm(query)
+    return !q || norm(c.title).includes(q) || norm(c.description ?? '').includes(q)
+  })
+
+  const setParam = (key: 'yonalish' | 'q', value: string, replace: boolean) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace })
+  }
+  const reset = () => setParams(new URLSearchParams(), { replace: false })
+  const filtered = !!direction || !!query.trim()
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-14">
-      <h1 className="text-4xl font-extrabold text-ink-100">{t('courses.title')}</h1>
-      <p className="mt-3 text-ink-300">{t('courses.lead')}</p>
-      {loading && !data ? (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-3xl bg-ink-900" />
-          ))}
+    <>
+      <PageHeader
+        crumbs={direction ? [{ label: t('courses.title'), to: '/kurslar' }, { label: direction }] : [{ label: t('courses.title') }]}
+        eyebrow={direction || t('pub.courses.eyebrow')}
+        title={t('courses.title')}
+        lead={t('courses.lead')}
+      >
+        <div className="mt-8 flex flex-col gap-4">
+          <div className="relative max-w-xl">
+            <label htmlFor="course-search" className="sr-only">
+              {t('pub.courses.searchLabel')}
+            </label>
+            <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-500" />
+            <input
+              id="course-search"
+              type="search"
+              value={query}
+              onChange={(e) => setParam('q', e.target.value, true)}
+              placeholder={t('pub.courses.searchPlaceholder')}
+              className="h-12 w-full rounded-full border border-ink-100/12 bg-ink-900 pr-5 pl-12 text-sm text-ink-100 shadow-card transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+            />
+          </div>
+          {categories.length > 0 && (
+            <div role="group" aria-label={t('pub.courses.filterLabel')} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              {['', ...categories].map((c) => {
+                const active = c ? norm(c) === norm(direction) : !direction
+                return (
+                  <button
+                    key={c || 'all'}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setParam('yonalish', c, false)}
+                    className={cx(
+                      'shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition',
+                      active ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:border-brand-300 hover:text-brand-700',
+                    )}
+                  >
+                    {c || t('pub.courses.all')}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
-      ) : data?.data.length ? (
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {data.data.map((c) => (
-            <li key={c.id}>
-              <Link
-                to={`/kurslar/${c.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 transition hover:border-brand-400/60"
-              >
-                <div className="relative aspect-[16/9] bg-gradient-to-br from-lavender-300 via-rose-300/50 to-sand-300/60">
-                  {c.coverUrl && <img src={c.coverUrl} alt="" loading="lazy" className="size-full object-cover" />}
-                  <span className="absolute top-3 left-3 rounded-full bg-ink-950/80 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-600 uppercase">
-                    {c.category}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h2 className="text-lg font-bold text-ink-100 group-hover:text-brand-600">{c.title}</h2>
-                  {c.description && <p className="mt-2 line-clamp-2 text-sm text-ink-300">{c.description}</p>}
-                  <p className="mt-auto pt-4 text-xs text-ink-500">
-                    {t('courses.labs', { count: c.labCount })} · {t('courses.students', { count: c.studentCount })}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-10 rounded-2xl border border-dashed border-ink-100/10 p-10 text-center text-ink-500">{t('courses.empty')}</p>
-      )}
-    </section>
+      </PageHeader>
+
+      <Container className="py-12">
+        {loading && !data ? (
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <li key={i}>
+                <CourseCardSkeleton />
+              </li>
+            ))}
+          </ul>
+        ) : all.length === 0 ? (
+          <EmptyState icon="book" title={t('courses.empty')} />
+        ) : (
+          <>
+            <p className="mb-5 text-sm font-semibold text-ink-500" aria-live="polite">
+              {t('pub.courses.found', { count: shown.length })}
+            </p>
+            {shown.length > 0 ? (
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {shown.map((c) => (
+                  <li key={c.id}>
+                    <CourseCard course={c} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon="search"
+                title={t('pub.courses.noMatchTitle')}
+                text={t('pub.courses.noMatchText')}
+                action={
+                  filtered && (
+                    <Button variant="outline" onClick={reset}>
+                      {t('pub.courses.reset')}
+                    </Button>
+                  )
+                }
+              />
+            )}
+          </>
+        )}
+      </Container>
+    </>
   )
 }

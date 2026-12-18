@@ -5,7 +5,7 @@ import { cx } from './cx'
 const TONES = {
   brand: 'bg-brand-50 text-brand-600',
   amber: 'bg-sand-300/45 text-sand-700',
-  rose: 'bg-rose-300/40 text-[#8f2d5a]',
+  rose: 'bg-rose-300/40 text-rose-700',
   success: 'bg-emerald-500/12 text-emerald-700',
 } as const
 

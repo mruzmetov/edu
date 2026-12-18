@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { PublicUser } from '../../../../shared/types'
 import { ApiError, apiPost } from '../../lib/api'
@@ -9,6 +9,8 @@ import { BannerCarousel } from '../../components/home/BannerCarousel'
 import { Logo } from '../../components/brand/Logo'
 import { QrCode } from '../../components/learn/QrCode'
 import { TelegramIcon } from '../../components/brand/TelegramIcon'
+import { Icon } from '../../components/icons/Icon'
+import { Button, Container, ErrorNote } from '../../components/ui'
 
 /** Yangi havola olishdan oldin kutish (dizayn: 60 s) */
 const RESEND_SECONDS = 60
@@ -84,48 +86,62 @@ export function LoginPage() {
     }
   }
 
+  const points = t('pub.login.points', { returnObjects: true }) as unknown
+
   return (
-    <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl gap-8 px-5 py-10 lg:grid-cols-2 lg:items-stretch">
-      <BannerCarousel banners={banners} className="hidden min-h-[520px] lg:block" />
+    <Container className="grid min-h-[calc(100dvh-4rem)] gap-8 py-10 lg:grid-cols-2 lg:items-stretch lg:py-14">
+      {/* Chap tomon: binafsha gradientli onboarding paneli va login bannerlari (faqat katta ekranda) */}
+      <aside aria-labelledby="login-side-title" className="bg-brand-gradient relative hidden overflow-hidden rounded-[2rem] p-8 text-white shadow-pop lg:flex lg:flex-col xl:p-10">
+        <div className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-16 size-80 rounded-full bg-rose-300/25 blur-3xl" />
+        <p className="relative text-xs font-bold tracking-[0.18em] text-white/70 uppercase">{t('pub.login.sideEyebrow')}</p>
+        <h2 id="login-side-title" className="relative mt-3 max-w-md text-3xl leading-tight font-extrabold tracking-tight xl:text-4xl">
+          {t('pub.login.sideTitle')}
+        </h2>
+        <p className="relative mt-3 max-w-md text-white/80">{t('pub.login.sideText')}</p>
+        {Array.isArray(points) && (
+          <ul className="relative mt-6 space-y-3">
+            {(points as string[]).map((p) => (
+              <li key={p} className="flex items-start gap-3 text-sm">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15">
+                  <Icon name="check" className="size-3.5" />
+                </span>
+                <span className="pt-0.5">{p}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="relative mt-auto pt-8">
+          <BannerCarousel banners={banners} className="min-h-[240px]" />
+        </div>
+      </aside>
 
       <section className="flex items-center justify-center">
-        <div className="w-full max-w-md rounded-3xl border border-ink-100/10 bg-ink-900 p-8 shadow-2xl shadow-ink-100/10">
+        <div className="w-full max-w-md rounded-[2rem] border border-ink-100/8 bg-ink-900 p-8 shadow-pop sm:p-10">
           <Logo />
-          <h1 className="mt-8 text-3xl font-extrabold text-ink-100">{t('auth.title')}</h1>
+          <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-ink-100">{t('auth.title')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-300">{t('auth.subtitle')}</p>
 
           {!request ? (
-            <button
-              type="button"
-              onClick={start}
-              disabled={busy}
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-brand-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-60"
-            >
+            <Button size="lg" block onClick={start} disabled={busy} className="mt-8">
               <TelegramIcon />
               {busy ? t('auth.opening') : t('auth.telegramButton')}
-            </button>
+            </Button>
           ) : (
             <form onSubmit={verify} className="mt-8 space-y-5">
               <ol className="space-y-3 text-sm text-ink-100">
                 {[t('auth.step1'), t('auth.step2')].map((s, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-500/20 text-xs font-bold text-brand-600">
-                      {i + 1}
-                    </span>
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">{i + 1}</span>
                     <span className="pt-0.5">{s}</span>
                   </li>
                 ))}
               </ol>
-              <div className="hidden items-center gap-4 rounded-2xl border border-ink-100/10 bg-ink-950 p-3 sm:flex">
+              <div className="hidden items-center gap-4 rounded-2xl border border-ink-100/8 bg-ink-950 p-3 sm:flex">
                 <QrCode value={request.botUrl} label={t('auth.qrAlt')} className="size-28 shrink-0" />
                 <p className="text-sm text-ink-300">{t('auth.qr')}</p>
               </div>
-              <a
-                href={request.botUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline"
-              >
+              <a href={request.botUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
                 <TelegramIcon className="size-4" />
                 {t('auth.reopen')}
               </a>
@@ -141,35 +157,35 @@ export function LoginPage() {
                   autoComplete="one-time-code"
                   autoFocus
                   placeholder="••••••"
-                  className="mt-2 w-full rounded-2xl border border-ink-100/10 bg-ink-950 px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-ink-100 placeholder:text-ink-700 focus:border-brand-400 focus:outline-none"
+                  aria-describedby="code-hint"
+                  className="mt-2 w-full rounded-2xl border border-ink-100/12 bg-ink-950 px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-ink-100 transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
                 />
+                <p id="code-hint" className="mt-1.5 text-xs text-ink-500">
+                  {t('pub.login.codeHint')}
+                </p>
               </div>
-              <button
-                type="submit"
-                disabled={busy || code.length !== 6}
-                className="w-full rounded-full bg-brand-500 px-5 py-3.5 text-sm font-bold text-white uppercase transition hover:bg-brand-400 disabled:opacity-50"
-              >
+              <Button type="submit" size="lg" block disabled={busy || code.length !== 6}>
                 {busy ? t('auth.checking') : t('auth.submit')}
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={start}
                 disabled={cooldown > 0 || busy}
-                className="w-full text-xs font-semibold text-ink-300 hover:text-ink-100 disabled:cursor-not-allowed disabled:text-ink-500"
+                className="w-full text-xs font-semibold text-ink-300 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-500"
               >
                 {cooldown > 0 ? t('auth.resendIn', { s: cooldown }) : t('auth.newLink')}
               </button>
             </form>
           )}
 
-          {error && (
-            <p role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700">
-              {error}
-            </p>
-          )}
+          {error && <ErrorNote className="mt-5">{error}</ErrorNote>}
           <p className="mt-8 text-xs text-ink-500">{t('auth.terms')}</p>
+          <Link to="/qanday-ishlaydi" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline">
+            {t('pub.login.howLink')}
+            <Icon name="arrowRight" className="size-3.5" />
+          </Link>
         </div>
       </section>
-    </div>
+    </Container>
   )
 }

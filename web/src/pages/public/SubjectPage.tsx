@@ -1,19 +1,15 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../../components/icons/Icon'
+import { PageHeader } from '../../components/layout/PageHeader'
+import { LabStepList, type LabItem } from '../../components/public/LabStepList'
+import { ButtonLink, Container, EmptyState, Skeleton } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
 
 interface SubjectDetail {
   subject: { id: number; slug: string; name: string; description: string | null; category: string; icon: string | null }
-  labs: {
-    id: number
-    title: string
-    summary: string | null
-    hasVideo: boolean
-    hasSlides: boolean
-    questionCount: number
-    progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
-  }[]
+  labs: LabItem[]
 }
 
 export function SubjectPage() {
@@ -22,56 +18,77 @@ export function SubjectPage() {
   const { user } = useAuth()
   const { data, error } = useApi<SubjectDetail>(`/attestation/subjects/${slug}?lang=${i18n.language}`)
 
-  if (error) return <p className="mx-auto max-w-7xl px-5 py-20 text-ink-300">{t('notFound.title')}</p>
-  if (!data) return <div className="mx-auto mt-14 h-64 max-w-5xl animate-pulse rounded-3xl bg-ink-900" />
+  if (error)
+    return (
+      <Container className="py-20">
+        <EmptyState
+          icon="award"
+          title={t('notFound.title')}
+          action={
+            <ButtonLink to="/attestatsiya" variant="outline">
+              {t('attestation.back')}
+            </ButtonLink>
+          }
+        />
+      </Container>
+    )
+  if (!data)
+    return (
+      <Container className="space-y-4 py-14" aria-busy="true">
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-12 w-2/3" />
+        <Skeleton className="mt-8 h-64" />
+      </Container>
+    )
   const { subject, labs } = data
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-12">
-      <Link to="/attestatsiya" className="text-sm font-semibold text-brand-600 hover:underline">
-        ← {t('attestation.back')}
-      </Link>
-      <div className="mt-4 flex items-center gap-4">
-        <span className="grid size-16 place-items-center rounded-2xl bg-ink-100/5 text-3xl" aria-hidden="true">
-          {subject.icon ?? '📘'}
-        </span>
-        <div>
-          <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{subject.category}</p>
-          <h1 className="text-3xl font-extrabold text-ink-100 sm:text-4xl">{subject.name}</h1>
-        </div>
-      </div>
-      {subject.description && <p className="mt-4 max-w-3xl text-ink-300">{subject.description}</p>}
-      {!user && <p className="mt-6 rounded-2xl bg-brand-500/10 px-4 py-3 text-sm text-brand-600">{t('attestation.loginHint')}</p>}
+    <>
+      <PageHeader
+        crumbs={[{ label: t('attestation.title'), to: '/attestatsiya' }, { label: subject.name }]}
+        eyebrow={subject.category}
+        title={
+          <span className="flex items-center gap-4">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink-900 text-3xl shadow-card sm:size-16" aria-hidden="true">
+              {subject.icon ?? '📘'}
+            </span>
+            {subject.name}
+          </span>
+        }
+        lead={subject.description ?? undefined}
+        actions={
+          <ButtonLink to="/attestatsiya" variant="outline">
+            <Icon name="chevronLeft" className="size-4" />
+            {t('attestation.back')}
+          </ButtonLink>
+        }
+      />
 
-      {labs.length === 0 ? (
-        <p className="mt-10 rounded-2xl border border-dashed border-ink-100/10 p-10 text-center text-ink-500">{t('attestation.empty')}</p>
-      ) : (
-        <ol className="mt-8 space-y-3">
-          {labs.map((l, i) => (
-            <li key={l.id} className="flex flex-col gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 p-5 sm:flex-row sm:items-center">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 font-bold text-brand-600">{i + 1}</span>
-              <div className="flex-1">
-                <h2 className="font-bold text-ink-100">{l.title}</h2>
-                {l.summary && <p className="mt-1 text-sm text-ink-300">{l.summary}</p>}
-                {user && (
-                  <p className="mt-2 text-xs text-ink-500">
-                    {[
-                      l.hasVideo && `${l.progress.video ? '✓' : '○'} ${t('lab.tabs.video')}`,
-                      l.hasSlides && `${l.progress.slides ? '✓' : '○'} ${t('lab.tabs.slides')}`,
-                      l.questionCount > 0 && `${l.progress.test ? '✓' : '○'} ${t('lab.tabs.test')}${l.progress.bestScore !== null ? ` ${l.progress.bestScore}%` : ''}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                )}
-              </div>
-              <Link to={user ? `/lab/${l.id}` : '/kirish'} className="rounded-full border border-ink-100/20 px-4 py-2 text-center text-sm font-semibold text-ink-100 hover:border-brand-400">
-                {t('courses.open')}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
+      <Container className="py-12">
+        <div className="max-w-5xl">
+        {!user && (
+          <div className="mb-8 flex flex-col items-start gap-4 rounded-3xl border border-brand-100 bg-brand-50/70 p-5 sm:flex-row sm:items-center">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-500 text-white">
+              <Icon name="user" className="size-5" />
+            </span>
+            <p className="flex-1 text-sm font-medium text-brand-800">{t('attestation.loginHint')}</p>
+            <ButtonLink to="/kirish" size="sm">
+              {t('pub.common.telegramLogin')}
+            </ButtonLink>
+          </div>
+        )}
+
+        <section aria-labelledby="subject-labs">
+          <h2 id="subject-labs" className="text-2xl font-extrabold tracking-tight text-ink-100">
+            {t('pub.subject.labsTitle')}
+          </h2>
+          <p className="mt-1.5 text-sm text-ink-500">{t('pub.subject.labsLead')}</p>
+          <div className="mt-6">
+            {labs.length === 0 ? <EmptyState icon="flask" title={t('attestation.empty')} /> : <LabStepList labs={labs} signedIn={!!user} />}
+          </div>
+        </section>
+        </div>
+      </Container>
+    </>
   )
 }

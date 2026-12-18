@@ -44,7 +44,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
     <section
       aria-roledescription="carousel"
       aria-label={t('banner.region')}
-      className={`relative overflow-hidden rounded-3xl border border-ink-100/10 bg-gradient-to-br from-lavender-300/60 via-ink-900 to-rose-300/40 ${className}`}
+      className={`relative overflow-hidden rounded-[2rem] border border-ink-100/8 bg-gradient-to-br from-lavender-300/70 via-ink-900 to-rose-300/40 shadow-pop ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
@@ -71,17 +71,17 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                 <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
               )}
               {b.badge && (
-                <span className="w-fit rounded-full bg-brand-500/15 px-3 py-1 text-xs font-bold tracking-wide text-brand-600 uppercase">
+                <span className="w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-bold tracking-wide text-brand-700 uppercase">
                   {b.badge}
                 </span>
               )}
-              <h2 className="text-2xl leading-tight font-extrabold text-ink-100 sm:text-3xl">{b.title}</h2>
+              <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-ink-100 sm:text-3xl">{b.title}</h2>
               {b.subtitle && <p className="max-w-md text-sm text-ink-300">{b.subtitle}</p>}
               {b.cta && b.linkUrl && (
                 <Link
                   to={b.linkUrl}
                   tabIndex={active ? 0 : -1}
-                  className="flex w-fit items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-600"
+                  className="flex h-10 w-fit items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:bg-brand-600"
                 >
                   {b.cta}
                   <ArrowIcon />
@@ -106,7 +106,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
               >
                 <span
                   key={`${index}-${paused}-${hovered}`}
-                  className="block h-full rounded-full bg-brand-400"
+                  className="block h-full rounded-full bg-brand-500"
                   style={{
                     width: i < index ? '100%' : i === index ? undefined : '0%',
                     animation:
@@ -119,7 +119,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="grid size-7 place-items-center rounded-full bg-ink-100/10 text-ink-100 hover:bg-ink-100/20"
+            className="grid size-7 place-items-center rounded-full bg-ink-900/80 text-brand-700 shadow-sm hover:bg-ink-900"
             aria-label={paused ? t('banner.play') : t('banner.pause')}
           >
             {paused ? (
