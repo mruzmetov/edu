@@ -18,7 +18,10 @@
     "menu": "Menyu",
     "admin": "Admin",
     "telegram": "Telegram kanalimiz",
-    "calendar": "Kalendar"
+    "calendar": "Kalendar",
+    "allDirections": "Barcha yo'nalishlar",
+    "directionsHint": "Yo'nalish bo'yicha kurslar",
+    "account": "Kabinet"
   },
   "hero": {
     "eyebrow": "O'zbek tilidagi onlayn ta'lim platformasi",
@@ -380,5 +383,28 @@
     "open": "Menyuni ochish",
     "close": "Menyuni yopish",
     "label": "Panel menyusi"
+  },
+  "layout": {
+    "skip": "Asosiy kontentga o'tish",
+    "home": "Bosh sahifa",
+    "breadcrumb": "Yo'l",
+    "userMenu": "Foydalanuvchi menyusi",
+    "adminPanel": "Admin panel",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish"
+  },
+  "footer": {
+    "about": "O'zbek tilidagi onlayn ta'lim: video darslar, amaliy laboratoriyalar, testlar va QR kodli sertifikat.",
+    "platform": "Platforma",
+    "learners": "O'quvchilarga",
+    "contact": "Bog'lanish",
+    "telegramTitle": "Telegram kanalimiz",
+    "telegramText": "Yangi kurslar, eslatmalar va e'lonlar birinchi bo'lib kanalda chiqadi.",
+    "subscribe": "Obuna bo'lish",
+    "writeUs": "Savollaringizni Telegram orqali yozing",
+    "social": "Ijtimoiy tarmoqlar",
+    "rights": "Barcha huquqlar himoyalangan.",
+    "qrNote": "Sertifikat haqiqiyligi QR kod orqali tekshiriladi.",
+    "dashboard": "Shaxsiy kabinet"
   }
 }

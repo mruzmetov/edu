@@ -4,35 +4,70 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-brand: 'Space Grotesk', 'Manrope', sans-serif;
   --font-brand-sub: 'DM Sans', 'Manrope', sans-serif;
-  /* Palitra: indigo (asosiy), pushti, qum-oltin, lavanda */
-  --color-brand-50: #eff0fd;
-  --color-brand-100: #e0e2fb;
-  --color-brand-300: #a9b0ee;
-  --color-brand-400: #757ee5;
-  --color-brand-500: #5154da;
-  --color-brand-600: #3f41c0;
-  --color-brand-700: #31339a;
+
+  /* Palitra: binafsha asos (#6a3dc8), iliq qum/amber va atirgul urg'u, yumshoq lilak fon. Ko'k rang yo'q. */
+  --color-brand-50: #f5f1fd;
+  --color-brand-100: #ebe3fb;
+  --color-brand-200: #d8c9f6;
+  --color-brand-300: #bba2ee;
+  --color-brand-400: #9572e0;
+  --color-brand-500: #6a3dc8;
+  --color-brand-600: #5a2fb0;
+  --color-brand-700: #4a2692;
+  --color-brand-800: #3a1e73;
+  --color-brand-900: #2a1655;
   --color-rose-300: #ecbcd2;
   --color-rose-500: #dd87ad;
-  --color-sand-300: #ecc9ab;
-  --color-sand-500: #da9e71;
-  --color-lavender-300: #c7cfef;
-  --color-lavender-500: #94a1dc;
-  /* Yorug' rejim: ink-950 eng och fon, ink-100 eng to'q matn */
-  --color-ink-950: #fbf7fa;
+  --color-sand-300: #f3d3a8;
+  --color-sand-500: #d9944a;
+  --color-sand-700: #8a5a1c;
+  --color-lavender-300: #dccff3;
+  --color-lavender-500: #a993dc;
+
+  /* Neytral (binafsha tomon og'dirilgan). ink-950 eng och fon, ink-100 eng to'q matn */
+  --color-ink-950: #faf7fd;
   --color-ink-900: #ffffff;
-  --color-ink-800: #f4eff6;
-  --color-ink-700: #e7e0ee;
-  --color-ink-500: #6b6782;
-  --color-ink-300: #4a4662;
-  --color-ink-100: #1d1a33;
+  --color-ink-800: #f3eefa;
+  --color-ink-700: #e6def2;
+  --color-ink-500: #6f6688;
+  --color-ink-300: #4b4361;
+  --color-ink-100: #1f1833;
+
+  --shadow-card: 0 1px 2px rgb(42 22 85 / 0.04), 0 8px 24px -12px rgb(42 22 85 / 0.12);
+  --shadow-pop: 0 18px 48px -16px rgb(42 22 85 / 0.28);
 }
 
 @layer base {
-  html { color-scheme: light; }
+  html { color-scheme: light; scroll-padding-top: 5rem; }
   body { @apply bg-ink-950 text-ink-100 font-sans antialiased; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-400; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::placeholder { color: var(--color-ink-500); opacity: 1; }
 }
+
+/* Asosiy kontentga o'tish havolasi (klaviatura uchun) */
+.skip-link {
+  position: fixed; left: 1rem; top: -4rem; z-index: 100;
+  border-radius: 9999px; background: var(--color-brand-600); color: #fff;
+  padding: 0.6rem 1.1rem; font-size: 0.875rem; font-weight: 700;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Kabinetning yumshoq lilak foni */
+.panel-bg {
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgb(220 207 243 / 0.55), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(236 188 210 / 0.28), transparent 60%),
+    var(--color-ink-950);
+}
+
+/* Binafsha gradientli kartochka (namunadagi postlar uslubi) */
+.bg-brand-gradient {
+  background: linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-brand-700) 55%, var(--color-brand-900) 100%);
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -40,8 +75,14 @@
 }
 .animate-marquee { animation: marquee 40s linear infinite; }
 
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.animate-pop { animation: pop-in 0.14s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee { animation: none; }
+  .animate-marquee, .animate-pop { animation: none; }
 }
 
 @keyframes banner-progress {

@@ -1,4 +1,7 @@
-export const TELEGRAM_CHANNEL_URL = 'https://t.me/trymerge1'
+import { SOCIAL_LINKS, TELEGRAM_CHANNEL_URL, type SocialLink } from '../../config/site'
+import { cx } from '../ui/cx'
+
+export { TELEGRAM_CHANNEL_URL }
 
 export function TelegramIcon({ className = 'size-5' }: { className?: string }) {
   return (
@@ -11,18 +14,34 @@ export function TelegramIcon({ className = 'size-5' }: { className?: string }) {
   )
 }
 
-/** Telegram kanalimizga yo'naltiruvchi dumaloq ikonka (matnsiz) */
-export function TelegramChannelLink({ label }: { label: string }) {
+function SocialIcon({ id, className }: { id: SocialLink['id']; className?: string }) {
+  switch (id) {
+    case 'telegram':
+      return <TelegramIcon className={className} />
+  }
+}
+
+/** Ijtimoiy tarmoq ikonkalari qatori (footer). Ranglar loyiha palitrasidan: binafsha, ko'k emas. */
+export function SocialLinks({ label, t, onDark = false }: { label: string; t: (k: string) => string; onDark?: boolean }) {
   return (
-    <a
-      href={TELEGRAM_CHANNEL_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      title={label}
-      className="grid size-8 shrink-0 place-items-center rounded-full bg-[#229ED9] text-white transition hover:bg-[#1c8bc0]"
-    >
-      <TelegramIcon className="size-4 -translate-x-px" />
-    </a>
+    <ul className="flex items-center gap-2" aria-label={label}>
+      {SOCIAL_LINKS.map((s) => (
+        <li key={s.id}>
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t(s.labelKey)}
+            title={t(s.labelKey)}
+            className={cx(
+              'grid size-10 place-items-center rounded-full transition',
+              onDark ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-brand-500 text-white hover:bg-brand-600',
+            )}
+          >
+            <SocialIcon id={s.id} className="size-[18px] -translate-x-px" />
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }
