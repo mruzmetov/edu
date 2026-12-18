@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SUPPORTED_LOCALES } from '../../i18n'
+import { SUPPORTED_LOCALES, setLocale, type Locale } from '../../i18n'
 
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
@@ -9,7 +9,7 @@ export function LanguageSwitcher() {
       <span aria-hidden="true" className="pr-4 uppercase">{i18n.language}</span>
       <select
         value={i18n.language}
-        onChange={(e) => i18n.changeLanguage(e.target.value)}
+        onChange={(e) => void setLocale(e.target.value as Locale)}
         className="absolute inset-0 cursor-pointer opacity-0"
       >
         {SUPPORTED_LOCALES.map((l) => (

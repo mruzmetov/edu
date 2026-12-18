@@ -1,46 +1,53 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import uz from './uz.json'
-import ru from './ru.json'
 import publicUz from './sections/public.uz.json'
-import publicRu from './sections/public.ru.json'
 import learnUz from './sections/learn.uz.json'
-import learnRu from './sections/learn.ru.json'
 import adminUz from './sections/admin.uz.json'
-import adminRu from './sections/admin.ru.json'
+import { merge, type Dict } from './merge'
 
 export const SUPPORTED_LOCALES = ['uz', 'ru'] as const
+export type Locale = (typeof SUPPORTED_LOCALES)[number]
 const STORAGE_KEY = 'edu.locale'
 
-type Dict = Record<string, unknown>
-const isObj = (v: unknown): v is Dict => typeof v === 'object' && v !== null && !Array.isArray(v)
-/** Bo'lim fayllarini asosiy lug'atga chuqur qo'shadi (bo'lim kalitlari ustun) */
-function merge(...parts: Dict[]): Dict {
-  const out: Dict = {}
-  for (const p of parts)
-    for (const [k, v] of Object.entries(p)) out[k] = isObj(v) && isObj(out[k]) ? merge(out[k] as Dict, v) : v
-  return out
+// O'zbek tili (asosiy va zaxira til) asosiy faylda; boshqa tillar kerak bo'lganda yuklanadi
+const loaders: Record<Exclude<Locale, 'uz'>, () => Promise<{ default: Dict }>> = {
+  ru: () => import('./ru'),
 }
 
-const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-const initial = saved === 'ru' ? 'ru' : 'uz'
-
 i18n.use(initReactI18next).init({
-  resources: {
-    uz: { translation: merge(uz, publicUz, learnUz, adminUz) },
-    ru: { translation: merge(ru, publicRu, learnRu, adminRu) },
-  },
-  lng: initial,
+  resources: { uz: { translation: merge(uz, publicUz, learnUz, adminUz) } },
+  lng: 'uz',
   fallbackLng: 'uz',
   interpolation: { escapeValue: false },
   returnObjects: true,
 })
 
-if (typeof document !== 'undefined') document.documentElement.lang = initial
+/**
+ * Tilni almashtirish: lug'at hali yuklanmagan bo'lsa, avval yuklaydi, keyin almashtiradi.
+ * Tilni faqat shu funksiya orqali o'zgartiring (i18n.changeLanguage ni to'g'ridan-to'g'ri chaqirmang).
+ */
+export async function setLocale(lng: Locale): Promise<void> {
+  if (lng !== 'uz' && !i18n.hasResourceBundle(lng, 'translation')) {
+    const dict = (await loaders[lng]()).default
+    i18n.addResourceBundle(lng, 'translation', dict, true, true)
+  }
+  await i18n.changeLanguage(lng)
+}
+
+const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
+if (typeof document !== 'undefined') document.documentElement.lang = 'uz'
 
 i18n.on('languageChanged', (lng) => {
   localStorage.setItem(STORAGE_KEY, lng)
   document.documentElement.lang = lng
 })
+
+/**
+ * Saqlangan til tayyor bo'lgach bajariladi: main.tsx sahifani shundan keyin chizadi,
+ * shunda rus tilidagi foydalanuvchi o'zbekcha matnni bir lahza ko'rmaydi va API ikki marta chaqirilmaydi.
+ * Lug'at yuklanmasa (internet yo'q), sayt o'zbek tilida ochiladi.
+ */
+export const i18nReady: Promise<void> = saved === 'ru' ? setLocale('ru').catch(() => undefined) : Promise.resolve()
 
 export default i18n
