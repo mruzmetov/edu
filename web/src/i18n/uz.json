@@ -1,9 +1,9 @@
 {
   "brand": {
-    "name": "Try Merge Academy",
-    "short": "Try Merge",
-    "suffix": "Academy",
-    "mark": "T",
+    "name": "Zinnuraxon Education",
+    "short": "Zinnuraxon",
+    "suffix": "Education",
+    "mark": "Z",
     "tagline": "O'qish · Mahorat · Sertifikat"
   },
   "nav": {
@@ -402,7 +402,8 @@
     "social": "Ijtimoiy tarmoqlar",
     "rights": "Barcha huquqlar himoyalangan.",
     "qrNote": "Kirish faqat Telegram orqali, parolsiz.",
-    "dashboard": "Shaxsiy kabinet"
+    "dashboard": "Shaxsiy kabinet",
+    "developedBy": "Ishlab chiquvchi: {{company}}"
   },
   "catalog": {
     "groups": {

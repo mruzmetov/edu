@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Telegram bot webhook ni Worker manziliga ulaydi.
 // Ishlatish (token faqat muhit o'zgaruvchisida, repozitoriyga yozilmaydi):
-//   TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://trymerge.example.com
+//   TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://edu.example.com
 import BOT_COMMANDS from '../shared/bot-commands.json' with { type: 'json' }
 
 const [, , baseUrl] = process.argv
@@ -26,10 +26,10 @@ await call('setWebhook', {
   allowed_updates: ['message'],
   drop_pending_updates: true,
 })
-await call('setMyName', { name: 'Try Merge Academy' })
-await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi va eslatmalar' })
+await call('setMyName', { name: 'Zinnuraxon Education' })
+await call('setMyShortDescription', { short_description: 'Zinnuraxon Education: saytga kirish kodi va eslatmalar' })
 await call('setMyDescription', {
-  description: "Try Merge Academy: saytga kirish uchun bir martalik kod beradi va jonli darslar, muddatlar haqida eslatadi.",
+  description: "Zinnuraxon Education: saytga kirish uchun bir martalik kod beradi va jonli darslar, muddatlar haqida eslatadi.",
 })
 // /api/telegram/setup bilan bir xil buyruqlar ro'yxati (shared/bot-commands.json)
 await call('setMyCommands', { commands: BOT_COMMANDS.uz })

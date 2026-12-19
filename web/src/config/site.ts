@@ -5,7 +5,9 @@ import type { IconName } from '../components/icons/Icon'
  * Havola yoki band qo'shish/o'zgartirish faqat shu faylda qilinadi (Header va Footer shu yerdan o'qiydi).
  */
 
-export const TELEGRAM_CHANNEL_URL = 'https://t.me/trymerge1'
+export const TELEGRAM_CHANNEL_URL = 'https://t.me/+mZuxhi2pV8FkM2Qy'
+/** Platformani ishlab chiqqan firma (footerdagi kredit) */
+export const DEVELOPER_NAME = 'Try Merge'
 
 export interface NavLinkItem {
   to: string

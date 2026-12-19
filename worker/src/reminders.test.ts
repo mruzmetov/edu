@@ -19,10 +19,10 @@ describe('eslatma matni', () => {
     expect(eventMessage(e, 'uz', false)).not.toContain('/stop')
   })
   it('kanalga faqat «Hamma uchun» tadbir va kanal sozlangan bo\'lsa ketadi', () => {
-    expect(channelFor('all', '@trymerge1')).toBe('@trymerge1')
+    expect(channelFor('all', '-1001234567890')).toBe('-1001234567890')
     expect(channelFor('all', ' ')).toBeNull()
     expect(channelFor('all', undefined)).toBeNull()
-    expect(channelFor('students', '@trymerge1')).toBeNull()
+    expect(channelFor('students', '-1001234567890')).toBeNull()
   })
 })
 
@@ -109,12 +109,12 @@ describe.skipIf(!probe)('sendReminders (haqiqiy sxemada)', () => {
   })
 
   it('kanal sozlangan bo\'lsa «Hamma uchun» tadbir kanalga bitta post, shaxsiy xabarsiz', async () => {
-    env.TELEGRAM_CHANNEL_ID = '@trymerge1'
+    env.TELEGRAM_CHANNEL_ID = '-1001234567890'
     await addUser(101)
     await addUser(102)
     await addEvent('E\'lon', inHours(1))
     expect(await run()).toBe(1)
-    expect(outbox[0].chat).toBe('@trymerge1')
+    expect(outbox[0].chat).toBe('-1001234567890')
     const log = await db.prepare(`SELECT user_id FROM reminder_log`).all<{ user_id: number }>()
     expect(log.results.map((r) => r.user_id)).toEqual([CHANNEL_USER_ID])
     outbox = []

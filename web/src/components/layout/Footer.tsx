@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Logo } from '../brand/Logo'
 import { SocialLinks, TelegramIcon } from '../brand/TelegramIcon'
 import { ButtonAnchor, Container } from '../ui'
-import { FOOTER_COLUMNS, TELEGRAM_CHANNEL_URL } from '../../config/site'
+import { DEVELOPER_NAME, FOOTER_COLUMNS, TELEGRAM_CHANNEL_URL } from '../../config/site'
 
 /**
  * Sayt footeri (standart tartib): brend va qisqa tavsif + ijtimoiy tarmoqlar, havola ustunlari,
@@ -58,7 +58,12 @@ export function Footer() {
       <div className="border-t border-ink-100/8">
         <Container className="flex flex-col gap-2 py-5 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {t('brand.name')}. {t('footer.rights')}</p>
-          <p>{t('footer.qrNote')}</p>
+          <p>
+            {t('footer.qrNote')}
+            <span className="mx-2" aria-hidden="true">·</span>
+            {/* Platforma Zinnuraxon Education'niki; Try Merge uni ishlab chiqqan firma */}
+            {t('footer.developedBy', { company: DEVELOPER_NAME })}
+          </p>
         </Container>
       </div>
     </footer>

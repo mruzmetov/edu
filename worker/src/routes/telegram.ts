@@ -13,9 +13,9 @@ const RESEND_COOLDOWN_MS = 30_000
 const TEXT: Record<BotLocale, Record<'greeting' | 'help' | 'stopped' | 'resumed' | 'notRegistered' | 'blocked', string>> = {
   uz: {
     greeting:
-      "Assalomu alaykum! Bu <b>Try Merge Academy</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.\n\nBuyruqlar: /help",
+      "Assalomu alaykum! Bu <b>Zinnuraxon Education</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.\n\nBuyruqlar: /help",
     help:
-      'Bu <b>Try Merge Academy</b> boti.\n\n' +
+      'Bu <b>Zinnuraxon Education</b> boti.\n\n' +
       "• <b>Saytga kirish:</b> saytdagi «Telegram orqali kirish» tugmasini bosing, bot sizga bir martalik kod yuboradi.\n" +
       "• /stop: jonli darslar va muddatlar haqidagi eslatmalarni o'chirish\n" +
       '• /resume: eslatmalarni qayta yoqish\n' +
@@ -27,9 +27,9 @@ const TEXT: Record<BotLocale, Record<'greeting' | 'help' | 'stopped' | 'resumed'
   },
   ru: {
     greeting:
-      'Здравствуйте! Это бот <b>Try Merge Academy</b>.\n\nЧтобы получить код входа, нажмите на сайте кнопку <b>«Войти через Telegram»</b>.\n\nКоманды: /help',
+      'Здравствуйте! Это бот <b>Zinnuraxon Education</b>.\n\nЧтобы получить код входа, нажмите на сайте кнопку <b>«Войти через Telegram»</b>.\n\nКоманды: /help',
     help:
-      'Это бот <b>Try Merge Academy</b>.\n\n' +
+      'Это бот <b>Zinnuraxon Education</b>.\n\n' +
       '• <b>Вход на сайт:</b> нажмите на сайте «Войти через Telegram», бот пришлёт одноразовый код.\n' +
       '• /stop: отключить напоминания о живых занятиях и сроках\n' +
       '• /resume: снова включить напоминания\n' +
@@ -118,7 +118,7 @@ telegram.post('/webhook', async (c) => {
     .run()
 
   return reply(
-    `Salom, ${escapeHtml(from.first_name)}!\n\nTry Merge Academy'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
+    `Salom, ${escapeHtml(from.first_name)}!\n\nZinnuraxon Education'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
   )
 })
 
@@ -169,10 +169,10 @@ telegram.post('/setup', async (c) => {
   }
   const lines = [
     await call('setWebhook', { url: `${origin}/api/telegram/webhook`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true }),
-    await call('setMyName', { name: 'Try Merge Academy' }),
-    await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi va eslatmalar' }),
+    await call('setMyName', { name: 'Zinnuraxon Education' }),
+    await call('setMyShortDescription', { short_description: 'Zinnuraxon Education: saytga kirish kodi va eslatmalar' }),
     await call('setMyDescription', {
-      description: "Try Merge Academy: saytga kirish uchun bir martalik kod beradi va jonli darslar, muddatlar haqida eslatadi.",
+      description: "Zinnuraxon Education: saytga kirish uchun bir martalik kod beradi va jonli darslar, muddatlar haqida eslatadi.",
     }),
     await call('setMyCommands', { commands: BOT_COMMANDS.uz }),
     await call('setMyCommands', { commands: BOT_COMMANDS.ru, language_code: 'ru' }),

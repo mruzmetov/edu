@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-/** Brend lockup: «Burgut va globus» belgisi + «Try Merge» (Space Grotesk) + «ACADEMY» (DM Sans). Manba: public/brand/ */
+/** Brend lockup: «Burgut va globus» belgisi + «Zinnuraxon» (Space Grotesk) + «EDUCATION» (DM Sans). Manba: public/brand/ */
 export function Logo() {
   const { t } = useTranslation()
   return (

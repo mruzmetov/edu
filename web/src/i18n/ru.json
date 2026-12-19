@@ -1,9 +1,9 @@
 {
   "brand": {
-    "name": "Try Merge Academy",
-    "short": "Try Merge",
-    "suffix": "Академия",
-    "mark": "T",
+    "name": "Zinnuraxon Education",
+    "short": "Zinnuraxon",
+    "suffix": "Education",
+    "mark": "Z",
     "tagline": "Учёба · Навыки · Сертификат"
   },
   "nav": {
@@ -317,7 +317,8 @@
     "social": "Соцсети",
     "rights": "Все права защищены.",
     "qrNote": "Вход только через Telegram, без пароля.",
-    "dashboard": "Личный кабинет"
+    "dashboard": "Личный кабинет",
+    "developedBy": "Разработчик: {{company}}"
   },
   "catalog": {
     "groups": {

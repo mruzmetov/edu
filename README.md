@@ -1,4 +1,6 @@
-# Try Merge Academy
+# Zinnuraxon Education
+
+Platformani ishlab chiquvchi: Try Merge.
 
 O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi, admin.
 

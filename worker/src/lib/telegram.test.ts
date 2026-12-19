@@ -4,7 +4,7 @@ import { botLocale, isIdCommand, parseCommand, parseStartParam } from './telegra
 describe('parseStartParam', () => {
   it('deep link parametrini ajratadi', () => {
     expect(parseStartParam('/start abcdEFGH1234_-xyzabcdEFGH1234_-')).toBe('abcdEFGH1234_-xyzabcdEFGH1234_-')
-    expect(parseStartParam('/start@ixtidor_bot abcdefghijklmnop')).toBe('abcdefghijklmnop')
+    expect(parseStartParam('/start@zinnuraxon_edubot abcdefghijklmnop')).toBe('abcdefghijklmnop')
   })
   it("noto'g'ri matnlarni rad etadi", () => {
     expect(parseStartParam('/start')).toBeNull()
@@ -27,7 +27,7 @@ describe('bot buyruqlari', () => {
   })
   it('/stop, /resume, /help', () => {
     expect(parseCommand('/stop')).toBe('stop')
-    expect(parseCommand('/resume@ixtidor_bot')).toBe('resume')
+    expect(parseCommand('/resume@zinnuraxon_edubot')).toBe('resume')
     expect(parseCommand(' /help ')).toBe('help')
     expect(parseCommand('/stop now')).toBeNull()
     expect(parseCommand('stop')).toBeNull()
