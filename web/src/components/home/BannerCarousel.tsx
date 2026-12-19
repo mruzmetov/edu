@@ -63,13 +63,13 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${count}`}
               aria-hidden={!active}
-              className={`col-start-1 row-start-1 flex flex-col justify-center gap-4 p-7 pt-16 transition-all duration-700 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
-                active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
+              className={`col-start-1 row-start-1 flex flex-col gap-4 p-7 pt-16 motion-reduce:transition-none sm:p-9 sm:pt-16 ${
+                // Almashishda eski slayd tez yo'qoladi, yangisi undan keyin chiqadi: matnlar ustma-ust tushmaydi
+                active
+                  ? 'translate-y-0 opacity-100 transition-[opacity,translate] delay-200 duration-500'
+                  : 'pointer-events-none translate-y-2 opacity-0 transition-[opacity,translate] duration-200'
               }`}
             >
-              {b.imageUrl && (
-                <img src={b.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-40" loading="lazy" />
-              )}
               {b.badge && (
                 <span className="w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-bold tracking-wide text-brand-700 uppercase">
                   {b.badge}
@@ -86,6 +86,17 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                   {b.cta}
                   <ArrowIcon />
                 </Link>
+              )}
+              {b.imageUrl && (
+                // Rasm matn ostidagi bo'sh joyni egallaydi va yuqoriga qarab kartaga singib ketadi
+                <div className="relative -mx-7 -mb-7 mt-auto min-h-40 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_65%)] sm:-mx-9 sm:-mb-9 sm:min-h-48">
+                  <img
+                    src={b.imageUrl}
+                    alt=""
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                </div>
               )}
             </article>
           )
