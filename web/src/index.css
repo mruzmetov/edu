@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* dark: varianti: <html data-theme="dark"> (lib/theme.ts) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-brand: 'Space Grotesk', 'Manrope', sans-serif;
@@ -34,12 +37,78 @@
   --color-ink-300: #4b4361;
   --color-ink-100: #1f1833;
 
+  /* Rejimga bog'liq bo'lmagan ranglar: oq tugma ustidagi to'q binafsha matn, tugma hover, modal fon pardasi */
+  --color-brand-deep: #4a2692;
+  --color-brand-strong: #5a2fb0;
+  --color-scrim: #1f1833;
+
   --shadow-card: 0 1px 2px rgb(42 22 85 / 0.04), 0 8px 24px -12px rgb(42 22 85 / 0.12);
   --shadow-pop: 0 18px 48px -16px rgb(42 22 85 / 0.28);
 }
 
+/*
+ * Qorong'i rejim: Tailwind ranglari CSS o'zgaruvchilar bo'lgani uchun faqat qiymatlar almashtiriladi.
+ * ink: fon va matn (950 eng orqa fon, 100 asosiy matn). brand 50-300 qorong'i fon tuslariga,
+ * 600-900 och matn tuslariga aylanadi; holat ranglari (yashil, qizil) qorong'i fonda o'qiladigan qilinadi.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink-950: #120d1f;
+  --color-ink-900: #1b1430;
+  --color-ink-800: #251c3f;
+  --color-ink-700: #342a52;
+  --color-ink-500: #a99fc4;
+  --color-ink-300: #d2c9e6;
+  --color-ink-100: #f4effc;
+
+  --color-brand-50: #241a42;
+  --color-brand-100: #2e2153;
+  --color-brand-200: #3e2c6f;
+  --color-brand-300: #5d45a6;
+  --color-brand-400: #8f6fe6;
+  --color-brand-500: #7448d8;
+  --color-brand-600: #b49af3;
+  --color-brand-700: #c8b5f8;
+  --color-brand-800: #dccffb;
+  --color-brand-900: #eee7fe;
+  --color-brand-strong: #8659e6;
+  --color-scrim: #05030a;
+
+  --color-rose-300: #4b2a3e;
+  --color-rose-700: #f2a9c8;
+  --color-sand-300: #4b3822;
+  --color-sand-700: #f0c890;
+  --color-lavender-300: #3a2d5e;
+
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-red-700: #fca5a5;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 18px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+/* Kalendar tadbir turlari */
+:root {
+  --kind-live: #1f7a52;
+  --kind-consultation: #b03a6f;
+  --kind-deadline: #9a6508;
+  --kind-announcement: #6a3dc8;
+  --kind-event: #a0359b;
+  --kind-lab: #b23c0b;
+}
+:root[data-theme='dark'] {
+  --kind-live: #4fd39a;
+  --kind-consultation: #f08bb8;
+  --kind-deadline: #f2b24c;
+  --kind-announcement: #a98bf0;
+  --kind-event: #e38ade;
+  --kind-lab: #f58f5c;
+}
+
 @layer base {
   html { color-scheme: light; scroll-padding-top: 5rem; }
+  html[data-theme='dark'] { color-scheme: dark; }
   body { @apply bg-ink-950 text-ink-100 font-sans antialiased; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
   ::placeholder { color: var(--color-ink-500); opacity: 1; }
@@ -61,10 +130,17 @@
     radial-gradient(900px 500px at -10% 110%, rgb(236 188 210 / 0.28), transparent 60%),
     var(--color-ink-950);
 }
+[data-theme='dark'] .panel-bg {
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgb(116 72 216 / 0.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(221 135 173 / 0.08), transparent 60%),
+    var(--color-ink-950);
+}
 
 /* Binafsha gradientli kartochka (namunadagi postlar uslubi) */
 .bg-brand-gradient {
-  background: linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-brand-700) 55%, var(--color-brand-900) 100%);
+  /* Ikkala rejimda ham bir xil to'q binafsha (ustida oq matn) */
+  background: linear-gradient(135deg, #6a3dc8 0%, #4a2692 55%, #2a1655 100%);
 }
 
 .no-scrollbar { scrollbar-width: none; }

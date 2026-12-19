@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../brand/Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { ThemeToggle } from './ThemeToggle'
 import { Icon } from '../icons/Icon'
 import { ButtonLink, cx } from '../ui'
 import { TEACH_LINK } from '../../config/site'
@@ -225,7 +226,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
-      <button type="button" tabIndex={-1} className="absolute inset-0 bg-ink-100/30 backdrop-blur-sm" aria-label={t('layout.closeMenu')} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="absolute inset-0 bg-scrim/40 backdrop-blur-sm" aria-label={t('layout.closeMenu')} onClick={onClose} />
       <div ref={panel} tabIndex={-1} className="absolute inset-y-0 right-0 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-ink-900 p-4 shadow-2xl outline-none">
         <div className="mb-3 flex items-center justify-between">
           <Logo />
@@ -286,6 +287,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
             {t('lang.label')}
             <LanguageSwitcher />
           </div>
+          <ThemeToggle withLabel />
           {user ? (
             <>
               <Link to="/panel" onClick={onClose} className={row}><Icon name="grid" />{t('user.dashboard')}</Link>
@@ -334,6 +336,7 @@ export function Header() {
           <NavLink to={TEACH_LINK.to} className={({ isActive }) => cx('hidden rounded-full px-3 py-2 text-sm font-medium xl:block', isActive ? 'text-brand-700' : 'text-ink-500 hover:text-ink-100')}>
             {t(TEACH_LINK.key)}
           </NavLink>
+          <ThemeToggle />
           <span className="hidden sm:block"><LanguageSwitcher /></span>
           {user ? (
             <UserMenu />

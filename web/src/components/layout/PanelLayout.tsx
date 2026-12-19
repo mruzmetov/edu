@@ -111,7 +111,7 @@ export function PanelLayout() {
 
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t('sidebar.label')}>
-            <button type="button" className="absolute inset-0 bg-ink-100/30 backdrop-blur-sm" aria-label={t('sidebar.close')} onClick={() => setOpen(false)} />
+            <button type="button" className="absolute inset-0 bg-scrim/40 backdrop-blur-sm" aria-label={t('sidebar.close')} onClick={() => setOpen(false)} />
             <div ref={drawer} tabIndex={-1} className="relative h-full w-72 max-w-[85vw] bg-ink-900 shadow-2xl outline-none">
               <button
                 type="button"

@@ -77,7 +77,7 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-brand-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-scrim/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={onClose}>
       <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-ink-100/8 bg-ink-900 shadow-pop">
         <div className="flex items-center gap-3 border-b border-ink-100/8 px-6 py-4">
           <span className="grid size-10 place-items-center rounded-2xl bg-brand-50 text-brand-600">

@@ -81,7 +81,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
                 <Link
                   to={b.linkUrl}
                   tabIndex={active ? 0 : -1}
-                  className="flex h-10 w-fit items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:bg-brand-600"
+                  className="flex h-10 w-fit items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:bg-brand-strong"
                 >
                   {b.cta}
                   <ArrowIcon />

@@ -6,12 +6,12 @@ export type ButtonVariant = 'primary' | 'soft' | 'outline' | 'ghost' | 'danger' 
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-500 text-white shadow-md shadow-brand-500/25 hover:bg-brand-600',
+  primary: 'bg-brand-500 text-white shadow-md shadow-brand-500/25 hover:bg-brand-strong',
   soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
   outline: 'border border-ink-100/15 bg-ink-900 text-ink-100 hover:border-brand-400 hover:text-brand-700',
   ghost: 'text-ink-300 hover:bg-ink-800 hover:text-ink-100',
   danger: 'border border-red-500/40 text-red-700 hover:bg-red-500/10',
-  light: 'bg-white text-brand-700 hover:bg-brand-50',
+  light: 'bg-white text-brand-deep hover:bg-[#f5f1fd]',
 }
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 gap-1.5 px-3.5 text-xs',

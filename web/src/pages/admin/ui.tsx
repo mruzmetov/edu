@@ -268,7 +268,7 @@ function DialogShell({
 
   return createPortal(
     <div className={cx('fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-6', z)}>
-      <button type="button" tabIndex={-1} aria-label={t('adminUi.common.close')} className="absolute inset-0 cursor-default bg-ink-100/35 backdrop-blur-sm" onClick={onClose} />
+      <button type="button" tabIndex={-1} aria-label={t('adminUi.common.close')} className="absolute inset-0 cursor-default bg-scrim/45 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={panel}
         role={role}

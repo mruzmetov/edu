@@ -464,5 +464,9 @@
       "dtm": "DTM testlari",
       "national": "Milliy sertifikat"
     }
+  },
+  "theme": {
+    "toDark": "Qorong'i rejim",
+    "toLight": "Yorug' rejim"
   }
 }

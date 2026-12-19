@@ -35,7 +35,7 @@ export function SocialLinks({ label, t, onDark = false }: { label: string; t: (k
             title={t(s.labelKey)}
             className={cx(
               'grid size-10 place-items-center rounded-full transition',
-              onDark ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-brand-500 text-white hover:bg-brand-600',
+              onDark ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-brand-500 text-white hover:bg-brand-strong',
             )}
           >
             <SocialIcon id={s.id} className="size-[18px] -translate-x-px" />

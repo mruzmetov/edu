@@ -60,7 +60,7 @@ function BannerPreview({ form }: { form: Form }) {
         <p className="mt-2 text-lg leading-snug font-extrabold">{form.title_uz || t('adminUi.banners.previewTitle')}</p>
         {form.subtitle_uz && <p className="mt-1 text-sm text-white/80">{form.subtitle_uz}</p>}
         {form.cta_uz && (
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-brand-700">
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-brand-deep">
             {form.cta_uz}
             <Icon name="arrowRight" className="size-3.5" />
           </span>
