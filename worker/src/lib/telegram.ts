@@ -9,6 +9,13 @@ export interface TgUpdate {
   }
 }
 
+export type BotLocale = 'uz' | 'ru'
+
+/** Telegram ilovasi tili bo'yicha: rus tilida bo'lsa ru, aks holda uz */
+export function botLocale(languageCode: string | undefined): BotLocale {
+  return languageCode === 'ru' ? 'ru' : 'uz'
+}
+
 /** "/start <param>" dan parametrni ajratib oladi */
 export function parseStartParam(text: string | undefined): string | null {
   if (!text) return null
@@ -20,13 +27,16 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/** "/admin <maxfiy so'z>" buyrug'idan maxfiy so'zni ajratadi */
-export function parseAdminClaim(text: string | undefined): string | null {
+/** Parametrsiz bot buyruqlari. /admin ataylab yo'q: adminlar faqat ADMIN_TELEGRAM_IDS yoki admin paneli orqali tayinlanadi */
+export type BotCommand = 'id' | 'stop' | 'resume' | 'help'
+
+export function parseCommand(text: string | undefined): BotCommand | null {
   if (!text) return null
-  const m = /^\/admin(?:@\w+)?\s+(\S{8,128})\s*$/.exec(text.trim())
-  return m ? m[1] : null
+  const m = /^\/(id|myid|stop|resume|help)(?:@\w+)?\s*$/.exec(text.trim())
+  if (!m) return null
+  return m[1] === 'myid' ? 'id' : (m[1] as BotCommand)
 }
 
 export function isIdCommand(text: string | undefined): boolean {
-  return !!text && /^\/(id|myid)(?:@\w+)?\s*$/.test(text.trim())
+  return parseCommand(text) === 'id'
 }

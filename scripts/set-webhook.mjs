@@ -2,6 +2,8 @@
 // Telegram bot webhook ni Worker manziliga ulaydi.
 // Ishlatish (token faqat muhit o'zgaruvchisida, repozitoriyga yozilmaydi):
 //   TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... node scripts/set-webhook.mjs https://trymerge.example.com
+import BOT_COMMANDS from '../shared/bot-commands.json' with { type: 'json' }
+
 const [, , baseUrl] = process.argv
 const token = process.env.TELEGRAM_BOT_TOKEN
 const secret = process.env.TELEGRAM_WEBHOOK_SECRET
@@ -25,7 +27,10 @@ await call('setWebhook', {
   drop_pending_updates: true,
 })
 await call('setMyName', { name: 'Try Merge Academy' })
-await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi' })
+await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi va eslatmalar' })
 await call('setMyDescription', {
-  description: "Try Merge Academy: saytga kirish uchun bir martalik kod beruvchi bot.",
+  description: "Try Merge Academy: saytga kirish uchun bir martalik kod beradi va jonli darslar, muddatlar haqida eslatadi.",
 })
+// /api/telegram/setup bilan bir xil buyruqlar ro'yxati (shared/bot-commands.json)
+await call('setMyCommands', { commands: BOT_COMMANDS.uz })
+await call('setMyCommands', { commands: BOT_COMMANDS.ru, language_code: 'ru' })
