@@ -25,7 +25,7 @@ export function TeachersPage() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: t('nav.forTeachers') }]}
+        crumbs={[{ label: t('nav.teach') }]}
         eyebrow={t('pub.teachers.eyebrow')}
         title={t('pub.teachers.title')}
         lead={t('pub.teachers.lead')}
