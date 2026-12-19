@@ -6,8 +6,13 @@ import type { IconName } from '../components/icons/Icon'
  */
 
 export const TELEGRAM_CHANNEL_URL = 'https://t.me/+mZuxhi2pV8FkM2Qy'
-/** Platformani ishlab chiqqan firma (footerdagi kredit) */
-export const DEVELOPER_NAME = 'Try Merge'
+/** Platformani ishlab chiqqan firma: footerda logo va nomi bilan ko'rsatiladi. Sayti bo'lsa, url ga yozing */
+export const DEVELOPER = {
+  name: 'Try Merge',
+  suffix: 'Development',
+  mark: '/brand/trymerge-mark-112.webp',
+  url: undefined as string | undefined,
+}
 
 export interface NavLinkItem {
   to: string

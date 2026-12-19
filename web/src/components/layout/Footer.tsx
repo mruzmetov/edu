@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Logo } from '../brand/Logo'
 import { SocialLinks, TelegramIcon } from '../brand/TelegramIcon'
 import { ButtonAnchor, Container } from '../ui'
-import { DEVELOPER_NAME, FOOTER_COLUMNS, TELEGRAM_CHANNEL_URL } from '../../config/site'
+import { DEVELOPER, FOOTER_COLUMNS, TELEGRAM_CHANNEL_URL } from '../../config/site'
 
 /**
  * Sayt footeri (standart tartib): brend va qisqa tavsif + ijtimoiy tarmoqlar, havola ustunlari,
@@ -56,16 +56,39 @@ export function Footer() {
       </Container>
 
       <div className="border-t border-ink-100/8">
-        <Container className="flex flex-col gap-2 py-5 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} {t('brand.name')}. {t('footer.rights')}</p>
-          <p>
-            {t('footer.qrNote')}
-            <span className="mx-2" aria-hidden="true">·</span>
-            {/* Platforma Zinnuraxon Education'niki; Try Merge uni ishlab chiqqan firma */}
-            {t('footer.developedBy', { company: DEVELOPER_NAME })}
-          </p>
+        <Container className="flex flex-col gap-4 py-5 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p>© {year} {t('brand.name')}. {t('footer.rights')}</p>
+            <p>{t('footer.qrNote')}</p>
+          </div>
+          <DeveloperCredit label={t('footer.developedBy')} />
         </Container>
       </div>
     </footer>
+  )
+}
+
+/** Ishlab chiquvchi firma: platforma Zinnuraxon Education'niki, Try Merge uni ishlab chiqqan */
+function DeveloperCredit({ label }: { label: string }) {
+  const lockup = (
+    <>
+      <img src={DEVELOPER.mark} alt="" width={33} height={28} className="h-7 w-[33px] shrink-0" />
+      <span className="leading-none">
+        <span className="font-brand block text-sm font-bold tracking-tight text-ink-100">{DEVELOPER.name}</span>
+        <span className="font-brand-sub mt-0.5 block text-[8px] font-medium tracking-[0.22em] text-ink-300 uppercase">{DEVELOPER.suffix}</span>
+      </span>
+    </>
+  )
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-[10px] font-semibold tracking-[0.16em] text-ink-500 uppercase">{label}</span>
+      {DEVELOPER.url ? (
+        <a href={DEVELOPER.url} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-lg transition hover:opacity-80">
+          {lockup}
+        </a>
+      ) : (
+        <span className="flex items-center gap-2">{lockup}</span>
+      )}
+    </div>
   )
 }
