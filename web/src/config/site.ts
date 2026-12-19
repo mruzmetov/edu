@@ -13,21 +13,14 @@ export interface NavLinkItem {
   icon?: IconName
 }
 
-/** Header'dagi asosiy menyu. "Yo'nalishlar" ochiladigan menyu (kategoriyalar) bo'lib chiqadi. */
-export const MAIN_NAV: NavLinkItem[] = [
-  { to: '/kurslar', key: 'nav.courses', icon: 'book' },
-  { to: '/attestatsiya', key: 'nav.attestation', icon: 'award' },
-  { to: '/qanday-ishlaydi', key: 'nav.howItWorks', icon: 'sparkle' },
-  { to: '/oqituvchilar', key: 'nav.forTeachers', icon: 'users' },
-  { to: '/yordam', key: 'nav.help', icon: 'help' },
-]
+/**
+ * Header: "Kurslar" mega-menyusi va maqsad bo'limlari (Attestatsiya, Abituriyentlar) config/catalog.ts dan quriladi.
+ * Bu havola headerning o'ng tomonida kichik matn bo'lib turadi (kurs olib boruvchilar uchun sahifa).
+ */
+export const TEACH_LINK: NavLinkItem = { to: '/oqituvchilar', key: 'nav.teach', icon: 'users' }
 
-/** Yo'nalish (kategoriya) sahifasi: /kurslar?yonalish=<nom>; Attestatsiya o'z bo'limiga olib boradi */
-export function directionHref(name: string): string {
-  return name.toLowerCase() === 'attestatsiya' || name.toLowerCase() === 'аттестация'
-    ? '/attestatsiya'
-    : `/kurslar?yonalish=${encodeURIComponent(name)}`
-}
+/** Abituriyentlar bo'limi havolasi (katalogdagi "applicants" bo'limining o'zbekcha nomi) */
+export const APPLICANTS_HREF = '/kurslar?yonalish=Abituriyentlar'
 
 export interface FooterColumn {
   titleKey: string
@@ -41,7 +34,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { to: '/kurslar', key: 'nav.courses' },
       { to: '/yonalishlar', key: 'nav.directions' },
       { to: '/attestatsiya', key: 'nav.attestation' },
-      { to: '/qanday-ishlaydi', key: 'nav.howItWorks' },
+      { to: APPLICANTS_HREF, key: 'nav.applicants' },
+      { to: TEACH_LINK.to, key: TEACH_LINK.key },
     ],
   },
   {
@@ -49,7 +43,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { to: '/panel', key: 'footer.dashboard' },
       { to: '/kalendar', key: 'nav.calendar' },
-      { to: '/oqituvchilar', key: 'nav.forTeachers' },
+      { to: '/qanday-ishlaydi', key: 'nav.howItWorks' },
       { to: '/yordam', key: 'nav.help' },
     ],
   },

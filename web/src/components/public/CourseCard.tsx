@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, buttonClass, cx } from '../ui'
 import { Icon } from '../icons/Icon'
+import { useCatalog } from '../../lib/catalog'
 
 export interface CourseCardData {
   id: number
@@ -20,6 +21,7 @@ export interface CourseCardData {
  */
 export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCardData; as?: 'h2' | 'h3' }) {
   const { t } = useTranslation()
+  const cat = useCatalog()
   return (
     <Link
       to={`/kurslar/${c.slug}`}
@@ -33,7 +35,7 @@ export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCa
             <Icon name="book" className="size-14" strokeWidth={1.3} />
           </span>
         )}
-        <Badge className="absolute top-3 left-3 shadow-sm">{c.category}</Badge>
+        <Badge className="absolute top-3 left-3 shadow-sm">{cat.labelOf(c.category)}</Badge>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <Heading className="text-lg leading-snug font-bold text-ink-100 group-hover:text-brand-700">{c.title}</Heading>

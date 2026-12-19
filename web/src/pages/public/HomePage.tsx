@@ -100,9 +100,9 @@ export function HomePage() {
               </ButtonLink>
             }
           />
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
             {directions.map((d) => (
-              <li key={d.name}>
+              <li key={d.id}>
                 <DirectionCard direction={d} compact />
               </li>
             ))}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { directionHref } from '../../config/site'
+import { useCatalog } from '../../lib/catalog'
 import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { LabStepList, labParts, type LabItem } from '../../components/public/LabStepList'
@@ -22,6 +22,7 @@ export function CoursePage() {
   const { user } = useAuth()
   const { data, error, reload } = useApi<CourseDetail>(`/courses/${slug}?lang=${i18n.language}`)
   const [busy, setBusy] = useState(false)
+  const cat = useCatalog()
 
   if (error)
     return (
@@ -48,6 +49,7 @@ export function CoursePage() {
     )
 
   const { course, labs, enrolled } = data
+  const place = cat.locate(course.category)
   const enroll = async () => {
     setBusy(true)
     await apiPost(`/courses/${course.id}/enroll`).catch(() => {})
@@ -92,8 +94,13 @@ export function CoursePage() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: t('courses.title'), to: '/kurslar' }, { label: course.category, to: directionHref(course.category) }, { label: course.title }]}
-        eyebrow={course.category}
+        crumbs={[
+          { label: t('courses.title'), to: '/kurslar' },
+          ...(place.group && place.direction ? [{ label: place.group.label, to: place.group.href }] : []),
+          { label: cat.labelOf(course.category), to: cat.linkOf(course.category) },
+          { label: course.title },
+        ]}
+        eyebrow={cat.labelOf(course.category)}
         title={course.title}
         lead={course.description ?? undefined}
         actions={action}
@@ -120,8 +127,8 @@ export function CoursePage() {
                   {t('pub.course.direction')}
                 </dt>
                 <dd className="text-right font-semibold text-ink-100">
-                  <Link to={directionHref(course.category)} className="hover:text-brand-700">
-                    {course.category}
+                  <Link to={cat.linkOf(course.category)} className="hover:text-brand-700">
+                    {cat.labelOf(course.category)}
                   </Link>
                 </dd>
               </div>

@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
+import { useCatalog, normCategory } from '../../lib/catalog'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Badge, EmptyState, ErrorNote, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
@@ -52,6 +53,8 @@ const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', sl
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
+  const cat = useCatalog()
+  const catalogValues = useMemo(() => new Set(cat.all.flatMap((g) => g.directions.map((d) => normCategory(d.value)))), [cat])
   const { data, error, loading, reload } = useApi<{ data: Course[] }>('/admin/courses')
   const { data: teachers } = useApi<{ data: { id: number; first_name: string; last_name: string | null }[] }>('/admin/teachers')
   const [editing, setEditing] = useState<number | 'new' | null>(null)
@@ -198,7 +201,7 @@ export function AdminCoursesPage() {
                         </button>
                         <p className="truncate text-xs text-ink-500">
                           /{c.slug}
-                          {c.category && <> · {c.category}</>}
+                          {c.category && <> · {cat.labelOf(c.category)}</>}
                         </p>
                       </div>
                     </div>
@@ -267,7 +270,22 @@ export function AdminCoursesPage() {
           <FieldGroup title={t('adminUi.courses.sections.placement')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('admin.fields.category')}>
-                <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Dasturlash" />
+                {/* Kategoriya katalogdan tanlanadi (config/catalog.ts); bazaga o'zbekcha nom yoziladi */}
+                <Select required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  <option value="">{t('adminUi.courses.categoryPick')}</option>
+                  {form.category && !catalogValues.has(normCategory(form.category)) && (
+                    <option value={form.category}>{t('adminUi.courses.categoryLegacy', { name: form.category })}</option>
+                  )}
+                  {cat.all
+                    .filter((g) => g.directions.length > 0)
+                    .map((g) => (
+                      <optgroup key={g.id} label={g.label}>
+                        {g.directions.map((d) => (
+                          <option key={d.id} value={d.value}>{d.label}</option>
+                        ))}
+                      </optgroup>
+                    ))}
+                </Select>
               </Field>
               <Field label={t('admin.fields.slug')}>
                 <Input value={form.slug} disabled={editing !== 'new'} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="python-asoslari" />

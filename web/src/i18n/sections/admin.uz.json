@@ -89,7 +89,9 @@
         "basics": "Asosiy ma'lumotlar",
         "placement": "Yo'nalish va mas'ul",
         "look": "Ko'rinish va nashr"
-      }
+      },
+      "categoryPick": "Yo'nalishni tanlang",
+      "categoryLegacy": "{{name}} (eski nom, yangisini tanlang)"
     },
     "subjects": {
       "subtitle": "Attestatsiyaga tayyorlov fanlari",

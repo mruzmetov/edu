@@ -1,38 +1,36 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useDirectionLinks } from '../../lib/directions'
+import { useCatalog } from '../../lib/catalog'
 import { Badge, cx } from '../ui'
 import { Icon, type IconName } from '../icons/Icon'
 
 export interface Direction {
+  id: string
   name: string
   href: string
   icon: IconName
   text: string
   highlight: boolean
+  /** Bo'lim ichidagi yo'nalishlar (Yo'nalishlar sahifasida ko'rsatiladi) */
+  subs: { id: string; label: string; href: string }[]
 }
 
-/** Kategoriyalar tartibi uz/ru lug'atlarida bir xil, shuning uchun ikonka indeks bo'yicha tanlanadi */
-const ICONS: IconName[] = ['monitor', 'globe', 'target', 'image', 'trend', 'chat', 'flask', 'grid', 'shield', 'award']
-
-/** Yo'nalishlar ro'yxati: nom `categories` dan, qisqa tavsif `pub.directions.items` dan */
+/** Katalog bo'limlari kartochka uchun: avval fanlar, keyin maqsad bo'limlari (Attestatsiya ajratib ko'rsatiladi) */
 export function useDirections(): Direction[] {
-  const { t } = useTranslation()
-  const links = useDirectionLinks()
-  const texts = t('pub.directions.items', { returnObjects: true }) as unknown
-  return links.map(({ label: name, href }, i) => {
-    return {
-      name,
-      href,
-      icon: ICONS[i % ICONS.length],
-      text: Array.isArray(texts) ? String(texts[i] ?? '') : '',
-      highlight: href === '/attestatsiya',
-    }
-  })
+  const cat = useCatalog()
+  return cat.all.map((g) => ({
+    id: g.id,
+    name: g.label,
+    href: g.href,
+    icon: g.icon,
+    text: g.text,
+    highlight: g.href === '/attestatsiya',
+    subs: g.directions,
+  }))
 }
 
 /** Yo'nalish kartochkasi. Attestatsiya binafsha gradient bilan ajratib ko'rsatiladi. */
-export function DirectionCard({ direction: d, compact = false }: { direction: Direction; compact?: boolean }) {
+export function DirectionCard({ direction: d, compact = false, showSubs = false }: { direction: Direction; compact?: boolean; showSubs?: boolean }) {
   const { t } = useTranslation()
   return (
     <Link
@@ -63,6 +61,13 @@ export function DirectionCard({ direction: d, compact = false }: { direction: Di
         {d.name}
       </h3>
       {!compact && d.text && <p className={cx('mt-1.5 text-sm leading-relaxed', d.highlight ? 'text-white/80' : 'text-ink-500')}>{d.text}</p>}
+      {!compact && showSubs && d.subs.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {d.subs.map((x) => (
+            <li key={x.id} className={cx('rounded-full px-2.5 py-1 text-xs font-semibold', d.highlight ? 'bg-white/15 text-white' : 'bg-brand-50 text-brand-700')}>{x.label}</li>
+          ))}
+        </ul>
+      )}
       {!compact && (
         <span className={cx('mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold', d.highlight ? 'text-white' : 'text-brand-600')}>
           {d.highlight ? t('pub.directions.openAttestation') : t('pub.directions.openCourses')}

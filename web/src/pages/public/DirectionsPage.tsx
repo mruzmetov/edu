@@ -16,10 +16,10 @@ export function DirectionsPage() {
       <PageHeader crumbs={[{ label: t('nav.directions') }]} eyebrow={t('pub.directions.eyebrow')} title={t('nav.directions')} lead={t('pub.directions.lead')} />
 
       <Container className="py-12">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {directions.map((d) => (
-            <li key={d.name} className={d.highlight ? 'sm:col-span-2' : undefined}>
-              <DirectionCard direction={d} />
+            <li key={d.id}>
+              <DirectionCard direction={d} showSubs />
             </li>
           ))}
         </ul>

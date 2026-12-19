@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../brand/Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Icon } from '../icons/Icon'
 import { ButtonLink, cx } from '../ui'
-import { MAIN_NAV } from '../../config/site'
+import { TEACH_LINK } from '../../config/site'
 import { useAuth } from '../../lib/auth'
 import { useDismiss } from './useDismiss'
-import { useDirectionLinks } from '../../lib/directions'
+import { useCatalog, type Catalog } from '../../lib/catalog'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   cx(
@@ -16,18 +17,32 @@ const navCls = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100',
   )
 
-/** "Yo'nalishlar" ochiladigan menyusi: kategoriyalar va barcha yo'nalishlar sahifasi */
-function DirectionsMenu() {
+/** Joriy sahifa "Abituriyentlar" bo'limimi (/kurslar?yonalish=...) */
+function useActiveGoal(cat: Catalog): string | undefined {
+  const { pathname, search } = useLocation()
+  if (pathname !== '/kurslar') return undefined
+  const f = cat.resolve(new URLSearchParams(search).get('yonalish') ?? '')
+  return f.group?.goal ? f.group.id : undefined
+}
+
+/**
+ * "Kurslar" mega-menyusi (WAI-ARIA disclosure): chapda bo'limlar, o'rtada tanlangan bo'limning yo'nalishlari,
+ * o'ngda maqsad bo'yicha bo'limlar (Attestatsiya, Abituriyentlar). Katalog: config/catalog.ts
+ */
+function CoursesMenu() {
   const { t } = useTranslation()
+  const cat = useCatalog()
   const [open, setOpen] = useState(false)
+  const [activeId, setActiveId] = useState(cat.subjects[0]?.id)
   const wrap = useRef<HTMLDivElement>(null)
   const btn = useRef<HTMLButtonElement>(null)
   const close = useCallback(() => setOpen(false), [])
   useDismiss(wrap, open, close, btn)
   const { pathname, search } = useLocation()
   useEffect(close, [pathname, search, close])
-  const items = useDirectionLinks()
-  const active = pathname.startsWith('/yonalishlar')
+  const goal = useActiveGoal(cat)
+  const current = (pathname.startsWith('/kurslar') && !goal) || pathname.startsWith('/yonalishlar')
+  const active = cat.subjects.find((g) => g.id === activeId) ?? cat.subjects[0]
 
   return (
     <div ref={wrap} className="relative">
@@ -35,30 +50,86 @@ function DirectionsMenu() {
         ref={btn}
         type="button"
         aria-expanded={open}
-        aria-controls="directions-menu"
+        aria-controls="courses-menu"
         onClick={() => setOpen((v) => !v)}
-        className={cx(navCls({ isActive: active || open }), 'flex items-center gap-1')}
+        className={cx(navCls({ isActive: current || open }), 'flex items-center gap-1')}
       >
-        {t('nav.directions')}
+        {t('nav.courses')}
         <Icon name="chevronDown" className={cx('size-4 transition', open && 'rotate-180')} />
       </button>
-      {open && (
-        <div id="directions-menu" className="animate-pop absolute top-full left-0 mt-2 w-[min(560px,90vw)] rounded-3xl border border-ink-100/8 bg-ink-900 p-3 shadow-pop">
-          <p className="px-3 pt-1 pb-2 text-[11px] font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.directionsHint')}</p>
-          <ul className="grid grid-cols-2 gap-1">
-            {items.map((d) => (
-              <li key={d.key}>
-                <Link to={d.href} className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-300 hover:bg-brand-50 hover:text-brand-700">
-                  <span className="size-1.5 rounded-full bg-brand-400" aria-hidden="true" />
-                  {d.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link to="/yonalishlar" className="mt-2 flex items-center justify-between rounded-2xl bg-brand-50 px-4 py-3 text-sm font-bold text-brand-700 hover:bg-brand-100">
-            {t('nav.allDirections')}
-            <Icon name="arrowRight" className="size-4" />
-          </Link>
+      {open && active && (
+        <div id="courses-menu" className="animate-pop absolute top-full left-0 mt-2 w-[min(900px,92vw)] overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-pop">
+          <div className="grid grid-cols-[250px_minmax(0,1fr)_230px]">
+            <div className="border-r border-ink-100/8 p-3">
+              <p className="px-3 pt-1 pb-2 text-[11px] font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.groupsTitle')}</p>
+              <ul className="space-y-0.5">
+                {cat.subjects.map((g) => (
+                  <li key={g.id}>
+                    <Link
+                      to={g.href}
+                      onMouseEnter={() => setActiveId(g.id)}
+                      onFocus={() => setActiveId(g.id)}
+                      className={cx(
+                        'flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors',
+                        g.id === active.id ? 'bg-brand-50 text-brand-700' : 'text-ink-300 hover:text-ink-100',
+                      )}
+                    >
+                      <Icon name={g.icon} className="size-4.5 shrink-0" />
+                      <span className="flex-1">{g.label}</span>
+                      <Icon name="chevronRight" className={cx('size-4', g.id === active.id ? 'opacity-100' : 'opacity-0')} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="p-5">
+              <p className="text-base font-extrabold text-ink-100">{active.label}</p>
+              <p className="mt-1 text-sm text-ink-500">{active.text}</p>
+              <ul className="mt-4 grid grid-cols-2 gap-1">
+                {active.directions.map((d) => (
+                  <li key={d.id}>
+                    <Link to={d.href} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-ink-300 hover:bg-brand-50 hover:text-brand-700">
+                      <span className="size-1.5 rounded-full bg-brand-400" aria-hidden="true" />
+                      {d.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link to={active.href} className="mt-4 inline-flex items-center gap-1.5 px-3 text-sm font-bold text-brand-700 hover:underline">
+                {t('nav.allInGroup', { name: active.label })}
+                <Icon name="arrowRight" className="size-4" />
+              </Link>
+            </div>
+            <div className="border-l border-ink-100/8 bg-ink-950/60 p-3">
+              <p className="px-2 pt-1 pb-2 text-[11px] font-bold tracking-[0.16em] text-ink-500 uppercase">{t('nav.goalsTitle')}</p>
+              <ul className="space-y-2">
+                {cat.goals.map((g, i) => (
+                  <li key={g.id}>
+                    <Link
+                      to={g.href}
+                      className={cx(
+                        'block rounded-2xl p-3 transition',
+                        i === 0 ? 'bg-brand-gradient text-white hover:brightness-110' : 'border border-ink-100/8 bg-ink-900 hover:border-brand-300',
+                      )}
+                    >
+                      <span className="flex items-center gap-2 text-sm font-bold">
+                        <Icon name={g.icon} className="size-4.5" />
+                        {g.label}
+                      </span>
+                      <span className={cx('mt-1 block text-xs leading-relaxed', i === 0 ? 'text-white/80' : 'text-ink-500')}>{g.text}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="flex items-center justify-between border-t border-ink-100/8 bg-ink-950/60 px-5 py-3 text-sm font-bold">
+            <Link to="/kurslar" className="inline-flex items-center gap-1.5 text-brand-700 hover:underline">
+              {t('nav.allCourses')}
+              <Icon name="arrowRight" className="size-4" />
+            </Link>
+            <Link to="/yonalishlar" className="text-ink-300 hover:text-brand-700">{t('nav.allDirections')}</Link>
+          </div>
         </div>
       )}
     </div>
@@ -149,7 +220,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
       if (opener && document.contains(opener)) opener.focus()
     }
   }, [onClose])
-  const items = useDirectionLinks()
+  const cat = useCatalog()
   const row = 'flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold text-ink-100 hover:bg-brand-50'
 
   return (
@@ -163,24 +234,43 @@ function MobileNav({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <nav aria-label={t('nav.menu')} className="space-y-1">
-          <details className="group rounded-2xl">
+          <details className="group/courses rounded-2xl" open>
             <summary className={cx(row, 'cursor-pointer list-none justify-between')}>
-              <span className="flex items-center gap-3"><Icon name="grid" />{t('nav.directions')}</span>
-              <Icon name="chevronDown" className="size-4 transition group-open:rotate-180" />
+              <span className="flex items-center gap-3"><Icon name="book" />{t('nav.courses')}</span>
+              <Icon name="chevronDown" className="size-4 transition group-open/courses:rotate-180" />
             </summary>
-            <ul className="mt-1 mb-2 grid grid-cols-2 gap-1 pl-3">
-              {items.map((d) => (
-                <li key={d.key}>
-                  <Link to={d.href} onClick={onClose} className="block rounded-xl px-3 py-2 text-sm text-ink-300 hover:bg-brand-50 hover:text-brand-700">{d.label}</Link>
-                </li>
+            <div className="mt-1 mb-2 space-y-0.5 pl-3">
+              {cat.subjects.map((g) => (
+                <details key={g.id} name="mobile-groups" className="group/g">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold text-ink-300 hover:bg-brand-50 hover:text-brand-700">
+                    <span className="flex items-center gap-2.5"><Icon name={g.icon} className="size-4.5" />{g.label}</span>
+                    <Icon name="chevronDown" className="size-4 transition group-open/g:rotate-180" />
+                  </summary>
+                  <ul className="mt-0.5 mb-1 space-y-0.5 pl-7">
+                    {g.directions.map((d) => (
+                      <li key={d.id}>
+                        <Link to={d.href} onClick={onClose} className="flex min-h-10 items-center rounded-xl px-3 text-sm text-ink-300 hover:bg-brand-50 hover:text-brand-700">{d.label}</Link>
+                      </li>
+                    ))}
+                    <li>
+                      <Link to={g.href} onClick={onClose} className="flex min-h-10 items-center rounded-xl px-3 text-sm font-bold text-brand-700 hover:bg-brand-50">{t('nav.allInGroup', { name: g.label })} →</Link>
+                    </li>
+                  </ul>
+                </details>
               ))}
-              <li className="col-span-2">
-                <Link to="/yonalishlar" onClick={onClose} className="block rounded-xl px-3 py-2 text-sm font-bold text-brand-700 hover:bg-brand-50">{t('nav.allDirections')} →</Link>
-              </li>
-            </ul>
+              <Link to="/kurslar" onClick={onClose} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-brand-700 hover:bg-brand-50">{t('nav.allCourses')} →</Link>
+              <Link to="/yonalishlar" onClick={onClose} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink-300 hover:bg-brand-50">{t('nav.allDirections')}</Link>
+            </div>
           </details>
-          {MAIN_NAV.map((it) => (
-            <Link key={it.to} to={it.to} onClick={onClose} className={row}>
+          {cat.goals.map((g) => (
+            <Link key={g.id} to={g.href} onClick={onClose} className={row}>
+              <Icon name={g.icon} />
+              {g.label}
+            </Link>
+          ))}
+          <div className="my-2 border-t border-ink-100/8" />
+          {[TEACH_LINK, { to: '/qanday-ishlaydi', key: 'nav.howItWorks', icon: 'sparkle' as const }, { to: '/yordam', key: 'nav.help', icon: 'help' as const }].map((it) => (
+            <Link key={it.to} to={it.to} onClick={onClose} className={cx(row, 'font-medium text-ink-300')}>
               {it.icon && <Icon name={it.icon} />}
               {t(it.key)}
             </Link>
@@ -220,20 +310,25 @@ export function Header() {
   const close = useCallback(() => setOpen(false), [])
   const { pathname } = useLocation()
   useEffect(close, [pathname, close])
+  const cat = useCatalog()
+  const activeGoal = useActiveGoal(cat)
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-100/6 bg-ink-950/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-5 lg:px-8">
         <Logo />
         <nav className="hidden flex-1 items-center gap-0.5 lg:flex" aria-label={t('nav.menu')}>
-          <DirectionsMenu />
-          {MAIN_NAV.map((it) => (
-            <NavLink key={it.to} to={it.to} className={navCls}>
-              {t(it.key)}
+          <CoursesMenu />
+          {cat.goals.map((g) => (
+            <NavLink key={g.id} to={g.href} className={() => navCls({ isActive: g.href === '/attestatsiya' ? pathname.startsWith('/attestatsiya') : activeGoal === g.id })}>
+              {g.label}
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <NavLink to={TEACH_LINK.to} className={({ isActive }) => cx('hidden rounded-full px-3 py-2 text-sm font-medium xl:block', isActive ? 'text-brand-700' : 'text-ink-500 hover:text-ink-100')}>
+            {t(TEACH_LINK.key)}
+          </NavLink>
           <span className="hidden sm:block"><LanguageSwitcher /></span>
           {user ? (
             <UserMenu />
@@ -261,7 +356,8 @@ export function Header() {
           </button>
         </div>
       </div>
-      {open && <MobileNav onClose={close} />}
+      {/* Portal: header'dagi backdrop-blur fixed elementlarni header ichiga qamab qo'yadi */}
+      {open && createPortal(<MobileNav onClose={close} />, document.body)}
     </header>
   )
 }

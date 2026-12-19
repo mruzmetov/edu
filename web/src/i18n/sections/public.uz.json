@@ -55,18 +55,6 @@
       "highlight": "Alohida bo'lim",
       "openCourses": "Kurslarni ko'rish",
       "openAttestation": "Attestatsiyaga o'tish",
-      "items": [
-        "Veb, algoritmlar va dasturlash tillari asoslari",
-        "Grammatika, so'z boyligi va so'zlashuv amaliyoti",
-        "Maktab va oliy matematika, masalalar yechish",
-        "Grafik dizayn, kompozitsiya va rang bilan ishlash",
-        "Tadbirkorlik, marketing va moliyaviy savodxonlik",
-        "Rus tili grammatikasi va nutq amaliyoti",
-        "Mexanika, elektr va virtual tajribalar",
-        "Kirish imtihonlariga tizimli tayyorgarlik",
-        "Tarmoq xavfsizligi va amaliy laboratoriyalar",
-        "Pedagoglar uchun attestatsiyaga tayyorgarlik"
-      ],
       "ctaTitle": "Qaysi yo'nalishdan boshlashni bilmayapsizmi?",
       "ctaText": "Barcha kurslarni bir joyda ko'ring yoki platforma qanday ishlashi bilan tanishing."
     },

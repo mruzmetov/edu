@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import { useCatalog } from '../../lib/catalog'
 
+/** Bosh sahifadagi aylanib turuvchi lenta: katalogdagi barcha yo'nalishlar */
 export function CategoryMarquee() {
   const { t } = useTranslation()
-  const items = t('categories', { returnObjects: true }) as string[]
+  const cat = useCatalog()
+  const items = cat.all.flatMap((g) => (g.directions.length ? g.directions.map((d) => d.label) : [g.label]))
   const loop = [...items, ...items]
   const dots = ['bg-rose-500', 'bg-sand-500', 'bg-brand-500', 'bg-lavender-500']
   return (
