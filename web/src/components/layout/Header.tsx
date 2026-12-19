@@ -171,7 +171,7 @@ function UserMenu() {
             <p className="truncate font-bold text-ink-100">{user.firstName}</p>
             <p className="text-xs text-ink-500">{t(`user.roles.${user.role}`)}</p>
           </div>
-          <Link to="/panel" className={item}><Icon name="home" />{t('user.dashboard')}</Link>
+          <Link to="/panel" className={item}><Icon name="grid" />{t('user.dashboard')}</Link>
           <Link to="/kalendar" className={item}><Icon name="calendar" />{t('nav.calendar')}</Link>
           {user.role === 'admin' && <Link to="/admin" className={item}><Icon name="shield" />{t('layout.adminPanel')}</Link>}
           <div className="my-1 border-t border-ink-100/8" />
@@ -234,6 +234,11 @@ function MobileNav({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <nav aria-label={t('nav.menu')} className="space-y-1">
+          {/* Desktopda bosh sahifaga logotip olib boradi; telefonda aniq band ham bo'lgani qulay */}
+          <NavLink to="/" end onClick={onClose} className={cx(row, 'aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-700')}>
+            <Icon name="home" />
+            {t('layout.home')}
+          </NavLink>
           <details className="group/courses rounded-2xl" open>
             <summary className={cx(row, 'cursor-pointer list-none justify-between')}>
               <span className="flex items-center gap-3"><Icon name="book" />{t('nav.courses')}</span>
@@ -283,7 +288,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
           </div>
           {user ? (
             <>
-              <Link to="/panel" onClick={onClose} className={row}><Icon name="home" />{t('user.dashboard')}</Link>
+              <Link to="/panel" onClick={onClose} className={row}><Icon name="grid" />{t('user.dashboard')}</Link>
               <Link to="/kalendar" onClick={onClose} className={row}><Icon name="calendar" />{t('nav.calendar')}</Link>
               {user.role === 'admin' && <Link to="/admin" onClick={onClose} className={row}><Icon name="shield" />{t('layout.adminPanel')}</Link>}
               <button type="button" onClick={() => { onClose(); void logout() }} className={cx(row, 'w-full text-ink-300')}>
