@@ -47,7 +47,7 @@ Bepul tarifda va tashqi API kalitisiz amalga oshiriladiganlari qo'shildi:
 | --- | --- | --- |
 | Takrorlash (`/takrorlash`, `/api/review`) | Duolingo, Anki, Quizlet | Testdagi xato savollar `review_items` ga tushadi. Leitner qutilari: 1, 3, 7, 14, 30 kun. Xato → 1-quti; 5-qutidan keyin to'g'ri → o'zlashtirilgan. Faqat testi topshirilgan lab savollari ko'rsatiladi (javobni ko'chirib bo'lmasligi uchun). Kuniga bir marta +20 XP |
 | Haftalik reyting (`/reyting`, `/api/leaderboard`) | Duolingo ligalari | Dushanbadan (Toshkent vaqti) boshlab yig'ilgan XP bo'yicha top-20 va o'z o'rningiz. Ism: "Ali V." (familiya bosh harfi) |
-| Sertifikat (`/sertifikat/:code`, `/api/certificates`) | Coursera, edX, Open Badges | Kursdagi barcha lab testlari topshirilganda avtomatik beriladi (+100 XP). Kod `TMA-XXXX-XXXX`, ochiq tekshirish sahifasi, QR, chop etish/PDF |
+| Sertifikat (`/sertifikat/:code`, `/api/certificates`) | Coursera, edX, Open Badges | Kursdagi barcha lab testlari topshirilganda avtomatik beriladi (+100 XP). Kod `ZE-XXXX-XXXX`, ochiq tekshirish sahifasi, QR, chop etish/PDF |
 | Kunlik maqsad va "Davom ettirish" | Duolingo, Khan Academy, Coursera | Panelda: bugungi XP / 50 XP, keyingi tugatilmagan laboratoriya, takrorlash kutayotgan savollar soni |
 | Takrorlash eslatmasi | Duolingo push | Soatlik cron: Toshkent 19:00 dan keyin, bugun kirmagan va takrorlashi bor foydalanuvchiga Telegramda bitta xabar |
 

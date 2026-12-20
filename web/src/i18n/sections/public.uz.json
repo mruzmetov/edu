@@ -1,0 +1,304 @@
+{
+  "pub": {
+    "common": {
+      "allCourses": "Barcha kurslar",
+      "howItWorks": "Qanday ishlaydi",
+      "telegramLogin": "Telegram orqali kirish",
+      "telegramChannel": "Telegram kanal",
+      "more": "Batafsil"
+    },
+    "home": {
+      "statsLabel": "Platforma raqamlarda",
+      "directionsEyebrow": "Yo'nalishlar",
+      "directionsTitle": "O'zingizga mos yo'nalishni tanlang",
+      "directionsLead": "Har bir yo'nalishda video darslar, prezentatsiyalar, testlar va virtual laboratoriyalar jamlangan.",
+      "allDirections": "Barcha yo'nalishlar",
+      "howEyebrow": "O'qish jarayoni",
+      "howTitle": "Har bir laboratoriya — to'rt qadam",
+      "howLead": "Mavzuni ko'rasiz, takrorlaysiz, tekshirasiz va amalda sinab ko'rasiz. Har bir qadam uchun XP ball beriladi.",
+      "howMore": "Batafsil: qanday ishlaydi",
+      "certTitle": "QR kodli sertifikat (tez orada)",
+      "certText": "QR kod orqali tekshiriladigan sertifikat tez orada ishga tushadi. Hozircha natijalaringiz shaxsiy kabinetda saqlanadi.",
+      "steps": [
+        {
+          "title": "Video dars",
+          "text": "Mavzuni video orqali o'rganing. Videoning 90 foizi ko'rilganda qadam bajarilgan hisoblanadi.",
+          "xp": "+30 XP"
+        },
+        {
+          "title": "Prezentatsiya",
+          "text": "Asosiy tushunchalarni slaydlar yordamida qisqa takrorlang.",
+          "xp": "+30 XP"
+        },
+        {
+          "title": "Test",
+          "text": "Bilimingizni tekshiring: javoblar serverda baholanadi, o'tish balini to'plang.",
+          "xp": "+40 XP"
+        },
+        {
+          "title": "Simulyatsiya",
+          "text": "Virtual laboratoriyada olgan bilimingizni amalda sinab ko'ring.",
+          "xp": "+20 XP"
+        }
+      ],
+      "featuredEyebrow": "Kurslar",
+      "featuredTitle": "Yangi kurslar",
+      "featuredLead": "Telegram orqali kiring va birinchi laboratoriyani bugunoq boshlang.",
+      "ctaTitle": "O'qishni bugun boshlang",
+      "ctaText": "Parol kerak emas: Telegram orqali bir daqiqada kirasiz, natijalaringiz shaxsiy kabinetda saqlanadi.",
+      "ctaRegister": "Ro'yxatdan o'tish",
+      "ctaBrowse": "Kurslarni ko'rish"
+    },
+    "directions": {
+      "eyebrow": "Katalog",
+      "lead": "Qiziqishingizga mos yo'nalishni tanlang: har birida shu sohadagi kurslar jamlangan.",
+      "highlight": "Alohida bo'lim",
+      "openCourses": "Kurslarni ko'rish",
+      "openAttestation": "Attestatsiyaga o'tish",
+      "ctaTitle": "Qaysi yo'nalishdan boshlashni bilmayapsizmi?",
+      "ctaText": "Barcha kurslarni bir joyda ko'ring yoki platforma qanday ishlashi bilan tanishing."
+    },
+    "courses": {
+      "eyebrow": "Katalog",
+      "searchLabel": "Kurslar bo'yicha qidirish",
+      "searchPlaceholder": "Kurs nomi yoki tavsifi...",
+      "filterLabel": "Yo'nalish bo'yicha saralash",
+      "all": "Barchasi",
+      "found": "Topildi: {{count}} ta kurs",
+      "noMatchTitle": "Mos kurs topilmadi",
+      "noMatchText": "Boshqa so'z bilan qidirib ko'ring yoki saralashni bekor qiling.",
+      "reset": "Saralashni tozalash",
+      "details": "Batafsil ko'rish"
+    },
+    "course": {
+      "labsLead": "Laboratoriyalarni tartib bilan bajaring: video, prezentatsiya, test va simulyatsiya.",
+      "step": "{{n}}-qadam",
+      "done": "bajarildi",
+      "noLabs": "Bu kursga laboratoriyalar hali qo'shilmagan.",
+      "aboutTitle": "Kurs haqida",
+      "direction": "Yo'nalish",
+      "labs": "Laboratoriyalar",
+      "videos": "Video darslar",
+      "tests": "Testlar",
+      "progress": "Sizning natijangiz",
+      "xpTitle": "XP qanday beriladi",
+      "xpText": "Video +30, prezentatsiya +30, test +40, simulyatsiya +20 XP. Har bir qadam bir marta hisoblanadi.",
+      "continue": "Davom ettirish",
+      "back": "Kurslarga qaytish"
+    },
+    "attestation": {
+      "highlights": [
+        "Video darslar",
+        "Prezentatsiyalar",
+        "Sinov testlari"
+      ],
+      "noMatch": "Bu so'rov bo'yicha fan topilmadi."
+    },
+    "subject": {
+      "labsTitle": "Materiallar",
+      "labsLead": "Mavzularni tartib bilan o'rganing va har biridan keyin sinov testini topshiring."
+    },
+    "login": {
+      "sideEyebrow": "Xush kelibsiz",
+      "sideTitle": "Har bir qadamingiz natijaga aylanadi",
+      "sideText": "Kirganingizdan keyin kurslar, kalendar va XP natijalaringiz bir joyda saqlanadi.",
+      "points": [
+        "Parol shart emas: kod Telegram bot orqali keladi",
+        "Kod 5 daqiqa amal qiladi, 5 ta urinish beriladi",
+        "Natijalar shaxsiy kabinetda saqlanadi"
+      ],
+      "codeHint": "Kod 5 daqiqa amal qiladi.",
+      "howLink": "Platforma qanday ishlaydi?"
+    },
+    "how": {
+      "eyebrow": "O'quv yo'li",
+      "title": "Platforma qanday ishlaydi",
+      "lead": "Kirishdan natijagacha: har bir bosqich aniq, natijalar esa shaxsiy kabinetingizda saqlanadi.",
+      "overview": [
+        {
+          "title": "Kim uchun",
+          "text": "Yangi kasb o'rganayotganlar, abituriyentlar va attestatsiyaga tayyorlanayotgan pedagoglar uchun."
+        },
+        {
+          "title": "Nima kerak",
+          "text": "Telegram hisobi va internet. Platforma o'zbek va rus tillarida ishlaydi."
+        },
+        {
+          "title": "Davomiyligi",
+          "text": "O'z sur'atingizda: har bir laboratoriya alohida qadamlarga bo'lingan."
+        },
+        {
+          "title": "Natija",
+          "text": "XP va daraja; QR kodli sertifikat tez orada."
+        }
+      ],
+      "pathTitle": "Bosqichma-bosqich",
+      "pathLead": "Platformada o'qish yo'li shu tartibda bo'ladi.",
+      "steps": [
+        {
+          "title": "Telegram orqali kiring",
+          "text": "«Telegram orqali kirish» tugmasini bosing, botda «Start»ni bosing va bot yuborgan 6 xonali kodni kiriting. Kod 5 daqiqa amal qiladi, 5 ta urinish beriladi."
+        },
+        {
+          "title": "Kursga yoziling",
+          "text": "Katalogdan yo'nalish va kursni tanlang, «Kursga yozilish» tugmasini bosing. Kurs shaxsiy kabinetingizda paydo bo'ladi."
+        },
+        {
+          "title": "Video darsni ko'ring",
+          "text": "Videoning 90 foizi ko'rilganda qadam bajarilgan hisoblanadi va +30 XP beriladi."
+        },
+        {
+          "title": "Prezentatsiyani o'qing",
+          "text": "Slaydlarni ko'rib chiqing va «Prezentatsiyani tugatdim» tugmasini bosing: +30 XP."
+        },
+        {
+          "title": "Testni topshiring",
+          "text": "Javoblar serverda baholanadi. O'tish balini to'plasangiz +40 XP olasiz, kerak bo'lsa qayta urinish mumkin."
+        },
+        {
+          "title": "Simulyatsiyada mashq qiling",
+          "text": "Virtual laboratoriyada amaliy topshiriqni bajaring: +20 XP."
+        },
+        {
+          "title": "Muddatlarni kalendarda kuzating",
+          "text": "Darslar, konsultatsiyalar va muddatlar kalendarda ko'rinadi. Telegram eslatmasi vaqtli tadbirdan 3 soat, muddat yoki kunlik tadbirdan 24 soat oldin keladi."
+        },
+        {
+          "title": "Sertifikat (tez orada)",
+          "text": "Kurs yakunida QR kod orqali tekshiriladigan sertifikat berish rejalashtirilgan. Bu imkoniyat tez orada ishga tushadi."
+        }
+      ],
+      "xpTitle": "XP jadvali",
+      "xpLead": "Har bir laboratoriyadagi har bir qadam uchun ball faqat bir marta beriladi.",
+      "xpCols": {
+        "step": "Qadam",
+        "condition": "Shart",
+        "xp": "XP"
+      },
+      "xpRows": [
+        {
+          "step": "Video",
+          "condition": "Videoning 90 foizi ko'rilgan",
+          "xp": "+30"
+        },
+        {
+          "step": "Prezentatsiya",
+          "condition": "Prezentatsiya ko'rib chiqilgan",
+          "xp": "+30"
+        },
+        {
+          "step": "Test",
+          "condition": "O'tish bali to'plangan (serverda baholanadi)",
+          "xp": "+40"
+        },
+        {
+          "step": "Simulyatsiya",
+          "condition": "Amaliy topshiriq yakunlangan",
+          "xp": "+20"
+        }
+      ],
+      "xpTotal": "Bitta laboratoriya uchun jami",
+      "xpTotalValue": "+120",
+      "levelTitle": "Daraja",
+      "levelText": "Har 500 XP to'planganda darajangiz bittaga oshadi. Natijalaringiz reytingda ko'rinadi.",
+      "ctaTitle": "Birinchi qadamni qo'ying",
+      "ctaText": "Telegram orqali kiring va o'zingizga mos kursni tanlang."
+    },
+    "teachers": {
+      "eyebrow": "O'qituvchilar uchun",
+      "title": "Kurslaringizni boshqaring, o'quvchilaringizni kuzating",
+      "lead": "O'qituvchi kabinetida kurslaringiz statistikasi, kalendar va attestatsiyaga tayyorgarlik bir joyda.",
+      "featuresTitle": "O'qituvchi nimalar qila oladi",
+      "features": [
+        {
+          "title": "Kurslar statistikasi",
+          "text": "Dashboardda o'z kurslaringizga kim va qachon yozilganini, o'quvchilar faolligini kuzatasiz."
+        },
+        {
+          "title": "Kalendar va eslatmalar",
+          "text": "Kurslaringiz uchun jonli dars, konsultatsiya va muddatlarni belgilang: o'quvchilarga Telegram orqali eslatma boradi."
+        },
+        {
+          "title": "Attestatsiyaga tayyorgarlik",
+          "text": "Oliy toifa attestatsiyasi fanlari bo'yicha video darslar, prezentatsiyalar va sinov testlari."
+        },
+        {
+          "title": "Xavfsiz kirish",
+          "text": "Parol shart emas: kirish bir martalik kod bilan, kod esa faqat sizning Telegram hisobingizga keladi."
+        }
+      ],
+      "startTitle": "Qanday boshlash mumkin",
+      "start": [
+        {
+          "title": "Telegram orqali kiring",
+          "text": "Platformaga odatdagidek kiring: hisobingiz birinchi kirishda yaratiladi."
+        },
+        {
+          "title": "O'qituvchi huquqini oling",
+          "text": "Telegram orqali bog'laning: administrator hisobingizga o'qituvchi rolini beradi."
+        },
+        {
+          "title": "Kurslaringiz bilan ishlang",
+          "text": "Dashboardda statistika, kalendarda esa tadbirlar va eslatmalar paydo bo'ladi."
+        }
+      ],
+      "attBadge": "Oliy toifa",
+      "attTitle": "Oliy toifa sertifikati va 70% ustama",
+      "attText": "Attestatsiya fanlari bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni dashboardda kuzating.",
+      "attButton": "Attestatsiya bo'limi",
+      "login": "Kabinetga kirish",
+      "ctaTitle": "Savollaringiz bormi?",
+      "ctaText": "Telegram orqali yozing — o'qituvchi sifatida ulanishga yordam beramiz."
+    },
+    "help": {
+      "eyebrow": "Yordam markazi",
+      "title": "Ko'p beriladigan savollar",
+      "lead": "Javob topilmasa, Telegram orqali bizga yozing.",
+      "faq": [
+        {
+          "q": "Platformaga qanday kiraman?",
+          "a": "«Kirish» sahifasida «Telegram orqali kirish» tugmasini bosing. Bot ochiladi: «Start»ni bosing va bot yuborgan 6 xonali kodni saytga kiriting. Parol kerak emas."
+        },
+        {
+          "q": "Kod kelmadi, nima qilish kerak?",
+          "a": "Botda «Start» tugmasini bosganingizni tekshiring. Bot ochilmagan bo'lsa, «Botni qayta ochish» havolasidan foydalaning yoki telefoningizda QR kodni skanerlang."
+        },
+        {
+          "q": "Kod muddati yoki urinishlar tugadi",
+          "a": "Kod 5 daqiqa amal qiladi va 5 ta urinish beriladi. Shundan keyin «Yangi havola olish» tugmasini bosing (u 60 soniyadan keyin faol bo'ladi)."
+        },
+        {
+          "q": "XP qanday hisoblanadi?",
+          "a": "Har bir laboratoriyada video (+30), prezentatsiya (+30), test (+40) va simulyatsiya (+20) uchun ball beriladi. Har bir qadam bir marta hisoblanadi, har 500 XP — yangi daraja."
+        },
+        {
+          "q": "Test qanday baholanadi?",
+          "a": "Javoblar serverda tekshiriladi. O'tish balini to'plasangiz test topshirilgan hisoblanadi, aks holda qayta urinishingiz mumkin."
+        },
+        {
+          "q": "Sertifikat haqiqiyligini qanday tekshirish mumkin?",
+          "a": "Sertifikatlar bo'limi tez orada ishga tushadi: har bir sertifikatda QR kod bo'ladi va uni skanerlagan kishi haqiqiyligini platformada ko'radi."
+        },
+        {
+          "q": "Muddatlar haqida qanday bilib turaman?",
+          "a": "Kalendar bo'limida darslar va muddatlar ko'rinadi. Telegram bot vaqtli tadbirdan 3 soat, muddat yoki kunlik tadbirdan 24 soat oldin eslatma yuboradi."
+        },
+        {
+          "q": "Tilni qanday o'zgartiraman?",
+          "a": "Sahifa yuqorisidagi til tugmasi orqali o'zbek va rus tillari o'rtasida almashish mumkin."
+        }
+      ],
+      "contactTitle": "Bog'lanish",
+      "contactText": "Savol, taklif yoki texnik muammo bo'yicha Telegram orqali yozing.",
+      "contactButton": "Telegram kanalga o'tish",
+      "howTitle": "Platforma qanday ishlaydi",
+      "howText": "Kirish, kursga yozilish va XP haqida bosqichma-bosqich.",
+      "howButton": "Batafsil o'qish"
+    },
+    "notFound": {
+      "text": "Siz qidirgan sahifa o'chirilgan yoki manzil noto'g'ri kiritilgan.",
+      "courses": "Kurslarni ko'rish",
+      "help": "Yordam"
+    }
+  }
+}

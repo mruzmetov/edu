@@ -1,9 +1,9 @@
 {
   "brand": {
-    "name": "Try Merge Academy",
-    "short": "Try Merge",
-    "suffix": "Academy",
-    "mark": "T",
+    "name": "Zinnuraxon Education",
+    "short": "Zinnuraxon",
+    "suffix": "Education",
+    "mark": "Z",
     "tagline": "O'qish · Mahorat · Sertifikat"
   },
   "nav": {
@@ -18,7 +18,17 @@
     "menu": "Menyu",
     "admin": "Admin",
     "telegram": "Telegram kanalimiz",
-    "calendar": "Kalendar"
+    "calendar": "Kalendar",
+    "allDirections": "Barcha yo'nalishlar",
+    "directionsHint": "Yo'nalish bo'yicha kurslar",
+    "account": "Kabinet",
+    "applicants": "Abituriyentlar",
+    "teach": "Dars berish",
+    "groupsTitle": "Bo'limlar",
+    "goalsTitle": "Maqsad bo'yicha",
+    "allCourses": "Barcha kurslar",
+    "allInGroup": "{{name}}: barcha kurslar",
+    "goTo": "Bo'limga o'tish"
   },
   "hero": {
     "eyebrow": "O'zbek tilidagi onlayn ta'lim platformasi",
@@ -41,18 +51,6 @@
     "pause": "To'xtatish",
     "play": "Davom ettirish"
   },
-  "categories": [
-    "Dasturlash",
-    "Ingliz tili",
-    "Matematika",
-    "Dizayn",
-    "Biznes",
-    "Rus tili",
-    "Fizika",
-    "Abituriyentlar",
-    "Kiberxavfsizlik",
-    "Attestatsiya"
-  ],
   "lang": {
     "uz": "O'zbekcha",
     "ru": "Русский",
@@ -403,6 +401,96 @@
     "review": "Takrorlash",
     "leaderboard": "Reyting"
   },
+  "layout": {
+    "chunkError": "Sahifa yuklanmadi. Internet aloqasini tekshirib, qayta yuklang.",
+    "reload": "Qayta yuklash",
+    "skip": "Asosiy kontentga o'tish",
+    "home": "Bosh sahifa",
+    "breadcrumb": "Yo'l",
+    "userMenu": "Foydalanuvchi menyusi",
+    "adminPanel": "Admin panel",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish"
+  },
+  "footer": {
+    "about": "O'zbek tilidagi onlayn ta'lim: video darslar, amaliy laboratoriyalar, testlar va QR kodli sertifikat.",
+    "platform": "Platforma",
+    "learners": "O'quvchilarga",
+    "contact": "Bog'lanish",
+    "telegramTitle": "Telegram kanalimiz",
+    "telegramText": "Yangi kurslar, eslatmalar va e'lonlar birinchi bo'lib kanalda chiqadi.",
+    "subscribe": "Obuna bo'lish",
+    "writeUs": "Savollaringizni Telegram orqali yozing",
+    "social": "Ijtimoiy tarmoqlar",
+    "rights": "Barcha huquqlar himoyalangan.",
+    "qrNote": "Kirish faqat Telegram orqali, parolsiz.",
+    "dashboard": "Shaxsiy kabinet",
+    "developedBy": "Ishlab chiquvchi"
+  },
+  "catalog": {
+    "groups": {
+      "it": {
+        "name": "IT va dasturlash",
+        "text": "Veb va backend dasturlash, mobil ilovalar, kiberxavfsizlik va sun'iy intellekt"
+      },
+      "design": {
+        "name": "Dizayn",
+        "text": "Grafik va UI/UX dizayn: kompozitsiya, rang va interfeyslar"
+      },
+      "languages": {
+        "name": "Xorijiy tillar",
+        "text": "Ingliz va rus tillari, IELTS va CEFR imtihonlariga tayyorlov"
+      },
+      "sciences": {
+        "name": "Aniq va tabiiy fanlar",
+        "text": "Matematika, fizika, kimyo va biologiya: virtual tajribalar bilan"
+      },
+      "business": {
+        "name": "Biznes va marketing",
+        "text": "Tadbirkorlik, marketing va SMM asoslari"
+      },
+      "pedagogy": {
+        "name": "Pedagogika",
+        "text": "Boshlang'ich ta'lim, fan metodikasi va raqamli ta'lim vositalari"
+      },
+      "attestation": {
+        "name": "Attestatsiya",
+        "text": "O'qituvchilar uchun oliy toifa va 70% ustamaga tayyorgarlik"
+      },
+      "applicants": {
+        "name": "Abituriyentlar",
+        "text": "DTM testlari va Milliy sertifikat imtihonlariga tayyorgarlik"
+      }
+    },
+    "directions": {
+      "web": "Web dasturlash",
+      "backend": "Backend",
+      "python": "Python",
+      "mobile": "Mobil dasturlash",
+      "cyber": "Kiberxavfsizlik",
+      "ai": "Sun'iy intellekt",
+      "graphic": "Grafik dizayn",
+      "uiux": "UI/UX dizayn",
+      "english": "Ingliz tili",
+      "russian": "Rus tili",
+      "ielts": "IELTS / CEFR",
+      "math": "Matematika",
+      "physics": "Fizika",
+      "chemistry": "Kimyo",
+      "biology": "Biologiya",
+      "entrepreneurship": "Tadbirkorlik",
+      "marketing": "Marketing va SMM",
+      "primary": "Boshlang'ich ta'lim",
+      "methodology": "Fan metodikasi",
+      "digital": "Raqamli ta'lim",
+      "dtm": "DTM testlari",
+      "national": "Milliy sertifikat"
+    }
+  },
+  "theme": {
+    "toDark": "Qorong'i rejim",
+    "toLight": "Yorug' rejim"
+  },
   "review": {
     "title": "Takrorlash",
     "subtitle": "Xato qilingan savollar oraliqli takrorlash (Leitner) tizimi bilan qaytadi: 1, 3, 7, 14 va 30 kundan keyin. 5 marta ketma-ket to'g'ri javob bersangiz, savol o'zlashtirilgan hisoblanadi.",
@@ -442,7 +530,7 @@
     "issued": "Berilgan sana",
     "code": "Sertifikat raqami",
     "teacher": "O'qituvchi",
-    "verified": "✓ Haqiqiy sertifikat",
+    "verified": "Haqiqiy sertifikat",
     "verifyHint": "QR kodni skanerlab yoki havolani ochib haqiqiyligini tekshirish mumkin.",
     "print": "Chop etish / PDF",
     "copy": "Havolani nusxalash",

@@ -25,9 +25,9 @@ describe('learning', () => {
     expect(publicName('Ali', null)).toBe('Ali')
   })
   it('sertifikat kodi formati', () => {
-    expect(certificateCode(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 31]))).toBe('TMA-2345-678Z')
+    expect(certificateCode(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 31]))).toBe('ZE-2345-678Z')
     expect(CERT_CODE_RE.test(certificateCode())).toBe(true)
-    expect(CERT_CODE_RE.test('TMA-0000-0000')).toBe(false)
+    expect(CERT_CODE_RE.test('ZE-0000-0000')).toBe(false)
   })
 })
 

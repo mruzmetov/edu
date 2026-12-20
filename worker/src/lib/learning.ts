@@ -43,13 +43,13 @@ export function publicName(first: string, last: string | null): string {
 
 const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ' // 0/O, 1/I adashmasligi uchun
 
-/** Sertifikat kodi: TMA-XXXX-XXXX (32^8 ≈ 10^12 variant) */
+/** Sertifikat kodi: ZE-XXXX-XXXX (Zinnuraxon Education) (32^8 ≈ 10^12 variant) */
 export function certificateCode(random: Uint8Array = crypto.getRandomValues(new Uint8Array(8))): string {
   const chars = [...random.slice(0, 8)].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('')
-  return `TMA-${chars.slice(0, 4)}-${chars.slice(4)}`
+  return `ZE-${chars.slice(0, 4)}-${chars.slice(4)}`
 }
 
-export const CERT_CODE_RE = /^TMA-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/
+export const CERT_CODE_RE = /^ZE-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/
 
 /** Kunlik maqsad (XP). Duolingo/Khan Academy uslubidagi kichik, erishsa bo'ladigan maqsad */
 export const DAILY_GOAL_XP = 50
