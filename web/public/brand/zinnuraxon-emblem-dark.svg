@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="zv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ccff"/><stop offset="1" stop-color="#9a7bee"/></linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f78f2"/><stop offset="1" stop-color="#5a2fb0"/></linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset=".55" stop-color="#f2b33d"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+  </defs>
+  <!-- kitob -->
+  <path d="M120 221c-22-12-54-15-88-8l5 10c31-5 61-3 83 8zM120 221c22-12 54-15 88-8l-5 10c-31-5-61-3-83 8z" fill="url(#gd)"/>
+  <path d="M120 206c-22-14-58-18-98-8l8 14c36-7 68-4 90 8zM120 206c22-14 58-18 98-8l-8 14c-36-7-68-4-90 8z" fill="url(#pg)"/>
+  <path d="M120 206v25" stroke="#2a1655" stroke-width="2" opacity=".35"/>
+  <!-- Z -->
+  <path d="M72 70h100v18l-68 82h52l4-14h12v34H68v-18l68-82H88l-4 14H72z" fill="url(#zv)"/>
+  <!-- oltin yoy -->
+  <path d="M60 140c58 14 120-10 137-72-12 48-62 74-137 72z" fill="url(#gd)"/>
+  <!-- qalpoq -->
+  <g transform="translate(97 47) rotate(-12) scale(.8) translate(-110 -50)">
+    <path d="M78 57v17c20 10 44 10 64 0V57l-32 11z" fill="#8f6fe6"/>
+    <path d="M52 46l58-20 58 20-58 20z" fill="#c8b5f8"/>
+    <path d="M110 46 58 47v30" fill="none" stroke="url(#gd)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 76h8l2 16H52z" fill="url(#gd)"/>
+  </g>
+  <!-- yulduz -->
+  <path d="M198 26l4.5 21.5L224 52l-21.500 4.500L198 78l-4.500-21.500L172 52l21.500-4.500z" fill="url(#gd)"/>
+</svg>

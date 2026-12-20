@@ -19,20 +19,40 @@ const COURSE_COVERS = new Set([
 /** Kategoriya yo'nalishlari uchun sinonimlar (admin erkin matn kiritadi) */
 const COURSE_ALIASES: Record<string, string> = {
   it: 'dasturlash',
-  python: 'dasturlash',
+  'it-va-dasturlash': 'dasturlash',
+  'web-dasturlash': 'dasturlash',
   'veb-dasturlash': 'dasturlash',
+  backend: 'dasturlash',
+  python: 'dasturlash',
+  'mobil-dasturlash': 'dasturlash',
+  'sun-iy-intellekt': 'dasturlash',
+  'suniy-intellekt': 'dasturlash',
   programming: 'dasturlash',
-  english: 'ingliz-tili',
-  ingliz: 'ingliz-tili',
-  rus: 'rus-tili',
-  math: 'matematika',
+  'grafik-dizayn': 'dizayn',
+  'ui-ux-dizayn': 'dizayn',
   design: 'dizayn',
-  business: 'biznes',
+  'xorijiy-tillar': 'ingliz-tili',
+  'ielts-cefr': 'ingliz-tili',
+  english: 'ingliz-tili',
+  'aniq-va-tabiiy-fanlar': 'matematika',
+  math: 'matematika',
   physics: 'fizika',
-  kiber: 'kiberxavfsizlik',
-  cybersecurity: 'kiberxavfsizlik',
+  'biznes-va-marketing': 'biznes',
+  tadbirkorlik: 'biznes',
+  'marketing-va-smm': 'biznes',
+  business: 'biznes',
+  pedagogika: 'attestatsiya',
+  'fan-metodikasi': 'attestatsiya',
+  'raqamli-talim': 'attestatsiya',
+  'boshlangich-talim': 'attestatsiya',
+  'dtm-testlari': 'abituriyentlar',
+  'milliy-sertifikat': 'abituriyentlar',
   abituriyent: 'abituriyentlar',
+  cybersecurity: 'kiberxavfsizlik',
 }
+
+/** Fan nomlari: attestatsiya fanlari rasmlaridan foydalanadi */
+const COURSE_SUBJECTS = new Set(['kimyo', 'biologiya'])
 
 const SUBJECTS = new Set([
   'boshlangich-talim',
@@ -66,6 +86,7 @@ export function slugify(s: string) {
 export function courseCover(category: string | null | undefined, coverUrl?: string | null) {
   if (coverUrl) return coverUrl
   const key = slugify(category ?? '')
+  if (COURSE_SUBJECTS.has(key)) return `/img/subjects/${key}.webp`
   const hit = COURSE_COVERS.has(key) ? key : COURSE_ALIASES[key]
   return `/img/courses/${hit ?? 'boshqa'}.webp`
 }
@@ -74,5 +95,3 @@ export function courseCover(category: string | null | undefined, coverUrl?: stri
 export function subjectImage(slug: string) {
   return SUBJECTS.has(slug) ? `/img/subjects/${slug}.webp` : '/img/courses/attestatsiya.webp'
 }
-
-export const ATTESTATION_HERO = '/img/banners/attestatsiya-hero.webp'

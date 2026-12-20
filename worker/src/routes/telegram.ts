@@ -1,12 +1,45 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { randomCode, safeEqual, sha256 } from '../lib/crypto'
-import { escapeHtml, isIdCommand, parseAdminClaim, parseStartParam, type TgUpdate } from '../lib/telegram'
+import { botLocale, escapeHtml, parseCommand, parseStartParam, type BotLocale, type TgUpdate } from '../lib/telegram'
+import BOT_COMMANDS from '../../../shared/bot-commands.json'
 
 /** Kod amal qilish muddati */
 const CODE_TTL_MS = 5 * 60_000
 /** Kodni qayta yuborish oralig'i */
 const RESEND_COOLDOWN_MS = 30_000
+
+/** Bot matnlari: login xabarlari o'zgarmagan, yangi buyruqlar foydalanuvchi tilida */
+const TEXT: Record<BotLocale, Record<'greeting' | 'help' | 'stopped' | 'resumed' | 'notRegistered' | 'blocked', string>> = {
+  uz: {
+    greeting:
+      "Assalomu alaykum! Bu <b>Zinnuraxon Education</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.\n\nBuyruqlar: /help",
+    help:
+      'Bu <b>Zinnuraxon Education</b> boti.\n\n' +
+      "• <b>Saytga kirish:</b> saytdagi «Telegram orqali kirish» tugmasini bosing, bot sizga bir martalik kod yuboradi.\n" +
+      "• /stop: jonli darslar va muddatlar haqidagi eslatmalarni o'chirish\n" +
+      '• /resume: eslatmalarni qayta yoqish\n' +
+      '• /id: Telegram ID raqamingiz',
+    stopped: "Eslatmalar o'chirildi. Kirish kodlari avvalgidek keladi.\n\nQayta yoqish: /resume",
+    resumed: "Eslatmalar yoqildi. Jonli darslar va muddatlar haqida oldindan xabar beramiz.\n\nO'chirish: /stop",
+    notRegistered: "Siz hali saytga kirmagansiz. Avval saytdagi «Telegram orqali kirish» tugmasini bosing.",
+    blocked: "Hisobingiz bloklangan, shuning uchun kirish kodi yuborilmaydi. Savollar bo'lsa, administratorga murojaat qiling.",
+  },
+  ru: {
+    greeting:
+      'Здравствуйте! Это бот <b>Zinnuraxon Education</b>.\n\nЧтобы получить код входа, нажмите на сайте кнопку <b>«Войти через Telegram»</b>.\n\nКоманды: /help',
+    help:
+      'Это бот <b>Zinnuraxon Education</b>.\n\n' +
+      '• <b>Вход на сайт:</b> нажмите на сайте «Войти через Telegram», бот пришлёт одноразовый код.\n' +
+      '• /stop: отключить напоминания о живых занятиях и сроках\n' +
+      '• /resume: снова включить напоминания\n' +
+      '• /id: ваш Telegram ID',
+    stopped: 'Напоминания отключены. Коды входа будут приходить как обычно.\n\nВключить снова: /resume',
+    resumed: 'Напоминания включены. Мы заранее сообщим о живых занятиях и сроках.\n\nОтключить: /stop',
+    notRegistered: 'Вы ещё не входили на сайт. Сначала нажмите на сайте «Войти через Telegram».',
+    blocked: 'Ваш аккаунт заблокирован, поэтому код входа не отправляется. По вопросам обратитесь к администратору.',
+  },
+}
 
 export const telegram = new Hono<AppEnv>()
 
@@ -28,24 +61,20 @@ telegram.post('/webhook', async (c) => {
     c.json({ method: 'sendMessage', chat_id: msg.chat.id, text, parse_mode: 'HTML', protect_content: true })
 
   const from = msg.from
-
-  if (isIdCommand(msg.text)) return reply(`Sizning Telegram ID raqamingiz: <code>${from.id}</code>`)
-
-  const claim = parseAdminClaim(msg.text)
-  if (claim !== null) {
-    const secret = c.env.ADMIN_CLAIM_SECRET
-    if (!secret || !safeEqual(claim, secret)) return reply("Maxfiy so'z noto'g'ri.")
-    const res = await c.env.DB.prepare(`UPDATE users SET role = 'admin' WHERE telegram_id = ?1`).bind(from.id).run()
-    if (!res.meta.changes) return reply("Avval saytga bir marta Telegram orqali kiring, keyin bu buyruqni qayta yuboring.")
-    return reply("Tayyor! Siz endi <b>administrator</b>siz. Saytdagi sahifani yangilang.\n\nXavfsizlik uchun keyin ADMIN_CLAIM_SECRET ni o'chirib qo'ying.")
+  const tr = TEXT[botLocale(from.language_code)]
+  const command = parseCommand(msg.text)
+  if (command === 'id') return reply(`Sizning Telegram ID raqamingiz: <code>${from.id}</code>`)
+  if (command === 'help') return reply(tr.help)
+  if (command === 'stop' || command === 'resume') {
+    const res = await c.env.DB.prepare(`UPDATE users SET reminders_off = ?2 WHERE telegram_id = ?1`)
+      .bind(from.id, command === 'stop' ? 1 : 0)
+      .run()
+    if (!res.meta.changes) return reply(tr.notRegistered)
+    return reply(command === 'stop' ? tr.stopped : tr.resumed)
   }
 
   const requestId = parseStartParam(msg.text)
-  if (!requestId) {
-    return reply(
-      "Assalomu alaykum! Bu <b>Try Merge Academy</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.",
-    )
-  }
+  if (!requestId) return reply(tr.greeting)
 
   const now = Date.now()
   const nowIso = new Date(now).toISOString()
@@ -66,6 +95,12 @@ telegram.post('/webhook', async (c) => {
     return reply('Kod hozirgina yuborildi. Iltimos, yuqoridagi xabarni tekshiring.')
   }
 
+  // Bloklangan foydalanuvchiga kod yubormaymiz (sayt baribir kirgizmaydi): sababini botning o'zida aytamiz
+  const existing = await c.env.DB.prepare(`SELECT is_blocked FROM users WHERE telegram_id = ?1`)
+    .bind(from.id)
+    .first<{ is_blocked: number }>()
+  if (existing?.is_blocked) return reply(tr.blocked)
+
   await c.env.DB.prepare(
     `INSERT INTO users (telegram_id, first_name, last_name, username, locale)
      VALUES (?1, ?2, ?3, ?4, ?5)
@@ -83,22 +118,41 @@ telegram.post('/webhook', async (c) => {
     .run()
 
   return reply(
-    `Salom, ${escapeHtml(from.first_name)}!\n\nTry Merge Academy'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
+    `Salom, ${escapeHtml(from.first_name)}!\n\nZinnuraxon Education'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
   )
 })
 
+const SETUP_FORM = `<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Botni ulash</title>
+<style>body{font:16px system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem;color:#241a3a}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem .9rem;border-radius:.6rem;border:1px solid #cdbff0;margin-top:.6rem}
+button{background:#5a2fb0;color:#fff;border:0;font-weight:600;cursor:pointer}</style></head>
+<body><h1>Botni saytga ulash</h1>
+<p>TELEGRAM_WEBHOOK_SECRET qiymatini kiriting. Kalit manzil qatoriga yozilmaydi, shuning uchun brauzer tarixida va jurnallarda qolmaydi.</p>
+<form method="post" autocomplete="off"><input type="password" name="key" required minlength="16" aria-label="Kalit"><button>Ulash</button></form>
+</body></html>`
+
 /**
- * Bir martalik sozlash: brauzerda /api/telegram/setup?key=<TELEGRAM_WEBHOOK_SECRET> ni ochish
- * botni shu saytga ulaydi (setWebhook) va bot tavsifi/buyruqlarini o'rnatadi.
- * Terminal yoki tokenni qo'lda yozish shart emas: token Cloudflare secret dan olinadi.
+ * Bir martalik sozlash: brauzerda /api/telegram/setup ni ochib, formaga TELEGRAM_WEBHOOK_SECRET kiritiladi.
+ * Shunda bot shu saytga ulanadi (setWebhook), bot nomi, tavsifi va buyruqlari (uz, ru) o'rnatiladi.
+ * Kalit POST so'rov tanasida yuboriladi: ?key= ko'rinishida brauzer tarixi va Cloudflare jurnallarida qolardi.
  */
-telegram.get('/setup', async (c) => {
+telegram.get('/setup', (c) => {
+  c.header('Cache-Control', 'no-store')
+  return c.html(SETUP_FORM)
+})
+
+telegram.post('/setup', async (c) => {
+  c.header('Cache-Control', 'no-store')
   const secret = c.env.TELEGRAM_WEBHOOK_SECRET
   const token = c.env.TELEGRAM_BOT_TOKEN
   if (!secret || !token) {
     return c.text("TELEGRAM_BOT_TOKEN va TELEGRAM_WEBHOOK_SECRET Cloudflare'da secret sifatida kiritilmagan.", 503)
   }
-  if (!safeEqual(c.req.query('key') ?? '', secret)) return c.text("Kalit noto'g'ri.", 403)
+  const form = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>)
+  const key = typeof form.key === 'string' ? form.key : ''
+  if (!safeEqual(key, secret)) return c.text("Kalit noto'g'ri.", 403)
   if (!/^[A-Za-z0-9_-]{16,256}$/.test(secret)) {
     return c.text("TELEGRAM_WEBHOOK_SECRET kamida 16 belgi bo'lsin va faqat lotin harflari, raqamlar, _ va - dan iborat bo'lsin.", 400)
   }
@@ -115,15 +169,13 @@ telegram.get('/setup', async (c) => {
   }
   const lines = [
     await call('setWebhook', { url: `${origin}/api/telegram/webhook`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true }),
-    await call('setMyName', { name: 'Try Merge Academy' }),
-    await call('setMyShortDescription', { short_description: 'Try Merge Academy: saytga kirish kodi' }),
-    await call('setMyDescription', { description: 'Try Merge Academy: saytga kirish uchun bir martalik kod beruvchi bot.' }),
-    await call('setMyCommands', {
-      commands: [
-        { command: 'start', description: 'Boshlash' },
-        { command: 'id', description: 'Telegram ID raqamim' },
-      ],
+    await call('setMyName', { name: 'Zinnuraxon Education' }),
+    await call('setMyShortDescription', { short_description: 'Zinnuraxon Education: saytga kirish kodi va eslatmalar' }),
+    await call('setMyDescription', {
+      description: "Zinnuraxon Education: saytga kirish uchun bir martalik kod beradi va jonli darslar, muddatlar haqida eslatadi.",
     }),
+    await call('setMyCommands', { commands: BOT_COMMANDS.uz }),
+    await call('setMyCommands', { commands: BOT_COMMANDS.ru, language_code: 'ru' }),
   ]
   const ok = lines.every((l) => l.endsWith(': OK'))
   return c.text(`${ok ? `✅ Bot ${origin} saytiga ulandi.` : '⚠️ Botni ulashda xato bor:'}\n\n${lines.join('\n')}`, ok ? 200 : 502)

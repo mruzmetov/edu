@@ -2,16 +2,12 @@
 
 Barcha fotosuratlar [Unsplash](https://unsplash.com) saytidan olingan va [Unsplash License](https://unsplash.com/license) asosida bepul ishlatiladi (tijoriy maqsadda ham, ruxsat so'ramasdan). Muallifni ko'rsatish majburiy emas, lekin quyida har bir rasmning asl sahifasi (muallifi bilan) keltirilgan.
 
-Fayllar WebP formatida, kerakli o'lchamga kesilgan va siqilgan (bannerlar 1400×900, kurs va fan rasmlari 800×450).
+Fayllar WebP formatida, kerakli o'lchamga kesilgan va siqilgan (kurs va fan rasmlari 800×450). Banner rasmlari: `web/public/banners/` (manbalar o'sha yerdagi MANBALAR.md da).
 
 Logo va belgi: `web/public/brand/` (Try Merge brend fayllari, loyihaning o'zi).
 
 | Fayl | Unsplash sahifasi |
 |---|---|
-| `web/public/img/banners/attestatsiya.webp` | https://unsplash.com/photos/TOuMSV0Nqjk |
-| `web/public/img/banners/kiberxavfsizlik.webp` | https://unsplash.com/photos/hLAmfdxGlls |
-| `web/public/img/banners/python.webp` | https://unsplash.com/photos/ZIPFteu-R8k |
-| `web/public/img/banners/attestatsiya-hero.webp` | https://unsplash.com/photos/Euv749wBybk |
 | `web/public/img/courses/dasturlash.webp` | https://unsplash.com/photos/f77Bh3inUpE |
 | `web/public/img/courses/ingliz-tili.webp` | https://unsplash.com/photos/ucUB9wxkPgY |
 | `web/public/img/courses/matematika.webp` | https://unsplash.com/photos/05A-kdOH6Hw |

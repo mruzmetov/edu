@@ -1,4 +1,6 @@
-# Try Merge Academy
+# Zinnuraxon Education
+
+Platformani ishlab chiquvchi: Try Merge.
 
 O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi, admin.
 
@@ -36,10 +38,9 @@ npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.js
 npm run db:migrate:remote
 npx wrangler secret put TELEGRAM_BOT_TOKEN       # tokenni faqat shu yerda kiriting
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # o'zingiz o'ylab topgan uzun tasodifiy satr
-npx wrangler secret put ADMIN_CLAIM_SECRET       # birinchi adminni tayinlash uchun (pastga qarang)
 npm run deploy
-# Botni saytga ulash (bir marta), brauzerda oching:
-#   https://<sayt-manzili>/api/telegram/setup?key=<TELEGRAM_WEBHOOK_SECRET>
+# Botni saytga ulash (bir marta): brauzerda https://<sayt-manzili>/api/telegram/setup ni oching
+# va formaga TELEGRAM_WEBHOOK_SECRET ni kiriting (kalit manzil qatoriga yozilmaydi)
 ```
 
 ### Telegram orqali kirish qanday ishlaydi
@@ -48,14 +49,25 @@ npm run deploy
 2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
 3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
 
-### Birinchi adminni tayinlash (Telegram ID bilish shart emas)
+### Adminni tayinlash
 
-1. `npx wrangler secret put ADMIN_CLAIM_SECRET` bilan o'zingiz o'ylab topgan maxfiy so'z kiriting (kamida 8 belgi).
-2. Saytga bir marta Telegram orqali kiring.
-3. Botga `/admin <maxfiy so'z>` deb yozing: siz admin bo'lasiz.
-4. Keyin `npx wrangler secret delete ADMIN_CLAIM_SECRET` bilan uni o'chiring.
+1. Botga `/id` yozing: u Telegram ID raqamingizni aytadi.
+2. Uni `wrangler.jsonc` dagi `ADMIN_TELEGRAM_IDS` ga yozing (bir nechta bo'lsa, vergul bilan) va qayta deploy qiling.
+3. Saytga Telegram orqali kiring: siz admin bo'lasiz. Boshqa rollarni admin panelidan berish mumkin.
 
-Muqobil: botga `/id` yozsangiz, u Telegram ID ingizni aytadi; uni `ADMIN_TELEGRAM_IDS` ga yozish mumkin.
+Avvalgi `/admin <maxfiy so'z>` buyrug'i xavfsizlik uchun olib tashlandi. `ADMIN_CLAIM_SECRET` o'rnatilgan bo'lsa, uni o'chiring:
+`npx wrangler secret delete ADMIN_CLAIM_SECRET`.
+
+### Bot buyruqlari va eslatmalar
+
+- `/start`: saytdan kelgan havola bilan kirish kodini oladi; havolasiz bosilsa, qisqa yo'riqnoma.
+- `/stop` va `/resume`: kalendar eslatmalarini o'chirish va qayta yoqish (kirish kodlari baribir keladi).
+- `/id`: Telegram ID raqami. `/help`: buyruqlar ro'yxati.
+
+Eslatmalar cron orqali har 10 daqiqada yuboriladi: vaqtli tadbirlar 3 soat oldin, butun kunlik tadbirlar va laboratoriya
+muddatlari 24 soat oldin. Laboratoriya eslatmasi faqat kursga yozilgan va testni hali topshirmaganlarga boradi.
+Xabar foydalanuvchi tanlagan tilda (uz/ru) bo'ladi. «Hamma uchun» tadbirlarni har kimga alohida emas, kanalga bitta
+post qilib chiqarish uchun botni kanalga administrator qilib qo'shing va `wrangler.jsonc` da `TELEGRAM_CHANNEL_ID` ni yoqing.
 
 > Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
 > Mahalliy sinov uchun ular `.dev.vars` faylida saqlanadi (u `.gitignore` da).

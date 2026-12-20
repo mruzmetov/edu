@@ -19,17 +19,20 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Soatlik: Telegram eslatmalari (bepul tarifda Cron Triggers mavjud)
-  "triggers": { "crons": ["5 * * * *"] },
+  // Har 10 daqiqada: Telegram eslatmalari (bepul tarifda Cron Triggers mavjud; bir martada 40 ta xabar)
+  "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {
-    "APP_NAME": "Try Merge Academy",
+    "APP_NAME": "Zinnuraxon Education",
     // Bot foydalanuvchi nomi, @ belgisisiz
-    "TELEGRAM_BOT_USERNAME": "ixtidor_bot",
+    "TELEGRAM_BOT_USERNAME": "zinnuraxon_edubot",
     // Kirganda admin bo'ladigan Telegram ID lar (vergul bilan)
     "ADMIN_TELEGRAM_IDS": "1880855889"
+    // «Hamma uchun» tadbirlarni kanalga bitta post qilib chiqarish (ixtiyoriy).
+    // Kanal yopiq (havola t.me/+...), shuning uchun bu yerga havola emas, kanalning raqamli ID si yoziladi (-100 bilan boshlanadi).
+    // Avval @zinnuraxon_edubot ni kanalga administrator qilib qo'shing, keyin ID ni yozib, izohdan chiqaring:
+    // "TELEGRAM_CHANNEL_ID": "-100XXXXXXXXXX"
   }
   // Maxfiy qiymatlar (hech qachon shu faylga yozilmaydi):
   //   npx wrangler secret put TELEGRAM_BOT_TOKEN
   //   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
-  //   npx wrangler secret put ADMIN_CLAIM_SECRET   (vaqtinchalik, birinchi admin uchun)
 }
