@@ -1,8 +1,38 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { Button, Field, Input, Select, Textarea, Toggle, StatusPill, errorMessage } from './ui'
+import { useCatalog, normCategory } from '../../lib/catalog'
+import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
+import { Badge, EmptyState, ErrorNote, cx } from '../../components/ui'
+import { Icon } from '../../components/icons/Icon'
+import {
+  Button,
+  Field,
+  FieldGroup,
+  FilterChips,
+  IconButton,
+  Initials,
+  Input,
+  ListSkeleton,
+  Modal,
+  SearchField,
+  Select,
+  StatusPill,
+  TableCard,
+  Textarea,
+  Toggle,
+  Toolbar,
+  errorMessage,
+  norm,
+  tdCls,
+  thCls,
+  theadCls,
+  toneFor,
+  trCls,
+  useConfirm,
+  useCountLabel,
+} from './ui'
 
 interface Course {
   id: number
@@ -17,15 +47,39 @@ interface Course {
   lab_count: number
 }
 
+type Status = 'all' | 'published' | 'draft'
+
 const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', is_published: false }
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
-  const { data, reload } = useApi<{ data: Course[] }>('/admin/courses')
+  const cat = useCatalog()
+  const catalogValues = useMemo(() => new Set(cat.all.flatMap((g) => g.directions.map((d) => normCategory(d.value)))), [cat])
+  const { data, error, loading, reload } = useApi<{ data: Course[] }>('/admin/courses')
   const { data: teachers } = useApi<{ data: { id: number; first_name: string; last_name: string | null }[] }>('/admin/teachers')
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState<string | null>(null)
+  const [listErr, setListErr] = useState<string | null>(null)
+  const [q, setQ] = useState('')
+  const [status, setStatus] = useState<Status>('all')
+  const { confirm, dialog } = useConfirm()
+  const countLabel = useCountLabel()
+
+  const rows = useMemo(() => data?.data ?? [], [data])
+  const published = rows.filter((c) => c.is_published).length
+  const teacherName = (id: number | null) => {
+    const u = id ? teachers?.data.find((x) => x.id === id) : undefined
+    return u ? `${u.first_name} ${u.last_name ?? ''}`.trim() : null
+  }
+  const shown = useMemo(() => {
+    const needle = norm(q)
+    return rows.filter(
+      (c) =>
+        (status === 'all' || (status === 'published' ? !!c.is_published : !c.is_published)) &&
+        (!needle || norm(c.title_uz).includes(needle) || norm(c.slug).includes(needle) || norm(c.category).includes(needle)),
+    )
+  }, [rows, q, status])
 
   const open = (c?: Course) => {
     setErr(null)
@@ -49,86 +103,220 @@ export function AdminCoursesPage() {
     }
   }
 
+  /** O'chirish: avval tasdiqlash, keyin o'sha DELETE so'rovi */
+  async function remove(id: number, title: string, fromForm: boolean) {
+    if (!(await confirm(t('admin.confirmDelete'), { detail: title || undefined }))) return
+    try {
+      await apiDelete(`/admin/courses/${id}`)
+      if (fromForm) setEditing(null)
+      reload()
+    } catch (x) {
+      if (fromForm) setErr(errorMessage(x))
+      else setListErr(errorMessage(x))
+    }
+  }
+
   return (
-    <div className={`grid items-start gap-8 ${editing !== null ? 'lg:grid-cols-[1.3fr_1fr]' : ''}`}>
-      <div>
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-ink-100">{t('admin.nav.courses')}</h2>
-          <Button onClick={() => open()}>+ {t('admin.new')}</Button>
-        </div>
-        <ul className="mt-5 space-y-2">
-          {data?.data.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3">
-              <div className="flex-1">
-                <p className="font-semibold text-ink-100">{c.title_uz}</p>
-                <p className="text-xs text-ink-500">
-                  /{c.slug} · {c.category} · {t('courses.labs', { count: c.lab_count })}
-                </p>
-              </div>
-              <StatusPill on={!!c.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />
-              <button type="button" className="text-sm font-semibold text-brand-600 hover:underline" onClick={() => open(c)}>
-                {t('admin.edit')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {editing !== null && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl lg:sticky lg:top-6 border border-ink-100/10 bg-ink-900 p-5">
-          <Field label={t('admin.fields.titleUz')}>
-            <Input required value={form.title_uz} onChange={(e) => setForm({ ...form, title_uz: e.target.value })} />
-          </Field>
-          <Field label={t('admin.fields.titleRu')}>
-            <Input value={form.title_ru} onChange={(e) => setForm({ ...form, title_ru: e.target.value })} />
-          </Field>
-          <Field label={t('admin.fields.descriptionUz')}>
-            <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('admin.fields.category')}>
-              <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Dasturlash" />
-            </Field>
-            <Field label={t('admin.fields.slug')}>
-              <Input value={form.slug} disabled={editing !== 'new'} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="python-asoslari" />
-            </Field>
-          </div>
-          <Field label={t('admin.fields.teacher')}>
-            <Select value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}>
-              <option value="">{t('admin.fields.noTeacher')}</option>
-              {teachers?.data.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.first_name} {u.last_name ?? ''}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t('admin.fields.coverUrl')}>
-            <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
-          </Field>
-          <Toggle checked={form.is_published} onChange={(v) => setForm({ ...form, is_published: v })} label={t('admin.fields.isPublished')} />
-          {err && <p className="text-sm text-red-600">{err}</p>}
-          <div className="flex gap-2">
-            <Button type="submit">{t('admin.save')}</Button>
-            <Button variant="ghost" onClick={() => setEditing(null)}>
-              {t('admin.cancel')}
+    <div className="space-y-6">
+      <PanelPageHeader
+        eyebrow={t('adminUi.groups.content')}
+        title={t('admin.nav.courses')}
+        subtitle={data ? `${t('adminUi.courses.subtitle')} · ${t('adminUi.common.total', { count: rows.length })}` : t('adminUi.courses.subtitle')}
+        actions={
+          <Button onClick={() => open()}>
+            <Icon name="plus" className="size-4" />
+            {t('admin.new')}
+          </Button>
+        }
+      />
+
+      <Toolbar>
+        <SearchField value={q} onChange={setQ} placeholder={t('adminUi.common.searchPlaceholder')} label={t('adminUi.common.searchLabel')} />
+        <FilterChips
+          label={t('adminUi.common.filterLabel')}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'all', label: t('adminUi.common.all'), count: rows.length },
+            { value: 'published', label: t('admin.published'), count: published },
+            { value: 'draft', label: t('admin.draft'), count: rows.length - published },
+          ]}
+        />
+      </Toolbar>
+
+      {listErr && <ErrorNote>{listErr}</ErrorNote>}
+      {error != null && <ErrorNote>{errorMessage(error)}</ErrorNote>}
+
+      {loading && !data ? (
+        <ListSkeleton />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon="layers"
+          title={t('adminUi.courses.emptyTitle')}
+          text={t('adminUi.courses.emptyText')}
+          action={
+            <Button onClick={() => open()}>
+              <Icon name="plus" className="size-4" />
+              {t('admin.new')}
             </Button>
-            {editing !== 'new' && (
-              <Button
-                variant="danger"
-                className="ml-auto"
-                onClick={async () => {
-                  if (!window.confirm(t('admin.confirmDelete'))) return
-                  await apiDelete(`/admin/courses/${editing}`)
-                  setEditing(null)
-                  reload()
-                }}
-              >
-                {t('admin.delete')}
-              </Button>
-            )}
-          </div>
-        </form>
+          }
+        />
+      ) : shown.length === 0 ? (
+        <EmptyState icon="search" title={t('adminUi.common.noResults')} text={t('adminUi.common.noResultsText')} />
+      ) : (
+        <TableCard footer={countLabel(shown.length, rows.length)}>
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className={theadCls}>
+              <tr>
+                <th scope="col" className={thCls}>
+                  {t('adminUi.courses.colCourse')}
+                </th>
+                <th scope="col" className={thCls}>
+                  {t('admin.fields.teacher')}
+                </th>
+                <th scope="col" className={thCls}>
+                  {t('admin.nav.labs')}
+                </th>
+                <th scope="col" className={thCls}>
+                  {t('adminUi.common.status')}
+                </th>
+                <th scope="col" className={cx(thCls, 'text-right')}>
+                  <span className="sr-only">{t('adminUi.common.actions')}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink-100/6">
+              {shown.map((c) => (
+                <tr key={c.id} className={trCls}>
+                  <td className={tdCls}>
+                    <div className="flex items-center gap-3">
+                      {c.cover_url ? (
+                        <img src={c.cover_url} alt="" loading="lazy" className="size-10 shrink-0 rounded-2xl bg-ink-800 object-cover" />
+                      ) : (
+                        <Initials text={c.title_uz.slice(0, 1)} tone={toneFor(c.id)} />
+                      )}
+                      <div className="min-w-0">
+                        <button type="button" onClick={() => open(c)} className="block max-w-[320px] truncate text-left font-semibold text-ink-100 hover:text-brand-700">
+                          {c.title_uz}
+                        </button>
+                        <p className="truncate text-xs text-ink-500">
+                          /{c.slug}
+                          {c.category && <> · {cat.labelOf(c.category)}</>}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className={cx(tdCls, 'text-ink-300')}>{teacherName(c.teacher_id) ?? <span className="text-ink-500">{t('admin.fields.noTeacher')}</span>}</td>
+                  <td className={tdCls}>
+                    <Badge tone={c.lab_count > 0 ? 'brand' : 'neutral'} className="normal-case tracking-normal">
+                      <Icon name="flask" className="size-3.5" />
+                      {t('courses.labs', { count: c.lab_count })}
+                    </Badge>
+                  </td>
+                  <td className={tdCls}>
+                    <StatusPill on={!!c.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />
+                  </td>
+                  <td className={cx(tdCls, 'text-right')}>
+                    <div className="flex items-center justify-end gap-0.5">
+                      <IconButton icon="edit" label={t('adminUi.common.editItem', { name: c.title_uz })} onClick={() => open(c)} />
+                      <IconButton icon="trash" tone="danger" label={t('adminUi.common.deleteItem', { name: c.title_uz })} onClick={() => remove(c.id, c.title_uz, false)} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableCard>
       )}
+
+      {editing !== null && (
+        <Modal
+          icon="layers"
+          title={editing === 'new' ? t('adminUi.courses.formNew') : t('adminUi.courses.formEdit')}
+          subtitle={editing === 'new' ? undefined : form.title_uz}
+          onClose={() => setEditing(null)}
+          onSubmit={save}
+          footer={
+            <>
+              {editing !== 'new' && (
+                <Button variant="danger" onClick={() => remove(editing, form.title_uz, true)}>
+                  <Icon name="trash" className="size-4" />
+                  {t('admin.delete')}
+                </Button>
+              )}
+              <div className="ml-auto flex gap-2">
+                <Button variant="ghost" onClick={() => setEditing(null)}>
+                  {t('admin.cancel')}
+                </Button>
+                <Button type="submit">
+                  <Icon name="check" className="size-4" />
+                  {t('admin.save')}
+                </Button>
+              </div>
+            </>
+          }
+        >
+          <FieldGroup title={t('adminUi.courses.sections.basics')}>
+            <Field label={t('admin.fields.titleUz')}>
+              <Input required value={form.title_uz} onChange={(e) => setForm({ ...form, title_uz: e.target.value })} />
+            </Field>
+            <Field label={t('admin.fields.titleRu')}>
+              <Input value={form.title_ru} onChange={(e) => setForm({ ...form, title_ru: e.target.value })} />
+            </Field>
+            <Field label={t('admin.fields.descriptionUz')}>
+              <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
+            </Field>
+          </FieldGroup>
+          <FieldGroup title={t('adminUi.courses.sections.placement')}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('admin.fields.category')}>
+                {/* Kategoriya katalogdan tanlanadi (config/catalog.ts); bazaga o'zbekcha nom yoziladi */}
+                <Select required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  <option value="">{t('adminUi.courses.categoryPick')}</option>
+                  {form.category && !catalogValues.has(normCategory(form.category)) && (
+                    <option value={form.category}>{t('adminUi.courses.categoryLegacy', { name: form.category })}</option>
+                  )}
+                  {cat.all
+                    .filter((g) => g.directions.length > 0)
+                    .map((g) => (
+                      <optgroup key={g.id} label={g.label}>
+                        {g.directions.map((d) => (
+                          <option key={d.id} value={d.value}>{d.label}</option>
+                        ))}
+                      </optgroup>
+                    ))}
+                </Select>
+              </Field>
+              <Field label={t('admin.fields.slug')}>
+                <Input value={form.slug} disabled={editing !== 'new'} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="python-asoslari" />
+              </Field>
+            </div>
+            <Field label={t('admin.fields.teacher')}>
+              <Select value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}>
+                <option value="">{t('admin.fields.noTeacher')}</option>
+                {teachers?.data.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.first_name} {u.last_name ?? ''}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FieldGroup>
+          <FieldGroup title={t('adminUi.courses.sections.look')}>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <Field label={t('admin.fields.coverUrl')}>
+                  <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
+                </Field>
+              </div>
+              {form.cover_url && <img src={form.cover_url} alt={t('adminUi.courses.coverPreview')} className="mt-6 size-[46px] shrink-0 rounded-xl bg-ink-800 object-cover" />}
+            </div>
+            <Toggle checked={form.is_published} onChange={(v) => setForm({ ...form, is_published: v })} label={t('admin.fields.isPublished')} />
+          </FieldGroup>
+          {err && <ErrorNote>{err}</ErrorNote>}
+        </Modal>
+      )}
+      {dialog}
     </div>
   )
 }

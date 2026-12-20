@@ -27,7 +27,7 @@ function fold(line: string): string {
 }
 
 export function buildIcs(name: string, events: IcsEvent[], now = new Date().toISOString()): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ixtidor Akademiyasi//UZ', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(name)}`, 'X-WR-TIMEZONE:Asia/Tashkent']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zinnuraxon Education//UZ', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(name)}`, 'X-WR-TIMEZONE:Asia/Tashkent']
   for (const e of events) {
     lines.push('BEGIN:VEVENT', `UID:${e.uid}`, `DTSTAMP:${stamp(now)}`)
     if (e.allDay) lines.push(`DTSTART;VALUE=DATE:${dateOnly(e.start)}`)

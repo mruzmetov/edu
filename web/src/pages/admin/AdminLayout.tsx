@@ -1,15 +1,62 @@
-import { Outlet } from 'react-router-dom'
+import { Suspense } from 'react'
+import { PageFallback } from '../../components/layout/PageFallback'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../../components/icons/Icon'
 
-/** Admin bo'limlari endi chap sidebar orqali tanlanadi (PanelLayout). */
+/** URL bo'lagi -> bo'lim nomi kaliti */
+const SECTIONS: Record<string, string> = {
+  laboratoriyalar: 'admin.nav.labs',
+  kurslar: 'admin.nav.courses',
+  fanlar: 'admin.nav.subjects',
+  bannerlar: 'admin.nav.banners',
+  foydalanuvchilar: 'admin.nav.users',
+}
+
+/** Admin bo'limlari chap sidebar orqali tanlanadi (PanelLayout). Bu yerda: yo'l ko'rsatkichi va sahifa qobig'i. */
 export function AdminLayout() {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const [, , section, sub] = pathname.split('/')
+  const sectionKey = section ? SECTIONS[section] : undefined
+
   return (
-    <section className="px-5 py-8 lg:px-10">
-      <p className="text-xs font-bold tracking-[0.16em] text-brand-600 uppercase">{t('admin.title')}</p>
-      <div className="mt-4">
+    <section className="px-5 py-6 lg:px-10 lg:py-8">
+      <nav aria-label={t('adminUi.breadcrumb')} className="mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink-500">
+          <li className="flex items-center gap-1.5">
+            <span className="grid size-6 place-items-center rounded-lg bg-brand-500 text-white" aria-hidden="true">
+              <Icon name="shield" className="size-3.5" />
+            </span>
+            <span className="tracking-[0.12em] text-brand-700 uppercase">{t('admin.title')}</span>
+          </li>
+          {sectionKey && (
+            <li className="flex items-center gap-1.5">
+              <Icon name="chevronRight" className="size-3.5 text-ink-500" />
+              {sub ? (
+                <Link to={`/admin/${section}`} className="rounded hover:text-brand-700 hover:underline">
+                  {t(sectionKey)}
+                </Link>
+              ) : (
+                <span aria-current="page" className="text-ink-100">
+                  {t(sectionKey)}
+                </span>
+              )}
+            </li>
+          )}
+          {sectionKey && sub && (
+            <li className="flex items-center gap-1.5">
+              <Icon name="chevronRight" className="size-3.5 text-ink-500" />
+              <span aria-current="page" className="text-ink-100">
+                {sub === 'yangi' ? t('adminUi.crumbs.new') : t('adminUi.crumbs.edit')}
+              </span>
+            </li>
+          )}
+        </ol>
+      </nav>
+      <Suspense fallback={<PageFallback />}>
         <Outlet />
-      </div>
+      </Suspense>
     </section>
   )
 }

@@ -250,10 +250,10 @@ calendar.get('/export.ics', async (c) => {
   const endIso = new Date(now + 90 * 86_400_000).toISOString()
   const [events, deadlines] = await Promise.all([loadEvents(c.env.DB, user, startIso, endIso), loadDeadlines(c.env.DB, user, startIso, endIso)])
   const origin = new URL(c.req.url).origin
-  const ics = buildIcs('Ixtidor Akademiyasi', [
-    ...events.map((e) => ({ uid: `event-${e.id}@ixtidor`, title: e.title, description: e.description, start: e.startsAt, end: e.endsAt, allDay: e.allDay, url: e.locationUrl })),
+  const ics = buildIcs('Zinnuraxon Education', [
+    ...events.map((e) => ({ uid: `event-${e.id}@trymerge`, title: e.title, description: e.description, start: e.startsAt, end: e.endsAt, allDay: e.allDay, url: e.locationUrl })),
     ...deadlines.map((d) => ({
-      uid: `lab-${d.labId}@ixtidor`,
+      uid: `lab-${d.labId}@trymerge`,
       title: `Muddat: ${d.title}`,
       description: String(d.course.title ?? ''),
       start: String(d.dueAt),
@@ -262,7 +262,7 @@ calendar.get('/export.ics', async (c) => {
   ])
   return c.body(ics, 200, {
     'Content-Type': 'text/calendar; charset=utf-8',
-    'Content-Disposition': 'attachment; filename="ixtidor-kalendar.ics"',
+    'Content-Disposition': 'attachment; filename="try-merge-kalendar.ics"',
     'Cache-Control': 'no-store',
   })
 })

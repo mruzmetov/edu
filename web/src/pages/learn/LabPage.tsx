@@ -1,0 +1,419 @@
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { apiPost } from '../../lib/api'
+import { useApi } from '../../lib/useApi'
+import type { Cue } from '../../lib/transcript'
+import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
+import { LabSteps, TAB_ICONS, type LabTab as Tab } from '../../components/learn/LabSteps'
+import { XpToast, type XpInfo } from '../../components/learn/XpToast'
+import { PageHeader, type Crumb } from '../../components/layout/PageHeader'
+import { Icon } from '../../components/icons/Icon'
+import { Button, ButtonAnchor, ButtonLink, Card, Container, EmptyState, Skeleton, cx } from '../../components/ui'
+
+interface LabData {
+  lab: {
+    id: number
+    title: string
+    summary: string | null
+    youtubeId: string | null
+    transcript: Cue[]
+    presentationUrl: string | null
+    simulationUrl: string | null
+    passPercent: number
+    course: { slug: string; title: string } | null
+    subject: { slug: string; name: string } | null
+  }
+  questions: { id: number; prompt: string; options: string[] }[]
+  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
+}
+
+interface TestResult {
+  correct: number
+  total: number
+  percent: number
+  passed: boolean
+  gained: number
+  review: { ok: boolean; correct?: number; explanation?: string | null }[]
+  xp: XpInfo
+}
+
+/** Google Slides "pub"/"edit" havolasini embed ko'rinishiga keltiradi */
+function embedUrl(url: string) {
+  const m = /docs\.google\.com\/presentation\/d\/([^/]+)/.exec(url)
+  if (m && !url.includes('/embed')) return `https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false`
+  return url
+}
+
+const CHIP_TONES = {
+  brand: 'bg-brand-50 text-brand-700',
+  amber: 'bg-sand-300/45 text-sand-700',
+  neutral: 'bg-ink-800 text-ink-300',
+} as const
+
+/** Test haqidagi kichik ma'lumot yorlig'i */
+function Chip({ tone, children }: { tone: keyof typeof CHIP_TONES; children: ReactNode }) {
+  return <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold', CHIP_TONES[tone])}>{children}</span>
+}
+
+const tabId = (k: Tab) => `lab-tab-${k}`
+const panelId = (k: Tab) => `lab-panel-${k}`
+
+export function LabPage() {
+  const { id } = useParams()
+  const { t, i18n } = useTranslation()
+  const { data, error, setData } = useApi<LabData>(`/labs/${id}?lang=${i18n.language}`)
+  const [tab, setTab] = useState<Tab | null>(null)
+  const [answers, setAnswers] = useState<Record<number, number>>({})
+  const [result, setResult] = useState<TestResult | null>(null)
+  const [toast, setToast] = useState<{ gained: number; xp: XpInfo } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+
+  if (error)
+    return (
+      <Container className="py-16">
+        <EmptyState
+          icon="flask"
+          title={t('lab.notFound')}
+          text={t('learnUi.lab.notFoundText')}
+          action={
+            <ButtonLink to="/kurslar" variant="soft">
+              {t('learnUi.lab.backToCourses')}
+            </ButtonLink>
+          }
+        />
+      </Container>
+    )
+  if (!data)
+    return (
+      <Container className="py-10" aria-busy="true">
+        <Skeleton className="h-5 w-64" />
+        <Skeleton className="mt-6 h-10 w-2/3" />
+        <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <Skeleton className="aspect-video w-full rounded-3xl" />
+          <Skeleton className="h-80 rounded-3xl" />
+        </div>
+      </Container>
+    )
+
+  const { lab, questions, progress } = data
+  const tabs: Tab[] = [
+    ...(lab.youtubeId ? (['video'] as const) : []),
+    ...(lab.presentationUrl ? (['slides'] as const) : []),
+    ...(questions.length ? (['test'] as const) : []),
+    ...(lab.simulationUrl ? (['sim'] as const) : []),
+  ]
+  const current = tab ?? tabs[0] ?? 'test'
+  const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, test: progress.test, sim: false }
+  const idx = tabs.indexOf(current)
+  const answeredCount = Object.keys(answers).length
+
+  const crumbs: Crumb[] = lab.course
+    ? [{ label: t('nav.courses'), to: '/kurslar' }, { label: lab.course.title, to: `/kurslar/${lab.course.slug}` }, { label: lab.title }]
+    : lab.subject
+      ? [{ label: t('nav.attestation'), to: '/attestatsiya' }, { label: lab.subject.name, to: `/attestatsiya/${lab.subject.slug}` }, { label: lab.title }]
+      : [{ label: lab.title }]
+
+  const showToast = (gained: number, xp: XpInfo) => {
+    if (gained <= 0) return
+    setToast({ gained, xp })
+    window.setTimeout(() => setToast(null), 4000)
+  }
+
+  const complete = async (part: 'video' | 'slides' | 'sim') => {
+    try {
+      const r = await apiPost<{ gained: number; xp: XpInfo }>(`/labs/${lab.id}/complete`, { part })
+      if (part !== 'sim') setData({ ...data, progress: { ...progress, [part]: true } })
+      showToast(r.gained, r.xp)
+    } catch {
+      /* tarmoq xatosi: keyingi urinishda qayta yuboriladi */
+    }
+  }
+
+  const submitTest = async () => {
+    setBusy(true)
+    try {
+      const r = await apiPost<TestResult>(`/labs/${lab.id}/test`, { answers: questions.map((_, i) => answers[i] ?? -1) })
+      setResult(r)
+      if (r.passed) setData({ ...data, progress: { ...progress, test: true, bestScore: Math.max(progress.bestScore ?? 0, r.percent) } })
+      showToast(r.gained, r.xp)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Tablar: chap/o'ng strelka, Home/End bilan o'tish (roving tabindex, avtomatik faollashtirish) */
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const n = tabs.length
+    let next = -1
+    if (e.key === 'ArrowRight') next = (i + 1) % n
+    else if (e.key === 'ArrowLeft') next = (i - 1 + n) % n
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = n - 1
+    if (next < 0) return
+    e.preventDefault()
+    setTab(tabs[next])
+    tabRefs.current[tabs[next]]?.focus()
+  }
+
+  const goStep = (k: Tab) => {
+    setTab(k)
+    tabRefs.current[k]?.focus()
+  }
+
+  return (
+    <>
+      <PageHeader
+        crumbs={crumbs}
+        eyebrow={
+          <span className="inline-flex items-center gap-2">
+            <Icon name="flask" className="size-4" />
+            {t('learnUi.lab.eyebrow')}
+          </span>
+        }
+        title={lab.title}
+        lead={lab.summary ?? undefined}
+      />
+
+      <Container className="py-8 lg:py-10">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            {tabs.length > 0 && (
+              <div role="tablist" aria-label={t('learnUi.lab.tabsLabel')} className="flex gap-1 overflow-x-auto rounded-2xl border border-ink-100/8 bg-ink-900 p-1.5 shadow-card">
+                {tabs.map((k, i) => {
+                  const selected = current === k
+                  return (
+                    <button
+                      key={k}
+                      ref={(el) => {
+                        tabRefs.current[k] = el
+                      }}
+                      id={tabId(k)}
+                      role="tab"
+                      type="button"
+                      aria-selected={selected}
+                      aria-controls={panelId(k)}
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => setTab(k)}
+                      onKeyDown={(e) => onTabKey(e, i)}
+                      className={cx(
+                        'flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition',
+                        selected ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100',
+                      )}
+                    >
+                      <span
+                        className={cx(
+                          'grid size-5 place-items-center rounded-full text-[10px] font-bold',
+                          done[k] ? (selected ? 'bg-white text-emerald-700' : 'bg-emerald-500/15 text-emerald-700') : selected ? 'bg-white/20' : 'bg-ink-800',
+                        )}
+                      >
+                        {done[k] ? <Icon name="check" className="size-3" strokeWidth={3} /> : i + 1}
+                      </span>
+                      <Icon name={TAB_ICONS[k]} className="size-4" />
+                      {t(`lab.tabs.${k}`)}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            <div
+              className="mt-6 focus:outline-none"
+              role={tabs.length > 0 ? 'tabpanel' : undefined}
+              id={tabs.length > 0 ? panelId(current) : undefined}
+              aria-labelledby={tabs.length > 0 ? tabId(current) : undefined}
+            >
+              {current === 'video' && lab.youtubeId && (
+                <VideoWithTranscript videoId={lab.youtubeId} cues={lab.transcript} onWatched={() => !progress.video && complete('video')} />
+              )}
+
+              {current === 'slides' && lab.presentationUrl && (
+                <div className="space-y-4">
+                  <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-white shadow-card">
+                    <iframe src={embedUrl(lab.presentationUrl)} title={t('lab.tabs.slides')} className="aspect-[16/10] w-full" allowFullScreen />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {progress.slides ? (
+                      <span className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-500/12 px-5 text-sm font-semibold text-emerald-800">
+                        <Icon name="checkCircle" className="size-4" />
+                        {t('lab.slidesDoneShort')}
+                      </span>
+                    ) : (
+                      <Button onClick={() => complete('slides')}>
+                        <Icon name="check" className="size-4" />
+                        {t('lab.slidesDone')}
+                      </Button>
+                    )}
+                    <ButtonAnchor href={lab.presentationUrl} target="_blank" rel="noreferrer" variant="ghost">
+                      {t('lab.openExternal')}
+                      <Icon name="external" className="size-4" />
+                    </ButtonAnchor>
+                  </div>
+                </div>
+              )}
+
+              {current === 'test' &&
+                (questions.length === 0 ? (
+                  <EmptyState icon="test" title={t('lab.noQuestions')} />
+                ) : (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap gap-2">
+                      <Chip tone="brand">
+                        <Icon name="list" className="size-3.5" />
+                        {t('learnUi.lab.questions')}: {questions.length}
+                      </Chip>
+                      <Chip tone="amber">
+                        <Icon name="target" className="size-3.5" />
+                        {t('learnUi.lab.passMark')}: {lab.passPercent}%
+                      </Chip>
+                      <Chip tone="neutral">
+                        <Icon name="checkCircle" className="size-3.5" />
+                        {t('learnUi.lab.answered', { n: answeredCount, total: questions.length })}
+                      </Chip>
+                    </div>
+
+                    {questions.map((q, qi) => {
+                      const rv = result?.review[qi]
+                      return (
+                        <fieldset
+                          key={q.id}
+                          className={cx(
+                            'rounded-3xl border bg-ink-900 p-5 shadow-card sm:p-6',
+                            rv ? (rv.ok ? 'border-emerald-500/40' : 'border-red-500/40') : 'border-ink-100/8',
+                          )}
+                        >
+                          <legend className="sr-only">{t('lab.question', { n: qi + 1 })}</legend>
+                          <div className="flex items-start gap-3">
+                            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700" aria-hidden="true">
+                              {qi + 1}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold tracking-wide text-ink-500 uppercase" aria-hidden="true">
+                                {t('lab.question', { n: qi + 1 })}
+                              </p>
+                              <p className="mt-1 font-semibold text-ink-100">{q.prompt}</p>
+                            </div>
+                          </div>
+                          <div className="mt-4 space-y-2">
+                            {q.options.map((o, oi) => {
+                              const isCorrect = rv?.correct === oi
+                              const picked = answers[qi] === oi
+                              return (
+                                <label
+                                  key={oi}
+                                  className={cx(
+                                    'flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm text-ink-100 transition',
+                                    isCorrect
+                                      ? 'border-emerald-500/60 bg-emerald-500/10'
+                                      : picked
+                                        ? 'border-brand-400 bg-brand-50'
+                                        : 'border-ink-100/10 hover:border-brand-300 hover:bg-ink-950',
+                                  )}
+                                >
+                                  <input
+                                    type="radio"
+                                    name={`q${qi}`}
+                                    checked={picked}
+                                    disabled={!!result?.passed}
+                                    onChange={() => {
+                                      setAnswers({ ...answers, [qi]: oi })
+                                      if (result && !result.passed) setResult(null)
+                                    }}
+                                    className="size-4 accent-brand-500"
+                                  />
+                                  <span className="flex-1">{o}</span>
+                                  {isCorrect && <Icon name="checkCircle" className="size-4 text-emerald-700" />}
+                                </label>
+                              )
+                            })}
+                          </div>
+                          {rv?.explanation && <p className="mt-3 rounded-2xl bg-ink-800 px-4 py-3 text-sm text-ink-300">{rv.explanation}</p>}
+                        </fieldset>
+                      )
+                    })}
+
+                    {result && (
+                      <div
+                        role="status"
+                        className={cx(
+                          'flex items-start gap-4 rounded-3xl border p-5',
+                          result.passed ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800' : 'border-red-500/25 bg-red-500/5 text-red-700',
+                        )}
+                      >
+                        <span className={cx('grid size-11 shrink-0 place-items-center rounded-2xl', result.passed ? 'bg-emerald-500/15' : 'bg-red-500/10')}>
+                          <Icon name={result.passed ? 'award' : 'target'} className="size-6" />
+                        </span>
+                        <div>
+                          <p className="font-bold">{t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}</p>
+                          <p className="mt-1 text-sm">{result.passed ? t('lab.passed') : t('lab.failed', { pass: lab.passPercent })}</p>
+                        </div>
+                      </div>
+                    )}
+                    {!result?.passed && (
+                      <Button
+                        size="lg"
+                        disabled={busy || answeredCount < questions.length}
+                        onClick={submitTest}
+                        title={answeredCount < questions.length ? t('lab.answerAll') : undefined}
+                      >
+                        {t('lab.submit')}
+                        <Icon name="arrowRight" className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+
+              {current === 'sim' && lab.simulationUrl && (
+                <div className="space-y-4">
+                  <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-white shadow-card">
+                    <iframe src={lab.simulationUrl} title={t('lab.tabs.sim')} sandbox="allow-scripts allow-same-origin allow-forms" className="aspect-video w-full" />
+                  </div>
+                  <Button onClick={() => complete('sim')}>
+                    <Icon name="check" className="size-4" />
+                    {t('lab.simDone')}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {tabs.length > 1 && idx >= 0 && (
+              <nav aria-label={t('learnUi.lab.stepsTitle')} className="mt-8 flex items-center justify-between gap-3 border-t border-ink-100/8 pt-6">
+                {idx > 0 ? (
+                  <Button variant="outline" onClick={() => goStep(tabs[idx - 1])}>
+                    <Icon name="chevronLeft" className="size-4" />
+                    {t('learnUi.lab.prev')}
+                    <span className="hidden sm:inline">· {t(`lab.tabs.${tabs[idx - 1]}`)}</span>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                {idx < tabs.length - 1 && (
+                  <Button variant="outline" onClick={() => goStep(tabs[idx + 1])}>
+                    {t('learnUi.lab.next')}
+                    <span className="hidden sm:inline">· {t(`lab.tabs.${tabs[idx + 1]}`)}</span>
+                    <Icon name="chevronRight" className="size-4" />
+                  </Button>
+                )}
+              </nav>
+            )}
+          </div>
+
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            {tabs.length > 0 && <LabSteps tabs={tabs} current={current} done={done} onSelect={goStep} passPercent={lab.passPercent} bestScore={progress.bestScore} />}
+            {lab.course && (
+              <Card padded={false} className="p-4">
+                <ButtonLink to={`/kurslar/${lab.course.slug}`} variant="ghost" block className="justify-start">
+                  <Icon name="chevronLeft" className="size-4" />
+                  <span className="truncate">{t('lab.back')}</span>
+                </ButtonLink>
+              </Card>
+            )}
+          </aside>
+        </div>
+      </Container>
+
+      {toast && <XpToast gained={toast.gained} xp={toast.xp} />}
+    </>
+  )
+}

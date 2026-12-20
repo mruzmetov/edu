@@ -3,7 +3,7 @@ import { buildIcs } from './ics'
 
 describe('buildIcs', () => {
   it('RFC 5545 tuzilmasi', () => {
-    const ics = buildIcs('Test', [{ uid: 'e1@ixtidor', title: 'Jonli dars; Python, 1', start: '2026-12-15T09:00:00Z' }], '2026-12-12T00:00:00Z')
+    const ics = buildIcs('Test', [{ uid: 'e1@trymerge', title: 'Jonli dars; Python, 1', start: '2026-12-15T09:00:00Z' }], '2026-12-12T00:00:00Z')
     expect(ics).toContain('BEGIN:VCALENDAR\r\n')
     expect(ics).toContain('DTSTART:20261215T090000Z')
     expect(ics).toContain('DTEND:20261215T100000Z')

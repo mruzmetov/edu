@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { isIdCommand, parseAdminClaim, parseStartParam } from './telegram'
+import { botLocale, isIdCommand, parseCommand, parseStartParam } from './telegram'
 
 describe('parseStartParam', () => {
   it('deep link parametrini ajratadi', () => {
     expect(parseStartParam('/start abcdEFGH1234_-xyzabcdEFGH1234_-')).toBe('abcdEFGH1234_-xyzabcdEFGH1234_-')
-    expect(parseStartParam('/start@ixtidor_bot abcdefghijklmnop')).toBe('abcdefghijklmnop')
+    expect(parseStartParam('/start@zinnuraxon_edubot abcdefghijklmnop')).toBe('abcdefghijklmnop')
   })
   it("noto'g'ri matnlarni rad etadi", () => {
     expect(parseStartParam('/start')).toBeNull()
@@ -16,14 +16,26 @@ describe('parseStartParam', () => {
 })
 
 describe('bot buyruqlari', () => {
-  it('/admin maxfiy so\'zni ajratadi', () => {
-    expect(parseAdminClaim('/admin s3cret-word')).toBe('s3cret-word')
-    expect(parseAdminClaim('/admin short')).toBeNull()
-    expect(parseAdminClaim('/admin')).toBeNull()
+  it("/admin buyrug'i endi tanilmaydi (maxfiy so'z bilan admin bo'lib bo'lmaydi)", () => {
+    expect(parseCommand('/admin s3cret-word')).toBeNull()
+    expect(parseCommand('/admin')).toBeNull()
   })
   it('/id buyrug\'ini taniydi', () => {
     expect(isIdCommand('/id')).toBe(true)
     expect(isIdCommand('/myid@trytomergebot')).toBe(true)
     expect(isIdCommand('/id 5')).toBe(false)
+  })
+  it('/stop, /resume, /help', () => {
+    expect(parseCommand('/stop')).toBe('stop')
+    expect(parseCommand('/resume@zinnuraxon_edubot')).toBe('resume')
+    expect(parseCommand(' /help ')).toBe('help')
+    expect(parseCommand('/stop now')).toBeNull()
+    expect(parseCommand('stop')).toBeNull()
+  })
+  it('til: faqat ru alohida, qolgani uz', () => {
+    expect(botLocale('ru')).toBe('ru')
+    expect(botLocale('uz')).toBe('uz')
+    expect(botLocale('en')).toBe('uz')
+    expect(botLocale(undefined)).toBe('uz')
   })
 })

@@ -1,0 +1,138 @@
+{
+  "adminUi": {
+    "breadcrumb": "Sahifa yo'li",
+    "crumbs": {
+      "new": "Yangi",
+      "edit": "Tahrirlash"
+    },
+    "groups": {
+      "content": "Kontent",
+      "site": "Sayt ko'rinishi",
+      "access": "Foydalanuvchilar va rollar"
+    },
+    "common": {
+      "all": "Barchasi",
+      "searchPlaceholder": "Nomi bo'yicha qidirish...",
+      "searchLabel": "Ro'yxat bo'yicha qidirish",
+      "filterLabel": "Holat bo'yicha saralash",
+      "total": "Jami: {{count}}",
+      "shown": "{{total}} tadan {{shown}} tasi ko'rsatilmoqda",
+      "status": "Holat",
+      "updated": "Yangilangan",
+      "actions": "Amallar",
+      "editItem": "Tahrirlash: {{name}}",
+      "deleteItem": "O'chirish: {{name}}",
+      "openItem": "Saytda ochish: {{name}}",
+      "preview": "Saytda ko'rish",
+      "noResults": "Hech narsa topilmadi",
+      "noResultsText": "Qidiruv so'zini yoki saralashni o'zgartirib ko'ring.",
+      "close": "Yopish",
+      "saving": "Saqlanmoqda...",
+      "confirmHint": "Bu amalni ortga qaytarib bo'lmaydi."
+    },
+    "labs": {
+      "subtitle": "Video, prezentatsiya, test va simulyatsiyadan iborat darslar",
+      "emptyTitle": "Hali laboratoriya yo'q",
+      "emptyText": "Birinchi laboratoriyani yarating: video, slaydlar va test savollarini qo'shing.",
+      "colLab": "Laboratoriya",
+      "colContent": "Tarkib",
+      "hasVideo": "Video qo'shilgan",
+      "noVideo": "Video yo'q",
+      "hasSlides": "Prezentatsiya qo'shilgan",
+      "noSlides": "Prezentatsiya yo'q",
+      "questions": "{{count}} ta savol"
+    },
+    "labEdit": {
+      "newTitle": "Yangi laboratoriya",
+      "subtitleNew": "Maydonlarni to'ldirib saqlang. Nashr qilinmaguncha o'quvchilar uni ko'rmaydi.",
+      "subtitleEdit": "O'zgarishlar «Saqlash» tugmasi bosilgandan keyin kuchga kiradi.",
+      "backToList": "Ro'yxatga qaytish",
+      "transcriptFile": "Transkripsiya faylini tanlash",
+      "questionCount": "{{count}} ta savol",
+      "noQuestions": "Hali savol qo'shilmagan",
+      "noQuestionsText": "Test bo'limi uchun savollar va javob variantlarini qo'shing.",
+      "correctOption": "{{n}}-variant to'g'ri javob",
+      "removeOption": "{{n}}-variantni olib tashlash",
+      "checkOk": "Tayyor",
+      "checkMissing": "Yo'q",
+      "checkOptional": "Ixtiyoriy",
+      "sections": {
+        "basics": "Asosiy ma'lumotlar",
+        "basicsHint": "Nomi, qisqacha tavsif, kurs va fanga bog'lash",
+        "videoHint": "YouTube havolasi va transkripsiya",
+        "slidesHint": "PDF yoki Google Slides «embed» havolasi",
+        "testHint": "Savollar, variantlar, to'g'ri javob va izohlar",
+        "simHint": "Interaktiv simulyatsiya (ixtiyoriy)",
+        "publish": "Nashr sozlamalari",
+        "checks": "Tayyorlik tekshiruvi",
+        "checksHint": "Saqlashdan oldin ko'z yugurtiring"
+      },
+      "checks": {
+        "title": "Nomi kiritilgan",
+        "video": "Video havolasi",
+        "transcript": "Transkripsiya",
+        "slides": "Prezentatsiya",
+        "questions": "Kamida bitta test savoli",
+        "questionsComplete": "Barcha savollar to'liq",
+        "simulation": "Simulyatsiya"
+      }
+    },
+    "courses": {
+      "subtitle": "Kurslar, ularning o'qituvchilari va laboratoriyalari",
+      "emptyTitle": "Hali kurs yo'q",
+      "emptyText": "Birinchi kursni yarating va unga laboratoriyalarni bog'lang.",
+      "colCourse": "Kurs",
+      "formNew": "Yangi kurs",
+      "formEdit": "Kursni tahrirlash",
+      "coverPreview": "Muqova rasmi",
+      "sections": {
+        "basics": "Asosiy ma'lumotlar",
+        "placement": "Yo'nalish va mas'ul",
+        "look": "Ko'rinish va nashr"
+      },
+      "categoryPick": "Yo'nalishni tanlang",
+      "categoryLegacy": "{{name}} (eski nom, yangisini tanlang)"
+    },
+    "subjects": {
+      "subtitle": "Attestatsiyaga tayyorlov fanlari",
+      "emptyTitle": "Hali fan yo'q",
+      "emptyText": "Attestatsiya fanini qo'shing, keyin laboratoriyalarni unga bog'lang.",
+      "colSubject": "Fan",
+      "colMaterials": "Materiallar",
+      "formNew": "Yangi fan",
+      "formEdit": "Fanni tahrirlash",
+      "sections": {
+        "basics": "Asosiy ma'lumotlar",
+        "settings": "Sozlamalar"
+      }
+    },
+    "banners": {
+      "subtitle": "Bosh sahifa va kirish sahifasidagi bannerlar",
+      "emptyTitle": "Hali banner yo'q",
+      "emptyText": "Bosh sahifa yoki kirish sahifasi uchun banner qo'shing.",
+      "colBanner": "Banner",
+      "placementFilter": "Joylashuv bo'yicha saralash",
+      "formNew": "Yangi banner",
+      "formEdit": "Bannerni tahrirlash",
+      "preview": "Oldindan ko'rish",
+      "previewTitle": "Banner sarlavhasi",
+      "sections": {
+        "placement": "Joylashuv va holat",
+        "content": "Matn",
+        "link": "Tugma, havola va rasm"
+      }
+    },
+    "users": {
+      "subtitle": "Rollarni boshqarish va kirishni cheklash",
+      "colName": "Ism",
+      "colJoined": "Ro'yxatdan o'tgan",
+      "roleFor": "{{name}} uchun rol",
+      "roleFilter": "Rol bo'yicha saralash",
+      "you": "Siz",
+      "blocked": "Bloklangan",
+      "blockedCount": "Bloklangan: {{count}}",
+      "emptyTitle": "Foydalanuvchi topilmadi",
+      "emptyText": "Qidiruv so'zini yoki rol bo'yicha saralashni o'zgartirib ko'ring."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "uz": [
+    { "command": "start", "description": "Boshlash" },
+    { "command": "stop", "description": "Eslatmalarni o'chirish" },
+    { "command": "resume", "description": "Eslatmalarni qayta yoqish" },
+    { "command": "id", "description": "Telegram ID raqamim" },
+    { "command": "help", "description": "Yordam" }
+  ],
+  "ru": [
+    { "command": "start", "description": "Начать" },
+    { "command": "stop", "description": "Отключить напоминания" },
+    { "command": "resume", "description": "Включить напоминания" },
+    { "command": "id", "description": "Мой Telegram ID" },
+    { "command": "help", "description": "Помощь" }
+  ]
+}

@@ -1,8 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api'
 import { isoToLocalInput, localInputToIso } from '../../lib/dates'
-import { Button, Field, Input, Select, Textarea, Toggle, errorMessage } from '../../pages/admin/ui'
+import { errorMessage } from '../../pages/admin/ui'
+import { Button, ErrorNote, Field, Input, Select, Textarea, Toggle } from '../ui'
+import { Icon } from '../icons/Icon'
+import { KIND_COLORS } from './types'
 import type { CalEvent } from './types'
 
 interface Props {
@@ -31,6 +34,17 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
   })
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  const titleId = useId()
+
+  // Escape bilan yopish
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   useEffect(() => {
     apiGet<{ data: { id: number; title: string }[] }>('/calendar/courses').then((r) => setCourses(r.data)).catch(() => {})
@@ -63,72 +77,95 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl border border-ink-100/10 bg-ink-900 p-6">
-        <h2 className="text-xl font-bold text-ink-100">{event ? t('calendar.editEvent') : t('calendar.newEvent')}</h2>
-        <Field label={t('calendar.fields.title')}>
-          <Input required autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('calendar.fields.kind')}>
-            <Select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as CalEvent['kind'] })}>
-              {KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`calendar.kinds.${k}`)}
-                </option>
-              ))}
-            </Select>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-scrim/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={onClose}>
+      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-ink-100/8 bg-ink-900 shadow-pop">
+        <div className="flex items-center gap-3 border-b border-ink-100/8 px-6 py-4">
+          <span className="grid size-10 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+            <Icon name={event ? 'edit' : 'calendar'} className="size-5" />
+          </span>
+          <h2 id={titleId} className="mr-auto text-lg font-bold text-ink-100">
+            {event ? t('calendar.editEvent') : t('calendar.newEvent')}
+          </h2>
+          <button type="button" onClick={onClose} aria-label={t('learnUi.calendar.close')} className="grid size-9 place-items-center rounded-full text-ink-500 hover:bg-ink-800 hover:text-ink-100">
+            <Icon name="close" className="size-5" />
+          </button>
+        </div>
+
+        <div className="space-y-4 px-6 py-5">
+          <Field label={t('calendar.fields.title')}>
+            <Input required autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </Field>
-          {isAdmin ? (
-            <Field label={t('calendar.fields.audience')}>
-              <Select value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })}>
-                {(['all', 'students', 'teachers', 'course'] as const).map((a) => (
-                  <option key={a} value={a}>
-                    {t(`calendar.audiences.${a}`)}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t('calendar.fields.kind')}>
+              <div className="relative">
+                <span className="pointer-events-none absolute inset-y-0 left-3.5 my-auto size-2.5 rounded-full" style={{ background: KIND_COLORS[form.kind] }} aria-hidden="true" />
+                <Select className="pl-8" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as CalEvent['kind'] })}>
+                  {KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`calendar.kinds.${k}`)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </Field>
+            {isAdmin ? (
+              <Field label={t('calendar.fields.audience')}>
+                <Select value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })}>
+                  {(['all', 'students', 'teachers', 'course'] as const).map((a) => (
+                    <option key={a} value={a}>
+                      {t(`calendar.audiences.${a}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : (
+              <div className="hidden sm:block" />
+            )}
+          </div>
+          {(form.audience === 'course' || !isAdmin) && (
+            <Field label={t('calendar.fields.course')}>
+              <Select required value={form.courseId} onChange={(e) => setForm({ ...form, courseId: e.target.value })}>
+                <option value="">—</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
                   </option>
                 ))}
               </Select>
             </Field>
-          ) : (
-            <div />
           )}
-        </div>
-        {(form.audience === 'course' || !isAdmin) && (
-          <Field label={t('calendar.fields.course')}>
-            <Select required value={form.courseId} onChange={(e) => setForm({ ...form, courseId: e.target.value })}>
-              <option value="">—</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
-        <Toggle checked={form.allDay} onChange={(v) => setForm({ ...form, allDay: v })} label={t('calendar.fields.allDay')} />
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('calendar.fields.start')}>
-            <Input type="datetime-local" required value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
-          </Field>
-          {!form.allDay && (
-            <Field label={t('calendar.fields.end')}>
-              <Input type="datetime-local" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} />
+          <div className="rounded-2xl bg-ink-800 px-4 py-3">
+            <Toggle checked={form.allDay} onChange={(v) => setForm({ ...form, allDay: v })} label={t('calendar.fields.allDay')} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t('calendar.fields.start')}>
+              <Input type="datetime-local" required value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
             </Field>
-          )}
+            {!form.allDay && (
+              <Field label={t('calendar.fields.end')}>
+                <Input type="datetime-local" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} />
+              </Field>
+            )}
+          </div>
+          <Field label={t('calendar.fields.location')}>
+            <Input value={form.locationUrl} onChange={(e) => setForm({ ...form, locationUrl: e.target.value })} placeholder="https://meet.google.com/..." />
+          </Field>
+          <Field label={t('calendar.fields.description')}>
+            <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </Field>
+          <p className="flex items-start gap-2 rounded-2xl bg-sand-300/30 px-4 py-3 text-xs text-sand-700">
+            <Icon name="bell" className="size-4 shrink-0" />
+            {t('calendar.reminderNote')}
+          </p>
+          {err && <ErrorNote>{err}</ErrorNote>}
         </div>
-        <Field label={t('calendar.fields.location')}>
-          <Input value={form.locationUrl} onChange={(e) => setForm({ ...form, locationUrl: e.target.value })} placeholder="https://meet.google.com/..." />
-        </Field>
-        <Field label={t('calendar.fields.description')}>
-          <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        </Field>
-        <p className="text-xs text-ink-500">🔔 {t('calendar.reminderNote')}</p>
-        {err && <p className="text-sm text-red-600">{err}</p>}
-        <div className="flex gap-2">
+
+        <div className="flex flex-wrap gap-2 border-t border-ink-100/8 px-6 py-4">
           <Button type="submit" disabled={busy}>
+            <Icon name="check" className="size-4" />
             {t('admin.save')}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             {t('admin.cancel')}
           </Button>
           {event && (
@@ -141,6 +178,7 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
                 onSaved()
               }}
             >
+              <Icon name="trash" className="size-4" />
               {t('admin.delete')}
             </Button>
           )}
