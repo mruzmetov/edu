@@ -1,9 +1,12 @@
+import { Suspense } from 'react'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
 import { SkipLink } from './components/layout/SkipLink'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { PanelLayout } from './components/layout/PanelLayout'
+import { PageFallback } from './components/layout/PageFallback'
+import { Container } from './components/ui'
 import { HomePage } from './pages/public/HomePage'
 import { NotFoundPage } from './pages/public/NotFoundPage'
 import { LoginPage } from './pages/public/LoginPage'
@@ -29,6 +32,8 @@ const AdminSubjectsPage = lazyPage(loadAdmin, 'AdminSubjectsPage')
 const AdminBannersPage = lazyPage(loadAdmin, 'AdminBannersPage')
 const AdminUsersPage = lazyPage(loadAdmin, 'AdminUsersPage')
 const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
+// Sertifikat sahifasi (QR kod kutubxonasi bilan) ham alohida yuklanadi
+const CertificatePage = lazyPage(() => import('./pages/public/CertificatePage'), 'CertificatePage')
 
 /** Umumiy sayt maketi: header, asosiy kontent va (ommaviy sahifalarda) footer */
 function SiteLayout({ footer }: { footer: boolean }) {
@@ -63,6 +68,14 @@ export function App() {
           <Route path="oqituvchilar" element={<TeachersPage />} />
           <Route path="yordam" element={<HelpPage />} />
           <Route path="kirish" element={<LoginPage />} />
+          <Route
+            path="sertifikat/:code"
+            element={
+              <Suspense fallback={<Container className="py-12"><PageFallback /></Container>}>
+                <CertificatePage />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route element={<SiteLayout footer={false} />}>

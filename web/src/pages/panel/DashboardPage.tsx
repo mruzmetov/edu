@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { MyCertificates } from '../../components/cert/MyCertificates'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
@@ -224,6 +225,7 @@ export function DashboardPage() {
             </Card>
 
             <div className="space-y-6">
+              <MyCertificates />
               <Card>
                 <CardHeader title={t('dashboard.recent')} subtitle={t('learnUi.dashboard.recentHint')} />
                 {data.recent.length === 0 ? (

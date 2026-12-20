@@ -83,6 +83,15 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
+## Sertifikatlar
+
+- **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak).
+- **Olish:** o'quvchi kurs sahifasida ism-familiyasini tasdiqlab "Sertifikatni olish"ni bosadi. Ism keyin o'zgarmaydi; bir kursga bitta sertifikat.
+- **Tekshirish:** har sertifikatning raqami bor (`ZE-XXXXX-XXXXX`). `/sertifikat/<raqam>` sahifasi kirishsiz ochiladi, QR kod shu sahifaga olib boradi.
+- **Chop etish:** sertifikat sahifasidagi tugma A4 albom varaq chiqaradi (brauzerda "PDF sifatida saqlash").
+- **Bekor qilish:** hozircha faqat bazada (`certificates.revoked_at`), admin panelda tugma yo'q.
+- Ism va kurs nomi berilgan paytdagi holatida saqlanadi: kurs keyin o'zgarsa yoki o'chirilsa ham sertifikat o'zgarmaydi.
+
 ## Kalendar
 
 `/kalendar` (mehmondan tashqari barcha rollar). Oy, hafta va ro'yxat ko'rinishlari, tanlangan kun paneli, `.ics` eksport.

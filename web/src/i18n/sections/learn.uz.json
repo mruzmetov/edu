@@ -50,5 +50,55 @@
       "more": "yana {{n}} ta",
       "events": "Tadbirlar va muddatlar"
     }
+  },
+  "cert": {
+    "title": "Sertifikat",
+    "crumb": "Sertifikat",
+    "docTitle": "Sertifikat",
+    "confirms": "Ushbu sertifikat shuni tasdiqlaydiki,",
+    "completed": "quyidagi kursni muvaffaqiyatli tamomladi:",
+    "date": "Berilgan sana",
+    "result": "Natija",
+    "resultValue": "{{count}} ta test, o'rtacha {{score}}%",
+    "resultNoScore": "{{count}} ta test",
+    "teacher": "O'qituvchi",
+    "issuer": "Zinnuraxon Education",
+    "issuerRole": "Onlayn ta'lim platformasi",
+    "code": "Sertifikat raqami",
+    "scan": "Tekshirish uchun QR kodni skanerlang",
+    "qrAlt": "Sertifikatni tekshirish sahifasining QR kodi",
+    "valid": "Haqiqiy sertifikat",
+    "validText": "Bu sertifikat Zinnuraxon Education tomonidan berilgan va ro'yxatda mavjud.",
+    "revoked": "Sertifikat bekor qilingan",
+    "revokedText": "Bu sertifikat endi haqiqiy emas.",
+    "notFound": "Sertifikat topilmadi",
+    "notFoundText": "Bunday raqamli sertifikat ro'yxatda yo'q. Raqamni tekshirib, qayta urinib ko'ring.",
+    "holder": "Egasi",
+    "course": "Kurs",
+    "print": "Chop etish yoki PDF saqlash",
+    "copyLink": "Havolani nusxalash",
+    "copied": "Havola nusxalandi",
+    "openCourse": "Kursni ochish",
+    "allCourses": "Kurslarni ko'rish",
+    "card": {
+      "title": "Sertifikat",
+      "guest": "Kursning barcha testlarini topshirgan o'quvchiga QR kodli sertifikat beriladi.",
+      "progress": "Sertifikat uchun testlar: {{done}} / {{total}}",
+      "progressHint": "Barcha testlarni topshirsangiz, sertifikat olishingiz mumkin.",
+      "ready": "Tabriklaymiz! Barcha testlar topshirildi.",
+      "nameLabel": "Ism va familiya",
+      "nameHint": "Sertifikatga shu ko'rinishda yoziladi. Keyin o'zgartirib bo'lmaydi.",
+      "get": "Sertifikatni olish",
+      "issued": "Sertifikat berilgan",
+      "view": "Sertifikatni ko'rish",
+      "invalidName": "Ism va familiyani to'liq yozing: faqat harflar, 2–80 belgi.",
+      "notEligible": "Hali barcha testlar topshirilmagan."
+    },
+    "mine": {
+      "title": "Sertifikatlarim",
+      "hint": "Tamomlangan kurslar uchun",
+      "empty": "Kursning barcha testlarini topshirsangiz, sertifikat shu yerda paydo bo'ladi.",
+      "revoked": "bekor qilingan"
+    }
   }
 }

@@ -166,3 +166,13 @@
   from { width: 0%; }
   to { width: 100%; }
 }
+
+/* Chop etish: faqat sertifikat varag'i, butun A4 albom sahifaga (CertificatePage @page o'lchamini qo'yadi) */
+.cert-sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+@media print {
+  header, footer { display: none !important; }
+  html, body { background: #fff !important; }
+  .cert-page { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .cert-frame { margin: 0 !important; }
+  .cert-sheet { position: fixed; top: 0; left: 0; width: 297mm !important; height: 210mm !important; border-radius: 0 !important; box-shadow: none !important; }
+}

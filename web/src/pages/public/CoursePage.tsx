@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCatalog } from '../../lib/catalog'
+import { CertificateCard } from '../../components/cert/CertificateCard'
 import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { LabStepList, labParts, type LabItem } from '../../components/public/LabStepList'
@@ -161,6 +162,7 @@ export function CoursePage() {
               </div>
             )}
           </Card>
+          <CertificateCard courseId={course.id} signedIn={!!user} hasTests={testCount > 0} />
           <div className="rounded-3xl border border-sand-300 bg-sand-300/25 p-5">
             <p className="flex items-center gap-2 text-sm font-bold text-ink-100">
               <Icon name="bolt" className="size-4 text-sand-700" />

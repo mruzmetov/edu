@@ -44,3 +44,19 @@ export function isoToLocalInput(iso: string | null | undefined): string {
 export function localInputToIso(v: string): string | null {
   return v ? new Date(`${v}:00+05:00`).toISOString() : null
 }
+
+const MONTHS_UZ = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+
+/**
+ * Bazadagi vaqtni ("YYYY-MM-DD HH:MM:SS", UTC yoki ISO) Toshkent bo'yicha to'liq sana qilib yozadi:
+ * "2026-yil 20-dekabr" / "20 декабря 2026 г.". Oy nomlari shu yerda: ba'zi brauzerlarda o'zbekcha Intl ma'lumoti yo'q
+ * ("2026 M12 20" chiqadi), sertifikatda esa sana har doim bir xil o'qilishi kerak.
+ */
+export function longDate(value: string, lang: string | undefined): string {
+  const iso = /[TZ]/.test(value) ? value : `${value.replace(' ', 'T')}Z`
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return value
+  const [y, m, day] = tashkentDayKey(iso).split('-').map(Number)
+  return lang?.startsWith('ru') ? `${day} ${MONTHS_RU[m - 1]} ${y} г.` : `${y}-yil ${day}-${MONTHS_UZ[m - 1]}`
+}
