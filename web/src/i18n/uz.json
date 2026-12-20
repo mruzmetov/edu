@@ -117,7 +117,7 @@
     "teaching": "Men o'qitayotgan kurslar",
     "students": "O'quvchilar",
     "newWeek": "Shu hafta yangi",
-    "noTeaching": "Sizga hali kurs biriktirilmagan. Admin kurs sozlamalarida biriktiradi.",
+    "noTeaching": "Sizda hali kurs yo'q. O'z kursingizni yarating yoki admin biriktirishini kuting.",
     "platform": "Platforma statistikasi",
     "stats": {
       "users": "Jami foydalanuvchilar",
@@ -272,7 +272,11 @@
     "invalid_end": "Tugash vaqti boshlanishdan keyin bo'lsin.",
     "course_required": "Kursni tanlang.",
     "invalid_url": "Havola https:// bilan boshlanishi kerak.",
-    "forbidden": "Bunga ruxsatingiz yo'q."
+    "forbidden": "Bunga ruxsatingiz yo'q.",
+    "course_published": "E'lon qilingan kursni faqat admin o'chira oladi.",
+    "has_students": "Kursda o'quvchilar bor: uni faqat admin o'chira oladi.",
+    "has_progress": "Bu darsda o'quvchilar natijasi bor: uni faqat admin o'chira oladi.",
+    "too_many_courses": "Kurslar soni chegaraga yetdi."
   },
   "calendar": {
     "title": "Kalendar",

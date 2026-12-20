@@ -7,11 +7,11 @@ import { parseTranscript, youtubeId } from '../lib/transcript'
 export const adminContent = new Hono<AppEnv>()
 adminContent.use('*', requireRole('admin'))
 
-const str = (v: unknown, max = 5000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
-const bool = (v: unknown) => (v ? 1 : 0)
-const int = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : d)
+export const str = (v: unknown, max = 5000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+export const bool = (v: unknown) => (v ? 1 : 0)
+export const int = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : d)
 
-function safeUrl(v: unknown): string | null {
+export function safeUrl(v: unknown): string | null {
   const s = str(v, 2000)
   if (!s) return null
   if (s.startsWith('/')) return s
@@ -23,7 +23,7 @@ function safeUrl(v: unknown): string | null {
   }
 }
 
-function slugify(s: string) {
+export function slugify(s: string) {
   return s
     .toLowerCase()
     .replace(/[ʻʼ'`]/g, '')
@@ -123,8 +123,11 @@ function validateQuestions(input: unknown): { ok: true; data: QuestionInput[] } 
   return { ok: true, data: input as QuestionInput[] }
 }
 
-/** Yaratish va tahrirlash bitta forma bilan: savollar ro'yxati to'liq almashtiriladi */
-async function saveLab(c: Context<AppEnv>, id: number | null) {
+/**
+ * Yaratish va tahrirlash bitta forma bilan: savollar ro'yxati to'liq almashtiriladi.
+ * scope berilsa (o'qituvchi): dars faqat o'z kursiga tegishli bo'la oladi va attestatsiya faniga biriktirilmaydi.
+ */
+export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { teacherId: number }) {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
@@ -147,6 +150,18 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
   if (!qv.ok) return c.json({ error: qv.error }, 400)
 
   const courseId = b.course_id ? int(b.course_id) : null
+  if (scope) {
+    if (!courseId) return c.json({ error: 'course_required' }, 400)
+    const own = await c.env.DB.prepare(`SELECT 1 FROM courses WHERE id = ?1 AND teacher_id = ?2`).bind(courseId, scope.teacherId).first()
+    if (!own) return c.json({ error: 'forbidden' }, 403)
+    if (id !== null) {
+      // Tahrirlanayotgan dars ham hozir o'z kursida bo'lishi kerak: birovning darsini o'ziga ko'chirib bo'lmaydi
+      const mine = await c.env.DB.prepare(`SELECT 1 FROM labs l JOIN courses k ON k.id = l.course_id WHERE l.id = ?1 AND k.teacher_id = ?2`)
+        .bind(id, scope.teacherId)
+        .first()
+      if (!mine) return c.json({ error: 'not_found' }, 404)
+    }
+  }
   const params = [
     courseId,
     title,
@@ -161,7 +176,7 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
     int(b.sort_order),
     bool(b.is_published),
     typeof b.due_at === 'string' && b.due_at && !Number.isNaN(Date.parse(b.due_at)) ? new Date(b.due_at).toISOString() : null,
-    b.subject_id ? int(b.subject_id) : null,
+    !scope && b.subject_id ? int(b.subject_id) : null,
   ]
 
   let labId = id

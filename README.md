@@ -83,6 +83,17 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
+## O'qituvchi studiyasi
+
+O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'limlarida (`/oqituvchi/...`) o'z kurslarini o'zi yuritadi. API: `/api/teach/*`.
+
+- **Kurs yaratish:** yangi kurs har doim qoralama bo'lib, o'qituvchining o'ziga biriktirilib saqlanadi.
+- **Tasdiqlash:** kursni saytga chiqarish adminda qoladi (admin panel > Kurslar > "E'lon qilingan"). O'qituvchi bu belgini ham, kurs o'qituvchisini ham o'zgartira olmaydi.
+- **Darslar:** o'qituvchi faqat o'z kurslariga dars qo'shadi va tahrirlaydi; talablar admin bilan bir xil (YouTube video, https havolalar, 100 tagacha savol). Attestatsiya faniga biriktira olmaydi.
+- **Ko'rinish:** tasdiqlanmagan kursning darsi "e'lon qilingan" bo'lsa ham o'quvchiga ochilmaydi. O'qituvchi o'z darsini oldindan ko'ra oladi.
+- **O'chirish:** o'qituvchi faqat tasdiqlanmagan va o'quvchisi yo'q kursni, hamda o'quvchilar natijasi yo'q darsni o'chiradi. Qolganini admin o'chiradi.
+- Admin panel va uning imkoniyatlari o'zgarmagan.
+
 ## Sertifikatlar
 
 - **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak).

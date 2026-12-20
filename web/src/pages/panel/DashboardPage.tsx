@@ -105,9 +105,27 @@ export function DashboardPage() {
 
           {data.teaching && (
             <Card>
-              <CardHeader title={t('dashboard.teaching')} subtitle={t('learnUi.dashboard.teachingHint')} />
+              <CardHeader
+                title={t('dashboard.teaching')}
+                subtitle={t('learnUi.dashboard.teachingHint')}
+                action={
+                  <ButtonLink to="/oqituvchi/kurslar" variant="outline" size="sm">
+                    <Icon name="layers" className="size-4" />
+                    {t('adminUi.teach.manage')}
+                  </ButtonLink>
+                }
+              />
               {data.teaching.length === 0 ? (
-                <EmptyState icon="users" title={t('dashboard.noTeaching')} />
+                <EmptyState
+                  icon="users"
+                  title={t('dashboard.noTeaching')}
+                  action={
+                    <ButtonLink to="/oqituvchi/kurslar">
+                      <Icon name="plus" className="size-4" />
+                      {t('adminUi.teach.createCourse')}
+                    </ButtonLink>
+                  }
+                />
               ) : (
                 <div className="-mx-5 overflow-x-auto sm:-mx-6">
                   <table className="w-full min-w-[32rem] text-sm">

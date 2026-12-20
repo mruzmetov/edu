@@ -133,6 +133,29 @@
       "blockedCount": "Bloklangan: {{count}}",
       "emptyTitle": "Foydalanuvchi topilmadi",
       "emptyText": "Qidiruv so'zini yoki rol bo'yicha saralashni o'zgartirib ko'ring."
+    },
+    "teach": {
+      "title": "O'qituvchi studiyasi",
+      "nav": {
+        "courses": "Kurslarim",
+        "labs": "Laboratoriyalarim"
+      },
+      "manage": "Kurslarni boshqarish",
+      "createCourse": "Kurs yaratish",
+      "coursesSubtitle": "O'zingiz yaratgan va sizga biriktirilgan kurslar",
+      "labsSubtitle": "Kurslaringizdagi darslar: video, prezentatsiya, test va simulyatsiya",
+      "approvalNote": "Yangi kurs qoralama bo'lib saqlanadi va o'quvchilarga ko'rinmaydi. Darslarni qo'shib bo'lgach adminga xabar bering: admin tasdiqlagach kurs saytga chiqadi.",
+      "pending": "Tasdiqlanmagan",
+      "courseDraftHint": "Bu kurs hali tasdiqlanmagan: o'quvchilar uni ko'rmaydi. Saytga chiqarishni admin bajaradi.",
+      "coursePublishedHint": "Kurs saytda ko'rinadi. Kiritgan o'zgarishlaringiz o'quvchilarga darhol chiqadi.",
+      "labPublishHint": "Belgi qo'yilgan dars kursi tasdiqlangan bo'lsa darhol, aks holda kurs tasdiqlangach o'quvchilarga ko'rinadi.",
+      "pickCourse": "Kursni tanlang",
+      "noCoursesText": "Dars kursga bog'lanadi, sizda esa hali kurs yo'q.",
+      "goCourses": "Avval kurs yarating",
+      "labsEmptyText": "Avval «Kurslarim» bo'limida kurs yarating, so'ng unga video, slayd va test savollari bilan dars qo'shing.",
+      "addLab": "«{{name}}» kursiga dars qo'shish",
+      "sectionPlacement": "Yo'nalish va manzil",
+      "sectionLook": "Ko'rinish va holat"
     }
   }
 }

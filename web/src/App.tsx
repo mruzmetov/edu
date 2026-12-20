@@ -25,6 +25,7 @@ import { lazyPage } from './lib/lazyPage'
 // Kam ishlatiladigan og'ir bo'limlar alohida yuklanadi: admin panel (faqat adminlar) va kalendar
 const loadAdmin = () => import('./pages/admin')
 const AdminLayout = lazyPage(loadAdmin, 'AdminLayout')
+const TeacherLayout = lazyPage(loadAdmin, 'TeacherLayout')
 const AdminLabsPage = lazyPage(loadAdmin, 'AdminLabsPage')
 const AdminLabEditPage = lazyPage(loadAdmin, 'AdminLabEditPage')
 const AdminCoursesPage = lazyPage(loadAdmin, 'AdminCoursesPage')
@@ -90,6 +91,13 @@ export function App() {
               <Route path="fanlar" element={<AdminSubjectsPage />} />
               <Route path="bannerlar" element={<AdminBannersPage />} />
               <Route path="foydalanuvchilar" element={<AdminUsersPage />} />
+            </Route>
+            {/* O'qituvchi studiyasi: o'sha kontent sahifalari, faqat o'z kurslari doirasida */}
+            <Route path="oqituvchi" element={<RequireAuth roles={['teacher', 'admin']}><TeacherLayout /></RequireAuth>}>
+              <Route index element={<Navigate to="kurslar" replace />} />
+              <Route path="kurslar" element={<AdminCoursesPage />} />
+              <Route path="laboratoriyalar" element={<AdminLabsPage />} />
+              <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
             </Route>
           </Route>
         </Route>
