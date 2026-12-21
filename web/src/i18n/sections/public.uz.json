@@ -50,8 +50,8 @@
       "ctaBrowse": "Kurslarni ko'rish",
       "testMode": {
         "badge": "Test rejimi",
-        "text": "Sayt hozir sinov rejimida ishlamoqda: ayrim bo'limlar hali to'ldirilmoqda.",
-        "link": "Xato topsangiz, bizga yozing",
+        "text": "Sayt sinov rejimida ishlamoqda.",
+        "link": "Xato haqida yozish",
         "close": "Belgini yopish"
       }
     },

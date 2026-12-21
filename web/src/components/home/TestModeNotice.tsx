@@ -36,17 +36,18 @@ export function TestModeNotice() {
   return (
     <aside aria-label={t('pub.home.testMode.badge')} className="relative overflow-hidden border-b border-sand-500/25 bg-sand-300/40">
       {/* Sirpanib o'tadigan yorug'lik: belgi "jonli" ekanini bildiradi */}
-      <span aria-hidden="true" className="animate-test-shine pointer-events-none absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-transparent via-white/55 to-transparent dark:via-white/10" />
-      <Container className="relative flex items-center gap-3 py-2.5">
-        <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-600 py-1 pr-3 pl-2.5 text-xs font-bold tracking-[0.08em] text-white uppercase shadow-sm shadow-brand-500/30">
-          <span className="relative flex size-2" aria-hidden="true">
+      <span aria-hidden="true" className="animate-test-shine pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-transparent via-white/55 to-transparent dark:via-white/10" />
+      <Container className="relative flex items-center gap-2.5 py-1">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-600 py-0.5 pr-2.5 pl-2 text-[10px] font-bold tracking-[0.08em] text-white uppercase">
+          <span className="relative flex size-1.5" aria-hidden="true">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-sand-300 opacity-80 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-2 rounded-full bg-sand-300" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-sand-300" />
           </span>
           {t('pub.home.testMode.badge')}
         </span>
-        <p className="min-w-0 flex-1 text-sm leading-snug text-ink-300">
-          {t('pub.home.testMode.text')}{' '}
+        <p className="min-w-0 flex-1 truncate text-xs text-ink-300">
+          {/* Telefonda joy tor: izoh yashiriladi, nishon va havola qoladi */}
+          <span className="hidden sm:inline">{t('pub.home.testMode.text')} </span>
           <a href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-semibold whitespace-nowrap text-brand-700 underline-offset-2 hover:underline">
             {t('pub.home.testMode.link')}
           </a>
@@ -56,9 +57,9 @@ export function TestModeNotice() {
           onClick={dismiss}
           aria-label={t('pub.home.testMode.close')}
           title={t('pub.home.testMode.close')}
-          className="-mr-1.5 grid size-8 shrink-0 place-items-center rounded-full text-ink-500 transition hover:bg-ink-100/8 hover:text-ink-100"
+          className="-mr-1.5 grid size-6 shrink-0 place-items-center rounded-full text-ink-500 transition hover:bg-ink-100/8 hover:text-ink-100"
         >
-          <Icon name="close" className="size-4" />
+          <Icon name="close" className="size-3.5" />
         </button>
       </Container>
     </aside>
