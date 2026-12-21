@@ -322,7 +322,7 @@ export function Header() {
   const activeGoal = useActiveGoal(cat)
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-100/6 bg-ink-950/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 print:hidden border-b border-ink-100/6 bg-ink-950/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-5 lg:px-8">
         <Logo />
         <nav className="hidden flex-1 items-center gap-0.5 lg:flex" aria-label={t('nav.menu')}>

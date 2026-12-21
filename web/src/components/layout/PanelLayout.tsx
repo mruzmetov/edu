@@ -38,6 +38,8 @@ export function PanelLayout() {
 
   const main: Item[] = [
     { to: '/panel', label: t('sidebar.dashboard'), icon: 'home', end: true },
+    { to: '/takrorlash', label: t('sidebar.review'), icon: 'target' },
+    { to: '/reyting', label: t('sidebar.leaderboard'), icon: 'trend' },
     { to: '/kalendar', label: t('nav.calendar'), icon: 'calendar' },
     { to: '/kurslar', label: t('nav.courses'), icon: 'book' },
     { to: '/attestatsiya', label: t('nav.attestation'), icon: 'award' },

@@ -126,13 +126,15 @@
       "newToday": "Bugun ro'yxatdan o'tgan",
       "newMonth": "30 kunda yangi",
       "enrollments30": "30 kunda kursga yozilish",
-      "labsPassed30": "30 kunda topshirilgan lab"
+      "labsPassed30": "30 kunda topshirilgan lab",
+      "certificates30": "30 kunda berilgan sertifikat"
     },
     "sources": {
       "lab_video": "Video ko'rildi",
       "lab_slides": "Prezentatsiya",
       "lab_test": "Test topshirildi",
-      "lab_sim": "Simulyatsiya"
+      "lab_sim": "Simulyatsiya",
+      "review_day": "Takrorlash"
     },
     "ach": {
       "first_step": "Birinchi qadam",
@@ -143,8 +145,18 @@
       "streak_3": "3 kunlik seriya",
       "streak_7": "Haftalik seriya",
       "level_2": "2-daraja",
-      "level_5": "5-daraja"
-    }
+      "level_5": "5-daraja",
+      "review_3": "3 kun takrorlash",
+      "first_cert": "Birinchi sertifikat"
+    },
+    "dailyGoal": "Bugungi maqsad",
+    "dailyGoalDone": "Maqsad bajarildi! Ertaga ham qayting 🔥",
+    "dailyGoalLeft": "Yana {{n}} XP to'plang",
+    "reviewTitle": "Takrorlash",
+    "reviewDue": "{{n}} ta savol takrorlashni kutmoqda",
+    "reviewNone": "Bugun takrorlash yo'q. Xato qilingan savollar shu yerda qaytadi.",
+    "reviewStart": "Boshlash",
+    "leaderboardLink": "Haftalik reyting"
   },
   "courses": {
     "title": "Kurslar",
@@ -187,7 +199,8 @@
     "openExternal": "Yangi oynada ochish",
     "watchHint": "Videoni oxirigacha ko'ring: 90% ko'rilganda ball beriladi.",
     "notFound": "Laboratoriya topilmadi",
-    "back": "Kursga qaytish"
+    "back": "Kursga qaytish",
+    "reviewQueued": "{{n}} ta xato savol takrorlash ro'yxatiga qo'shildi: ular ertaga qaytadi."
   },
   "admin": {
     "title": "Admin paneli",
@@ -381,7 +394,9 @@
     "dashboard": "Bosh panel",
     "open": "Menyuni ochish",
     "close": "Menyuni yopish",
-    "label": "Panel menyusi"
+    "label": "Panel menyusi",
+    "review": "Takrorlash",
+    "leaderboard": "Reyting"
   },
   "layout": {
     "chunkError": "Sahifa yuklanmadi. Internet aloqasini tekshirib, qayta yuklang.",
@@ -492,5 +507,36 @@
       "new_students": "Shu haftada {{count}} ta o'quvchi yozildi",
       "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda"
     }
+  },
+  "review": {
+    "title": "Takrorlash",
+    "subtitle": "Xato qilingan savollar oraliqli takrorlash (Leitner) tizimi bilan qaytadi: 1, 3, 7, 14 va 30 kundan keyin. 5 marta ketma-ket to'g'ri javob bersangiz, savol o'zlashtirilgan hisoblanadi.",
+    "due": "Bugun: {{n}} ta",
+    "upcoming": "Keyingi kunlarda: {{n}} ta",
+    "empty": "Bugun takrorlash uchun savol yo'q 🎉",
+    "emptyHint": "Testlarda xato qilingan savollar shu yerga tushadi va kerakli vaqtda qaytadi.",
+    "box": "{{n}}-quti",
+    "check": "Tekshirish",
+    "next": "Keyingisi",
+    "finish": "Yakunlash",
+    "correct": "To'g'ri!",
+    "wrong": "Xato. To'g'ri javob belgilandi.",
+    "mastered": "Savol o'zlashtirildi va ro'yxatdan chiqdi.",
+    "nextOn": "Keyingi takrorlash: {{date}}",
+    "done": "Sessiya tugadi: {{ok}}/{{total}} to'g'ri",
+    "again": "Yana yuklash",
+    "fromLab": "Laboratoriya: {{title}}"
+  },
+  "leaderboard": {
+    "title": "Reyting",
+    "subtitle": "Har dushanba yangi hafta boshlanadi. Ballar laboratoriya, test, takrorlash va sertifikatlardan yig'iladi.",
+    "week": "Shu hafta",
+    "all": "Umumiy",
+    "you": "Siz",
+    "yourRank": "Sizning o'rningiz",
+    "of": "{{n}} ishtirokchidan",
+    "endsIn": "Hafta tugashiga: {{d}} kun {{h}} soat",
+    "empty": "Hali hech kim ball to'plamagan. Birinchi bo'ling!",
+    "player": "Ishtirokchi"
   }
 }

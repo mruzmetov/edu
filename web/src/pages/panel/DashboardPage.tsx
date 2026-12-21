@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../../components/icons/Icon'
 import { LevelRing } from '../../components/panel/LevelRing'
 import { formatNumber, localeOf } from '../../components/panel/format'
 import { ButtonLink, Card, CardHeader, EmptyState, ErrorNote, ProgressBar, Skeleton, StatCard, cx } from '../../components/ui'
+import { goalRatio } from '../../lib/learning'
 
 interface Dash {
   role: 'student' | 'teacher' | 'admin'
@@ -22,6 +23,9 @@ interface Dash {
   platform?: Record<string, number>
   /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
   pending?: { id: number; title: string; teacher: string; labs: number }[]
+  dailyGoal: { xp: number; goal: number }
+  dueReviews: number
+  nextLab: { id: number; title: string; course: { slug: string; title: string } } | null
 }
 
 /** Platforma ko'rsatkichlari uchun ikonka va rang */
@@ -33,9 +37,10 @@ const PLATFORM_META: Record<string, { icon: IconName; tone: 'brand' | 'amber' | 
   newMonth: { icon: 'sparkle', tone: 'brand' },
   enrollments30: { icon: 'book', tone: 'amber' },
   labsPassed30: { icon: 'flask', tone: 'success' },
+  certificates30: { icon: 'award', tone: 'rose' },
 }
 
-const SOURCE_ICONS: Record<string, IconName> = { lab_video: 'play', lab_slides: 'slides', lab_test: 'test', lab_sim: 'monitor' }
+const SOURCE_ICONS: Record<string, IconName> = { lab_video: 'play', lab_slides: 'slides', lab_test: 'test', lab_sim: 'monitor', review_day: 'target' }
 
 function DashSkeleton() {
   return (
@@ -220,6 +225,8 @@ export function DashboardPage() {
             <>
           <Hero data={data} />
 
+          <TodayRow data={data} />
+
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatCard
               icon="bolt"
@@ -228,7 +235,9 @@ export function DashboardPage() {
               value={t('dashboard.days', { count: data.streak.current })}
               hint={t('dashboard.longest', { count: data.streak.longest })}
             />
-            <StatCard icon="trend" tone="brand" label={t('dashboard.rank')} value={`#${data.rank}`} hint={t('learnUi.dashboard.rankHint')} />
+            <Link to="/reyting" className="block rounded-3xl transition hover:ring-2 hover:ring-brand-300" aria-label={`${t('dashboard.rank')} #${data.rank} · ${t('dashboard.leaderboardLink')}`}>
+              <StatCard icon="trend" tone="brand" label={t('dashboard.rank')} value={`#${data.rank}`} hint={`${t('dashboard.leaderboardLink')} →`} className="h-full" />
+            </Link>
             <StatCard icon="flask" tone="success" label={t('dashboard.labsPassed')} value={data.labsPassed} hint={t('learnUi.dashboard.labsHint')} />
             <StatCard
               icon="award"
@@ -349,7 +358,9 @@ function Hero({ data }: { data: Dash }) {
   const { t, i18n } = useTranslation()
   const { xp } = data
   const ratio = xp.next > 0 ? xp.into / xp.next : 0
-  const nextCourse = data.courses.find((c) => c.total > 0 && c.done < c.total)
+  // Server tanlagan keyingi laboratoriya (eng so'nggi faol kurs) ustun, aks holda birinchi tugatilmagan kurs
+  const nextCourse = (data.nextLab && data.courses.find((c) => c.slug === data.nextLab!.course.slug)) || data.courses.find((c) => c.total > 0 && c.done < c.total)
+  const nextLab = data.nextLab && nextCourse?.slug === data.nextLab.course.slug ? data.nextLab : null
 
   return (
     <section aria-labelledby="dash-points" className="bg-brand-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
@@ -392,11 +403,12 @@ function Hero({ data }: { data: Dash }) {
             <>
               <p className="text-xs font-bold tracking-wide text-white/70 uppercase">{t('learnUi.dashboard.continue')}</p>
               <p className="mt-1 font-bold">{nextCourse.title}</p>
+              {nextLab && <p className="mt-0.5 text-sm text-white/80">▶ {nextLab.title}</p>}
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
                 <div className="h-full rounded-full bg-white" style={{ width: `${Math.round((nextCourse.done / nextCourse.total) * 100)}%` }} />
               </div>
               <p className="mt-1.5 text-xs text-white/75">{t('dashboard.progress', { done: nextCourse.done, total: nextCourse.total })}</p>
-              <ButtonLink to={`/kurslar/${nextCourse.slug}`} variant="light" size="sm" className="mt-4">
+              <ButtonLink to={nextLab ? `/lab/${nextLab.id}` : `/kurslar/${nextCourse.slug}`} variant="light" size="sm" className="mt-4">
                 {t('learnUi.dashboard.continue')}
                 <Icon name="arrowRight" className="size-3.5" />
               </ButtonLink>
@@ -416,5 +428,49 @@ function Hero({ data }: { data: Dash }) {
         </div>
       </div>
     </section>
+  )
+}
+/** "Bugun nima qilaman?": kunlik XP maqsadi va oraliqli takrorlash navbati (Duolingo / Khan Academy uslubida) */
+function TodayRow({ data }: { data: Dash }) {
+  const { t } = useTranslation()
+  const ratio = goalRatio(data.dailyGoal.xp, data.dailyGoal.goal)
+  const done = ratio >= 1
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card className="flex items-center gap-5">
+        <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', done ? 'bg-emerald-500/12 text-emerald-700' : 'bg-sand-300/45 text-sand-700')}>
+          <Icon name={done ? 'checkCircle' : 'target'} className="size-7" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('dashboard.dailyGoal')}</p>
+          <p className="mt-0.5 text-2xl font-extrabold text-ink-100 tabular-nums">
+            {data.dailyGoal.xp} / {data.dailyGoal.goal} XP
+          </p>
+          <ProgressBar value={Math.round(ratio * 100)} label={t('dashboard.dailyGoal')} className="mt-2" />
+          <p className="mt-1.5 text-xs text-ink-500">
+            {done ? t('dashboard.dailyGoalDone') : t('dashboard.dailyGoalLeft', { n: data.dailyGoal.goal - data.dailyGoal.xp })}
+          </p>
+        </div>
+      </Card>
+      <Card className="flex items-center gap-5">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+          <Icon name="bolt" className="size-7" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('dashboard.reviewTitle')}</p>
+          {data.dueReviews > 0 ? (
+            <>
+              <p className="mt-0.5 font-bold text-ink-100">{t('dashboard.reviewDue', { n: data.dueReviews })}</p>
+              <ButtonLink to="/takrorlash" size="sm" className="mt-3">
+                {t('dashboard.reviewStart')}
+                <Icon name="arrowRight" className="size-3.5" />
+              </ButtonLink>
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-ink-300">{t('dashboard.reviewNone')}</p>
+          )}
+        </div>
+      </Card>
+    </div>
   )
 }

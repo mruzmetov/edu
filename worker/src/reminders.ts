@@ -1,5 +1,6 @@
 import type { Env } from './env'
 import { escapeHtml, type BotLocale } from './lib/telegram'
+import { tashkentDay } from './lib/gamification'
 
 /**
  * Cron (har 10 daqiqada): yaqinlashayotgan tadbirlar va laboratoriya muddatlari haqida Telegram eslatmasi.
@@ -209,7 +210,44 @@ export async function sendReminders(env: Env, send?: Sender, now = new Date()): 
     }
   }
 
+  // 3. Takrorlash eslatmasi (Duolingo uslubida): kechqurun, bugun kirmagan va takrorlashi borlarga, kuniga bir marta
+  if (sent < BUDGET && !stopped && isNudgeHour(now)) {
+    const today = tashkentDay(now)
+    const ref = `review:${today}`
+    const { results: users } = await db
+      .prepare(
+        `SELECT u.id, u.telegram_id, u.locale, COUNT(*) AS n FROM review_items ri
+         JOIN users u ON u.id = ri.user_id
+         JOIN labs l ON l.id = ri.lab_id AND l.is_published = 1
+         JOIN lab_progress p ON p.lab_id = ri.lab_id AND p.user_id = ri.user_id AND p.test_passed_at IS NOT NULL
+         WHERE ri.due_day <= ?2 AND ${ACTIVE}
+           AND NOT EXISTS (SELECT 1 FROM user_activity a WHERE a.user_id = u.id AND a.day = ?2)
+         GROUP BY u.id LIMIT ?3`,
+      )
+      .bind(ref, today, BUDGET - sent)
+      .all<Recipient & { n: number }>()
+    for (const u of users) {
+      if (stopped) break
+      await push(u.id, u.telegram_id, ref, reviewMessage(u.n, asLocale(u.locale)))
+    }
+  }
+
   // Eski loglarni tozalash
   await db.prepare(`DELETE FROM reminder_log WHERE sent_at < datetime('now', '-60 days')`).run()
   return sent
+}
+
+/** Takrorlash eslatmasi Toshkent vaqti bilan 19:00 dan keyin yuboriladi */
+export const NUDGE_HOUR_TASHKENT = 19
+
+export function isNudgeHour(now: Date): boolean {
+  return (now.getUTCHours() + 5) % 24 >= NUDGE_HOUR_TASHKENT
+}
+
+export function reviewMessage(n: number, locale: BotLocale): string {
+  const text =
+    locale === 'ru'
+      ? `🧠 Сегодня вас ждут вопросы на повторение: <b>${n}</b>. Пара минут, и серия 🔥 не прервётся!`
+      : `🧠 Bugun <b>${n}</b> ta savol takrorlashni kutmoqda. Bir necha daqiqa, va seriyangiz 🔥 uzilmaydi!`
+  return text + FOOTER[locale]
 }

@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { apiPost } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
@@ -34,6 +34,7 @@ interface TestResult {
   percent: number
   passed: boolean
   gained: number
+  reviewQueued: number
   review: { ok: boolean; correct?: number; explanation?: string | null }[]
   xp: XpInfo
 }
@@ -347,6 +348,14 @@ export function LabPage() {
                         <div>
                           <p className="font-bold">{t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}</p>
                           <p className="mt-1 text-sm">{result.passed ? t('lab.passed') : t('lab.failed', { pass: lab.passPercent })}</p>
+                          {result.passed && result.reviewQueued > 0 && (
+                            <p className="mt-2 text-sm">
+                              {t('lab.reviewQueued', { n: result.reviewQueued })}{' '}
+                              <Link to="/takrorlash" className="font-semibold underline">
+                                {t('sidebar.review')}
+                              </Link>
+                            </p>
+                          )}
                         </div>
                       </div>
                     )}

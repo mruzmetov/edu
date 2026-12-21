@@ -33,6 +33,8 @@ const AdminSubjectsPage = lazyPage(loadAdmin, 'AdminSubjectsPage')
 const AdminBannersPage = lazyPage(loadAdmin, 'AdminBannersPage')
 const AdminUsersPage = lazyPage(loadAdmin, 'AdminUsersPage')
 const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
+const ReviewPage = lazyPage(() => import('./pages/panel/ReviewPage'), 'ReviewPage')
+const LeaderboardPage = lazyPage(() => import('./pages/panel/LeaderboardPage'), 'LeaderboardPage')
 // Sertifikat sahifasi (QR kod kutubxonasi bilan) ham alohida yuklanadi
 const CertificatePage = lazyPage(() => import('./pages/public/CertificatePage'), 'CertificatePage')
 
@@ -83,6 +85,8 @@ export function App() {
           <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
             <Route path="panel" element={<DashboardPage />} />
             <Route path="kalendar" element={<CalendarPage />} />
+            <Route path="takrorlash" element={<ReviewPage />} />
+            <Route path="reyting" element={<LeaderboardPage />} />
             <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
               <Route index element={<Navigate to="laboratoriyalar" replace />} />
               <Route path="laboratoriyalar" element={<AdminLabsPage />} />
