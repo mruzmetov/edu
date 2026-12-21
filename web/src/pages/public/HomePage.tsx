@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BannerCarousel } from '../../components/home/BannerCarousel'
 import { CategoryMarquee } from '../../components/home/CategoryMarquee'
 import { HeroSlogan } from '../../components/home/HeroSlogan'
+import { TestModeNotice } from '../../components/home/TestModeNotice'
 import { Icon, type IconName } from '../../components/icons/Icon'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
 import { CtaBand, ctaGhostClass } from '../../components/public/CtaBand'
@@ -38,6 +39,7 @@ export function HomePage() {
 
   return (
     <>
+      <TestModeNotice />
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute top-0 left-1/3 h-[480px] w-[640px] rounded-full bg-rose-300/30 blur-[120px]" />

@@ -31,6 +31,12 @@ export async function createTestD1(): Promise<D1Database | null> {
   })
   return {
     prepare: (sql: string) => statement(sql),
+    // D1 batch'i tranzaksiya; testda ketma-ket bajarish yetarli
+    batch: async (stmts: { run(): Promise<unknown> }[]) => {
+      const out: unknown[] = []
+      for (const s of stmts) out.push(await s.run())
+      return out
+    },
     exec: async (sql: string) => {
       db.exec(sql)
       return { count: 0, duration: 0 }

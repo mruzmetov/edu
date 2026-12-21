@@ -118,7 +118,7 @@
     "teaching": "Men o'qitayotgan kurslar",
     "students": "O'quvchilar",
     "newWeek": "Shu hafta yangi",
-    "noTeaching": "Sizga hali kurs biriktirilmagan. Admin kurs sozlamalarida biriktiradi.",
+    "noTeaching": "Sizda hali kurs yo'q. O'z kursingizni yarating yoki admin biriktirishini kuting.",
     "platform": "Platforma statistikasi",
     "stats": {
       "users": "Jami foydalanuvchilar",
@@ -273,7 +273,11 @@
     "invalid_end": "Tugash vaqti boshlanishdan keyin bo'lsin.",
     "course_required": "Kursni tanlang.",
     "invalid_url": "Havola https:// bilan boshlanishi kerak.",
-    "forbidden": "Bunga ruxsatingiz yo'q."
+    "forbidden": "Bunga ruxsatingiz yo'q.",
+    "course_published": "E'lon qilingan kursni faqat admin o'chira oladi.",
+    "has_students": "Kursda o'quvchilar bor: uni faqat admin o'chira oladi.",
+    "has_progress": "Bu darsda o'quvchilar natijasi bor: uni faqat admin o'chira oladi.",
+    "too_many_courses": "Kurslar soni chegaraga yetdi."
   },
   "calendar": {
     "title": "Kalendar",
@@ -469,5 +473,25 @@
   "theme": {
     "toDark": "Qorong'i rejim",
     "toLight": "Yorug' rejim"
+  },
+  "notif": {
+    "title": "Bildirishnomalar",
+    "openUnread": "Bildirishnomalar: {{count}} ta o'qilmagan",
+    "unreadMark": "o'qilmagan",
+    "empty": "Hozircha yangilik yo'q",
+    "emptyText": "Tadbirlar, topshirish muddatlari va yangi darslar shu yerda ko'rinadi.",
+    "kinds": {
+      "event": "Tadbir",
+      "deadline": "Topshirish muddati",
+      "new_lab": "Yangi dars",
+      "certificate": "Sertifikat berildi",
+      "course_approved": "Kursingiz tasdiqlandi",
+      "new_students": "Yangi o'quvchilar",
+      "courses_pending": "Tasdiq kutmoqda"
+    },
+    "text": {
+      "new_students": "Shu haftada {{count}} ta o'quvchi yozildi",
+      "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda"
+    }
   }
 }
