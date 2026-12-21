@@ -39,7 +39,11 @@
       "coursesHint": "Laboratoriyalar bo'yicha jarayoningiz",
       "recentHint": "Oxirgi faoliyatingiz uchun berilgan ballar",
       "openCourse": "Kursni ochish",
-      "course": "Kurs"
+      "course": "Kurs",
+      "pendingTitle": "Tasdiq kutayotgan kurslar",
+      "pendingHint": "O'qituvchilar yaratgan, hali saytga chiqmagan kurslar",
+      "pendingNone": "Tasdiq kutayotgan kurs yo'q.",
+      "pendingReview": "Ko'rib chiqish"
     },
     "calendar": {
       "subtitle": "Jonli darslar, muddatlar va tadbirlar bir joyda",

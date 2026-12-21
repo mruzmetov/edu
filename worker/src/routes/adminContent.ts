@@ -51,10 +51,10 @@ adminContent.post('/courses', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id, slug`,
+    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id, published_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, CASE WHEN ?8 = 1 THEN ?10 END) RETURNING id, slug`,
   )
-    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
+    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString())
     .first()
     .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -66,9 +66,13 @@ adminContent.put('/courses/:id', async (c) => {
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
   const res = await c.env.DB.prepare(
-    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8, teacher_id = ?9 WHERE id = ?1`,
+    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, teacher_id = ?9,
+       -- qoralamadan e'longa o'tgan payt yoziladi: o'qituvchiga "tasdiqlandi" bildirishnomasi shu vaqtga qaraydi
+       published_at = CASE WHEN ?8 = 1 AND is_published = 0 THEN ?10 WHEN ?8 = 0 THEN NULL ELSE published_at END,
+       is_published = ?8
+     WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
+    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString())
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })

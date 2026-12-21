@@ -4,6 +4,7 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { levelFor } from '../lib/points'
 import { achievements, currentStreak, longestStreak, tashkentDay } from '../lib/gamification'
+import { pendingCourses } from '../lib/notifications'
 
 export const dashboard = new Hono<AppEnv>()
 dashboard.use('*', requireRole())
@@ -110,9 +111,12 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT COUNT(*) AS n FROM lab_progress WHERE test_passed_at >= datetime('now', '-30 days')`),
   ])
   const n = (r: D1Result<{ n: number }>) => r.results[0]?.n ?? 0
+  const pending = await pendingCourses(db, locale)
   return c.json({
     role: 'admin',
     ...base,
+    // O'qituvchilar yaratgan, tasdiq kutayotgan kurslar
+    pending: pending.map((p) => ({ id: p.id, title: p.title, teacher: p.teacher, labs: p.labs })),
     platform: {
       users: n(users),
       activeToday: n(activeToday),

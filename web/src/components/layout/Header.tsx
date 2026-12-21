@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Logo } from '../brand/Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
+import { NotificationBell } from './NotificationBell'
 import { Icon } from '../icons/Icon'
 import { ButtonLink, cx } from '../ui'
 import { TEACH_LINK } from '../../config/site'
@@ -337,6 +338,7 @@ export function Header() {
             {t(TEACH_LINK.key)}
           </NavLink>
           <ThemeToggle />
+          <NotificationBell />
           <span className="hidden sm:block"><LanguageSwitcher /></span>
           {user ? (
             <UserMenu />

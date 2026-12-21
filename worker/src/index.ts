@@ -9,6 +9,7 @@ import { telegram } from './routes/telegram'
 import { admin } from './routes/admin'
 import { adminContent } from './routes/adminContent'
 import { teach } from './routes/teach'
+import { notifications } from './routes/notifications'
 import { courses } from './routes/courses'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
@@ -36,6 +37,7 @@ app.route('/dashboard', dashboard)
 app.route('/calendar', calendar)
 app.route('/attestation', attestation)
 app.route('/certificates', certificates)
+app.route('/notifications', notifications)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
 app.route('/teach', teach)

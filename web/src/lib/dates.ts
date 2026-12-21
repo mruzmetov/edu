@@ -60,3 +60,21 @@ export function longDate(value: string, lang: string | undefined): string {
   const [y, m, day] = tashkentDayKey(iso).split('-').map(Number)
   return lang?.startsWith('ru') ? `${day} ${MONTHS_RU[m - 1]} ${y} г.` : `${y}-yil ${day}-${MONTHS_UZ[m - 1]}`
 }
+
+/**
+ * Tadbir yoki muddat vaqti, Toshkent bo'yicha qisqa ko'rinishda: "23-dekabr, 15:00" / "23 декабря, 15:00".
+ * allDay bo'lsa soat yozilmaydi.
+ */
+export function dayTime(value: string, lang: string | undefined, allDay = false): string {
+  const t = Date.parse(value)
+  if (Number.isNaN(t)) return value
+  const [, m, day] = tashkentDayKey(value).split('-').map(Number)
+  const ru = lang?.startsWith('ru')
+  const date = ru ? `${day} ${MONTHS_RU[m - 1]}` : `${day}-${MONTHS_UZ[m - 1]}`
+  if (allDay) return date
+  // Toshkent UTC+5, yozgi vaqt yo'q
+  const local = new Date(t + 5 * 3_600_000)
+  const hh = String(local.getUTCHours()).padStart(2, '0')
+  const mm = String(local.getUTCMinutes()).padStart(2, '0')
+  return `${date}, ${hh}:${mm}`
+}

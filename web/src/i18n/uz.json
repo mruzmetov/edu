@@ -472,5 +472,25 @@
   "theme": {
     "toDark": "Qorong'i rejim",
     "toLight": "Yorug' rejim"
+  },
+  "notif": {
+    "title": "Bildirishnomalar",
+    "openUnread": "Bildirishnomalar: {{count}} ta o'qilmagan",
+    "unreadMark": "o'qilmagan",
+    "empty": "Hozircha yangilik yo'q",
+    "emptyText": "Tadbirlar, topshirish muddatlari va yangi darslar shu yerda ko'rinadi.",
+    "kinds": {
+      "event": "Tadbir",
+      "deadline": "Topshirish muddati",
+      "new_lab": "Yangi dars",
+      "certificate": "Sertifikat berildi",
+      "course_approved": "Kursingiz tasdiqlandi",
+      "new_students": "Yangi o'quvchilar",
+      "courses_pending": "Tasdiq kutmoqda"
+    },
+    "text": {
+      "new_students": "Shu haftada {{count}} ta o'quvchi yozildi",
+      "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda"
+    }
   }
 }

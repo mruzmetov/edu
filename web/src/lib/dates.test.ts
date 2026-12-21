@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isoToLocalInput, localInputToIso, monthGrid, tashkentDayKey, weekDays, longDate } from './dates'
+import { isoToLocalInput, localInputToIso, monthGrid, tashkentDayKey, weekDays, longDate, dayTime } from './dates'
 
 describe('dates', () => {
   it('Toshkent kuni', () => {
@@ -31,5 +31,19 @@ describe('longDate', () => {
   })
   it("tushunarsiz qiymat o'zgarishsiz qaytadi", () => {
     expect(longDate('nomalum', 'uz')).toBe('nomalum')
+  })
+})
+
+describe('dayTime', () => {
+  it("Toshkent vaqti bilan kun va soatni yozadi", () => {
+    expect(dayTime('2026-12-23T10:00:00.000Z', 'uz')).toBe('23-dekabr, 15:00')
+    expect(dayTime('2026-12-23T10:05:00.000Z', 'ru')).toBe('23 декабря, 15:05')
+  })
+  it("UTC bo'yicha kechqurun Toshkentda keyingi kunga o'tadi", () => {
+    expect(dayTime('2026-12-31T20:30:00.000Z', 'uz')).toBe('1-yanvar, 01:30')
+  })
+  it("kun bo'yi tadbirda soat yozilmaydi; tushunarsiz qiymat o'zgarishsiz qaytadi", () => {
+    expect(dayTime('2026-12-23T10:00:00.000Z', 'uz', true)).toBe('23-dekabr')
+    expect(dayTime('nomalum', 'uz')).toBe('nomalum')
   })
 })
