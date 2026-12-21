@@ -531,7 +531,7 @@
     "toAi": "AI yordamchiga qaytish",
     "aiTyping": "AI yozmoqda",
     "operatorTyping": "Biroz kuting, operator yozmoqda",
-    "operatorAway": "Operator hozir oflayn. Shu raqamga bog'lanib ko'rishingiz mumkin:",
+    "operatorAway": "Shoshilinch bo'lsa shu raqamga bog'lanib ko'ring:",
     "aiNote": "AI javoblari xato bo'lishi mumkin",
     "login": "Telegram orqali kirish",
     "senders": {
