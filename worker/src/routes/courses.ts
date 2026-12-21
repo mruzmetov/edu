@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
+import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
 
 export const courses = new Hono<AppEnv>()
 
@@ -23,6 +24,7 @@ courses.get('/', async (c) => {
       coverUrl: r.cover_url,
       labCount: r.lab_count,
       studentCount: r.student_count,
+      price: priceOf(r),
     })),
   })
 })
@@ -51,6 +53,9 @@ courses.get('/:slug', async (c) => {
         .first())
     : false
 
+  const price = priceOf(course)
+  const access = await hasCourseAccess(c.env.DB, user, course)
+
   return c.json({
     course: {
       id: course.id,
@@ -59,10 +64,14 @@ courses.get('/:slug', async (c) => {
       description: localized(course, 'description', locale),
       category: course.category,
       coverUrl: course.cover_url,
+      price,
     },
     enrolled,
-    labs: labs.map((l) => ({
+    // Pullik kursda: to'lov qilinmaguncha faqat birinchi dars ochiq
+    access,
+    labs: labs.map((l, i) => ({
       id: l.id,
+      locked: !access && i > 0,
       title: localized(l, 'title', locale),
       summary: localized(l, 'summary', locale),
       hasVideo: !!l.youtube_id,
@@ -80,8 +89,10 @@ courses.get('/:slug', async (c) => {
 
 courses.post('/:id/enroll', requireRole(), async (c) => {
   const id = Number(c.req.param('id'))
-  const exists = await c.env.DB.prepare(`SELECT 1 FROM courses WHERE id = ?1 AND is_published = 1`).bind(id).first()
-  if (!exists) return c.json({ error: 'not_found' }, 404)
+  const course = await c.env.DB.prepare(`SELECT id, price, teacher_id FROM courses WHERE id = ?1 AND is_published = 1`).bind(id).first<Record<string, unknown>>()
+  if (!course) return c.json({ error: 'not_found' }, 404)
+  // Pullik kursga o'zi yozila olmaydi: to'lovdan keyin kirishni admin ochadi
+  if (priceOf(course) > 0 && !isStaffOf(c.get('user'), course)) return c.json({ error: 'payment_required' }, 402)
   await c.env.DB.prepare(`INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?1, ?2)`)
     .bind(c.get('user')!.id, id)
     .run()

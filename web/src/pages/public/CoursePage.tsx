@@ -7,13 +7,17 @@ import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { LabStepList, labParts, type LabItem } from '../../components/public/LabStepList'
 import { Button, ButtonLink, Card, Container, EmptyState, ProgressBar, Skeleton } from '../../components/ui'
+import { formatSum } from '../../../../shared/money'
 import { apiPost } from '../../lib/api'
+import { openChat } from '../../lib/chatBus'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
 
 interface CourseDetail {
-  course: { id: number; slug: string; title: string; description: string | null; category: string }
+  course: { id: number; slug: string; title: string; description: string | null; category: string; price: number }
   enrolled: boolean
+  /** Pullik kursda: kirish ochilganmi (bepul kursda doim true) */
+  access: boolean
   labs: LabItem[]
 }
 
@@ -50,6 +54,10 @@ export function CoursePage() {
     )
 
   const { course, labs, enrolled } = data
+  const price = course.price ?? 0
+  const priceText = formatSum(price, i18n.language)
+  // Pullik kurs, kirish hali ochilmagan: yozilish o'rniga narx tugmasi
+  const mustPay = price > 0 && !data.access
   const place = cat.locate(course.category)
   const enroll = async () => {
     setBusy(true)
@@ -67,7 +75,21 @@ export function CoursePage() {
   const videoCount = labs.filter((l) => l.hasVideo).length
   const testCount = labs.filter((l) => l.questionCount > 0).length
 
-  const action = !user ? (
+  const action = mustPay ? (
+    <>
+      <Button size="lg" onClick={() => openChat({ courseId: course.id })} aria-label={t('courses.buy', { price: priceText })}>
+        <Icon name="chat" className="size-4" />
+        {priceText}
+      </Button>
+      {labs[0] && (
+        <ButtonLink to={user ? `/lab/${labs[0].id}` : '/kirish'} size="lg" variant="outline">
+          <Icon name="play" className="size-4" />
+          {t('courses.tryFirst')}
+        </ButtonLink>
+      )}
+      <p className="w-full text-sm text-ink-500">{t('courses.payNote')}</p>
+    </>
+  ) : !user ? (
     <ButtonLink to="/kirish" size="lg">
       {t('courses.loginToEnroll')}
       <Icon name="arrowRight" className="size-4" />
@@ -114,7 +136,7 @@ export function CoursePage() {
           </h2>
           <p className="mt-1.5 text-sm text-ink-500">{t('pub.course.labsLead')}</p>
           <div className="mt-6">
-            {labs.length > 0 ? <LabStepList labs={labs} signedIn={!!user} /> : <EmptyState icon="flask" title={t('pub.course.noLabs')} />}
+            {labs.length > 0 ? <LabStepList labs={labs} signedIn={!!user} preview={mustPay} /> : <EmptyState icon="flask" title={t('pub.course.noLabs')} />}
           </div>
         </section>
 
@@ -132,6 +154,13 @@ export function CoursePage() {
                     {cat.labelOf(course.category)}
                   </Link>
                 </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="flex items-center gap-2 text-ink-500">
+                  <Icon name="star" className="size-4 text-brand-500" />
+                  {t('courses.price')}
+                </dt>
+                <dd className={price > 0 ? 'font-bold text-brand-700 tabular-nums' : 'font-semibold text-emerald-800'}>{price > 0 ? priceText : t('courses.free')}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-2.5">
                 <dt className="flex items-center gap-2 text-ink-500">

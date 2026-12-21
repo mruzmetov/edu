@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { formatSum } from '../../../../shared/money'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useCatalog, normCategory } from '../../lib/catalog'
@@ -47,12 +48,14 @@ interface Course {
   cover_url: string | null
   teacher_id: number | null
   is_published: number
+  /** So'mda; NULL yoki 0 bo'lsa bepul */
+  price: number | null
   lab_count: number
 }
 
 type Status = 'all' | 'published' | 'draft'
 
-const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', is_published: false }
+const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', price: '', is_published: false }
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
@@ -90,7 +93,7 @@ export function AdminCoursesPage() {
     setEditing(c ? c.id : 'new')
     setForm(
       c
-        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', is_published: !!c.is_published }
+        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', price: c.price ? String(c.price) : '', is_published: !!c.is_published }
         : blank,
     )
   }
@@ -222,6 +225,7 @@ export function AdminCoursesPage() {
                         <p className="truncate text-xs text-ink-500">
                           /{c.slug}
                           {c.category && <> · {cat.labelOf(c.category)}</>}
+                          {!!c.price && <span className="font-semibold text-brand-700"> · {formatSum(c.price)}</span>}
                         </p>
                       </div>
                     </div>
@@ -324,6 +328,11 @@ export function AdminCoursesPage() {
                     </option>
                   ))}
                 </Select>
+              </Field>
+            )}
+            {!scope.teacher && (
+              <Field label={t('adminUi.courses.price')} hint={t('adminUi.courses.priceHint')}>
+                <Input type="number" min={0} step={1000} inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="0" />
               </Field>
             )}
           </FieldGroup>
