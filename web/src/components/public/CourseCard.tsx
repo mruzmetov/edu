@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, buttonClass, cx } from '../ui'
 import { Icon } from '../icons/Icon'
 import { useCatalog } from '../../lib/catalog'
+import { courseCover } from '../../lib/images'
 
 export interface CourseCardData {
   id: number
@@ -16,7 +17,7 @@ export interface CourseCardData {
 }
 
 /**
- * Kurs kartochkasi (katalog namunasidagi tuzilma): muqova yoki lilak gradient, yo'nalish belgisi,
+ * Kurs kartochkasi (katalog namunasidagi tuzilma): muqova yoki yo'nalishga mos rasm, yo'nalish belgisi,
  * sarlavha, 2 qatorli tavsif, meta va to'liq kenglikdagi tugma. Butun kartochka bitta havola.
  */
 export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCardData; as?: 'h2' | 'h3' }) {
@@ -28,13 +29,14 @@ export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCa
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-lavender-300 via-brand-100 to-rose-300/70">
-        {c.coverUrl ? (
-          <img src={c.coverUrl} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
-        ) : (
-          <span className="absolute inset-0 grid place-items-center text-brand-500/60" aria-hidden="true">
-            <Icon name="book" className="size-14" strokeWidth={1.3} />
-          </span>
-        )}
+        <img
+          src={courseCover(c.category, c.coverUrl)}
+          alt=""
+          loading="lazy"
+          width={800}
+          height={450}
+          className="size-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
         <Badge className="absolute top-3 left-3 shadow-sm">{cat.labelOf(c.category)}</Badge>
       </div>
       <div className="flex flex-1 flex-col p-5">

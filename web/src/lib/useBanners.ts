@@ -12,7 +12,7 @@ const FALLBACK: Banner[] = [
     subtitle: "Attestatsiya fanlari bo'yicha video darslar, testlar va sinov imtihonlari",
     cta: 'Batafsil',
     linkUrl: '/attestatsiya',
-    imageUrl: null,
+    imageUrl: '/banners/attestatsiya.webp',
   },
   {
     id: -2,
@@ -21,7 +21,7 @@ const FALLBACK: Banner[] = [
     subtitle: "Virtual laboratoriyalarda amaliy mashg'ulotlar bilan noldan boshlang",
     cta: "Kursni ko'rish",
     linkUrl: '/kurslar',
-    imageUrl: null,
+    imageUrl: '/banners/kiberxavfsizlik.webp',
   },
 ]
 

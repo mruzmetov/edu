@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
+import { subjectImage } from '../../lib/images'
 import { Badge, Container, EmptyState, ProgressBar, SectionHeading, Skeleton, buttonClass, cx } from '../../components/ui'
 import { useApi } from '../../lib/useApi'
 
@@ -108,15 +109,24 @@ export function AttestationPage() {
                   <li key={s.id}>
                     <Link
                       to={`/attestatsiya/${s.slug}`}
-                      className="group flex h-full flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-2xl" aria-hidden="true">
+                      <div className="relative aspect-[16/9] overflow-hidden bg-ink-800">
+                        <img
+                          src={subjectImage(s.slug)}
+                          alt=""
+                          loading="lazy"
+                          width={800}
+                          height={450}
+                          className="size-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                        />
+                        <span className="absolute bottom-3 left-3 grid size-11 place-items-center rounded-2xl bg-white/90 text-2xl shadow-sm" aria-hidden="true">
                           {s.icon ?? '📘'}
                         </span>
-                        <Badge tone="neutral">{s.category}</Badge>
+                        <Badge tone="neutral" className="absolute top-3 right-3 shadow-sm">{s.category}</Badge>
                       </div>
-                      <h3 className="mt-4 font-bold text-ink-100 group-hover:text-brand-700">{s.name}</h3>
+                      <div className="flex flex-1 flex-col p-5 pt-4">
+                      <h3 className="font-bold text-ink-100 group-hover:text-brand-700">{s.name}</h3>
                       <div className="mt-auto pt-5">
                         {s.labCount > 0 ? (
                           <>
@@ -131,6 +141,7 @@ export function AttestationPage() {
                             {t('attestation.soon')}
                           </p>
                         )}
+                      </div>
                       </div>
                     </Link>
                   </li>
