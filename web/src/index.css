@@ -158,8 +158,16 @@
 }
 .animate-pop { animation: pop-in 0.14s ease-out; }
 
+/* Test rejimi belgisi ustidan sirpanib o'tadigan yorug'lik (TestModeNotice) */
+@keyframes test-shine {
+  0% { transform: translateX(-180px) skewX(-18deg); }
+  60%, 100% { transform: translateX(100vw) skewX(-18deg); }
+}
+.animate-test-shine { animation: test-shine 5s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee, .animate-pop { animation: none; }
+  .animate-test-shine { animation: none; display: none; }
 }
 
 @keyframes banner-progress {
