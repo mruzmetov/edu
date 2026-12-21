@@ -41,16 +41,6 @@ export function publicName(first: string, last: string | null): string {
   return l ? `${first.trim()} ${l.slice(0, 1).toUpperCase()}.` : first.trim()
 }
 
-const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ' // 0/O, 1/I adashmasligi uchun
-
-/** Sertifikat kodi: ZE-XXXX-XXXX (Zinnuraxon Education) (32^8 ≈ 10^12 variant) */
-export function certificateCode(random: Uint8Array = crypto.getRandomValues(new Uint8Array(8))): string {
-  const chars = [...random.slice(0, 8)].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('')
-  return `ZE-${chars.slice(0, 4)}-${chars.slice(4)}`
-}
-
-export const CERT_CODE_RE = /^ZE-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/
-
 /** Kunlik maqsad (XP). Duolingo/Khan Academy uslubidagi kichik, erishsa bo'ladigan maqsad */
 export const DAILY_GOAL_XP = 50
 

@@ -1,117 +1,126 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useApi } from '../../lib/useApi'
-import { formatDay } from '../../lib/learning'
-import { tashkentDayKey } from '../../lib/dates'
-import { QrCode } from '../../components/learn/QrCode'
+import { CertificateSheet, type CertificateData } from '../../components/cert/CertificateSheet'
 import { Icon } from '../../components/icons/Icon'
-import { Badge, Button, Container, EmptyState, Skeleton } from '../../components/ui'
+import { Breadcrumbs } from '../../components/layout/PageHeader'
+import { Button, ButtonLink, Container, EmptyState, Skeleton } from '../../components/ui'
+import { longDate } from '../../lib/dates'
+import { useApi } from '../../lib/useApi'
 
-interface Cert {
-  code: string
-  issuedAt: string
-  holder: string
-  course: { slug: string; title: string; labs: number }
-  teacher: string | null
-}
-
-/** Ochiq tekshiriladigan sertifikat sahifasi (Coursera/edX uslubida): havola + QR, chop etish/PDF */
+/**
+ * Sertifikat sahifasi: egasi uchun ko'rish va chop etish, boshqalar uchun tekshirish (QR kod shu sahifaga olib keladi).
+ * Kirish talab qilinmaydi.
+ */
 export function CertificatePage() {
-  const { code } = useParams()
+  const { code = '' } = useParams()
   const { t, i18n } = useTranslation()
-  const { data, error } = useApi<Cert>(`/certificates/verify/${encodeURIComponent(code ?? '')}?lang=${i18n.language}`)
+  const { data, error, loading } = useApi<CertificateData>(`/certificates/${encodeURIComponent(code)}?lang=${i18n.language}`)
   const [copied, setCopied] = useState(false)
-  const url = typeof window !== 'undefined' ? `${window.location.origin}/sertifikat/${code}` : ''
 
-  if (error) {
+  // Chop etishda varaq A4 albom bo'lib chiqadi (faqat shu sahifa ochiq turganda)
+  useEffect(() => {
+    const style = document.createElement('style')
+    style.textContent = '@page { size: A4 landscape; margin: 0; }'
+    document.head.appendChild(style)
+    return () => style.remove()
+  }, [])
+
+  if (loading && !data)
     return (
-      <Container className="py-20">
-        <EmptyState icon="shield" title={t('certificate.notFound')} />
+      <Container className="space-y-5 py-12" aria-busy="true">
+        <Skeleton className="h-5 w-56" />
+        <Skeleton className="h-24" />
+        <Skeleton className="aspect-[297/210] w-full" />
       </Container>
     )
-  }
-  if (!data) {
+
+  if (error || !data)
     return (
-      <div className="mx-auto w-full max-w-4xl px-5 py-10">
-        <Skeleton className="h-[28rem] rounded-3xl" />
-      </div>
+      <Container className="py-20">
+        <EmptyState
+          icon="award"
+          title={t('cert.notFound')}
+          text={t('cert.notFoundText')}
+          action={
+            <ButtonLink to="/kurslar" variant="outline">
+              {t('cert.allCourses')}
+            </ButtonLink>
+          }
+        />
+      </Container>
     )
-  }
 
-  const issued = formatDay(tashkentDayKey(new Date(data.issuedAt.replace(' ', 'T') + 'Z')), i18n.language, true)
-
+  const verifyUrl = `${window.location.origin}/sertifikat/${data.code}`
+  const dateText = longDate(data.issuedAt, i18n.language)
   const copy = async () => {
-    await navigator.clipboard?.writeText(url).catch(() => {})
+    await navigator.clipboard?.writeText(verifyUrl).catch(() => {})
     setCopied(true)
-    window.setTimeout(() => setCopied(false), 2000)
+    window.setTimeout(() => setCopied(false), 2500)
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 py-10 print:max-w-none print:p-0">
-      <div className="mb-5 flex flex-wrap items-center gap-3 print:hidden">
-        <Badge tone="success">
-          <Icon name="checkCircle" className="size-3.5" />
-          {t('certificate.verified')}
-        </Badge>
-        <span className="flex-1" />
-        <Button variant="outline" size="sm" onClick={copy}>
-          {copied ? t('certificate.copied') : t('certificate.copy')}
-        </Button>
-        <Button size="sm" onClick={() => window.print()}>
-          <Icon name="download" className="size-4" />
-          {t('certificate.print')}
-        </Button>
-      </div>
+    <Container className="cert-page py-10 lg:py-12">
+      <div className="print:hidden">
+        <Breadcrumbs items={[{ label: t('cert.crumb') }, { label: data.code }]} />
 
-      <article className="relative overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 p-8 shadow-pop sm:p-12 print:rounded-none print:border-0 print:shadow-none">
-        <div aria-hidden="true" className="absolute -top-24 -right-24 size-72 rounded-full bg-gradient-to-br from-lavender-300/60 to-rose-300/40 blur-2xl" />
-        <div aria-hidden="true" className="absolute -bottom-28 -left-20 size-72 rounded-full bg-gradient-to-br from-sand-300/50 to-brand-100/60 blur-2xl" />
-        <div className="relative">
-          <div className="flex items-center gap-2">
-            <img src="/brand/zinnuraxon-emblem.svg" alt="" width={52} height={52} className="size-12 dark:hidden" />
-            <img src="/brand/zinnuraxon-emblem-dark.svg" alt="" width={52} height={52} className="hidden size-12 dark:block" />
-            <span className="leading-none">
-              <span className="font-brand block text-2xl font-bold tracking-tight text-ink-100">{t('brand.short')}</span>
-              <span className="font-brand-sub mt-1 block text-[10px] font-medium tracking-[0.22em] text-ink-300 uppercase">{t('brand.suffix')}</span>
-            </span>
+        <div
+          role="status"
+          className={`mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border p-5 sm:p-6 ${
+            data.valid ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-red-500/30 bg-red-500/10'
+          }`}
+        >
+          <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${data.valid ? 'bg-emerald-500/15 text-emerald-700' : 'bg-red-500/15 text-red-700'}`}>
+            <Icon name={data.valid ? 'checkCircle' : 'close'} className="size-7" />
+          </span>
+          <div className="min-w-0 flex-1 basis-64">
+            <h1 className="text-xl font-extrabold tracking-tight text-ink-100 sm:text-2xl">{data.valid ? t('cert.valid') : t('cert.revoked')}</h1>
+            <p className="mt-1 text-sm text-ink-300">{data.valid ? t('cert.validText') : t('cert.revokedText')}</p>
           </div>
-
-          <p className="mt-10 text-xs font-bold tracking-[0.2em] text-brand-600 uppercase">{t('certificate.title')}</p>
-          <p className="mt-4 text-ink-300">{t('certificate.awarded')}</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-ink-100 sm:text-5xl">{data.holder}</h1>
-          <p className="mt-4 text-ink-300">{t('certificate.completed')}</p>
-          <h2 className="mt-2 text-2xl font-bold text-ink-100 sm:text-3xl">
-            <Link to={`/kurslar/${data.course.slug}`} className="hover:text-brand-600">
-              {data.course.title}
-            </Link>
-          </h2>
-          <p className="mt-2 text-sm text-ink-500">{t('certificate.labs', { n: data.course.labs })}</p>
-
-          <div className="mt-10 flex flex-col gap-6 border-t border-ink-100/10 pt-6 sm:flex-row sm:items-end">
-            <dl className="grid flex-1 grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt className="text-xs font-semibold text-ink-500 uppercase">{t('certificate.issued')}</dt>
-                <dd className="mt-1 font-bold text-ink-100">{issued}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold text-ink-500 uppercase">{t('certificate.code')}</dt>
-                <dd className="mt-1 font-mono font-bold text-ink-100">{data.code}</dd>
-              </div>
-              {data.teacher && (
-                <div>
-                  <dt className="text-xs font-semibold text-ink-500 uppercase">{t('certificate.teacher')}</dt>
-                  <dd className="mt-1 font-bold text-ink-100">{data.teacher}</dd>
-                </div>
-              )}
-            </dl>
-            <div className="flex items-center gap-3">
-              <p className="max-w-48 text-xs text-ink-500">{t('certificate.verifyHint')}</p>
-              <QrCode value={url} label={t('certificate.code')} className="size-28" />
-            </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Button onClick={() => window.print()}>
+              <Icon name="download" className="size-4" />
+              {t('cert.print')}
+            </Button>
+            <Button variant="outline" onClick={copy}>
+              <Icon name={copied ? 'check' : 'external'} className="size-4" />
+              <span aria-live="polite">{copied ? t('cert.copied') : t('cert.copyLink')}</span>
+            </Button>
           </div>
         </div>
-      </article>
-    </div>
+
+        <dl className="mt-5 grid gap-x-6 gap-y-4 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 text-sm sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+          <div>
+            <dt className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('cert.holder')}</dt>
+            <dd className="mt-1 font-bold break-words text-ink-100">{data.fullName}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('cert.course')}</dt>
+            <dd className="mt-1 font-bold break-words text-ink-100">{data.courseTitle}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('cert.date')}</dt>
+            <dd className="mt-1 font-bold text-ink-100">{dateText}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('cert.code')}</dt>
+            <dd className="mt-1 font-mono font-bold tracking-wider text-ink-100">{data.code}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="cert-frame mt-8">
+        <CertificateSheet cert={data} verifyUrl={verifyUrl} dateText={dateText} />
+      </div>
+
+      {data.courseSlug && (
+        <p className="mt-8 text-center print:hidden">
+          <ButtonLink to={`/kurslar/${data.courseSlug}`} variant="soft">
+            {t('cert.openCourse')}
+            <Icon name="arrowRight" className="size-4" />
+          </ButtonLink>
+        </p>
+      )}
+    </Container>
   )
 }

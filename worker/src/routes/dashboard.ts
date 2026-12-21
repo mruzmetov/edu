@@ -5,6 +5,7 @@ import { localized, pickLocale } from '../lib/locale'
 import { levelFor } from '../lib/points'
 import { achievements, currentStreak, longestStreak, tashkentDay } from '../lib/gamification'
 import { DAILY_GOAL_XP, tashkentDayStartUtc } from '../lib/learning'
+import { pendingCourses } from '../lib/notifications'
 
 export const dashboard = new Hono<AppEnv>()
 dashboard.use('*', requireRole())
@@ -57,7 +58,7 @@ dashboard.get('/', async (c) => {
          (SELECT COUNT(*) FROM review_items r JOIN labs l ON l.id = r.lab_id AND l.is_published = 1
             JOIN lab_progress p ON p.lab_id = r.lab_id AND p.user_id = r.user_id AND p.test_passed_at IS NOT NULL
             WHERE r.user_id = ?1 AND r.due_day <= ?3) AS due_reviews,
-         (SELECT COUNT(*) FROM certificates WHERE user_id = ?1) AS certs,
+         (SELECT COUNT(*) FROM certificates WHERE user_id = ?1 AND revoked_at IS NULL) AS certs,
          (SELECT COUNT(*) FROM points_ledger WHERE user_id = ?1 AND source = 'review_day') AS review_days`,
     )
       .bind(user.id, tashkentDayStartUtc(today), today)
@@ -109,7 +110,6 @@ dashboard.get('/', async (c) => {
     recent: recent.results,
     dailyGoal: { xp: learn?.today_xp ?? 0, goal: DAILY_GOAL_XP },
     dueReviews: learn?.due_reviews ?? 0,
-    certificates: stats.certificates,
     nextLab: nextLab
       ? {
           id: nextLab.id,
@@ -150,9 +150,12 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT COUNT(*) AS n FROM certificates WHERE issued_at >= datetime('now', '-30 days')`),
   ])
   const n = (r: D1Result<{ n: number }>) => r.results[0]?.n ?? 0
+  const pending = await pendingCourses(db, locale)
   return c.json({
     role: 'admin',
     ...base,
+    // O'qituvchilar yaratgan, tasdiq kutayotgan kurslar
+    pending: pending.map((p) => ({ id: p.id, title: p.title, teacher: p.teacher, labs: p.labs })),
     platform: {
       users: n(users),
       activeToday: n(activeToday),

@@ -4,7 +4,7 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { tashkentDay } from '../lib/gamification'
 import { award, levelFor } from '../lib/points'
-import { CERT_CODE_RE, nextReview, publicName, tashkentDayStartUtc, todayKey, weekStartDay } from '../lib/learning'
+import { nextReview, publicName, tashkentDayStartUtc, todayKey, weekStartDay } from '../lib/learning'
 
 /* ------------------------------------------------------------------ */
 /* Takrorlash: xato qilingan savollar Leitner tizimi bo'yicha qaytadi  */
@@ -129,51 +129,5 @@ leaderboard.get('/', async (c) => {
     weekEnds,
     top: top.map((r, i) => ({ rank: i + 1, name: publicName(r.first_name, r.last_name), xp: r.xp, me: r.user_id === user.id })),
     me: { xp: me?.xp ?? 0, rank: me?.rank ?? 1, players: me?.players ?? 0 },
-  })
-})
-
-/* ------------------------------------------------------------------ */
-/* Sertifikatlar: shaxsiy ro'yxat va ochiq tekshirish                   */
-/* ------------------------------------------------------------------ */
-
-export const certificates = new Hono<AppEnv>()
-
-certificates.get('/verify/:code', async (c) => {
-  const code = c.req.param('code').toUpperCase()
-  if (!CERT_CODE_RE.test(code)) return c.json({ error: 'not_found' }, 404)
-  const locale = pickLocale(c.req.query('lang'))
-  const row = await c.env.DB.prepare(
-    `SELECT ct.code, ct.issued_at, u.first_name, u.last_name, co.slug, co.title_uz, co.title_ru,
-            (SELECT COUNT(*) FROM labs l WHERE l.course_id = co.id AND l.is_published = 1) AS labs,
-            t.first_name AS t_first, t.last_name AS t_last
-     FROM certificates ct JOIN users u ON u.id = ct.user_id JOIN courses co ON co.id = ct.course_id
-     LEFT JOIN users t ON t.id = co.teacher_id
-     WHERE ct.code = ?1`,
-  )
-    .bind(code)
-    .first<Record<string, unknown>>()
-  if (!row) return c.json({ error: 'not_found' }, 404)
-  c.header('Cache-Control', 'public, max-age=300')
-  return c.json({
-    code: row.code,
-    issuedAt: row.issued_at,
-    // Sertifikat egasining to'liq ismi sertifikatning o'zida ko'rinadi (Coursera'dagi kabi)
-    holder: [row.first_name, row.last_name].filter(Boolean).join(' '),
-    course: { slug: row.slug, title: localized(row, 'title', locale), labs: row.labs },
-    teacher: row.t_first ? [row.t_first, row.t_last].filter(Boolean).join(' ') : null,
-  })
-})
-
-certificates.get('/', requireRole(), async (c) => {
-  const user = c.get('user')!
-  const locale = pickLocale(c.req.query('lang'))
-  const { results } = await c.env.DB.prepare(
-    `SELECT ct.code, ct.issued_at, co.slug, co.title_uz, co.title_ru FROM certificates ct JOIN courses co ON co.id = ct.course_id
-     WHERE ct.user_id = ?1 ORDER BY ct.issued_at DESC`,
-  )
-    .bind(user.id)
-    .all<Record<string, unknown>>()
-  return c.json({
-    data: results.map((r) => ({ code: r.code, issuedAt: r.issued_at, course: { slug: r.slug, title: localized(r, 'title', locale) } })),
   })
 })

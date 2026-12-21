@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { MyCertificates } from '../../components/cert/MyCertificates'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
@@ -20,16 +21,11 @@ interface Dash {
   recent: { source: string; points: number; created_at: string }[]
   teaching?: { id: number; slug: string; title: string; students: number; newWeek: number }[]
   platform?: Record<string, number>
+  /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
+  pending?: { id: number; title: string; teacher: string; labs: number }[]
   dailyGoal: { xp: number; goal: number }
   dueReviews: number
-  certificates: number
   nextLab: { id: number; title: string; course: { slug: string; title: string } } | null
-}
-
-interface MyCert {
-  code: string
-  issuedAt: string
-  course: { slug: string; title: string }
 }
 
 /** Platforma ko'rsatkichlari uchun ikonka va rang */
@@ -44,14 +40,7 @@ const PLATFORM_META: Record<string, { icon: IconName; tone: 'brand' | 'amber' | 
   certificates30: { icon: 'award', tone: 'rose' },
 }
 
-const SOURCE_ICONS: Record<string, IconName> = {
-  lab_video: 'play',
-  lab_slides: 'slides',
-  lab_test: 'test',
-  lab_sim: 'monitor',
-  review_day: 'target',
-  certificate: 'award',
-}
+const SOURCE_ICONS: Record<string, IconName> = { lab_video: 'play', lab_slides: 'slides', lab_test: 'test', lab_sim: 'monitor', review_day: 'target' }
 
 function DashSkeleton() {
   return (
@@ -71,10 +60,11 @@ export function DashboardPage() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { data, error } = useApi<Dash>(`/dashboard?lang=${i18n.language}`)
-  const { data: certs } = useApi<{ data: MyCert[] }>(data && data.certificates > 0 ? `/certificates?lang=${i18n.language}` : null)
   if (!user) return null
 
   const lang = i18n.language
+  // O'quv bloklari (XP, seriya, nishonlar, kurslarim) o'quvchiga doim; admin va o'qituvchiga faqat o'zi ham o'qiyotgan bo'lsa
+  const learner = user.role === 'student' || (!!data && (data.courses.length > 0 || data.xp.total > 0))
   const today = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
 
   return (
@@ -89,10 +79,17 @@ export function DashboardPage() {
               <Icon name="calendar" className="size-4" />
               {t('nav.calendar')}
             </ButtonLink>
-            <ButtonLink to="/kurslar">
-              <Icon name="book" className="size-4" />
-              {t('dashboard.browse')}
-            </ButtonLink>
+            {user.role === 'student' ? (
+              <ButtonLink to="/kurslar">
+                <Icon name="book" className="size-4" />
+                {t('dashboard.browse')}
+              </ButtonLink>
+            ) : (
+              <ButtonLink to={user.role === 'admin' ? '/admin/kurslar' : '/oqituvchi/kurslar'}>
+                <Icon name="layers" className="size-4" />
+                {t('adminUi.teach.manage')}
+              </ButtonLink>
+            )}
           </>
         }
       />
@@ -122,11 +119,59 @@ export function DashboardPage() {
             </section>
           )}
 
+          {data.pending && (
+            <Card>
+              <CardHeader
+                title={t('learnUi.dashboard.pendingTitle')}
+                subtitle={t('learnUi.dashboard.pendingHint')}
+                action={
+                  data.pending.length > 0 ? (
+                    <ButtonLink to="/admin/kurslar" variant="outline" size="sm">
+                      {t('learnUi.dashboard.pendingReview')}
+                      <Icon name="arrowRight" className="size-3.5" />
+                    </ButtonLink>
+                  ) : undefined
+                }
+              />
+              {data.pending.length === 0 ? (
+                <p className="rounded-2xl bg-ink-800 px-4 py-5 text-center text-sm text-ink-500">{t('learnUi.dashboard.pendingNone')}</p>
+              ) : (
+                <ul className="divide-y divide-ink-100/6">
+                  {data.pending.map((p) => (
+                    <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sand-300/50 text-sand-700">
+                        <Icon name="layers" className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-ink-100">{p.title}</span>
+                        <span className="block truncate text-xs text-ink-500">
+                          {p.teacher} · {t('courses.labs', { count: p.labs })}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+
           {data.teaching && (
             <Card>
-              <CardHeader title={t('dashboard.teaching')} subtitle={t('learnUi.dashboard.teachingHint')} />
+              <CardHeader
+                title={t('dashboard.teaching')}
+                subtitle={t('learnUi.dashboard.teachingHint')}
+              />
               {data.teaching.length === 0 ? (
-                <EmptyState icon="users" title={t('dashboard.noTeaching')} />
+                <EmptyState
+                  icon="users"
+                  title={t('dashboard.noTeaching')}
+                  action={
+                    <ButtonLink to="/oqituvchi/kurslar">
+                      <Icon name="plus" className="size-4" />
+                      {t('adminUi.teach.createCourse')}
+                    </ButtonLink>
+                  }
+                />
               ) : (
                 <div className="-mx-5 overflow-x-auto sm:-mx-6">
                   <table className="w-full min-w-[32rem] text-sm">
@@ -176,6 +221,8 @@ export function DashboardPage() {
             </Card>
           )}
 
+          {learner && (
+            <>
           <Hero data={data} />
 
           <TodayRow data={data} />
@@ -248,27 +295,7 @@ export function DashboardPage() {
             </Card>
 
             <div className="space-y-6">
-              {certs && certs.data.length > 0 && (
-                <Card>
-                  <CardHeader title={t('dashboard.certificates')} />
-                  <ul className="space-y-2">
-                    {certs.data.map((c) => (
-                      <li key={c.code}>
-                        <Link to={`/sertifikat/${c.code}`} className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-3 py-2.5 hover:border-brand-400">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
-                            <Icon name="award" className="size-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold text-ink-100">{c.course.title}</span>
-                            <span className="font-mono text-xs text-ink-500">{c.code}</span>
-                          </span>
-                          <Icon name="chevronRight" className="size-4 text-brand-600" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
+              <MyCertificates />
               <Card>
                 <CardHeader title={t('dashboard.recent')} subtitle={t('learnUi.dashboard.recentHint')} />
                 {data.recent.length === 0 ? (
@@ -318,6 +345,8 @@ export function DashboardPage() {
               </Card>
             </div>
           </div>
+            </>
+          )}
         </>
       )}
     </section>
@@ -401,7 +430,6 @@ function Hero({ data }: { data: Dash }) {
     </section>
   )
 }
-
 /** "Bugun nima qilaman?": kunlik XP maqsadi va oraliqli takrorlash navbati (Duolingo / Khan Academy uslubida) */
 function TodayRow({ data }: { data: Dash }) {
   const { t } = useTranslation()

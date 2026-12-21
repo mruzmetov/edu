@@ -5,7 +5,6 @@ export const XP = {
   lab_test: 40,
   lab_sim: 20,
   review_day: 20, // kuniga bir marta: takrorlash sessiyasi (ref_id = YYYYMMDD)
-  certificate: 100, // kurs to'liq tugatildi (ref_id = course_id)
 } as const
 export const XP_PER_LEVEL = 500
 

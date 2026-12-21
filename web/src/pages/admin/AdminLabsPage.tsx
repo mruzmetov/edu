@@ -27,6 +27,7 @@ import {
   useConfirm,
   useCountLabel,
 } from './ui'
+import { useScope } from './scope'
 
 interface Row {
   id: number
@@ -53,7 +54,8 @@ function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides';
 
 export function AdminLabsPage() {
   const { t } = useTranslation()
-  const { data, error, loading, reload } = useApi<{ data: Row[] }>('/admin/labs')
+  const scope = useScope()
+  const { data, error, loading, reload } = useApi<{ data: Row[] }>(`${scope.api}/labs`)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<Status>('all')
   const [err, setErr] = useState<string | null>(null)
@@ -75,21 +77,23 @@ export function AdminLabsPage() {
     if (!(await confirm(t('admin.confirmDelete'), { detail: r.title_uz }))) return
     setErr(null)
     try {
-      await apiDelete(`/admin/labs/${r.id}`)
+      await apiDelete(`${scope.api}/labs/${r.id}`)
       reload()
     } catch (x) {
       setErr(errorMessage(x))
     }
   }
 
+  const subtitle = scope.teacher ? t('adminUi.teach.labsSubtitle') : t('adminUi.labs.subtitle')
+
   return (
     <div className="space-y-6">
       <PanelPageHeader
         eyebrow={t('adminUi.groups.content')}
-        title={t('admin.nav.labs')}
-        subtitle={data ? `${t('adminUi.labs.subtitle')} · ${t('adminUi.common.total', { count: rows.length })}` : t('adminUi.labs.subtitle')}
+        title={scope.teacher ? t('adminUi.teach.nav.labs') : t('admin.nav.labs')}
+        subtitle={data ? `${subtitle} · ${t('adminUi.common.total', { count: rows.length })}` : subtitle}
         actions={
-          <ButtonLink to="/admin/laboratoriyalar/yangi">
+          <ButtonLink to={`${scope.base}/laboratoriyalar/yangi`}>
             <Icon name="plus" className="size-4" />
             {t('admin.new')}
           </ButtonLink>
@@ -119,9 +123,9 @@ export function AdminLabsPage() {
         <EmptyState
           icon="flask"
           title={t('adminUi.labs.emptyTitle')}
-          text={t('adminUi.labs.emptyText')}
+          text={scope.teacher ? t('adminUi.teach.labsEmptyText') : t('adminUi.labs.emptyText')}
           action={
-            <ButtonLink to="/admin/laboratoriyalar/yangi">
+            <ButtonLink to={`${scope.base}/laboratoriyalar/yangi`}>
               <Icon name="plus" className="size-4" />
               {t('admin.new')}
             </ButtonLink>
@@ -158,7 +162,7 @@ export function AdminLabsPage() {
                     <div className="flex items-center gap-3">
                       <Initials text={r.title_uz.slice(0, 1)} tone={toneFor(r.id)} />
                       <div className="min-w-0">
-                        <Link to={`/admin/laboratoriyalar/${r.id}`} className="block max-w-[320px] truncate font-semibold text-ink-100 hover:text-brand-700">
+                        <Link to={`${scope.base}/laboratoriyalar/${r.id}`} className="block max-w-[320px] truncate font-semibold text-ink-100 hover:text-brand-700">
                           {r.title_uz}
                         </Link>
                         <p className="truncate text-xs text-ink-500">{r.course_title ?? t('admin.fields.noCourse')}</p>
@@ -184,7 +188,7 @@ export function AdminLabsPage() {
                       <a href={`/lab/${r.id}`} target="_blank" rel="noreferrer" className={iconLinkCls} aria-label={t('adminUi.common.openItem', { name: r.title_uz })} title={t('adminUi.common.preview')}>
                         <Icon name="external" className="size-[18px]" />
                       </a>
-                      <Link to={`/admin/laboratoriyalar/${r.id}`} className={iconLinkCls} aria-label={t('adminUi.common.editItem', { name: r.title_uz })} title={t('admin.edit')}>
+                      <Link to={`${scope.base}/laboratoriyalar/${r.id}`} className={iconLinkCls} aria-label={t('adminUi.common.editItem', { name: r.title_uz })} title={t('admin.edit')}>
                         <Icon name="edit" className="size-[18px]" />
                       </Link>
                       <IconButton icon="trash" tone="danger" label={t('adminUi.common.deleteItem', { name: r.title_uz })} onClick={() => remove(r)} />

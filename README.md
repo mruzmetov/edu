@@ -83,6 +83,39 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
+## O'qituvchi studiyasi
+
+O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'limlarida (`/oqituvchi/...`) o'z kurslarini o'zi yuritadi. API: `/api/teach/*`.
+
+- **Kurs yaratish:** yangi kurs har doim qoralama bo'lib, o'qituvchining o'ziga biriktirilib saqlanadi.
+- **Tasdiqlash:** kursni saytga chiqarish adminda qoladi (admin panel > Kurslar > "E'lon qilingan"). O'qituvchi bu belgini ham, kurs o'qituvchisini ham o'zgartira olmaydi.
+- **Darslar:** o'qituvchi faqat o'z kurslariga dars qo'shadi va tahrirlaydi; talablar admin bilan bir xil (YouTube video, https havolalar, 100 tagacha savol). Attestatsiya faniga biriktira olmaydi.
+- **Ko'rinish:** tasdiqlanmagan kursning darsi "e'lon qilingan" bo'lsa ham o'quvchiga ochilmaydi. O'qituvchi o'z darsini oldindan ko'ra oladi.
+- **O'chirish:** o'qituvchi faqat tasdiqlanmagan va o'quvchisi yo'q kursni, hamda o'quvchilar natijasi yo'q darsni o'chiradi. Qolganini admin o'chiradi.
+- Admin panel va uning imkoniyatlari o'zgarmagan.
+
+## Sertifikatlar
+
+- **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak).
+- **Olish:** o'quvchi kurs sahifasida ism-familiyasini tasdiqlab "Sertifikatni olish"ni bosadi. Ism keyin o'zgarmaydi; bir kursga bitta sertifikat.
+- **Tekshirish:** har sertifikatning raqami bor (`ZE-XXXXX-XXXXX`). `/sertifikat/<raqam>` sahifasi kirishsiz ochiladi, QR kod shu sahifaga olib boradi.
+- **Chop etish:** sertifikat sahifasidagi tugma A4 albom varaq chiqaradi (brauzerda "PDF sifatida saqlash").
+- **Bekor qilish:** hozircha faqat bazada (`certificates.revoked_at`), admin panelda tugma yo'q.
+- Ism va kurs nomi berilgan paytdagi holatida saqlanadi: kurs keyin o'zgarsa yoki o'chirilsa ham sertifikat o'zgarmaydi.
+
+## Bildirishnomalar va bosh panel
+
+Header'dagi qo'ng'iroqcha (rejim tugmasi yonida) kirgan foydalanuvchiga yangiliklarni ko'rsatadi. Alohida jadval yo'q: ro'yxat har so'rovda mavjud ma'lumotdan yig'iladi (`GET /api/notifications`), shuning uchun hech kim qo'lda xabar yozmaydi.
+
+- **Hammaga:** yaqin 7 kundagi kalendar tadbirlari (kalendardagi ko'rish qoidasi bilan).
+- **O'quvchiga:** yozilgan kursidagi topshirilmagan darsning yaqin muddati, yozilgandan keyin qo'shilgan yangi dars (14 kun), berilgan sertifikat (30 kun).
+- **O'qituvchiga:** kursi tasdiqlangani (`courses.published_at`), kurslariga shu haftada yozilganlar soni.
+- **Adminga:** tasdiq kutayotgan kurslar soni (o'qituvchisi va kamida bitta darsi bor qoralamalar).
+
+Ro'yxat ochilganda `POST /api/notifications/seen` `users.notifications_seen_at` ni yangilaydi; undan keyin paydo bo'lganlar o'qilmagan hisoblanadi. Ko'pi bilan 20 ta yozuv qaytadi.
+
+Bosh panel (`/panel`) rolga qarab farq qiladi: o'quv bloklari (XP, seriya, nishonlar, kurslarim, sertifikatlar) o'quvchiga doim, admin va o'qituvchiga esa faqat o'zi ham kursga yozilgan yoki ball to'plagan bo'lsa ko'rinadi. Admin platforma statistikasi va tasdiq kutayotgan kurslarni, o'qituvchi o'zi o'qitayotgan kurslarni ko'radi.
+
 ## Kalendar
 
 `/kalendar` (mehmondan tashqari barcha rollar). Oy, hafta va ro'yxat ko'rinishlari, tanlangan kun paneli, `.ics` eksport.

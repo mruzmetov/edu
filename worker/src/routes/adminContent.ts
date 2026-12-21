@@ -7,11 +7,11 @@ import { parseTranscript, youtubeId } from '../lib/transcript'
 export const adminContent = new Hono<AppEnv>()
 adminContent.use('*', requireRole('admin'))
 
-const str = (v: unknown, max = 5000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
-const bool = (v: unknown) => (v ? 1 : 0)
-const int = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : d)
+export const str = (v: unknown, max = 5000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+export const bool = (v: unknown) => (v ? 1 : 0)
+export const int = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : d)
 
-function safeUrl(v: unknown): string | null {
+export function safeUrl(v: unknown): string | null {
   const s = str(v, 2000)
   if (!s) return null
   if (s.startsWith('/')) return s
@@ -23,7 +23,7 @@ function safeUrl(v: unknown): string | null {
   }
 }
 
-function slugify(s: string) {
+export function slugify(s: string) {
   return s
     .toLowerCase()
     .replace(/[ʻʼ'`]/g, '')
@@ -51,10 +51,10 @@ adminContent.post('/courses', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) RETURNING id, slug`,
+    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id, published_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, CASE WHEN ?8 = 1 THEN ?10 END) RETURNING id, slug`,
   )
-    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
+    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString())
     .first()
     .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -66,9 +66,13 @@ adminContent.put('/courses/:id', async (c) => {
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
   const res = await c.env.DB.prepare(
-    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, is_published = ?8, teacher_id = ?9 WHERE id = ?1`,
+    `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, teacher_id = ?9,
+       -- qoralamadan e'longa o'tgan payt yoziladi: o'qituvchiga "tasdiqlandi" bildirishnomasi shu vaqtga qaraydi
+       published_at = CASE WHEN ?8 = 1 AND is_published = 0 THEN ?10 WHEN ?8 = 0 THEN NULL ELSE published_at END,
+       is_published = ?8
+     WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null)
+    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString())
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })
@@ -123,8 +127,11 @@ function validateQuestions(input: unknown): { ok: true; data: QuestionInput[] } 
   return { ok: true, data: input as QuestionInput[] }
 }
 
-/** Yaratish va tahrirlash bitta forma bilan: savollar ro'yxati to'liq almashtiriladi */
-async function saveLab(c: Context<AppEnv>, id: number | null) {
+/**
+ * Yaratish va tahrirlash bitta forma bilan: savollar ro'yxati to'liq almashtiriladi.
+ * scope berilsa (o'qituvchi): dars faqat o'z kursiga tegishli bo'la oladi va attestatsiya faniga biriktirilmaydi.
+ */
+export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { teacherId: number }) {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
@@ -147,6 +154,18 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
   if (!qv.ok) return c.json({ error: qv.error }, 400)
 
   const courseId = b.course_id ? int(b.course_id) : null
+  if (scope) {
+    if (!courseId) return c.json({ error: 'course_required' }, 400)
+    const own = await c.env.DB.prepare(`SELECT 1 FROM courses WHERE id = ?1 AND teacher_id = ?2`).bind(courseId, scope.teacherId).first()
+    if (!own) return c.json({ error: 'forbidden' }, 403)
+    if (id !== null) {
+      // Tahrirlanayotgan dars ham hozir o'z kursida bo'lishi kerak: birovning darsini o'ziga ko'chirib bo'lmaydi
+      const mine = await c.env.DB.prepare(`SELECT 1 FROM labs l JOIN courses k ON k.id = l.course_id WHERE l.id = ?1 AND k.teacher_id = ?2`)
+        .bind(id, scope.teacherId)
+        .first()
+      if (!mine) return c.json({ error: 'not_found' }, 404)
+    }
+  }
   const params = [
     courseId,
     title,
@@ -161,7 +180,7 @@ async function saveLab(c: Context<AppEnv>, id: number | null) {
     int(b.sort_order),
     bool(b.is_published),
     typeof b.due_at === 'string' && b.due_at && !Number.isNaN(Date.parse(b.due_at)) ? new Date(b.due_at).toISOString() : null,
-    b.subject_id ? int(b.subject_id) : null,
+    !scope && b.subject_id ? int(b.subject_id) : null,
   ]
 
   let labId = id

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
@@ -8,6 +8,7 @@ import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Badge, ButtonLink, Card, ErrorNote, Skeleton, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
 import { Button, Field, FormSection, IconButton, Input, Select, StatusPill, Textarea, Toggle, errorMessage, useConfirm } from './ui'
+import { useScope } from './scope'
 
 interface Question {
   prompt_uz: string
@@ -45,15 +46,19 @@ export function AdminLabEditPage() {
   const isNew = id === 'yangi'
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { data: courses } = useApi<{ data: { id: number; title_uz: string }[] }>('/admin/courses')
-  const { data: subjects } = useApi<{ data: { id: number; name_uz: string }[] }>('/admin/subjects')
+  const scope = useScope()
+  // Kurslar ro'yxatidagi «dars qo'shish» tugmasi kursni oldindan tanlab beradi (?kurs=ID)
+  const [search] = useSearchParams()
+  const presetCourse = isNew ? (search.get('kurs') ?? '') : ''
+  const { data: courses } = useApi<{ data: { id: number; title_uz: string }[] }>(`${scope.api}/courses`)
+  const { data: subjects } = useApi<{ data: { id: number; name_uz: string }[] }>(scope.teacher ? null : '/admin/subjects')
   const { confirm, dialog } = useConfirm()
 
   const [form, setForm] = useState({
     title_uz: '',
     title_ru: '',
     summary_uz: '',
-    course_id: '',
+    course_id: presetCourse,
     subject_id: '',
     youtube: '',
     presentation_url: '',
@@ -74,7 +79,7 @@ export function AdminLabEditPage() {
 
   useEffect(() => {
     if (isNew) return
-    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Question & { explanation: string | null })[] }>(`/admin/labs/${id}`)
+    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Question & { explanation: string | null })[] }>(`${scope.api}/labs/${id}`)
       .then((r) => {
         const l = r.lab
         setForm({
@@ -111,10 +116,10 @@ export function AdminLabEditPage() {
     const body = { ...form, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, questions }
     try {
       if (isNew) {
-        const r = await apiPost<{ data: { id: number } }>('/admin/labs', body)
-        navigate(`/admin/laboratoriyalar/${r.data.id}`, { replace: true })
+        const r = await apiPost<{ data: { id: number } }>(`${scope.api}/labs`, body)
+        navigate(`${scope.base}/laboratoriyalar/${r.data.id}`, { replace: true })
       } else {
-        await apiPut(`/admin/labs/${id}`, body)
+        await apiPut(`${scope.api}/labs/${id}`, body)
       }
       if (transcriptText) setExistingCues(-1)
       setTranscriptText('')
@@ -129,8 +134,8 @@ export function AdminLabEditPage() {
   async function remove() {
     if (!(await confirm(t('admin.confirmDelete'), { detail: form.title_uz || undefined }))) return
     try {
-      await apiDelete(`/admin/labs/${id}`)
-      navigate('/admin/laboratoriyalar')
+      await apiDelete(`${scope.api}/labs/${id}`)
+      navigate(`${scope.base}/laboratoriyalar`)
     } catch (err) {
       setMsg({ ok: false, text: errorMessage(err) })
     }
@@ -161,7 +166,7 @@ export function AdminLabEditPage() {
         actions={
           <>
             {!isNew && loaded && <StatusPill on={form.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />}
-            <ButtonLink to="/admin/laboratoriyalar" variant="outline" size="sm">
+            <ButtonLink to={`${scope.base}/laboratoriyalar`} variant="outline" size="sm">
               <Icon name="chevronLeft" className="size-4" />
               {t('adminUi.labEdit.backToList')}
             </ButtonLink>
@@ -194,10 +199,23 @@ export function AdminLabEditPage() {
                 <Field label={t('admin.fields.summaryUz')}>
                   <Textarea rows={2} value={form.summary_uz} onChange={(e) => set('summary_uz', e.target.value)} />
                 </Field>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label={t('admin.fields.course')}>
-                    <Select value={form.course_id} onChange={(e) => set('course_id', e.target.value)}>
-                      <option value="">{t('admin.fields.noCourse')}</option>
+                <div className={cx('grid gap-4', !scope.teacher && 'sm:grid-cols-2')}>
+                  <Field
+                    label={t('admin.fields.course')}
+                    hint={
+                      scope.teacher && courses && courses.data.length === 0 ? (
+                        <>
+                          {t('adminUi.teach.noCoursesText')}{' '}
+                          <Link to={`${scope.base}/kurslar`} className="font-semibold text-brand-600 hover:underline">
+                            {t('adminUi.teach.goCourses')}
+                          </Link>
+                        </>
+                      ) : undefined
+                    }
+                  >
+                    {/* O'qituvchi darsni faqat o'z kursiga qo'shadi: kurs majburiy */}
+                    <Select required={scope.teacher} value={form.course_id} onChange={(e) => set('course_id', e.target.value)}>
+                      <option value="">{scope.teacher ? t('adminUi.teach.pickCourse') : t('admin.fields.noCourse')}</option>
                       {courses?.data.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.title_uz}
@@ -205,16 +223,18 @@ export function AdminLabEditPage() {
                       ))}
                     </Select>
                   </Field>
-                  <Field label={t('admin.fields.subject')}>
-                    <Select value={form.subject_id} onChange={(e) => set('subject_id', e.target.value)}>
-                      <option value="">{t('admin.fields.noSubject')}</option>
-                      {subjects?.data.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name_uz}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
+                  {!scope.teacher && (
+                    <Field label={t('admin.fields.subject')}>
+                      <Select value={form.subject_id} onChange={(e) => set('subject_id', e.target.value)}>
+                        <option value="">{t('admin.fields.noSubject')}</option>
+                        {subjects?.data.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name_uz}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  )}
                 </div>
               </FormSection>
 
@@ -359,6 +379,7 @@ export function AdminLabEditPage() {
                 </Field>
                 <div className="rounded-2xl bg-ink-950/80 px-3.5 py-3">
                   <Toggle checked={form.is_published} onChange={(v) => set('is_published', v)} label={t('admin.fields.isPublished')} />
+                  {scope.teacher && <p className="mt-2 text-xs text-ink-500">{t('adminUi.teach.labPublishHint')}</p>}
                 </div>
               </FormSection>
 

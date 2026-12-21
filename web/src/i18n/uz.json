@@ -117,7 +117,7 @@
     "teaching": "Men o'qitayotgan kurslar",
     "students": "O'quvchilar",
     "newWeek": "Shu hafta yangi",
-    "noTeaching": "Sizga hali kurs biriktirilmagan. Admin kurs sozlamalarida biriktiradi.",
+    "noTeaching": "Sizda hali kurs yo'q. O'z kursingizni yarating yoki admin biriktirishini kuting.",
     "platform": "Platforma statistikasi",
     "stats": {
       "users": "Jami foydalanuvchilar",
@@ -134,8 +134,7 @@
       "lab_slides": "Prezentatsiya",
       "lab_test": "Test topshirildi",
       "lab_sim": "Simulyatsiya",
-      "review_day": "Takrorlash",
-      "certificate": "Kurs tugatildi"
+      "review_day": "Takrorlash"
     },
     "ach": {
       "first_step": "Birinchi qadam",
@@ -153,14 +152,10 @@
     "dailyGoal": "Bugungi maqsad",
     "dailyGoalDone": "Maqsad bajarildi! Ertaga ham qayting 🔥",
     "dailyGoalLeft": "Yana {{n}} XP to'plang",
-    "continue": "Davom ettirish",
-    "continueHint": "To'xtagan joyingizdan davom eting",
-    "allDone": "Barcha laboratoriyalar topshirilgan. Yangi kurs tanlang!",
     "reviewTitle": "Takrorlash",
     "reviewDue": "{{n}} ta savol takrorlashni kutmoqda",
     "reviewNone": "Bugun takrorlash yo'q. Xato qilingan savollar shu yerda qaytadi.",
     "reviewStart": "Boshlash",
-    "certificates": "Sertifikatlarim",
     "leaderboardLink": "Haftalik reyting"
   },
   "courses": {
@@ -205,9 +200,7 @@
     "watchHint": "Videoni oxirigacha ko'ring: 90% ko'rilganda ball beriladi.",
     "notFound": "Laboratoriya topilmadi",
     "back": "Kursga qaytish",
-    "reviewQueued": "{{n}} ta xato savol takrorlash ro'yxatiga qo'shildi: ular ertaga qaytadi.",
-    "certificateEarned": "🎓 Tabriklaymiz! Kurs to'liq tugatildi, sertifikat berildi.",
-    "viewCertificate": "Sertifikatni ko'rish"
+    "reviewQueued": "{{n}} ta xato savol takrorlash ro'yxatiga qo'shildi: ular ertaga qaytadi."
   },
   "admin": {
     "title": "Admin paneli",
@@ -292,7 +285,11 @@
     "invalid_end": "Tugash vaqti boshlanishdan keyin bo'lsin.",
     "course_required": "Kursni tanlang.",
     "invalid_url": "Havola https:// bilan boshlanishi kerak.",
-    "forbidden": "Bunga ruxsatingiz yo'q."
+    "forbidden": "Bunga ruxsatingiz yo'q.",
+    "course_published": "E'lon qilingan kursni faqat admin o'chira oladi.",
+    "has_students": "Kursda o'quvchilar bor: uni faqat admin o'chira oladi.",
+    "has_progress": "Bu darsda o'quvchilar natijasi bor: uni faqat admin o'chira oladi.",
+    "too_many_courses": "Kurslar soni chegaraga yetdi."
   },
   "calendar": {
     "title": "Kalendar",
@@ -491,6 +488,26 @@
     "toDark": "Qorong'i rejim",
     "toLight": "Yorug' rejim"
   },
+  "notif": {
+    "title": "Bildirishnomalar",
+    "openUnread": "Bildirishnomalar: {{count}} ta o'qilmagan",
+    "unreadMark": "o'qilmagan",
+    "empty": "Hozircha yangilik yo'q",
+    "emptyText": "Tadbirlar, topshirish muddatlari va yangi darslar shu yerda ko'rinadi.",
+    "kinds": {
+      "event": "Tadbir",
+      "deadline": "Topshirish muddati",
+      "new_lab": "Yangi dars",
+      "certificate": "Sertifikat berildi",
+      "course_approved": "Kursingiz tasdiqlandi",
+      "new_students": "Yangi o'quvchilar",
+      "courses_pending": "Tasdiq kutmoqda"
+    },
+    "text": {
+      "new_students": "Shu haftada {{count}} ta o'quvchi yozildi",
+      "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda"
+    }
+  },
   "review": {
     "title": "Takrorlash",
     "subtitle": "Xato qilingan savollar oraliqli takrorlash (Leitner) tizimi bilan qaytadi: 1, 3, 7, 14 va 30 kundan keyin. 5 marta ketma-ket to'g'ri javob bersangiz, savol o'zlashtirilgan hisoblanadi.",
@@ -521,21 +538,5 @@
     "endsIn": "Hafta tugashiga: {{d}} kun {{h}} soat",
     "empty": "Hali hech kim ball to'plamagan. Birinchi bo'ling!",
     "player": "Ishtirokchi"
-  },
-  "certificate": {
-    "title": "Kursni tugatganlik sertifikati",
-    "awarded": "Ushbu sertifikat",
-    "completed": "quyidagi kursni to'liq tugatganini tasdiqlaydi:",
-    "labs": "{{n}} ta laboratoriya, video va testlar",
-    "issued": "Berilgan sana",
-    "code": "Sertifikat raqami",
-    "teacher": "O'qituvchi",
-    "verified": "Haqiqiy sertifikat",
-    "verifyHint": "QR kodni skanerlab yoki havolani ochib haqiqiyligini tekshirish mumkin.",
-    "print": "Chop etish / PDF",
-    "copy": "Havolani nusxalash",
-    "copied": "Nusxalandi",
-    "notFound": "Bunday raqamli sertifikat topilmadi.",
-    "none": "Kursni to'liq tugatsangiz, sertifikat shu yerda paydo bo'ladi."
   }
 }

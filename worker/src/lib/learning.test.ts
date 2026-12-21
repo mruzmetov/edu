@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CERT_CODE_RE, certificateCode, nextReview, publicName, tashkentDayStartUtc, weekStartDay } from './learning'
+import { nextReview, publicName, tashkentDayStartUtc, weekStartDay } from './learning'
 
 describe('learning', () => {
   it('Leitner: xato javob 1-qutiga, ertaga', () => {
@@ -23,11 +23,6 @@ describe('learning', () => {
   it('ochiq ism', () => {
     expect(publicName('Ali', 'valiyev')).toBe('Ali V.')
     expect(publicName('Ali', null)).toBe('Ali')
-  })
-  it('sertifikat kodi formati', () => {
-    expect(certificateCode(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 31]))).toBe('ZE-2345-678Z')
-    expect(CERT_CODE_RE.test(certificateCode())).toBe(true)
-    expect(CERT_CODE_RE.test('ZE-0000-0000')).toBe(false)
   })
 })
 

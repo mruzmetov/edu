@@ -8,12 +8,15 @@ import { auth } from './routes/auth'
 import { telegram } from './routes/telegram'
 import { admin } from './routes/admin'
 import { adminContent } from './routes/adminContent'
+import { teach } from './routes/teach'
+import { notifications } from './routes/notifications'
 import { courses } from './routes/courses'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
 import { calendar } from './routes/calendar'
 import { attestation } from './routes/attestation'
-import { certificates, leaderboard, review } from './routes/learning'
+import { leaderboard, review } from './routes/learning'
+import { certificates } from './routes/certificates'
 import { sendReminders } from './reminders'
 import type { Env } from './env'
 
@@ -37,8 +40,10 @@ app.route('/attestation', attestation)
 app.route('/review', review)
 app.route('/leaderboard', leaderboard)
 app.route('/certificates', certificates)
+app.route('/notifications', notifications)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
+app.route('/teach', teach)
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404))
 app.onError((err, c) => {

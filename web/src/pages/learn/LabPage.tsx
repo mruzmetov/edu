@@ -34,7 +34,6 @@ interface TestResult {
   percent: number
   passed: boolean
   gained: number
-  certificate: string | null
   reviewQueued: number
   review: { ok: boolean; correct?: number; explanation?: string | null }[]
   xp: XpInfo
@@ -358,18 +357,6 @@ export function LabPage() {
                             </p>
                           )}
                         </div>
-                      </div>
-                    )}
-                    {result?.certificate && (
-                      <div role="status" className="bg-brand-gradient flex flex-wrap items-center gap-4 rounded-3xl p-5 text-white shadow-pop">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15">
-                          <Icon name="award" className="size-6 text-sand-300" />
-                        </span>
-                        <p className="min-w-0 flex-1 font-bold">{t('lab.certificateEarned')}</p>
-                        <ButtonLink to={`/sertifikat/${result.certificate}`} variant="light" size="sm">
-                          {t('lab.viewCertificate')}
-                          <Icon name="arrowRight" className="size-3.5" />
-                        </ButtonLink>
                       </div>
                     )}
                     {!result?.passed && (
