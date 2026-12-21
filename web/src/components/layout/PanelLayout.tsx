@@ -4,7 +4,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
 import { Icon, type IconName } from '../icons/Icon'
-import { cx } from '../ui'
+import { Avatar, cx } from '../ui'
 
 type Item = { to: string; label: string; icon: IconName; end?: boolean }
 
@@ -50,6 +50,8 @@ export function PanelLayout() {
           { to: '/admin/fanlar', label: t('admin.nav.subjects'), icon: 'list' },
           { to: '/admin/bannerlar', label: t('admin.nav.banners'), icon: 'image' },
           { to: '/admin/foydalanuvchilar', label: t('admin.nav.users'), icon: 'users' },
+          { to: '/admin/chatlar', label: t('admin.nav.chats'), icon: 'chat' },
+          { to: '/admin/elonlar', label: t('admin.nav.announcements'), icon: 'megaphone' },
         ]
       : user.role === 'teacher'
         ? [
@@ -86,9 +88,7 @@ export function PanelLayout() {
   const sidebar = (
     <div className="flex h-full flex-col gap-6 p-4">
       <div className="flex items-center gap-3 rounded-3xl bg-gradient-to-br from-lavender-300/70 to-rose-300/40 p-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-500 text-sm font-bold text-white shadow-md shadow-brand-500/30">
-          {user.firstName.slice(0, 1).toUpperCase()}
-        </span>
+        <Avatar name={user.firstName} src={user.avatarUrl} shape="rounded" className="size-11 text-sm shadow-md shadow-brand-500/30" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-bold text-ink-100">{user.firstName}</span>
           <span className="block text-xs text-ink-500">{t(`user.roles.${user.role}`)}</span>

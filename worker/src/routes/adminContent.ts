@@ -10,6 +10,11 @@ adminContent.use('*', requireRole('admin'))
 export const str = (v: unknown, max = 5000) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
 export const bool = (v: unknown) => (v ? 1 : 0)
 export const int = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : d)
+/** Kurs narxi so'mda: 0 yoki bo'sh = bepul (NULL) */
+export const price = (v: unknown) => {
+  const n = int(v)
+  return n > 0 ? Math.min(n, 1_000_000_000) : null
+}
 
 export function safeUrl(v: unknown): string | null {
   const s = str(v, 2000)
@@ -51,10 +56,10 @@ adminContent.post('/courses', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
-    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id, published_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, CASE WHEN ?8 = 1 THEN ?10 END) RETURNING id, slug`,
+    `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id, published_at, price)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, CASE WHEN ?8 = 1 THEN ?10 END, ?11) RETURNING id, slug`,
   )
-    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString())
+    .bind(slug, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString(), price(b.price))
     .first()
     .catch((e: Error) => (String(e.message).includes('UNIQUE') ? 'dup' : Promise.reject(e)))
   if (r === 'dup') return c.json({ error: 'slug_taken' }, 409)
@@ -69,10 +74,10 @@ adminContent.put('/courses/:id', async (c) => {
     `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, teacher_id = ?9,
        -- qoralamadan e'longa o'tgan payt yoziladi: o'qituvchiga "tasdiqlandi" bildirishnomasi shu vaqtga qaraydi
        published_at = CASE WHEN ?8 = 1 AND is_published = 0 THEN ?10 WHEN ?8 = 0 THEN NULL ELSE published_at END,
-       is_published = ?8
+       is_published = ?8, price = ?11
      WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString())
+    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString(), price(b.price))
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })

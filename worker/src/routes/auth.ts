@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { createSession, destroySession } from '../lib/session'
 import { randomToken, safeEqual, sha256 } from '../lib/crypto'
 import { recordActivity } from './dashboard'
+import { avatarUrl, PHOTO_TTL_MS, refreshPhoto } from '../lib/avatar'
 
 /** Kirish so'rovi (deep link) amal qilish muddati */
 const REQUEST_TTL_MS = 10 * 60_000
@@ -108,6 +109,16 @@ auth.post('/telegram/verify', async (c) => {
   if (!user) return c.json({ error: 'blocked' }, 403)
 
   await createSession(c, user.id as number)
+  // Telegram profil rasmi: kirishda bir marta olinadi. Xato kirishga xalaqit bermaydi, sekin javob esa
+  // kirishni 3 soniyadan ortiq ushlab turmaydi (rasm fonda olinib, keyingi sahifa ochilishida ko'rinadi).
+  const photoJob = refreshPhoto(c.env, user.id as number, req.telegram_id)
+  try {
+    c.executionCtx.waitUntil(photoJob)
+  } catch {
+    // ExecutionContext yo'q muhit (testlar): kutish quyida
+  }
+  await Promise.race([photoJob, new Promise((resolve) => setTimeout(resolve, 3000))])
+  const photo = await c.env.DB.prepare(`SELECT photo_v FROM users WHERE id = ?1`).bind(user.id).first<{ photo_v: string | null }>()
   return c.json({
     user: {
       id: user.id,
@@ -116,6 +127,7 @@ auth.post('/telegram/verify', async (c) => {
       username: user.username,
       role: user.role,
       locale: user.locale,
+      avatarUrl: avatarUrl(user.id as number, photo?.photo_v),
     },
   })
 })
@@ -125,7 +137,11 @@ auth.get('/me', (c) => {
   c.header('Cache-Control', 'no-store')
   if (!u) return c.json({ user: null })
   c.executionCtx.waitUntil(recordActivity(c.env.DB, u.id))
-  const { telegramId: _t, ...pub } = u
+  // Rasm eskirgan bo'lsa fonda yangilanadi (foydalanuvchi Telegramda rasmini almashtirgan bo'lishi mumkin)
+  if (!u.photoCheckedAt || Date.now() - Date.parse(u.photoCheckedAt) > PHOTO_TTL_MS) {
+    c.executionCtx.waitUntil(refreshPhoto(c.env, u.id, u.telegramId))
+  }
+  const { telegramId: _t, photoCheckedAt: _p, ...pub } = u
   return c.json({ user: pub })
 })
 

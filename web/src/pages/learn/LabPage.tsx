@@ -1,7 +1,8 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiPost } from '../../lib/api'
+import { ApiError, apiPost } from '../../lib/api'
+import { openChat } from '../../lib/chatBus'
 import { useApi } from '../../lib/useApi'
 import type { Cue } from '../../lib/transcript'
 import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
@@ -70,6 +71,30 @@ export function LabPage() {
   const [busy, setBusy] = useState(false)
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
+  if (error instanceof ApiError && error.code === 'payment_required') {
+    // Pullik kursning yopiq darsi: operatorga shu kurs bo'yicha yozish taklif qilinadi
+    const courseId = Number(error.data.courseId) || undefined
+    return (
+      <Container className="py-16">
+        <EmptyState
+          icon="lock"
+          title={t('lab.paidTitle')}
+          text={t('lab.paidText')}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => openChat({ courseId })}>
+                <Icon name="chat" className="size-4" />
+                {t('lab.paidAction')}
+              </Button>
+              <ButtonLink to="/kurslar" variant="soft">
+                {t('learnUi.lab.backToCourses')}
+              </ButtonLink>
+            </div>
+          }
+        />
+      </Container>
+    )
+  }
   if (error)
     return (
       <Container className="py-16">

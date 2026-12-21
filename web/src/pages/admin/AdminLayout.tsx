@@ -12,6 +12,8 @@ const SECTIONS: Record<string, string> = {
   fanlar: 'admin.nav.subjects',
   bannerlar: 'admin.nav.banners',
   foydalanuvchilar: 'admin.nav.users',
+  chatlar: 'admin.nav.chats',
+  elonlar: 'admin.nav.announcements',
 }
 /** O'qituvchi studiyasidagi bo'limlar */
 const TEACHER_SECTIONS: Record<string, string> = {
