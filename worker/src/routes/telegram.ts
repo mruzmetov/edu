@@ -122,13 +122,31 @@ telegram.post('/webhook', async (c) => {
   )
 })
 
-const SETUP_FORM = `<!doctype html>
+/** Sozlamalar holati: qiymatlarning o'zi emas, faqat bor yoki yo'qligi ko'rsatiladi */
+const setupStatus = (env: { TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string; TELEGRAM_BOT_USERNAME?: string }) => {
+  const row = (name: string, ok: boolean, note: string) =>
+    `<li>${ok ? '✅' : '❌'} <code>${name}</code>: ${escapeHtml(note)}</li>`
+  const missing = !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_BOT_USERNAME
+  return (
+    `<ul>` +
+    row('TELEGRAM_BOT_TOKEN', !!env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_BOT_TOKEN ? 'kiritilgan' : "yo'q (Secret sifatida kiriting)") +
+    row('TELEGRAM_WEBHOOK_SECRET', !!env.TELEGRAM_WEBHOOK_SECRET, env.TELEGRAM_WEBHOOK_SECRET ? 'kiritilgan' : "yo'q (Secret sifatida kiriting)") +
+    row('TELEGRAM_BOT_USERNAME', !!env.TELEGRAM_BOT_USERNAME, env.TELEGRAM_BOT_USERNAME ? `@${env.TELEGRAM_BOT_USERNAME}` : "yo'q") +
+    `</ul>` +
+    (missing
+      ? `<p><b>Avval yetishmayotgan qiymatlarni kiriting:</b> Cloudflare → Workers → edu → Settings → Variables and Secrets → Add → turi <b>Secret</b>. Keyin shu sahifani yangilang.</p>`
+      : '')
+  )
+}
+
+const setupForm = (status: string) => `<!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Botni ulash</title>
 <style>body{font:16px system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem;color:#241a3a}
 input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem .9rem;border-radius:.6rem;border:1px solid #cdbff0;margin-top:.6rem}
 button{background:#5a2fb0;color:#fff;border:0;font-weight:600;cursor:pointer}</style></head>
 <body><h1>Botni saytga ulash</h1>
+${status}
 <p>TELEGRAM_WEBHOOK_SECRET qiymatini kiriting. Kalit manzil qatoriga yozilmaydi, shuning uchun brauzer tarixida va jurnallarda qolmaydi.</p>
 <form method="post" autocomplete="off"><input type="password" name="key" required minlength="16" aria-label="Kalit"><button>Ulash</button></form>
 </body></html>`
@@ -140,7 +158,7 @@ button{background:#5a2fb0;color:#fff;border:0;font-weight:600;cursor:pointer}</s
  */
 telegram.get('/setup', (c) => {
   c.header('Cache-Control', 'no-store')
-  return c.html(SETUP_FORM)
+  return c.html(setupForm(setupStatus(c.env)))
 })
 
 telegram.post('/setup', async (c) => {
@@ -157,17 +175,37 @@ telegram.post('/setup', async (c) => {
     return c.text("TELEGRAM_WEBHOOK_SECRET kamida 16 belgi bo'lsin va faqat lotin harflari, raqamlar, _ va - dan iborat bo'lsin.", 400)
   }
   const origin = new URL(c.req.url).origin
-  const call = async (method: string, body: unknown) => {
+  const api = async <T,>(method: string, body: unknown) => {
     const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }).catch(() => null)
-    if (!r) return `${method}: XATO (Telegram bilan aloqa yo'q)`
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; description?: string }
-    return `${method}: ${j.ok ? 'OK' : `XATO (${j.description ?? r.status})`}`
+    if (!r) return { ok: false, description: "Telegram bilan aloqa yo'q" } as { ok: boolean; description?: string; result?: T }
+    return ((await r.json().catch(() => ({ ok: false, description: `HTTP ${r.status}` }))) as { ok: boolean; description?: string; result?: T })
   }
+  const call = async (method: string, body: unknown) => {
+    const j = await api(method, body)
+    return `${method}: ${j.ok ? 'OK' : `XATO (${j.description ?? 'nomaʼlum'})`}`
+  }
+
+  // Token to'g'rimi va saytdagi bot nomi tokenning botiga mosmi
+  const me = await api<{ username?: string }>('getMe', {})
+  if (!me.ok) {
+    return c.text(
+      `⚠️ TELEGRAM_BOT_TOKEN noto'g'ri yoki eskirgan: ${me.description ?? ''}\n\n@BotFather dan tokenni qayta oling va Cloudflare'da Secret sifatida yangilang.`,
+      502,
+    )
+  }
+  const realName = me.result?.username ?? ''
+  const configured = c.env.TELEGRAM_BOT_USERNAME ?? ''
+  const nameLine =
+    realName.toLowerCase() === configured.toLowerCase()
+      ? `getMe: OK (@${realName})`
+      : `getMe: XATO (token @${realName} botiga tegishli, saytda esa TELEGRAM_BOT_USERNAME = "${configured}". wrangler.jsonc dagi qiymatni "${realName}" ga o'zgartiring)`
+
   const lines = [
+    nameLine,
     await call('setWebhook', { url: `${origin}/api/telegram/webhook`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true }),
     await call('setMyName', { name: 'Zinnuraxon Education' }),
     await call('setMyShortDescription', { short_description: 'Zinnuraxon Education: saytga kirish kodi va eslatmalar' }),
@@ -177,6 +215,10 @@ telegram.post('/setup', async (c) => {
     await call('setMyCommands', { commands: BOT_COMMANDS.uz }),
     await call('setMyCommands', { commands: BOT_COMMANDS.ru, language_code: 'ru' }),
   ]
-  const ok = lines.every((l) => l.endsWith(': OK'))
+  const info = await api<{ url?: string; pending_update_count?: number; last_error_message?: string }>('getWebhookInfo', {})
+  if (info.ok && info.result) {
+    lines.push(`getWebhookInfo: ${info.result.url || "(webhook o'rnatilmagan)"}, navbatda ${info.result.pending_update_count ?? 0} ta xabar`)
+  }
+  const ok = lines.every((l) => /: OK( \(@[^)]*\))?$/.test(l) || l.startsWith('getWebhookInfo:'))
   return c.text(`${ok ? `✅ Bot ${origin} saytiga ulandi.` : '⚠️ Botni ulashda xato bor:'}\n\n${lines.join('\n')}`, ok ? 200 : 502)
 })

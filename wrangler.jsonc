@@ -3,6 +3,8 @@
   "name": "edu",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Cloudflare panelida qo'lda kiritilgan oddiy o'zgaruvchilar har deployda o'chib ketmasin
+  "keep_vars": true,
   // Bitta Worker: SPA statik fayllarini (bepul) va /api/* ni xizmat qiladi
   "assets": {
     "directory": "./dist",
