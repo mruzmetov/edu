@@ -51,7 +51,12 @@ export function PanelLayout() {
           { to: '/admin/bannerlar', label: t('admin.nav.banners'), icon: 'image' },
           { to: '/admin/foydalanuvchilar', label: t('admin.nav.users'), icon: 'users' },
         ]
-      : []
+      : user.role === 'teacher'
+        ? [
+            { to: '/oqituvchi/kurslar', label: t('adminUi.teach.nav.courses'), icon: 'layers' },
+            { to: '/oqituvchi/laboratoriyalar', label: t('adminUi.teach.nav.labs'), icon: 'flask' },
+          ]
+        : []
 
   const link = (it: Item) => (
     <li key={it.to}>

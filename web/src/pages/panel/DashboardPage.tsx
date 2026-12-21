@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { MyCertificates } from '../../components/cert/MyCertificates'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
@@ -19,6 +20,8 @@ interface Dash {
   recent: { source: string; points: number; created_at: string }[]
   teaching?: { id: number; slug: string; title: string; students: number; newWeek: number }[]
   platform?: Record<string, number>
+  /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
+  pending?: { id: number; title: string; teacher: string; labs: number }[]
 }
 
 /** Platforma ko'rsatkichlari uchun ikonka va rang */
@@ -55,6 +58,8 @@ export function DashboardPage() {
   if (!user) return null
 
   const lang = i18n.language
+  // O'quv bloklari (XP, seriya, nishonlar, kurslarim) o'quvchiga doim; admin va o'qituvchiga faqat o'zi ham o'qiyotgan bo'lsa
+  const learner = user.role === 'student' || (!!data && (data.courses.length > 0 || data.xp.total > 0))
   const today = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
 
   return (
@@ -69,10 +74,17 @@ export function DashboardPage() {
               <Icon name="calendar" className="size-4" />
               {t('nav.calendar')}
             </ButtonLink>
-            <ButtonLink to="/kurslar">
-              <Icon name="book" className="size-4" />
-              {t('dashboard.browse')}
-            </ButtonLink>
+            {user.role === 'student' ? (
+              <ButtonLink to="/kurslar">
+                <Icon name="book" className="size-4" />
+                {t('dashboard.browse')}
+              </ButtonLink>
+            ) : (
+              <ButtonLink to={user.role === 'admin' ? '/admin/kurslar' : '/oqituvchi/kurslar'}>
+                <Icon name="layers" className="size-4" />
+                {t('adminUi.teach.manage')}
+              </ButtonLink>
+            )}
           </>
         }
       />
@@ -102,11 +114,59 @@ export function DashboardPage() {
             </section>
           )}
 
+          {data.pending && (
+            <Card>
+              <CardHeader
+                title={t('learnUi.dashboard.pendingTitle')}
+                subtitle={t('learnUi.dashboard.pendingHint')}
+                action={
+                  data.pending.length > 0 ? (
+                    <ButtonLink to="/admin/kurslar" variant="outline" size="sm">
+                      {t('learnUi.dashboard.pendingReview')}
+                      <Icon name="arrowRight" className="size-3.5" />
+                    </ButtonLink>
+                  ) : undefined
+                }
+              />
+              {data.pending.length === 0 ? (
+                <p className="rounded-2xl bg-ink-800 px-4 py-5 text-center text-sm text-ink-500">{t('learnUi.dashboard.pendingNone')}</p>
+              ) : (
+                <ul className="divide-y divide-ink-100/6">
+                  {data.pending.map((p) => (
+                    <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sand-300/50 text-sand-700">
+                        <Icon name="layers" className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-ink-100">{p.title}</span>
+                        <span className="block truncate text-xs text-ink-500">
+                          {p.teacher} · {t('courses.labs', { count: p.labs })}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+
           {data.teaching && (
             <Card>
-              <CardHeader title={t('dashboard.teaching')} subtitle={t('learnUi.dashboard.teachingHint')} />
+              <CardHeader
+                title={t('dashboard.teaching')}
+                subtitle={t('learnUi.dashboard.teachingHint')}
+              />
               {data.teaching.length === 0 ? (
-                <EmptyState icon="users" title={t('dashboard.noTeaching')} />
+                <EmptyState
+                  icon="users"
+                  title={t('dashboard.noTeaching')}
+                  action={
+                    <ButtonLink to="/oqituvchi/kurslar">
+                      <Icon name="plus" className="size-4" />
+                      {t('adminUi.teach.createCourse')}
+                    </ButtonLink>
+                  }
+                />
               ) : (
                 <div className="-mx-5 overflow-x-auto sm:-mx-6">
                   <table className="w-full min-w-[32rem] text-sm">
@@ -156,6 +216,8 @@ export function DashboardPage() {
             </Card>
           )}
 
+          {learner && (
+            <>
           <Hero data={data} />
 
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -224,6 +286,7 @@ export function DashboardPage() {
             </Card>
 
             <div className="space-y-6">
+              <MyCertificates />
               <Card>
                 <CardHeader title={t('dashboard.recent')} subtitle={t('learnUi.dashboard.recentHint')} />
                 {data.recent.length === 0 ? (
@@ -273,6 +336,8 @@ export function DashboardPage() {
               </Card>
             </div>
           </div>
+            </>
+          )}
         </>
       )}
     </section>

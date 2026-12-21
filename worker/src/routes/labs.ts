@@ -7,11 +7,23 @@ import { award, levelFor, scoreTest } from '../lib/points'
 export const labs = new Hono<AppEnv>()
 labs.use('*', requireRole())
 
-async function loadLab(db: D1Database, id: number, isAdmin: boolean) {
-  return db
-    .prepare(`SELECT * FROM labs WHERE id = ?1 ${isAdmin ? '' : 'AND is_published = 1'}`)
+/**
+ * O'quvchiga dars faqat e'lon qilingan bo'lsa va (kursga tegishli bo'lsa) kursi ham e'lon qilingan bo'lsa ko'rinadi:
+ * admin tasdiqlamagan kursning darsi to'g'ridan-to'g'ri havola bilan ham ochilmaydi.
+ * preview berilsa: admin hammasini, o'qituvchi o'z kursining darslarini e'lon qilinmagan holida ham ko'ra oladi.
+ */
+async function loadLab(db: D1Database, id: number, preview?: { id: number; role: string }) {
+  const lab = await db
+    .prepare(
+      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id
+       FROM labs l LEFT JOIN courses k ON k.id = l.course_id WHERE l.id = ?1`,
+    )
     .bind(id)
     .first<Record<string, unknown>>()
+  if (!lab) return null
+  const open = !!lab.is_published && (lab.course_id == null || !!lab.course_published)
+  const canPreview = !!preview && (preview.role === 'admin' || (preview.role === 'teacher' && lab.course_teacher_id === preview.id))
+  return open || canPreview ? lab : null
 }
 
 async function touchProgress(db: D1Database, userId: number, labId: number, column: 'video_done_at' | 'slides_done_at') {
@@ -32,7 +44,7 @@ async function totalXp(db: D1Database, userId: number) {
 labs.get('/:id', async (c) => {
   const user = c.get('user')!
   const locale = pickLocale(c.req.query('lang'))
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user.role === 'admin')
+  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user)
   if (!lab) return c.json({ error: 'not_found' }, 404)
 
   const [{ results: qs }, progress, course, subject] = await Promise.all([
@@ -75,7 +87,7 @@ labs.get('/:id', async (c) => {
 labs.post('/:id/complete', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ part?: string }>().catch(() => ({}) as { part?: string })
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), false)
+  const lab = await loadLab(c.env.DB, Number(c.req.param('id')))
   if (!lab) return c.json({ error: 'not_found' }, 404)
   const labId = lab.id as number
 
@@ -97,7 +109,7 @@ labs.post('/:id/complete', async (c) => {
 labs.post('/:id/test', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ answers?: unknown }>().catch(() => ({}) as { answers?: unknown })
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), false)
+  const lab = await loadLab(c.env.DB, Number(c.req.param('id')))
   if (!lab) return c.json({ error: 'not_found' }, 404)
   const labId = lab.id as number
 

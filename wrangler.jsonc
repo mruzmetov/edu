@@ -3,6 +3,13 @@
   "name": "edu",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Sayt manzili. Domen Cloudflare'da faol (Active) bo'lishi kerak; DNS yozuvi va sertifikatni Cloudflare o'zi yaratadi.
+  "routes": [
+    { "pattern": "zinnuraxon.uz", "custom_domain": true },
+    { "pattern": "www.zinnuraxon.uz", "custom_domain": true }
+  ],
+  // Eski manzil (edu.ruzmetov.workers.dev) ham ishlayversin: routes berilganda u sukut bo'yicha o'chadi
+  "workers_dev": true,
   // Cloudflare panelida qo'lda kiritilgan oddiy o'zgaruvchilar har deployda o'chib ketmasin
   "keep_vars": true,
   // Bitta Worker: SPA statik fayllarini (bepul) va /api/* ni xizmat qiladi
