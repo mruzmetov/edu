@@ -5,6 +5,7 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { LabStepList, type LabItem } from '../../components/public/LabStepList'
 import { ButtonLink, Container, EmptyState, Skeleton } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
+import { loginState } from '../../lib/returnTo'
 import { useApi } from '../../lib/useApi'
 
 interface SubjectDetail {
@@ -72,7 +73,7 @@ export function SubjectPage() {
               <Icon name="user" className="size-5" />
             </span>
             <p className="flex-1 text-sm font-medium text-brand-800">{t('attestation.loginHint')}</p>
-            <ButtonLink to="/kirish" size="sm">
+            <ButtonLink to="/kirish" state={loginState(`/attestatsiya/${slug}`)} size="sm">
               {t('pub.common.telegramLogin')}
             </ButtonLink>
           </div>
