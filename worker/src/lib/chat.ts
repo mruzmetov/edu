@@ -10,7 +10,7 @@ export type Sender = 'user' | 'ai' | 'operator' | 'system'
 /**
  * Tizim xabarlari matn emas, kod sifatida saqlanadi: mijoz ularni o'z tilida ko'rsatadi.
  * operator_waiting: operator onlayn, javob kutilmoqda; operator_offline: oflayn, telefon taklif qilinadi;
- * operator_closed: operator suhbatni yakunladi; access_granted: kursga kirish ochildi; ai_unavailable: AI javob bera olmadi.
+ * operator_closed: operator suhbatni yakunladi; access_granted: kursga kirish ochildi ("access_granted:<kurs nomi>" ko'rinishida ham keladi); ai_unavailable: AI javob bera olmadi.
  */
 export type SystemCode = 'operator_waiting' | 'operator_offline' | 'operator_closed' | 'access_granted' | 'ai_unavailable'
 

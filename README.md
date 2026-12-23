@@ -78,8 +78,12 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 
 1. **Video:** YouTube'dagi **Unlisted** video havolasi. Transkripsiya uchun YouTube Studio > Subtitrlar dan `.vtt` yoki `.srt` faylni yuklab, formaga tanlang. Video ostida o'qilayotgan qator jonli belgilanadi, qatorni bosish videoni shu joyga o'tkazadi.
 2. **Prezentatsiya:** PDF havolasi yoki Google Slides havolasi (avtomatik `embed` ko'rinishiga o'tkaziladi).
-3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda, to'g'ri javoblar faqat test topshirilgach ko'rsatiladi.
+3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda. Savollar va variantlar har ochilganda aralashtiriladi (`?shuffle=1`, javob savol id si bilan yuboriladi). Yiqilganda faqat umumiy foiz ko'rsatiladi; to'g'ri javoblar va izohlar faqat test topshirilgach ochiladi. Ketma-ket yiqilgandan keyin kutish: 1, 5, so'ng 15 daqiqa (`worker/src/lib/testGuard.ts`).
 4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
+
+Formada har bir matnning ruscha varianti bor (nom, qisqacha tavsif, savol matni). Saqlashda yuborilmagan maydon o'zgarmaydi. Havola `https://` bilan boshlanmasa server `400 invalid_url` va maydon nomini qaytaradi, forma o'sha maydonni belgilaydi (jimgina o'chirib yuborilmaydi).
+
+E'lon qilinmagan kursni admin va kurs o'qituvchisi sayt sahifasida qoralama sifatida ko'ra oladi. E'lon qilingan kurs keyin saytdan olinsa, u yozilgan o'quvchilar uchun **arxiv** bo'lib qoladi: darslari ochiq, sertifikat olish mumkin, yangi o'quvchi esa uni ko'rmaydi va yozila olmaydi. Bepul kursning darsini ochgan o'quvchi kursga o'zi yoziladi.
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
@@ -122,9 +126,10 @@ Bosh panel (`/panel`) rolga qarab farq qiladi: o'quv bloklari (XP, seriya, nisho
 
 Kursga narx admin panelidagi kurs shaklida qo'yiladi (`courses.price`, so'mda; bo'sh yoki 0 bo'lsa bepul). Onlayn to'lov yo'q: to'lov operator bilan kelishiladi.
 
-- Pullik kursda birinchi dars hammaga ochiq (tanishuv), qolganlari qulflangan: `GET /api/labs/:id`, bajarish va test `402 payment_required` qaytaradi. O'quvchi o'zi yozila olmaydi, sertifikat ham kirish ochilgandan keyingina beriladi.
+- Pullik kursda **bepul tanishuv darsi** (`labs.is_free_preview`) hammaga ochiq, qolganlari qulflangan. Belgi kursning birinchi yaratilgan darsiga o'zi qo'yiladi va uni faqat admin o'zgartiradi (dars shaklida); tartib raqamini almashtirish pullik darsni ochmaydi. Qulf: `GET /api/labs/:id`, bajarish va test `402 payment_required` qaytaradi. O'quvchi o'zi yozila olmaydi, sertifikat ham kirish ochilgandan keyingina beriladi.
 - Kurs sahifasidagi narx tugmasi (masalan «2 400 000 so'm») chatni ochadi va operatorga «shu kursni sotib olmoqchiman» degan murojaat yuboradi.
-- To'lovni olgach admin `/admin/chatlar` dagi suhbatda **Kirishni ochish** ni bosadi (yoki `POST /api/admin/users/:id/enroll`). Shundan keyin kurs to'liq ochiladi.
+- To'lovni olgach admin `/admin/chatlar` dagi suhbatda **Kirishni ochish** ni bosadi va kursni **o'zi tanlaydi** (suhbatda faqat oxirgi so'ralgan kurs saqlanadi, shuning uchun server `courseId` siz so'rovni rad etadi), summa, to'lov usuli va izohni yozadi. Shundan keyin kurs to'liq ochiladi.
+- Har bir ochish `course_payments` jurnaliga yoziladi: kim, qaysi kurs, qancha, qaysi usulda, kim ochgan; yopilganda kim va nima sababdan. Jurnal va kirishni boshqarish `/admin/foydalanuvchilar` dagi **Kurslari** oynasida (`GET /api/admin/users/:id/enrollments`, `POST .../enroll`, `DELETE .../enroll/:courseId`).
 - Admin va kursning o'z o'qituvchisi to'lovsiz ko'radi. Kurs pullik qilinishidan oldin yozilgan o'quvchilarning kirishi saqlanadi.
 
 ## Chat: AI yordamchi va operator
@@ -135,7 +140,7 @@ Saytning o'ng past burchagida doimiy chat turadi (`web/src/components/chat/ChatW
 - **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol (IP bo'yicha). **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi.
 - **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi.
 - **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi). Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
-- Tizim xabarlari bazada kod sifatida saqlanadi (`operator_waiting`, `operator_offline`, `access_granted` va h.k.) va ikki tilda ko'rsatiladi.
+- Tizim xabarlari bazada kod sifatida saqlanadi (`operator_waiting`, `operator_offline`, `access_granted:<kurs nomi>` va h.k.) va ikki tilda ko'rsatiladi.
 
 ## Telegram profil rasmi
 

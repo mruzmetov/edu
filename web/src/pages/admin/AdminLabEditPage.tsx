@@ -7,17 +7,18 @@ import { isoToLocalInput, localInputToIso } from '../../lib/dates'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Badge, ButtonLink, Card, ErrorNote, Skeleton, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
-import { Button, Field, FormSection, IconButton, Input, Select, StatusPill, Textarea, Toggle, errorMessage, useConfirm } from './ui'
+import { Button, Field, FormSection, IconButton, Input, Select, StatusPill, Textarea, Toggle, errorField, errorMessage, useConfirm } from './ui'
 import { useScope } from './scope'
 
 interface Question {
   prompt_uz: string
+  prompt_ru: string
   options: string[]
   correct_index: number
   explanation: string
 }
 
-const emptyQuestion = (): Question => ({ prompt_uz: '', options: ['', ''], correct_index: 0, explanation: '' })
+const emptyQuestion = (): Question => ({ prompt_uz: '', prompt_ru: '', options: ['', ''], correct_index: 0, explanation: '' })
 
 /** Tayyorlik ro'yxatidagi bitta qator */
 function Check({ state, label }: { state: 'ok' | 'missing' | 'optional'; label: string }) {
@@ -58,6 +59,7 @@ export function AdminLabEditPage() {
     title_uz: '',
     title_ru: '',
     summary_uz: '',
+    summary_ru: '',
     course_id: presetCourse,
     subject_id: '',
     youtube: '',
@@ -67,7 +69,9 @@ export function AdminLabEditPage() {
     sort_order: 0,
     due_at: '',
     is_published: false,
+    is_free_preview: false,
   })
+  const [badField, setBadField] = useState<string | null>(null)
   const [transcriptText, setTranscriptText] = useState('')
   const [existingCues, setExistingCues] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
@@ -79,13 +83,14 @@ export function AdminLabEditPage() {
 
   useEffect(() => {
     if (isNew) return
-    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Question & { explanation: string | null })[] }>(`${scope.api}/labs/${id}`)
+    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Omit<Question, 'prompt_ru' | 'explanation'> & { prompt_ru: string | null; explanation: string | null })[] }>(`${scope.api}/labs/${id}`)
       .then((r) => {
         const l = r.lab
         setForm({
           title_uz: String(l.title_uz ?? ''),
           title_ru: String(l.title_ru ?? ''),
           summary_uz: String(l.summary_uz ?? ''),
+          summary_ru: String(l.summary_ru ?? ''),
           course_id: l.course_id ? String(l.course_id) : '',
           subject_id: l.subject_id ? String(l.subject_id) : '',
           youtube: l.youtube_id ? `https://youtu.be/${l.youtube_id}` : '',
@@ -95,9 +100,10 @@ export function AdminLabEditPage() {
           sort_order: Number(l.sort_order ?? 0),
           due_at: isoToLocalInput(l.due_at as string | null),
           is_published: !!l.is_published,
+          is_free_preview: !!l.is_free_preview,
         })
         setExistingCues(l.transcript.length)
-        setQuestions(r.questions.map((q) => ({ prompt_uz: q.prompt_uz, options: q.options, correct_index: q.correct_index, explanation: q.explanation ?? '' })))
+        setQuestions(r.questions.map((q) => ({ prompt_uz: q.prompt_uz, prompt_ru: q.prompt_ru ?? '', options: q.options, correct_index: q.correct_index, explanation: q.explanation ?? '' })))
         setLoaded(true)
       })
       .catch((x) => {
@@ -113,7 +119,9 @@ export function AdminLabEditPage() {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
-    const body = { ...form, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, questions }
+    setBadField(null)
+    // Yangi darsda belgi qo'yilmagan bo'lsa yuborilmaydi: kursning birinchi darsini server o'zi tanishuv darsi qiladi
+    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, questions }
     try {
       if (isNew) {
         const r = await apiPost<{ data: { id: number } }>(`${scope.api}/labs`, body)
@@ -126,6 +134,10 @@ export function AdminLabEditPage() {
       setMsg({ ok: true, text: t('admin.saved') })
     } catch (err) {
       setMsg({ ok: false, text: errorMessage(err) })
+      // Server qaysi maydon noto'g'riligini aytsa, o'sha maydon belgilanadi va ko'rinadigan joyga keltiriladi
+      const field = errorField(err)
+      setBadField(field)
+      if (field) requestAnimationFrame(() => document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
     } finally {
       setBusy(false)
     }
@@ -199,6 +211,9 @@ export function AdminLabEditPage() {
                 <Field label={t('admin.fields.summaryUz')}>
                   <Textarea rows={2} value={form.summary_uz} onChange={(e) => set('summary_uz', e.target.value)} />
                 </Field>
+                <Field label={t('admin.fields.summaryRu')}>
+                  <Textarea rows={2} value={form.summary_ru} onChange={(e) => set('summary_ru', e.target.value)} />
+                </Field>
                 <div className={cx('grid gap-4', !scope.teacher && 'sm:grid-cols-2')}>
                   <Field
                     label={t('admin.fields.course')}
@@ -267,7 +282,7 @@ export function AdminLabEditPage() {
 
               <FormSection id="slides" icon="slides" step={2} title={t('lab.tabs.slides')} hint={t('adminUi.labEdit.sections.slidesHint')}>
                 <Field label={t('admin.fields.presentation')}>
-                  <Input value={form.presentation_url} onChange={(e) => set('presentation_url', e.target.value)} placeholder="https://docs.google.com/presentation/d/.../embed" />
+                  <Input value={form.presentation_url} aria-invalid={badField === 'presentation_url' || undefined} onChange={(e) => set('presentation_url', e.target.value)} placeholder="https://docs.google.com/presentation/d/.../embed" />
                 </Field>
               </FormSection>
 
@@ -296,6 +311,7 @@ export function AdminLabEditPage() {
                       <IconButton icon="trash" tone="danger" label={t('admin.removeQuestion')} onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== qi))} />
                     </div>
                     <Textarea rows={2} aria-label={t('admin.prompt')} placeholder={t('admin.prompt')} value={q.prompt_uz} onChange={(e) => setQ(qi, { prompt_uz: e.target.value })} />
+                    <Textarea rows={2} aria-label={t('admin.promptRu')} placeholder={t('admin.promptRu')} value={q.prompt_ru} onChange={(e) => setQ(qi, { prompt_ru: e.target.value })} />
                     <div className="space-y-2">
                       {q.options.map((o, oi) => {
                         const correct = q.correct_index === oi
@@ -359,7 +375,7 @@ export function AdminLabEditPage() {
 
               <FormSection id="sim" icon="monitor" step={4} title={t('lab.tabs.sim')} hint={t('adminUi.labEdit.sections.simHint')}>
                 <Field label={t('admin.fields.simulation')}>
-                  <Input value={form.simulation_url} onChange={(e) => set('simulation_url', e.target.value)} placeholder="https://phet.colorado.edu/sims/html/..." />
+                  <Input value={form.simulation_url} aria-invalid={badField === 'simulation_url' || undefined} onChange={(e) => set('simulation_url', e.target.value)} placeholder="https://phet.colorado.edu/sims/html/..." />
                 </Field>
               </FormSection>
             </div>
@@ -381,6 +397,15 @@ export function AdminLabEditPage() {
                   <Toggle checked={form.is_published} onChange={(v) => set('is_published', v)} label={t('admin.fields.isPublished')} />
                   {scope.teacher && <p className="mt-2 text-xs text-ink-500">{t('adminUi.teach.labPublishHint')}</p>}
                 </div>
+                {/* Pullik kursda to'lovsiz ochiq dars. Belgini faqat admin qo'yadi (server ham shuni tekshiradi) */}
+                {scope.teacher ? (
+                  form.is_free_preview && <p className="rounded-2xl bg-ink-950/80 px-3.5 py-3 text-xs text-ink-300">{t('adminUi.labEdit.freePreviewOn')}</p>
+                ) : (
+                  <div className="rounded-2xl bg-ink-950/80 px-3.5 py-3">
+                    <Toggle checked={form.is_free_preview} onChange={(v) => set('is_free_preview', v)} label={t('adminUi.labEdit.freePreview')} />
+                    <p className="mt-2 text-xs text-ink-500">{t('adminUi.labEdit.freePreviewHint')}</p>
+                  </div>
+                )}
               </FormSection>
 
               <Card>

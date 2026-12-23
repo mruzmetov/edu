@@ -20,6 +20,7 @@ import {
   TableCard,
   Toggle,
   Toolbar,
+  errorField,
   errorMessage,
   norm,
   tdCls,
@@ -96,7 +97,9 @@ export function AdminBannersPage() {
     setEditing(b ? b.id : 'new')
     setForm(b ? { ...b, is_active: !!b.is_active } : blank)
   }
+  const [badField, setBadField] = useState<string | null>(null)
   const f = (k: keyof Form) => ({
+    'aria-invalid': badField === k || undefined,
     value: (form[k] as string | number | null) ?? '',
     onChange: (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value }),
   })
@@ -108,9 +111,11 @@ export function AdminBannersPage() {
       if (editing === 'new') await apiPost('/admin/banners', body)
       else await apiPut(`/admin/banners/${editing}`, body)
       setEditing(null)
+      setBadField(null)
       reload()
     } catch (x) {
       setErr(errorMessage(x))
+      setBadField(errorField(x))
     }
   }
 

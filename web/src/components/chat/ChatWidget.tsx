@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from '../../../../shared/contact'
 import { ApiError, apiGet, apiPost } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
+import { systemText } from '../../lib/chatSystem'
 import { onChatOpen } from '../../lib/chatBus'
 import { Icon } from '../icons/Icon'
 import { cx } from '../ui'
@@ -232,7 +233,7 @@ export function ChatWidget() {
     if (m.sender === 'system')
       return (
         <li key={m.id} className="mx-auto max-w-[92%] rounded-2xl bg-sand-300/30 px-3 py-2 text-center text-xs leading-relaxed text-ink-300">
-          {t(`chat.system.${m.body}`, { defaultValue: m.body })}
+          {systemText(t, m.body)}
           {WITH_PHONE.has(m.body) && <span className="mt-1 block">{phoneLink}</span>}
           {m.body === 'login_required' && (
             <Link to="/kirish" onClick={() => setOpen(false)} className="mt-1.5 inline-flex h-7 items-center rounded-full bg-brand-500 px-3 text-[11px] font-semibold text-white hover:bg-brand-strong">

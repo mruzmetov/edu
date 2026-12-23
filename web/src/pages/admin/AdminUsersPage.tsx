@@ -6,7 +6,8 @@ import { useApi } from '../../lib/useApi'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Avatar, Badge, Button as UiButton, EmptyState, ErrorNote, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
-import { FilterChips, ListSkeleton, SearchField, Select, TableCard, Toolbar, errorMessage, formatDate, tdCls, thCls, theadCls, trCls } from './ui'
+import { UserCoursesModal } from './AccessGrant'
+import { FilterChips, IconButton, ListSkeleton, SearchField, Select, TableCard, Toolbar, errorMessage, formatDate, tdCls, thCls, theadCls, trCls } from './ui'
 
 interface UserRow {
   id: number
@@ -28,6 +29,8 @@ export function AdminUsersPage() {
   const { user: me } = useAuth()
   const [q, setQ] = useState('')
   const [role, setRole] = useState('')
+  /** Kurslari oynasi ochilgan foydalanuvchi */
+  const [coursesOf, setCoursesOf] = useState<{ id: number; name: string } | null>(null)
   const { data, error, loading, reload } = useApi<{ data: UserRow[] }>(`/admin/users?q=${encodeURIComponent(q)}&role=${role}`)
 
   const update = async (id: number, body: Record<string, unknown>) => {
@@ -140,6 +143,8 @@ export function AdminUsersPage() {
                     <td className={cx(tdCls, 'whitespace-nowrap text-ink-300')}>{formatDate(u.last_login_at)}</td>
                     <td className={cx(tdCls, 'whitespace-nowrap text-ink-500')}>{formatDate(u.created_at, false)}</td>
                     <td className={cx(tdCls, 'text-right')}>
+                      <span className="inline-flex items-center justify-end gap-1">
+                      <IconButton icon="layers" label={t('adminUi.access.openFor', { name })} onClick={() => setCoursesOf({ id: u.id, name })} />
                       {!isMe && (
                         <UiButton
                           size="sm"
@@ -151,6 +156,7 @@ export function AdminUsersPage() {
                           {u.is_blocked ? t('admin.unblock') : t('admin.block')}
                         </UiButton>
                       )}
+                      </span>
                     </td>
                   </tr>
                 )
@@ -159,6 +165,7 @@ export function AdminUsersPage() {
           </table>
         </TableCard>
       )}
+      {coursesOf && <UserCoursesModal user={coursesOf} onClose={() => setCoursesOf(null)} />}
     </div>
   )
 }

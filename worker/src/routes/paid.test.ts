@@ -48,8 +48,8 @@ describe.skipIf(!probe)('Pullik kurs, profil rasmi va tavsiyalar', () => {
     await run(`INSERT INTO users (id, telegram_id, first_name, role) VALUES (1, 1001, 'Ali', 'student'), (7, 1007, 'Admin', 'admin'), (9, 1009, 'Ustoz', 'teacher'), (8, 1008, 'Boshqa ustoz', 'teacher')`)
     await run(`INSERT INTO courses (id, slug, title_uz, is_published, teacher_id, price) VALUES (10, 'pullik', 'Pullik kurs', 1, 9, 2400000), (11, 'bepul', 'Bepul kurs', 1, 9, NULL)`)
     await run(
-      `INSERT INTO labs (id, course_id, title_uz, is_published, sort_order, youtube_id) VALUES
-        (101, 10, 'Birinchi (bepul)', 1, 1, 'abcdefghijk'), (102, 10, 'Ikkinchi', 1, 2, 'abcdefghijk'), (103, 10, 'Yashirin', 0, 0, NULL), (111, 11, 'Bepul dars', 1, 1, NULL)`,
+      `INSERT INTO labs (id, course_id, title_uz, is_published, sort_order, youtube_id, is_free_preview) VALUES
+        (101, 10, 'Birinchi (bepul)', 1, 1, 'abcdefghijk', 1), (102, 10, 'Ikkinchi', 1, 2, 'abcdefghijk', 0), (103, 10, 'Yashirin', 0, 0, NULL, 0), (111, 11, 'Bepul dars', 1, 1, NULL, 1)`,
     )
     await run(`INSERT INTO lab_questions (lab_id, prompt_uz, options_json, correct_index) VALUES (102, 'Savol', '["a","b"]', 0)`)
     current = STUDENT

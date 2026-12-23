@@ -75,7 +75,10 @@
         "questions": "Kamida bitta test savoli",
         "questionsComplete": "Barcha savollar to'liq",
         "simulation": "Simulyatsiya"
-      }
+      },
+      "freePreview": "Bepul tanishuv darsi",
+      "freePreviewHint": "Pullik kursda bu dars to'lovsiz ochiq bo'ladi. Kursning birinchi yaratilgan darsi o'zi shunday belgilanadi.",
+      "freePreviewOn": "Bu dars pullik kursda bepul tanishuv darsi sifatida ochiq. Belgini admin o'zgartiradi."
     },
     "courses": {
       "subtitle": "Kurslar, ularning o'qituvchilari va laboratoriyalari",
@@ -177,7 +180,8 @@
       "grantYes": "Ha, ochish",
       "close": "Yakunlash",
       "reply": "Javob yozing…",
-      "back": "Suhbatlar ro'yxati"
+      "back": "Suhbatlar ro'yxati",
+      "askedHint": "O'quvchi shu kurs haqida so'ragan"
     },
     "announce": {
       "subtitle": "E'lon tanlangan foydalanuvchilarning qo'ng'iroqchasida 30 kun ko'rinadi.",
@@ -199,6 +203,39 @@
       "deleteConfirm": "E'lon o'chirilsinmi?",
       "active": "Ko'rinmoqda",
       "expired": "Muddati o'tgan"
+    },
+    "access": {
+      "title": "Kurslari va to'lovlar",
+      "openFor": "{{name}}: kurslari",
+      "openCourses": "Kirish ochiq kurslar",
+      "none": "Hozircha hech bir kursga yozilmagan.",
+      "unpublished": "saytdan olingan",
+      "revoke": "Kirishni yopish",
+      "revokeHint": "Kirish yopilgach o'quvchi bu kursning pullik darslarini ocha olmaydi. Natijalari saqlanadi.",
+      "revokeReason": "Sabab (masalan: pul qaytarildi)",
+      "revokeYes": "Ha, yopish",
+      "grantTitle": "Kursga kirishni ochish",
+      "grantSubmit": "Kirishni ochish",
+      "grantWarning": "To'lov qaysi kursga qilinganini tekshirib, kursni o'zingiz tanlang.",
+      "askedCourse": "Suhbatda so'ralgan kurs: {{title}}",
+      "course": "Kurs",
+      "coursePick": "Kursni tanlang",
+      "amount": "Summa, so'm",
+      "method": "To'lov usuli",
+      "methods": {
+        "cash": "Naqd",
+        "card": "Kartaga o'tkazma",
+        "click": "Click",
+        "payme": "Payme",
+        "other": "Boshqa"
+      },
+      "note": "Izoh",
+      "noteHint": "Masalan chek raqami. O'quvchiga ko'rinmaydi.",
+      "history": "To'lovlar tarixi",
+      "active": "Faol",
+      "revoked": "Yopilgan",
+      "by": "mas'ul: {{name}}",
+      "revokedAt": "Yopilgan: {{date}}"
     }
   }
 }

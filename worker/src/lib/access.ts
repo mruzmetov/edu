@@ -24,8 +24,8 @@ export async function hasCourseAccess(db: D1Database, user: Pick<SessionUser, 'i
   return !!(await db.prepare(`SELECT 1 FROM enrollments WHERE user_id = ?1 AND course_id = ?2`).bind(user.id, course.id).first())
 }
 
-/** Pullik kursning birinchi darsi bepul tanishuv uchun ochiq */
-export async function firstLabId(db: D1Database, courseId: unknown): Promise<number | null> {
-  const r = await db.prepare(`SELECT id FROM labs WHERE course_id = ?1 AND is_published = 1 ORDER BY sort_order, id LIMIT 1`).bind(courseId).first<{ id: number }>()
-  return r?.id ?? null
+/** Foydalanuvchi kursga yozilganmi */
+export async function isEnrolled(db: D1Database, userId: number | null | undefined, courseId: unknown): Promise<boolean> {
+  if (!userId) return false
+  return !!(await db.prepare(`SELECT 1 FROM enrollments WHERE user_id = ?1 AND course_id = ?2`).bind(userId, courseId).first())
 }

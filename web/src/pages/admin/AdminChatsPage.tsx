@@ -5,7 +5,9 @@ import { apiGet, apiPost } from '../../lib/api'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Avatar, Badge, Button as UiButton, EmptyState, ErrorNote, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
+import { systemText as systemTextOf } from '../../lib/chatSystem'
 import { ListSkeleton, Toggle, errorMessage, formatDate } from './ui'
+import { GrantModal } from './AccessGrant'
 
 type Sender = 'user' | 'ai' | 'operator' | 'system'
 
@@ -102,7 +104,7 @@ export function AdminChatsPage() {
   }, [messages])
 
   const active = threads?.find((x) => x.id === activeId) ?? null
-  const systemText = (code: string) => t(`chat.system.${code}`, { defaultValue: code })
+  const systemText = (code: string) => systemTextOf(t, code)
   const preview = (th: Thread) => (th.last ? (th.last.sender === 'system' ? systemText(th.last.body) : th.last.body) : '')
 
   const act = async (path: string, body?: unknown) => {
@@ -226,6 +228,10 @@ export function AdminChatsPage() {
                       {active.mode === 'operator' ? t('adminUi.chat.waiting') : t('adminUi.chat.withAi')}
                     </p>
                   </div>
+                  <UiButton size="sm" variant="soft" onClick={() => setConfirmGrant(true)}>
+                    <Icon name="lock" className="size-3.5" />
+                    {t('adminUi.chat.grant')}
+                  </UiButton>
                   {active.mode === 'operator' && (
                     <UiButton size="sm" variant="outline" onClick={() => void act(`/admin/chat/threads/${active.id}/close`)}>
                       <Icon name="check" className="size-3.5" />
@@ -246,27 +252,8 @@ export function AdminChatsPage() {
                         <Icon name="check" className="size-3.5" />
                         {t('adminUi.chat.enrolled')}
                       </Badge>
-                    ) : confirmGrant ? (
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-ink-500">{t('adminUi.chat.grantHint')}</span>
-                        <UiButton
-                          size="sm"
-                          onClick={() => {
-                            setConfirmGrant(false)
-                            void act(`/admin/chat/threads/${active.id}/grant`)
-                          }}
-                        >
-                          {t('adminUi.chat.grantYes')}
-                        </UiButton>
-                        <UiButton size="sm" variant="ghost" onClick={() => setConfirmGrant(false)}>
-                          {t('admin.cancel')}
-                        </UiButton>
-                      </span>
                     ) : (
-                      <UiButton size="sm" variant="soft" onClick={() => setConfirmGrant(true)}>
-                        <Icon name="lock" className="size-3.5" />
-                        {t('adminUi.chat.grant')}
-                      </UiButton>
+                      <span className="text-xs text-ink-500">{t('adminUi.chat.askedHint')}</span>
                     )}
                   </div>
                 )}
@@ -315,6 +302,20 @@ export function AdminChatsPage() {
             )}
           </div>
         </div>
+      )}
+      {confirmGrant && active && (
+        <GrantModal
+          userName={active.user.name}
+          asked={active.course && !active.course.enrolled ? { id: active.course.id, title: active.course.title } : null}
+          endpoint={`/admin/chat/threads/${active.id}/grant`}
+          onClose={() => setConfirmGrant(false)}
+          onDone={() => {
+            setConfirmGrant(false)
+            setError(null)
+            loadMessages(active.id)
+            void loadThreads()
+          }}
+        />
       )}
     </div>
   )

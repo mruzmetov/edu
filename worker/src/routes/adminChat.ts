@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { avatarUrl } from '../lib/avatar'
 import { priceOf } from '../lib/access'
+import { grantAccess } from '../lib/payments'
 import { addMessage, cleanText, loadMessages, operatorStatus, setOperatorManual, touchOperatorSeen } from '../lib/chat'
 
 /** Admin panelidagi "Chatlar": operator suhbatlarga shu yerdan (yoki Telegramdan) javob beradi */
@@ -78,15 +79,23 @@ adminChat.post('/threads/:id/close', async (c) => {
   return c.json({ ok: true })
 })
 
-/** To'lovdan keyin: suhbatga biriktirilgan kursga kirishni ochadi */
+/**
+ * To'lovdan keyin kursga kirishni ochadi.
+ * Kurs so'rovda aniq ko'rsatiladi: suhbatda faqat oxirgi so'ralgan kurs saqlanadi, shuning uchun
+ * o'quvchi arzon kursga to'lab, keyin qimmatini so'ragan bo'lsa, "suhbatdagi kurs" noto'g'ri kursni ochib yuborardi.
+ */
 adminChat.post('/threads/:id/grant', async (c) => {
   const id = Number(c.req.param('id'))
   const thread = await threadOf(c.env.DB, id)
   if (!thread) return c.json({ error: 'not_found' }, 404)
-  if (!thread.course_id) return c.json({ error: 'course_required' }, 400)
-  const res = await c.env.DB.prepare(`INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?1, ?2)`).bind(thread.user_id, thread.course_id).run()
-  if (res.meta.changes) await addMessage(c.env.DB, id, 'system', 'access_granted')
-  return c.json({ ok: true, granted: !!res.meta.changes })
+  const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
+  const courseId = Number(body.courseId)
+  if (!Number.isInteger(courseId) || courseId <= 0) return c.json({ error: 'course_required' }, 400)
+  const r = await grantAccess(c.env.DB, { userId: Number(thread.user_id), courseId, amount: body.amount, method: body.method, note: body.note, by: c.get('user')!.id })
+  if (!r) return c.json({ error: 'not_found' }, 404)
+  // Xabarda kurs nomi bor: o'quvchi aynan qaysi kurs ochilganini ko'radi
+  if (r.granted) await addMessage(c.env.DB, id, 'system', `access_granted:${r.courseTitle}`)
+  return c.json({ ok: true, granted: r.granted })
 })
 
 /** Onlayn/oflayn holatini qo'lda almashtirish (botdagi /online va /offline bilan bir xil) */

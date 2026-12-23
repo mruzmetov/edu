@@ -11,6 +11,10 @@ export interface LabItem {
   questionCount: number
   /** Pullik kursda kirish ochilmaguncha yopiq dars */
   locked?: boolean
+  /** Pullik kursning bepul tanishuv darsi */
+  preview?: boolean
+  /** Hali e'lon qilinmagan dars (faqat admin va kurs muallifi ko'radi) */
+  draft?: boolean
   progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
 }
 
@@ -65,6 +69,7 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
               <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand-600 uppercase">
                 {t('pub.course.step', { n: i + 1 })}
                 {preview && !l.locked && <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] tracking-normal text-emerald-800 normal-case">{t('courses.freeLesson')}</span>}
+                {l.draft && <span className="rounded-full bg-ink-800 px-2 py-0.5 text-[10px] tracking-normal text-ink-500 normal-case">{t('courses.draftLesson')}</span>}
               </p>
               <h3 className="mt-0.5 font-bold text-ink-100">{l.title}</h3>
               {l.summary && <p className="mt-1 text-sm leading-relaxed text-ink-500">{l.summary}</p>}
