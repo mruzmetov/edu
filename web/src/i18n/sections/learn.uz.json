@@ -18,7 +18,9 @@
       "xpNote": "Har bir bosqich uchun XP beriladi",
       "backToCourses": "Kurslarga qaytish",
       "notFoundText": "Havola eskirgan yoki laboratoriya o'chirilgan bo'lishi mumkin.",
-      "toastTitle": "Yangi ball!"
+      "toastTitle": "Yangi ball!",
+      "trialTitle": "Sinov rejimi",
+      "trialText": "Bu dars hali o'quvchilarga ko'rinmaydi. Uni o'quvchi ko'zi bilan sinab ko'rishingiz mumkin: test tekshiriladi va to'g'ri javoblar ko'rsatiladi, lekin natija, urinishlar va XP saqlanmaydi."
     },
     "dashboard": {
       "heroEyebrow": "O'quv jarayoni",
@@ -40,10 +42,11 @@
       "recentHint": "Oxirgi faoliyatingiz uchun berilgan ballar",
       "openCourse": "Kursni ochish",
       "course": "Kurs",
-      "pendingTitle": "Tasdiq kutayotgan kurslar",
-      "pendingHint": "O'qituvchilar yaratgan, hali saytga chiqmagan kurslar",
-      "pendingNone": "Tasdiq kutayotgan kurs yo'q.",
-      "pendingReview": "Ko'rib chiqish"
+      "pendingTitle": "Tasdiq kutayotgan kurs va darslar",
+      "pendingHint": "O'qituvchilar tekshiruvga yuborgan, hali saytga chiqmagan kurslar va darslar",
+      "pendingNone": "Tasdiq kutayotgan kurs yoki dars yo'q.",
+      "pendingReview": "Ko'rib chiqish",
+      "pendingLab": "Yangi dars"
     },
     "calendar": {
       "subtitle": "Jonli darslar, muddatlar va tadbirlar bir joyda",

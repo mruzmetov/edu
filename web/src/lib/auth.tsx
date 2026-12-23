@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PublicUser } from '../../../shared/types'
-import { apiGet, apiPost } from './api'
+import { apiGet, apiPost, setUnauthorizedHandler } from './api'
+import { markSessionExpired } from './returnTo'
 
 interface AuthState {
   user: PublicUser | null
@@ -20,6 +21,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((r) => setUser(r.user))
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
+  }, [])
+
+  // Sessiya ish paytida tugasa (har qanday so'rov 401 qaytarsa): foydalanuvchi chiqariladi.
+  // Yopiq sahifalarda RequireAuth uni kirish sahifasiga, kirgach esa shu sahifaga qaytaradi.
+  const signedIn = useRef(false)
+  signedIn.current = user !== null
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (!signedIn.current) return
+      signedIn.current = false
+      markSessionExpired()
+      setUser(null)
+    })
+    return () => setUnauthorizedHandler(null)
   }, [])
 
   const logout = useCallback(async () => {

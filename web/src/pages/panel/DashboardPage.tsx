@@ -6,7 +6,8 @@ import { useApi } from '../../lib/useApi'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Icon, type IconName } from '../../components/icons/Icon'
 import { LevelRing } from '../../components/panel/LevelRing'
-import { formatNumber, localeOf } from '../../components/panel/format'
+import { formatNumber } from '../../components/panel/format'
+import { fullDay, todayKey } from '../../lib/dates'
 import { ButtonLink, Card, CardHeader, EmptyState, ErrorNote, ProgressBar, Skeleton, StatCard, cx } from '../../components/ui'
 
 interface Dash {
@@ -18,10 +19,12 @@ interface Dash {
   achievements: { id: string; icon: string; earned: boolean }[]
   courses: { id: number; slug: string; title: string; category: string; total: number; done: number }[]
   recent: { source: string; points: number; created_at: string }[]
-  teaching?: { id: number; slug: string; title: string; students: number; newWeek: number }[]
+  teaching?: { id: number; slug: string; title: string; students: number; newWeek: number; published: boolean; review: string | null }[]
   platform?: Record<string, number>
   /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
   pending?: { id: number; title: string; teacher: string; labs: number }[]
+  /** E'lon qilingan kurslarga qo'shilgan, tasdiq kutayotgan darslar */
+  pendingLabs?: { id: number; title: string; course: string; teacher: string }[]
 }
 
 /** Platforma ko'rsatkichlari uchun ikonka va rang */
@@ -60,7 +63,7 @@ export function DashboardPage() {
   const lang = i18n.language
   // O'quv bloklari (XP, seriya, nishonlar, kurslarim) o'quvchiga doim; admin va o'qituvchiga faqat o'zi ham o'qiyotgan bo'lsa
   const learner = user.role === 'student' || (!!data && (data.courses.length > 0 || data.xp.total > 0))
-  const today = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  const today = fullDay(todayKey(), lang)
 
   return (
     <section className="space-y-8 px-5 py-8 lg:px-10">
@@ -120,15 +123,15 @@ export function DashboardPage() {
                 title={t('learnUi.dashboard.pendingTitle')}
                 subtitle={t('learnUi.dashboard.pendingHint')}
                 action={
-                  data.pending.length > 0 ? (
-                    <ButtonLink to="/admin/kurslar" variant="outline" size="sm">
+                  data.pending.length > 0 || data.pendingLabs?.length ? (
+                    <ButtonLink to={data.pending.length > 0 ? '/admin/kurslar' : '/admin/laboratoriyalar'} variant="outline" size="sm">
                       {t('learnUi.dashboard.pendingReview')}
                       <Icon name="arrowRight" className="size-3.5" />
                     </ButtonLink>
                   ) : undefined
                 }
               />
-              {data.pending.length === 0 ? (
+              {data.pending.length === 0 && !data.pendingLabs?.length ? (
                 <p className="rounded-2xl bg-ink-800 px-4 py-5 text-center text-sm text-ink-500">{t('learnUi.dashboard.pendingNone')}</p>
               ) : (
                 <ul className="divide-y divide-ink-100/6">
@@ -143,6 +146,22 @@ export function DashboardPage() {
                           {p.teacher} · {t('courses.labs', { count: p.labs })}
                         </span>
                       </span>
+                    </li>
+                  ))}
+                  {data.pendingLabs?.map((l) => (
+                    <li key={`lab-${l.id}`} className="py-3 first:pt-0 last:pb-0">
+                      <Link to={`/admin/laboratoriyalar/${l.id}`} className="flex items-center gap-3 rounded-2xl hover:text-brand-700">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sand-300/50 text-sand-700">
+                          <Icon name="flask" className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold text-ink-100">{l.title}</span>
+                          <span className="block truncate text-xs text-ink-500">
+                            {t('learnUi.dashboard.pendingLab')} · {l.course}
+                            {l.teacher && <> · {l.teacher}</>}
+                          </span>
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -194,10 +213,18 @@ export function DashboardPage() {
                               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                                 <Icon name="book" className="size-4" />
                               </span>
-                              <span className="font-semibold text-ink-100">{c.title}</span>
+                              <span className="min-w-0">
+                                <span className="block font-semibold text-ink-100">{c.title}</span>
+                                {!c.published && <span className="block text-xs text-sand-700">{t(`adminUi.review.states.${c.review === 'review' || c.review === 'returned' ? c.review : 'draft'}`)}</span>}
+                              </span>
                             </span>
                           </td>
-                          <td className="px-3 py-3.5 text-right font-bold text-ink-100 tabular-nums">{formatNumber(c.students, lang)}</td>
+                          <td className="px-3 py-3.5 text-right font-bold tabular-nums">
+                            {/* Kim nimani o'tgani: kurs o'quvchilari faolligi */}
+                            <Link to={`/oqituvchi/kurslar/${c.id}/oquvchilar`} className="rounded-full px-2 py-1 text-ink-100 hover:bg-brand-50 hover:text-brand-700" aria-label={t('adminUi.students.openFor', { name: c.title, count: c.students })}>
+                              {formatNumber(c.students, lang)}
+                            </Link>
+                          </td>
                           <td className="px-3 py-3.5 text-right">
                             <span className="inline-flex rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-xs font-bold text-emerald-800 tabular-nums">+{c.newWeek}</span>
                           </td>

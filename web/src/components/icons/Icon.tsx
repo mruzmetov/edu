@@ -44,6 +44,10 @@ const PATHS = {
   download: 'M12 4v11M7 10l5 5 5-5M4 20h16',
   bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4',
+  send: 'M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4z',
+  megaphone: 'M4 10v4a1 1 0 0 0 1 1h2l8 4V5L7 9H5a1 1 0 0 0-1 1zM18 9.5a3.5 3.5 0 0 1 0 5M8 15v4a1 1 0 0 0 1 1h1.5',
+  phone: 'M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
 } as const
 
 export type IconName = keyof typeof PATHS
