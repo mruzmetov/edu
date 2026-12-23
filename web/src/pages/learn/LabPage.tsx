@@ -28,6 +28,8 @@ interface LabData {
   /** Savollar va variantlar aralashtirilgan holda keladi; optionIds: ko'rsatilgan variantlarning asl indekslari */
   questions: { id: number; prompt: string; options: string[]; optionIds: number[] }[]
   progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null; attempts: number; retryAt: string | null }
+  /** Muallif yoki admin hali o'quvchilarga ko'rinmaydigan darsni sinab ko'ryapti: natija va XP saqlanmaydi */
+  trial?: boolean
 }
 
 interface TestResult {
@@ -233,6 +235,14 @@ export function LabPage() {
       />
 
       <Container className="py-8 lg:py-10">
+        {data.trial && (
+          <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl border border-sand-500/40 bg-sand-300/30 px-4 py-3 text-sm text-ink-100">
+            <Icon name="flask" className="mt-0.5 size-5 shrink-0 text-sand-700" />
+            <p>
+              <span className="font-bold">{t('learnUi.lab.trialTitle')}.</span> {t('learnUi.lab.trialText')}
+            </p>
+          </div>
+        )}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             {tabs.length > 0 && (

@@ -203,7 +203,7 @@ describe.skipIf(!probe)("Tekshiruv: ma'lumot yo'qolishi, to'lov va test ishonchl
     it("o'qituvchi tartibni almashtirsa ham pullik dars qulfligicha qoladi", async () => {
       current = TEACHER
       // Ikkinchi dars birinchi o'ringa o'tkaziladi va bepul deb belgilashga urinish
-      expect((await call('PUT', '/teach/labs/102', { title_uz: 'Ikkinchi', course_id: 10, sort_order: 0, is_published: true, is_free_preview: true })).status).toBe(200)
+      expect((await call('PUT', '/teach/labs/102', { title_uz: 'Ikkinchi', course_id: 10, youtube: 'dQw4w9WgXcQ', sort_order: 0, is_published: true, is_free_preview: true })).status).toBe(200)
       expect(await one(`SELECT sort_order, is_free_preview FROM labs WHERE id = 102`)).toEqual({ sort_order: 0, is_free_preview: 0 })
 
       current = STUDENT
@@ -217,10 +217,10 @@ describe.skipIf(!probe)("Tekshiruv: ma'lumot yo'qolishi, to'lov va test ishonchl
     })
 
     it("belgini admin o'zgartiradi; kursning birinchi darsi o'zi tanishuv darsi bo'ladi", async () => {
-      expect((await call('PUT', '/admin/labs/102', { title_uz: 'Ikkinchi', course_id: 10, is_published: true, is_free_preview: true })).status).toBe(200)
+      expect((await call('PUT', '/admin/labs/102', { title_uz: 'Ikkinchi', course_id: 10, youtube: 'dQw4w9WgXcQ', is_published: true, is_free_preview: true })).status).toBe(200)
       expect(await one(`SELECT is_free_preview FROM labs WHERE id = 102`)).toEqual({ is_free_preview: 1 })
       // Belgi yuborilmasa o'zgarmaydi
-      await call('PUT', '/admin/labs/102', { title_uz: 'Ikkinchi', course_id: 10, is_published: true })
+      await call('PUT', '/admin/labs/102', { title_uz: 'Ikkinchi', course_id: 10, youtube: 'dQw4w9WgXcQ', is_published: true })
       expect(await one(`SELECT is_free_preview FROM labs WHERE id = 102`)).toEqual({ is_free_preview: 1 })
 
       current = TEACHER

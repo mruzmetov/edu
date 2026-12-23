@@ -8,7 +8,22 @@ import { Icon, type IconName } from '../icons/Icon'
 import { cx } from '../ui'
 import { useDismiss } from './useDismiss'
 
-type Kind = 'event' | 'deadline' | 'new_lab' | 'certificate' | 'course_approved' | 'new_students' | 'courses_pending' | 'announcement' | 'continue' | 'certificate_ready' | 'chat_waiting'
+type Kind =
+  | 'event'
+  | 'deadline'
+  | 'new_lab'
+  | 'certificate'
+  | 'course_approved'
+  | 'new_students'
+  | 'courses_pending'
+  | 'labs_pending'
+  | 'course_returned'
+  | 'lab_returned'
+  | 'lab_approved'
+  | 'announcement'
+  | 'continue'
+  | 'certificate_ready'
+  | 'chat_waiting'
 
 interface Item {
   id: string
@@ -38,6 +53,10 @@ const ICONS: Record<Kind, IconName> = {
   course_approved: 'checkCircle',
   new_students: 'users',
   courses_pending: 'layers',
+  labs_pending: 'flask',
+  course_returned: 'edit',
+  lab_returned: 'edit',
+  lab_approved: 'checkCircle',
   announcement: 'megaphone',
   continue: 'play',
   certificate_ready: 'award',
@@ -104,6 +123,9 @@ export function NotificationBell() {
   const detail = (n: Item): string | null => {
     if (n.kind === 'new_students') return t('notif.text.new_students', { count: n.count ?? 0 })
     if (n.kind === 'courses_pending') return t('notif.text.courses_pending', { count: n.count ?? 0 })
+    if (n.kind === 'labs_pending') return t('notif.text.labs_pending', { count: n.count ?? 0 })
+    // Qaytarilgan kurs yoki dars: admin izohi
+    if (n.kind === 'course_returned' || n.kind === 'lab_returned') return n.body ?? n.course ?? null
     if (n.kind === 'chat_waiting') return t('notif.text.chat_waiting', { count: n.count ?? 0 })
     if (n.kind === 'certificate_ready') return t('notif.text.certificate_ready')
     const parts = [n.course, n.when ? dayTime(n.when, lang, n.allDay) : null].filter(Boolean)
@@ -187,7 +209,7 @@ export function NotificationBell() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-[11px] font-bold tracking-wide text-brand-700 uppercase">{t(`notif.kinds.${n.kind}`)}</span>
                         {n.title && <span className="block truncate text-sm font-semibold text-ink-100">{n.title}</span>}
-                        {sub && <span className="block truncate text-xs text-ink-500">{sub}</span>}
+                        {sub && <span className={cx('block text-xs text-ink-500', n.kind === 'course_returned' || n.kind === 'lab_returned' ? 'line-clamp-3' : 'truncate')}>{sub}</span>}
                       </span>
                       {mark}
                     </Link>

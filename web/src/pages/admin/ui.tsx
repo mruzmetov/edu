@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../lib/api'
 import i18n from '../../i18n'
-import { Button as UiButton, Badge, Card, Skeleton, cx } from '../../components/ui'
+import { shortDate } from '../../lib/dates'
+import { Button as UiButton, Badge, Card, Field, Skeleton, Textarea, cx } from '../../components/ui'
 import { Icon, type IconName } from '../../components/icons/Icon'
 
 // Forma elementlari endi umumiy UI to'plamida; admin sahifalari uchun shu yerdan ham olinadi
@@ -37,14 +38,59 @@ export function errorField(e: unknown): string | null {
   return e instanceof ApiError && typeof e.data.field === 'string' ? e.data.field : null
 }
 
-/** Joriy til bo'yicha sana (SQLite "YYYY-MM-DD HH:MM:SS" UTC qiymatlarini ham tushunadi) */
+/** Joriy til bo'yicha ixcham sana, Toshkent vaqti bilan (SQLite "YYYY-MM-DD HH:MM:SS" UTC qiymatlarini ham tushunadi) */
 export function formatDate(value: string | null | undefined, withTime = true): string {
-  if (!value) return '—'
-  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(value) ? `${value.replace(' ', 'T')}Z` : value
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return value
-  const locale = i18n.language === 'ru' ? 'ru-RU' : 'uz-UZ'
-  return withTime ? d.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) : d.toLocaleDateString(locale, { dateStyle: 'medium' })
+  return value ? shortDate(value, i18n.language, withTime) : '—'
+}
+
+export type ReviewState = 'published' | 'review' | 'returned' | 'draft'
+
+/** Kurs yoki darsning tekshiruv holati: e'lon qilingan, tekshiruvda, qaytarilgan yoki qoralama */
+export function reviewState(row: { is_published: number | boolean; review_status?: string | null }): ReviewState {
+  if (row.is_published) return 'published'
+  return row.review_status === 'review' ? 'review' : row.review_status === 'returned' ? 'returned' : 'draft'
+}
+
+const REVIEW_TONE = { published: 'success', review: 'amber', returned: 'rose', draft: 'neutral' } as const
+const REVIEW_DOT = { published: 'bg-emerald-500', review: 'bg-sand-500', returned: 'bg-rose-500', draft: 'bg-ink-500' } as const
+
+/** To'rt holatli belgi; qaytarilgan bo'lsa admin izohi ostida ko'rsatiladi */
+export function ReviewPill({ state, note }: { state: ReviewState; note?: string | null }) {
+  const { t } = useTranslation()
+  return (
+    <span className="inline-flex max-w-[11rem] flex-col items-start gap-1">
+      <Badge tone={REVIEW_TONE[state]} className="normal-case tracking-normal whitespace-nowrap">
+        <span className={cx('size-1.5 shrink-0 rounded-full', REVIEW_DOT[state])} aria-hidden="true" />
+        {t(`adminUi.review.states.${state}`)}
+      </Badge>
+      {state === 'returned' && note && (
+        <span className="line-clamp-2 text-xs leading-snug text-ink-300" title={note}>
+          {note}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** Sahifalash: oldingi / keyingi va "2 / 5" ko'rsatkichi. Bitta sahifa bo'lsa chiqmaydi. */
+export function Pager({ page, pages, onChange, busy }: { page: number; pages: number; onChange: (p: number) => void; busy?: boolean }) {
+  const { t } = useTranslation()
+  if (pages <= 1) return null
+  return (
+    <nav aria-label={t('adminUi.common.pagerLabel')} className="flex items-center justify-center gap-2">
+      <UiButton size="sm" variant="outline" disabled={busy || page <= 1} onClick={() => onChange(page - 1)}>
+        <Icon name="chevronLeft" className="size-4" />
+        {t('adminUi.common.prevPage')}
+      </UiButton>
+      <span className="px-2 text-sm font-semibold text-ink-300 tabular-nums" aria-current="page">
+        {t('adminUi.common.pageOf', { page, pages })}
+      </span>
+      <UiButton size="sm" variant="outline" disabled={busy || page >= pages} onClick={() => onChange(page + 1)}>
+        {t('adminUi.common.nextPage')}
+        <Icon name="chevronRight" className="size-4" />
+      </UiButton>
+    </nav>
+  )
 }
 
 /** Faqat ikonkali tugma (aria-label majburiy) */
@@ -345,11 +391,76 @@ export function Modal({
   )
 }
 
-interface ConfirmRequest {
-  message: string
+export interface ConfirmOptions {
   detail?: string
   confirmLabel?: string
+  /** Standart: savat (o'chirish). Boshqa amallarda mos ikonka beriladi. */
+  icon?: IconName
+  /** danger = qizil (o'chirish, bloklash); brand = oddiy tasdiq */
+  tone?: 'danger' | 'brand'
+}
+
+interface ConfirmRequest extends ConfirmOptions {
+  message: string
   resolve: (ok: boolean) => void
+}
+
+/**
+ * Izoh so'raydigan oyna (kurs yoki darsni qaytarish, sertifikatni bekor qilish).
+ * Foydalanish: const { ask, dialog } = useNotePrompt(); const note = await ask({ title, ... }); null = bekor qilindi.
+ */
+export function useNotePrompt() {
+  const [req, setReq] = useState<(NoteOptions & { resolve: (note: string | null) => void }) | null>(null)
+  const ask = useCallback((opts: NoteOptions) => new Promise<string | null>((resolve) => setReq({ ...opts, resolve })), [])
+  const finish = (note: string | null) => {
+    req?.resolve(note)
+    setReq(null)
+  }
+  const dialog = req ? <NoteDialog {...req} onAnswer={finish} /> : null
+  return { ask, dialog }
+}
+
+interface NoteOptions {
+  title: string
+  subtitle?: string
+  label: string
+  hint?: string
+  confirmLabel: string
+  /** Izohsiz yuborib bo'lmaydi */
+  required?: boolean
+  icon?: IconName
+}
+
+function NoteDialog({ title, subtitle, label, hint, confirmLabel, required, icon = 'chat', onAnswer }: NoteOptions & { onAnswer: (note: string | null) => void }) {
+  const { t } = useTranslation()
+  const [note, setNote] = useState('')
+  return (
+    <Modal
+      icon={icon}
+      title={title}
+      subtitle={subtitle}
+      onClose={() => onAnswer(null)}
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!required || note.trim()) onAnswer(note.trim())
+      }}
+      footer={
+        <div className="ml-auto flex gap-2">
+          <UiButton variant="outline" onClick={() => onAnswer(null)}>
+            {t('admin.cancel')}
+          </UiButton>
+          <UiButton type="submit" disabled={required && !note.trim()}>
+            <Icon name={icon} className="size-4" />
+            {confirmLabel}
+          </UiButton>
+        </div>
+      }
+    >
+      <Field label={label} hint={hint}>
+        <Textarea rows={4} maxLength={600} required={required} autoFocus value={note} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+    </Modal>
+  )
 }
 
 /**
@@ -360,31 +471,31 @@ interface ConfirmRequest {
 export function useConfirm() {
   const [req, setReq] = useState<ConfirmRequest | null>(null)
   const confirm = useCallback(
-    (message: string, opts?: { detail?: string; confirmLabel?: string }) => new Promise<boolean>((resolve) => setReq({ message, ...opts, resolve })),
+    (message: string, opts?: ConfirmOptions) => new Promise<boolean>((resolve) => setReq({ message, ...opts, resolve })),
     [],
   )
   const finish = (ok: boolean) => {
     req?.resolve(ok)
     setReq(null)
   }
-  const dialog = req ? <ConfirmDialog message={req.message} detail={req.detail} confirmLabel={req.confirmLabel} onAnswer={finish} /> : null
+  const dialog = req ? <ConfirmDialog message={req.message} detail={req.detail} confirmLabel={req.confirmLabel} icon={req.icon} tone={req.tone} onAnswer={finish} /> : null
   return { confirm, dialog }
 }
 
-function ConfirmDialog({ message, detail, confirmLabel, onAnswer }: { message: string; detail?: string; confirmLabel?: string; onAnswer: (ok: boolean) => void }) {
+function ConfirmDialog({ message, detail, confirmLabel, icon = 'trash', tone = 'danger', onAnswer }: ConfirmOptions & { message: string; onAnswer: (ok: boolean) => void }) {
   const { t } = useTranslation()
   const titleId = useId()
   const descId = useId()
   return (
     <DialogShell role="alertdialog" labelledBy={titleId} describedBy={descId} onClose={() => onAnswer(false)} z="z-[60]" panelClass="sm:max-w-md">
       <div className="p-6">
-        <span className="grid size-12 place-items-center rounded-2xl bg-red-500/10 text-red-700">
-          <Icon name="trash" className="size-6" />
+        <span className={cx('grid size-12 place-items-center rounded-2xl', tone === 'danger' ? 'bg-red-500/10 text-red-700' : 'bg-brand-50 text-brand-600')}>
+          <Icon name={icon} className="size-6" />
         </span>
         <h2 id={titleId} className="mt-4 text-lg font-bold text-ink-100">
           {message}
         </h2>
-        <p id={descId} className="mt-1.5 text-sm text-ink-500">
+        <p id={descId} className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-ink-500">
           {detail ?? t('adminUi.common.confirmHint')}
         </p>
       </div>
@@ -392,8 +503,8 @@ function ConfirmDialog({ message, detail, confirmLabel, onAnswer }: { message: s
         <UiButton variant="outline" data-autofocus onClick={() => onAnswer(false)}>
           {t('admin.cancel')}
         </UiButton>
-        <UiButton variant="danger" className="bg-red-500/10" onClick={() => onAnswer(true)}>
-          <Icon name="trash" className="size-4" />
+        <UiButton variant={tone === 'danger' ? 'danger' : 'primary'} className={tone === 'danger' ? 'bg-red-500/10' : undefined} onClick={() => onAnswer(true)}>
+          <Icon name={icon} className="size-4" />
           {confirmLabel ?? t('admin.delete')}
         </UiButton>
       </div>

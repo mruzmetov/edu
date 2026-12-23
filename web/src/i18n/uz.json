@@ -220,7 +220,8 @@
       "users": "Foydalanuvchilar",
       "subjects": "Attestatsiya fanlari",
       "chats": "Chatlar",
-      "announcements": "E'lonlar"
+      "announcements": "E'lonlar",
+      "certificates": "Sertifikatlar"
     },
     "new": "Yangi qo'shish",
     "edit": "Tahrirlash",
@@ -306,7 +307,17 @@
     "too_many_courses": "Kurslar soni chegaraga yetdi.",
     "empty_message": "Xabar matnini yozing.",
     "chat_limit": "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring.",
-    "payment_required": "Bu kurs pullik: kirish operator orqali ochiladi."
+    "payment_required": "Bu kurs pullik: kirish operator orqali ochiladi.",
+    "course_no_labs": "Kursda tayyor (e'lon qilishga belgilangan) dars yo'q. Avval kamida bitta darsni tayyorlang.",
+    "lab_empty": "Bo'sh darsni e'lon qilib bo'lmaydi: video, prezentatsiya, test yoki simulyatsiyadan kamida bittasini qo'shing.",
+    "lab_unattached": "Darsni e'lon qilish uchun uni kursga yoki attestatsiya faniga biriktiring.",
+    "note_required": "Izoh yozing: o'qituvchi nimani tuzatishni bilishi kerak.",
+    "invalid_action": "Noma'lum amal.",
+    "paid_course_in_use": "Bu pullik kursda o'quvchilar yoki to'lovlar bor, uni o'chirib bo'lmaydi. O'rniga nashrdan oling: kurs saytdan yashiriladi, yozilganlar esa o'qishda davom etadi.",
+    "invalid_dates": "Muddat noto'g'ri: tugash vaqti boshlanishidan keyin bo'lishi kerak.",
+    "cannot_modify_self": "O'z rolingizni yoki holatingizni o'zgartira olmaysiz.",
+    "invalid_role": "Noto'g'ri rol.",
+    "not_found": "Topilmadi: yozuv o'chirilgan yoki allaqachon o'zgartirilgan bo'lishi mumkin."
   },
   "calendar": {
     "title": "Kalendar",
@@ -520,13 +531,18 @@
       "announcement": "E'lon",
       "continue": "Davom eting",
       "certificate_ready": "Sertifikat tayyor",
-      "chat_waiting": "Chat"
+      "chat_waiting": "Chat",
+      "labs_pending": "Darslar tasdiq kutmoqda",
+      "course_returned": "Kurs qaytarildi",
+      "lab_returned": "Dars qaytarildi",
+      "lab_approved": "Darsingiz tasdiqlandi"
     },
     "text": {
       "new_students": "Shu haftada {{count}} ta o'quvchi yozildi",
       "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda",
       "certificate_ready": "Kurs tugadi: sertifikatingizni oling",
-      "chat_waiting": "{{count}} ta suhbat javob kutmoqda"
+      "chat_waiting": "{{count}} ta suhbat javob kutmoqda",
+      "labs_pending": "{{count}} ta dars tasdiqlashingizni kutmoqda"
     }
   },
   "chat": {

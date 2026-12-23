@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiDelete } from '../../lib/api'
+import { apiDelete, apiPost } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
-import { ButtonLink, EmptyState, ErrorNote, Badge, cx } from '../../components/ui'
+import { Button as UiButton, ButtonLink, EmptyState, ErrorNote, Badge, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
 import {
   FilterChips,
   IconButton,
   Initials,
   ListSkeleton,
+  ReviewPill,
   SearchField,
-  StatusPill,
   TableCard,
   Toolbar,
   errorMessage,
@@ -26,6 +26,8 @@ import {
   trCls,
   useConfirm,
   useCountLabel,
+  useNotePrompt,
+  reviewState,
 } from './ui'
 import { useScope } from './scope'
 
@@ -38,9 +40,14 @@ interface Row {
   presentation_url: string | null
   question_count: number
   updated_at: string
+  /** NULL | review | returned */
+  review_status: string | null
+  review_note: string | null
+  /** Shu darsda natijasi yozilgan o'quvchilar soni (faqat admin ro'yxatida) */
+  progress_count?: number
 }
 
-type Status = 'all' | 'published' | 'draft'
+type Status = 'all' | 'published' | 'review' | 'draft'
 
 /** Tarkib belgisi: bor bo'lsa binafsha, yo'q bo'lsa xira */
 function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides'; label: string }) {
@@ -60,21 +67,26 @@ export function AdminLabsPage() {
   const [status, setStatus] = useState<Status>('all')
   const [err, setErr] = useState<string | null>(null)
   const { confirm, dialog } = useConfirm()
+  const { ask, dialog: noteDialog } = useNotePrompt()
   const countLabel = useCountLabel()
+  const [done, setDone] = useState<string | null>(null)
 
   const rows = useMemo(() => data?.data ?? [], [data])
   const published = rows.filter((r) => r.is_published).length
+  const inReview = rows.filter((r) => reviewState(r) === 'review').length
   const shown = useMemo(() => {
     const needle = norm(q)
     return rows.filter(
       (r) =>
-        (status === 'all' || (status === 'published' ? !!r.is_published : !r.is_published)) &&
+        (status === 'all' || (status === 'published' ? !!r.is_published : status === 'review' ? reviewState(r) === 'review' : !r.is_published && reviewState(r) !== 'review')) &&
         (!needle || norm(r.title_uz).includes(needle) || norm(r.course_title).includes(needle)),
     )
   }, [rows, q, status])
 
   async function remove(r: Row) {
-    if (!(await confirm(t('admin.confirmDelete'), { detail: r.title_uz }))) return
+    // O'quvchilar natijasi bor darsni o'chirish ularning ballarini ham o'chiradi: oynada shu aytiladi
+    const detail = r.progress_count ? `${r.title_uz}\n${t('adminUi.labs.deleteWithProgress', { count: r.progress_count })}` : r.title_uz
+    if (!(await confirm(t('admin.confirmDelete'), { detail }))) return
     setErr(null)
     try {
       await apiDelete(`${scope.api}/labs/${r.id}`)
@@ -82,6 +94,25 @@ export function AdminLabsPage() {
     } catch (x) {
       setErr(errorMessage(x))
     }
+  }
+
+  async function act(run: () => Promise<unknown>, okText: string) {
+    setErr(null)
+    setDone(null)
+    try {
+      await run()
+      setDone(okText)
+    } catch (x) {
+      setErr(errorMessage(x))
+    }
+    reload()
+  }
+  /** Admin: e'lon qilingan kursga qo'shilgan darsni tasdiqlash yoki izoh bilan qaytarish */
+  const approve = (r: Row) => act(() => apiPost(`/admin/labs/${r.id}/review`, { action: 'approve' }), t('adminUi.review.approved', { name: r.title_uz }))
+  const giveBack = async (r: Row) => {
+    const note = await ask({ title: t('adminUi.review.returnTitle'), subtitle: r.title_uz, label: t('adminUi.review.noteLabel'), hint: t('adminUi.review.noteHint'), confirmLabel: t('adminUi.review.return'), required: true })
+    if (note === null) return
+    await act(() => apiPost(`/admin/labs/${r.id}/review`, { action: 'return', note }), t('adminUi.review.returned', { name: r.title_uz }))
   }
 
   const subtitle = scope.teacher ? t('adminUi.teach.labsSubtitle') : t('adminUi.labs.subtitle')
@@ -109,12 +140,19 @@ export function AdminLabsPage() {
           options={[
             { value: 'all', label: t('adminUi.common.all'), count: rows.length },
             { value: 'published', label: t('admin.published'), count: published },
-            { value: 'draft', label: t('admin.draft'), count: rows.length - published },
+            { value: 'review', label: t('adminUi.review.states.review'), count: inReview },
+            { value: 'draft', label: t('admin.draft'), count: rows.length - published - inReview },
           ]}
         />
       </Toolbar>
 
       {err && <ErrorNote>{err}</ErrorNote>}
+      {done && (
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-emerald-500/12 px-4 py-2.5 text-sm font-semibold text-emerald-800">
+          <Icon name="checkCircle" className="size-4" />
+          {done}
+        </p>
+      )}
       {error != null && <ErrorNote>{errorMessage(error)}</ErrorNote>}
 
       {loading && !data ? (
@@ -180,7 +218,18 @@ export function AdminLabsPage() {
                     </div>
                   </td>
                   <td className={tdCls}>
-                    <StatusPill on={!!r.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />
+                    <ReviewPill state={reviewState(r)} note={r.review_note} />
+                    {!scope.teacher && reviewState(r) === 'review' && (
+                      <span className="mt-1.5 flex flex-wrap gap-1">
+                        <UiButton size="sm" variant="soft" className="whitespace-nowrap" onClick={() => void approve(r)}>
+                          <Icon name="check" className="size-3.5" />
+                          {t('adminUi.review.approve')}
+                        </UiButton>
+                        <UiButton size="sm" variant="outline" className="whitespace-nowrap" onClick={() => void giveBack(r)}>
+                          {t('adminUi.review.return')}
+                        </UiButton>
+                      </span>
+                    )}
                   </td>
                   <td className={cx(tdCls, 'whitespace-nowrap text-ink-500')}>{formatDate(r.updated_at, false)}</td>
                   <td className={cx(tdCls, 'text-right')}>
@@ -201,6 +250,7 @@ export function AdminLabsPage() {
         </TableCard>
       )}
       {dialog}
+      {noteDialog}
     </div>
   )
 }

@@ -11,6 +11,8 @@ interface Announcement {
   id: number
   title: string
   body: string | null
+  title_ru: string | null
+  body_ru: string | null
   audience: 'all' | 'students' | 'teachers'
   created_at: string
 }
@@ -23,7 +25,7 @@ const VISIBLE_DAYS = 30
 export function AdminAnnouncementsPage() {
   const { t } = useTranslation()
   const { data, error, loading, reload } = useApi<{ data: Announcement[] }>('/admin/announcements')
-  const [form, setForm] = useState({ title: '', body: '', audience: 'all' })
+  const [form, setForm] = useState({ title: '', body: '', title_ru: '', body_ru: '', audience: 'all' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
@@ -36,7 +38,7 @@ export function AdminAnnouncementsPage() {
     setSent(false)
     try {
       await apiPost('/admin/announcements', form)
-      setForm({ title: '', body: '', audience: form.audience })
+      setForm({ title: '', body: '', title_ru: '', body_ru: '', audience: form.audience })
       setSent(true)
       reload()
     } catch (e2) {
@@ -71,6 +73,12 @@ export function AdminAnnouncementsPage() {
             </Field>
             <Field label={t('adminUi.announce.fieldBody')} hint={t('adminUi.announce.bodyHint')}>
               <Textarea rows={4} maxLength={600} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+            </Field>
+            <Field label={t('adminUi.announce.fieldTitleRu')} hint={t('adminUi.announce.ruHint')}>
+              <Input lang="ru" maxLength={120} value={form.title_ru} onChange={(e) => setForm({ ...form, title_ru: e.target.value })} />
+            </Field>
+            <Field label={t('adminUi.announce.fieldBodyRu')}>
+              <Textarea lang="ru" rows={3} maxLength={600} disabled={!form.title_ru.trim()} value={form.body_ru} onChange={(e) => setForm({ ...form, body_ru: e.target.value })} />
             </Field>
             <Field label={t('adminUi.announce.audience')}>
               <Select value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })}>
@@ -114,10 +122,21 @@ export function AdminAnnouncementsPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-ink-100">{a.title}</p>
                     {a.body && <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-ink-300">{a.body}</p>}
+                    {a.title_ru && (
+                      <div lang="ru" className="mt-2 border-l-2 border-brand-300 pl-3">
+                        <p className="text-sm font-semibold text-ink-100">{a.title_ru}</p>
+                        {a.body_ru && <p className="mt-0.5 text-sm leading-relaxed whitespace-pre-line text-ink-300">{a.body_ru}</p>}
+                      </div>
+                    )}
                     <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-500">
                       <Badge tone="brand" className="normal-case tracking-normal">
                         {t(`adminUi.announce.audiences.${a.audience}`)}
                       </Badge>
+                      {!a.title_ru && (
+                        <Badge tone="neutral" className="normal-case tracking-normal">
+                          {t('adminUi.announce.onlyUz')}
+                        </Badge>
+                      )}
                       <Badge tone={active(a) ? 'success' : 'neutral'} className="normal-case tracking-normal">
                         {active(a) ? t('adminUi.announce.active') : t('adminUi.announce.expired')}
                       </Badge>

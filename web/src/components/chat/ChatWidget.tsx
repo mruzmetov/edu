@@ -199,7 +199,8 @@ export function ChatWidget() {
   }, [open, msgs, pending, typing, waiting])
 
   // Adminning o'z "Chatlar" sahifasida oyna ortiqcha
-  if (pathname.startsWith('/admin/chatlar')) return null
+  // Boshqaruv sahifalarida (admin paneli, o'qituvchi studiyasi) tugma jadvaldagi amallarni to'sib qo'yardi: u yerda ko'rsatilmaydi
+  if (/^\/(admin|oqituvchi)(\/|$)/.test(pathname)) return null
 
   const send = async (e: FormEvent) => {
     e.preventDefault()

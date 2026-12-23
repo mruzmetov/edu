@@ -10,7 +10,7 @@ export const AUDIENCES = ['all', 'students', 'teachers'] as const
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim().slice(0, max) : '')
 
 announcements.get('/', async (c) => {
-  const { results } = await c.env.DB.prepare(`SELECT id, title, body, audience, created_at FROM announcements ORDER BY id DESC LIMIT 100`).all()
+  const { results } = await c.env.DB.prepare(`SELECT id, title, body, title_ru, body_ru, audience, created_at FROM announcements ORDER BY id DESC LIMIT 100`).all()
   return c.json({ data: results })
 })
 
@@ -19,8 +19,9 @@ announcements.post('/', async (c) => {
   const title = clean(b.title, 120)
   if (!title) return c.json({ error: 'title_required' }, 400)
   const audience = (AUDIENCES as readonly string[]).includes(String(b.audience)) ? String(b.audience) : 'all'
-  const row = await c.env.DB.prepare(`INSERT INTO announcements (title, body, audience, created_by, created_at) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id`)
-    .bind(title, clean(b.body, 600) || null, audience, c.get('user')!.id, new Date().toISOString())
+  // Ruscha matn ixtiyoriy: bo'lmasa rus tilidagi foydalanuvchiga ham o'zbekchasi ko'rsatiladi
+  const row = await c.env.DB.prepare(`INSERT INTO announcements (title, body, audience, created_by, created_at, title_ru, body_ru) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) RETURNING id`)
+    .bind(title, clean(b.body, 600) || null, audience, c.get('user')!.id, new Date().toISOString(), clean(b.title_ru, 120) || null, clean(b.body_ru, 600) || null)
     .first()
   return c.json({ data: row }, 201)
 })
