@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { cleanFullName, newCertificateCode, normalizeCode } from '../lib/certificates'
+import { hasCourseAccess, isEnrolled } from '../lib/access'
 
 export const certificates = new Hono<AppEnv>()
 
@@ -47,11 +48,17 @@ certificates.get('/course/:id', requireRole(), async (c) => {
   const user = c.get('user')!
   const courseId = Number(c.req.param('id'))
   if (!Number.isInteger(courseId)) return c.json({ error: 'not_found' }, 404)
-  const [progress, own] = await Promise.all([courseProgress(c.env.DB, user.id, courseId), findOwn(c.env.DB, user.id, courseId)])
+  const [progress, own, course] = await Promise.all([
+    courseProgress(c.env.DB, user.id, courseId),
+    findOwn(c.env.DB, user.id, courseId),
+    c.env.DB.prepare(`SELECT id, price, teacher_id FROM courses WHERE id = ?1`).bind(courseId).first<Row>(),
+  ])
+  // Pullik kursda sertifikat faqat kirish ochilgandan keyin beriladi (bepul tanishuv darsi yetarli emas)
+  const access = !course || (await hasCourseAccess(c.env.DB, user, course))
   return c.json({
     total: progress.total,
     done: progress.done,
-    eligible: progress.eligible,
+    eligible: progress.eligible && access,
     certificate: own ? { code: own.code, issuedAt: own.issued_at } : null,
     suggestedName: [user.firstName, user.lastName].filter(Boolean).join(' '),
   })
@@ -70,12 +77,14 @@ certificates.post('/', requireRole(), async (c) => {
 
   const course = await db
     .prepare(
-      `SELECT c.id, c.title_uz, c.title_ru, TRIM(COALESCE(t.first_name, '') || ' ' || COALESCE(t.last_name, '')) AS teacher
-       FROM courses c LEFT JOIN users t ON t.id = c.teacher_id WHERE c.id = ?1 AND c.is_published = 1`,
+      `SELECT c.id, c.title_uz, c.title_ru, c.price, c.teacher_id, c.is_published, TRIM(COALESCE(t.first_name, '') || ' ' || COALESCE(t.last_name, '')) AS teacher
+       FROM courses c LEFT JOIN users t ON t.id = c.teacher_id WHERE c.id = ?1`,
     )
     .bind(courseId)
-    .first<{ id: number; title_uz: string; title_ru: string | null; teacher: string | null }>()
-  if (!course) return c.json({ error: 'not_found' }, 404)
+    .first<{ id: number; title_uz: string; title_ru: string | null; price: number | null; teacher_id: number | null; is_published: number; teacher: string | null }>()
+  // Saytdan olingan (arxiv) kurs: unga yozilgan o'quvchi boshlagan ishini tugatib, sertifikat ola oladi
+  if (!course || (!course.is_published && !(await isEnrolled(db, user.id, courseId)))) return c.json({ error: 'not_found' }, 404)
+  if (!(await hasCourseAccess(db, user, course))) return c.json({ error: 'payment_required' }, 402)
 
   const fullName = cleanFullName(body.fullName)
   if (!fullName) return c.json({ error: 'invalid_name' }, 400)

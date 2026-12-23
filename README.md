@@ -49,6 +49,14 @@ npm run deploy
 2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
 3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
 
+Qo'shimcha qoidalar:
+
+- **Kirgach qaytish:** yopiq sahifa (masalan dars havolasi) yoki kurs sahifasidan kirishga o'tgan foydalanuvchi kirgach o'sha sahifaga qaytadi (`web/src/lib/returnTo.ts`; faqat saytning ichki manzili qabul qilinadi). Mehmon pullik kurs narxini bosgan bo'lsa, kirgach chat ochilib, shu kurs bo'yicha murojaat o'zi yuboriladi.
+- **Sessiya tugashi:** har qanday so'rov `401` qaytarsa, foydalanuvchi chiqariladi, yopiq sahifadan kirish sahifasiga o'tkaziladi va sababi yoziladi. Tugmalar xatoda jim qolmaydi: yozilish, dars bosqichini yakunlash va test topshirishda xabar chiqadi.
+- **Kirish limiti:** bitta IP dan 10 daqiqada 60 ta kirish so'rovi (`MAX_REQUESTS_PER_IP`), bitta Wi-Fi'dagi sinf to'liq kira olishi uchun. Kodni topishga urinish alohida cheklangan (5 ta).
+- **Shartlar va maxfiylik:** `/shartlar` va `/maxfiylik` sahifalari, matni ikki tilda `web/src/content/legal.ts` da. Yangi turdagi ma'lumot saqlana boshlasa yoki to'lov tartibi o'zgarsa, shu fayl ham yangilanadi.
+- **Bosh sahifadagi ko'rsatkichlar** qo'lda yozilmaydi: kurslar soni bazadan olinadi, e'lon qilingan kurs bo'lmasa ko'rsatilmaydi.
+
 ### Adminni tayinlash
 
 1. Botga `/id` yozing: u Telegram ID raqamingizni aytadi.
@@ -78,8 +86,12 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 
 1. **Video:** YouTube'dagi **Unlisted** video havolasi. Transkripsiya uchun YouTube Studio > Subtitrlar dan `.vtt` yoki `.srt` faylni yuklab, formaga tanlang. Video ostida o'qilayotgan qator jonli belgilanadi, qatorni bosish videoni shu joyga o'tkazadi.
 2. **Prezentatsiya:** PDF havolasi yoki Google Slides havolasi (avtomatik `embed` ko'rinishiga o'tkaziladi).
-3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda, to'g'ri javoblar faqat test topshirilgach ko'rsatiladi.
+3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda. Savollar va variantlar har ochilganda aralashtiriladi (`?shuffle=1`, javob savol id si bilan yuboriladi). Yiqilganda faqat umumiy foiz ko'rsatiladi; to'g'ri javoblar va izohlar faqat test topshirilgach ochiladi. Ketma-ket yiqilgandan keyin kutish: 1, 5, so'ng 15 daqiqa (`worker/src/lib/testGuard.ts`).
 4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
+
+Formada har bir matnning ruscha varianti bor (nom, qisqacha tavsif, savol matni). Saqlashda yuborilmagan maydon o'zgarmaydi. Havola `https://` bilan boshlanmasa server `400 invalid_url` va maydon nomini qaytaradi, forma o'sha maydonni belgilaydi (jimgina o'chirib yuborilmaydi).
+
+E'lon qilinmagan kursni admin va kurs o'qituvchisi sayt sahifasida qoralama sifatida ko'ra oladi. E'lon qilingan kurs keyin saytdan olinsa, u yozilgan o'quvchilar uchun **arxiv** bo'lib qoladi: darslari ochiq, sertifikat olish mumkin, yangi o'quvchi esa uni ko'rmaydi va yozila olmaydi. Bepul kursning darsini ochgan o'quvchi kursga o'zi yoziladi.
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
@@ -105,16 +117,42 @@ O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'li
 
 ## Bildirishnomalar va bosh panel
 
-Header'dagi qo'ng'iroqcha (rejim tugmasi yonida) kirgan foydalanuvchiga yangiliklarni ko'rsatadi. Alohida jadval yo'q: ro'yxat har so'rovda mavjud ma'lumotdan yig'iladi (`GET /api/notifications`), shuning uchun hech kim qo'lda xabar yozmaydi.
+Header'dagi qo'ng'iroqcha (rejim tugmasi yonida) kirgan foydalanuvchiga yangiliklarni ko'rsatadi. Ro'yxat har so'rovda mavjud ma'lumotdan yig'iladi (`GET /api/notifications`); qo'lda yoziladigani faqat admin e'lonlari.
 
 - **Hammaga:** yaqin 7 kundagi kalendar tadbirlari (kalendardagi ko'rish qoidasi bilan).
 - **O'quvchiga:** yozilgan kursidagi topshirilmagan darsning yaqin muddati, yozilgandan keyin qo'shilgan yangi dars (14 kun), berilgan sertifikat (30 kun).
 - **O'qituvchiga:** kursi tasdiqlangani (`courses.published_at`), kurslariga shu haftada yozilganlar soni.
-- **Adminga:** tasdiq kutayotgan kurslar soni (o'qituvchisi va kamida bitta darsi bor qoralamalar).
+- **Adminga:** tasdiq kutayotgan kurslar soni (o'qituvchisi va kamida bitta darsi bor qoralamalar), chatda operator javobini kutayotgan suhbatlar soni.
+- **Tavsiyalar (o'quvchiga):** boshlangan kursda 3 kundan beri dars o'tilmagan bo'lsa keyingi dars («Davom eting», 30 kungacha); kurs testlari tugab, sertifikat olinmagan bo'lsa «Sertifikat tayyor».
+- **E'lonlar:** admin `/admin/elonlar` sahifasida yozadi (sarlavha, matn, kimlarga: hammaga, o'quvchilarga yoki o'qituvchilarga). E'lon qo'ng'iroqchada 30 kun ko'rinadi; Telegramga yuborilmaydi.
 
 Ro'yxat ochilganda `POST /api/notifications/seen` `users.notifications_seen_at` ni yangilaydi; undan keyin paydo bo'lganlar o'qilmagan hisoblanadi. Ko'pi bilan 20 ta yozuv qaytadi.
 
 Bosh panel (`/panel`) rolga qarab farq qiladi: o'quv bloklari (XP, seriya, nishonlar, kurslarim, sertifikatlar) o'quvchiga doim, admin va o'qituvchiga esa faqat o'zi ham kursga yozilgan yoki ball to'plagan bo'lsa ko'rinadi. Admin platforma statistikasi va tasdiq kutayotgan kurslarni, o'qituvchi o'zi o'qitayotgan kurslarni ko'radi.
+
+## Pullik kurslar
+
+Kursga narx admin panelidagi kurs shaklida qo'yiladi (`courses.price`, so'mda; bo'sh yoki 0 bo'lsa bepul). Onlayn to'lov yo'q: to'lov operator bilan kelishiladi.
+
+- Pullik kursda **bepul tanishuv darsi** (`labs.is_free_preview`) hammaga ochiq, qolganlari qulflangan. Belgi kursning birinchi yaratilgan darsiga o'zi qo'yiladi va uni faqat admin o'zgartiradi (dars shaklida); tartib raqamini almashtirish pullik darsni ochmaydi. Qulf: `GET /api/labs/:id`, bajarish va test `402 payment_required` qaytaradi. O'quvchi o'zi yozila olmaydi, sertifikat ham kirish ochilgandan keyingina beriladi.
+- Kurs sahifasidagi narx tugmasi (masalan «2 400 000 so'm») chatni ochadi va operatorga «shu kursni sotib olmoqchiman» degan murojaat yuboradi.
+- To'lovni olgach admin `/admin/chatlar` dagi suhbatda **Kirishni ochish** ni bosadi va kursni **o'zi tanlaydi** (suhbatda faqat oxirgi so'ralgan kurs saqlanadi, shuning uchun server `courseId` siz so'rovni rad etadi), summa, to'lov usuli va izohni yozadi. Shundan keyin kurs to'liq ochiladi.
+- Har bir ochish `course_payments` jurnaliga yoziladi: kim, qaysi kurs, qancha, qaysi usulda, kim ochgan; yopilganda kim va nima sababdan. Jurnal va kirishni boshqarish `/admin/foydalanuvchilar` dagi **Kurslari** oynasida (`GET /api/admin/users/:id/enrollments`, `POST .../enroll`, `DELETE .../enroll/:courseId`).
+- Admin va kursning o'z o'qituvchisi to'lovsiz ko'radi. Kurs pullik qilinishidan oldin yozilgan o'quvchilarning kirishi saqlanadi.
+
+## Chat: AI yordamchi va operator
+
+Saytning o'ng past burchagida doimiy chat turadi (`web/src/components/chat/ChatWidget.tsx`, `/api/chat`).
+
+- **AI yordamchi:** Cloudflare Workers AI (`wrangler.jsonc` dagi `ai` binding, model `worker/src/lib/assistant.ts` da). Unga platforma qoidalari va bazadagi e'lon qilingan kurslar (narxi bilan) beriladi, shuning uchun narxni o'ylab topmaydi. Bepul tarifda kuniga 10 000 neyron bor (bitta javob taxminan 10 neyron); limit tugasa yoki xato bo'lsa chat operator va telefon raqamini taklif qiladi.
+- **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol (IP bo'yicha). **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi.
+- **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi.
+- **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi). Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
+- Tizim xabarlari bazada kod sifatida saqlanadi (`operator_waiting`, `operator_offline`, `access_granted:<kurs nomi>` va h.k.) va ikki tilda ko'rsatiladi.
+
+## Telegram profil rasmi
+
+Kirishda bot foydalanuvchining Telegram profil rasmini oladi (`getUserProfilePhotos`), kichik nusxasini bazaga saqlaydi (`user_photos`) va sayt uni `/api/avatar/:id` orqali ko'rsatadi (faqat kirganlarga). Rasm 7 kunda bir marta yangilanadi. Foydalanuvchi maxfiylik sozlamasida rasmni yashirgan bo'lsa yoki rasm qo'ymagan bo'lsa, ismining bosh harfi ko'rinadi. Bot tokeni sozlanmagan muhitda (masalan lokalda) bu qadam o'tkazib yuboriladi.
 
 ## Kalendar
 

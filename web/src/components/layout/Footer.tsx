@@ -60,6 +60,14 @@ export function Footer() {
           <div className="space-y-1">
             <p>© {year} {t('brand.name')}. {t('footer.rights')}</p>
             <p>{t('footer.qrNote')}</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link to="/shartlar" className="transition hover:text-brand-700">
+                {t('legal.terms')}
+              </Link>
+              <Link to="/maxfiylik" className="transition hover:text-brand-700">
+                {t('legal.privacy')}
+              </Link>
+            </p>
           </div>
           <DeveloperCredit label={t('footer.developedBy')} />
         </Container>

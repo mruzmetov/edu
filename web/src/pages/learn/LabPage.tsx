@@ -1,7 +1,8 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiPost } from '../../lib/api'
+import { ApiError, apiPost } from '../../lib/api'
+import { openChat } from '../../lib/chatBus'
 import { useApi } from '../../lib/useApi'
 import type { Cue } from '../../lib/transcript'
 import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
@@ -24,8 +25,9 @@ interface LabData {
     course: { slug: string; title: string } | null
     subject: { slug: string; name: string } | null
   }
-  questions: { id: number; prompt: string; options: string[] }[]
-  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
+  /** Savollar va variantlar aralashtirilgan holda keladi; optionIds: ko'rsatilgan variantlarning asl indekslari */
+  questions: { id: number; prompt: string; options: string[]; optionIds: number[] }[]
+  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null; attempts: number; retryAt: string | null }
 }
 
 interface TestResult {
@@ -34,7 +36,10 @@ interface TestResult {
   percent: number
   passed: boolean
   gained: number
-  review: { ok: boolean; correct?: number; explanation?: string | null }[]
+  /** Faqat test topshirilgach keladi: yiqilganda qaysi savol xato ekani ko'rsatilmaydi */
+  review: { id: number; ok: boolean; correct: number; explanation: string | null }[] | null
+  /** Yiqilgandan keyin shu vaqtgacha qayta topshirib bo'lmaydi */
+  retryAt: string | null
   xp: XpInfo
 }
 
@@ -62,14 +67,54 @@ const panelId = (k: Tab) => `lab-panel-${k}`
 export function LabPage() {
   const { id } = useParams()
   const { t, i18n } = useTranslation()
-  const { data, error, setData } = useApi<LabData>(`/labs/${id}?lang=${i18n.language}`)
+  const { data, error, setData } = useApi<LabData>(`/labs/${id}?lang=${i18n.language}&shuffle=1`)
   const [tab, setTab] = useState<Tab | null>(null)
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [result, setResult] = useState<TestResult | null>(null)
   const [toast, setToast] = useState<{ gained: number; xp: XpInfo } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [testErr, setTestErr] = useState<string | null>(null)
+  const [actionErr, setActionErr] = useState<string | null>(null)
+  // Keyingi urinishgacha kutish: server aytgan vaqt, ekranda soniyama-soniya sanaladi
+  const [retryAt, setRetryAt] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const waitUntil = retryAt ?? data?.progress.retryAt ?? null
+  useEffect(() => {
+    if (!waitUntil) return
+    const end = Date.parse(waitUntil)
+    setNow(Date.now())
+    const timer = window.setInterval(() => {
+      setNow(Date.now())
+      if (Date.now() >= end) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [waitUntil])
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
+  if (error instanceof ApiError && error.code === 'payment_required') {
+    // Pullik kursning yopiq darsi: operatorga shu kurs bo'yicha yozish taklif qilinadi
+    const courseId = Number(error.data.courseId) || undefined
+    return (
+      <Container className="py-16">
+        <EmptyState
+          icon="lock"
+          title={t('lab.paidTitle')}
+          text={t('lab.paidText')}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => openChat({ courseId })}>
+                <Icon name="chat" className="size-4" />
+                {t('lab.paidAction')}
+              </Button>
+              <ButtonLink to="/kurslar" variant="soft">
+                {t('learnUi.lab.backToCourses')}
+              </ButtonLink>
+            </div>
+          }
+        />
+      </Container>
+    )
+  }
   if (error)
     return (
       <Container className="py-16">
@@ -107,7 +152,10 @@ export function LabPage() {
   const current = tab ?? tabs[0] ?? 'test'
   const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, test: progress.test, sim: false }
   const idx = tabs.indexOf(current)
-  const answeredCount = Object.keys(answers).length
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
+  const waitSec = !progress.test && waitUntil ? Math.max(0, Math.ceil((Date.parse(waitUntil) - now) / 1000)) : 0
+  const waitLabel = `${Math.floor(waitSec / 60)}:${String(waitSec % 60).padStart(2, '0')}`
+  const reviewOf = (qid: number) => result?.review?.find((r) => r.id === qid)
 
   const crumbs: Crumb[] = lab.course
     ? [{ label: t('nav.courses'), to: '/kurslar' }, { label: lab.course.title, to: `/kurslar/${lab.course.slug}` }, { label: lab.title }]
@@ -125,19 +173,27 @@ export function LabPage() {
     try {
       const r = await apiPost<{ gained: number; xp: XpInfo }>(`/labs/${lab.id}/complete`, { part })
       if (part !== 'sim') setData({ ...data, progress: { ...progress, [part]: true } })
+      setActionErr(null)
       showToast(r.gained, r.xp)
-    } catch {
-      /* tarmoq xatosi: keyingi urinishda qayta yuboriladi */
+    } catch (e) {
+      // Sessiya tugagan bo'lsa (401) sahifa kirishga o'tkazadi; boshqa xatoda tugma jim qolmaydi
+      if (!(e instanceof ApiError && e.status === 401)) setActionErr(t('lab.saveFailed'))
     }
   }
 
   const submitTest = async () => {
     setBusy(true)
+    setTestErr(null)
     try {
-      const r = await apiPost<TestResult>(`/labs/${lab.id}/test`, { answers: questions.map((_, i) => answers[i] ?? -1) })
+      // Javob savol id si va variantning asl indeksi bilan yuboriladi: aralashtirilgan tartib bahoga ta'sir qilmaydi
+      const r = await apiPost<TestResult>(`/labs/${lab.id}/test`, { answers })
       setResult(r)
+      setRetryAt(r.retryAt)
       if (r.passed) setData({ ...data, progress: { ...progress, test: true, bestScore: Math.max(progress.bestScore ?? 0, r.percent) } })
       showToast(r.gained, r.xp)
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'test_cooldown' && typeof e.data.retryAt === 'string') setRetryAt(e.data.retryAt)
+      else setTestErr(t(e instanceof ApiError && e.status === 401 ? 'lab.sessionExpired' : 'lab.submitFailed'))
     } finally {
       setBusy(false)
     }
@@ -224,6 +280,11 @@ export function LabPage() {
               id={tabs.length > 0 ? panelId(current) : undefined}
               aria-labelledby={tabs.length > 0 ? tabId(current) : undefined}
             >
+              {actionErr && (
+                <p role="alert" className="mb-4 rounded-2xl border border-red-500/25 bg-red-500/5 px-4 py-3 text-sm text-red-700">
+                  {actionErr}
+                </p>
+              )}
               {current === 'video' && lab.youtubeId && (
                 <VideoWithTranscript videoId={lab.youtubeId} cues={lab.transcript} onWatched={() => !progress.video && complete('video')} />
               )}
@@ -274,7 +335,7 @@ export function LabPage() {
                     </div>
 
                     {questions.map((q, qi) => {
-                      const rv = result?.review[qi]
+                      const rv = reviewOf(q.id)
                       return (
                         <fieldset
                           key={q.id}
@@ -297,8 +358,8 @@ export function LabPage() {
                           </div>
                           <div className="mt-4 space-y-2">
                             {q.options.map((o, oi) => {
-                              const isCorrect = rv?.correct === oi
-                              const picked = answers[qi] === oi
+                              const isCorrect = rv?.correct === q.optionIds[oi]
+                              const picked = answers[q.id] === q.optionIds[oi]
                               return (
                                 <label
                                   key={oi}
@@ -313,11 +374,11 @@ export function LabPage() {
                                 >
                                   <input
                                     type="radio"
-                                    name={`q${qi}`}
+                                    name={`q${q.id}`}
                                     checked={picked}
                                     disabled={!!result?.passed}
                                     onChange={() => {
-                                      setAnswers({ ...answers, [qi]: oi })
+                                      setAnswers({ ...answers, [q.id]: q.optionIds[oi] })
                                       if (result && !result.passed) setResult(null)
                                     }}
                                     className="size-4 accent-brand-500"
@@ -350,10 +411,21 @@ export function LabPage() {
                         </div>
                       </div>
                     )}
+                    {testErr && (
+                      <p role="alert" className="rounded-2xl border border-red-500/25 bg-red-500/5 px-4 py-3 text-sm text-red-700">
+                        {testErr}
+                      </p>
+                    )}
+                    {!progress.test && !result?.passed && waitSec > 0 && (
+                      <p role="status" className="flex items-center gap-2.5 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3 text-sm text-ink-300">
+                        <Icon name="clock" className="size-4 shrink-0 text-brand-600" />
+                        {t('lab.cooldown', { time: waitLabel })}
+                      </p>
+                    )}
                     {!result?.passed && (
                       <Button
                         size="lg"
-                        disabled={busy || answeredCount < questions.length}
+                        disabled={busy || waitSec > 0 || answeredCount < questions.length}
                         onClick={submitTest}
                         title={answeredCount < questions.length ? t('lab.answerAll') : undefined}
                       >

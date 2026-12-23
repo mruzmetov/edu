@@ -32,6 +32,11 @@ export function errorMessage(e: unknown): string {
   return msg === key ? i18n.t('errors.unknown') : msg
 }
 
+/** Server xato bilan birga qaysi maydon noto'g'riligini aytgan bo'lsa (masalan invalid_url), o'sha maydon nomi */
+export function errorField(e: unknown): string | null {
+  return e instanceof ApiError && typeof e.data.field === 'string' ? e.data.field : null
+}
+
 /** Joriy til bo'yicha sana (SQLite "YYYY-MM-DD HH:MM:SS" UTC qiymatlarini ham tushunadi) */
 export function formatDate(value: string | null | undefined, withTime = true): string {
   if (!value) return '—'
@@ -124,7 +129,8 @@ export function FilterChips<T extends string>({ value, onChange, options, label 
 export function TableCard({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <Card padded={false} className="overflow-hidden">
-      <div className="overflow-x-auto">{children}</div>
+      {/* relative: jadval ichidagi sr-only (absolute) yozuvlar shu qutida qoladi, aks holda telefonda butun sahifani kengaytiradi */}
+      <div className="relative overflow-x-auto">{children}</div>
       {footer && <div className="border-t border-ink-100/8 bg-ink-950/60 px-5 py-3 text-xs text-ink-500">{footer}</div>}
     </Card>
   )

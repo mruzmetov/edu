@@ -6,6 +6,7 @@ import { SkipLink } from './components/layout/SkipLink'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { PanelLayout } from './components/layout/PanelLayout'
 import { PageFallback } from './components/layout/PageFallback'
+import { ChatWidget } from './components/chat/ChatWidget'
 import { Container } from './components/ui'
 import { HomePage } from './pages/public/HomePage'
 import { NotFoundPage } from './pages/public/NotFoundPage'
@@ -32,8 +33,14 @@ const AdminCoursesPage = lazyPage(loadAdmin, 'AdminCoursesPage')
 const AdminSubjectsPage = lazyPage(loadAdmin, 'AdminSubjectsPage')
 const AdminBannersPage = lazyPage(loadAdmin, 'AdminBannersPage')
 const AdminUsersPage = lazyPage(loadAdmin, 'AdminUsersPage')
+const AdminChatsPage = lazyPage(loadAdmin, 'AdminChatsPage')
+const AdminAnnouncementsPage = lazyPage(loadAdmin, 'AdminAnnouncementsPage')
 const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
 // Sertifikat sahifasi (QR kod kutubxonasi bilan) ham alohida yuklanadi
+// Huquqiy matnlar (ikki tilda) kam ochiladi: alohida yuklanadi
+const loadLegal = () => import('./pages/public/LegalPage')
+const TermsPage = lazyPage(loadLegal, 'TermsPage')
+const PrivacyPage = lazyPage(loadLegal, 'PrivacyPage')
 const CertificatePage = lazyPage(() => import('./pages/public/CertificatePage'), 'CertificatePage')
 
 /** Umumiy sayt maketi: header, asosiy kontent va (ommaviy sahifalarda) footer */
@@ -69,6 +76,8 @@ export function App() {
           <Route path="oqituvchilar" element={<TeachersPage />} />
           <Route path="yordam" element={<HelpPage />} />
           <Route path="kirish" element={<LoginPage />} />
+          <Route path="shartlar" element={<Suspense fallback={<Container className="py-12"><PageFallback /></Container>}><TermsPage /></Suspense>} />
+          <Route path="maxfiylik" element={<Suspense fallback={<Container className="py-12"><PageFallback /></Container>}><PrivacyPage /></Suspense>} />
           <Route
             path="sertifikat/:code"
             element={
@@ -91,6 +100,8 @@ export function App() {
               <Route path="fanlar" element={<AdminSubjectsPage />} />
               <Route path="bannerlar" element={<AdminBannersPage />} />
               <Route path="foydalanuvchilar" element={<AdminUsersPage />} />
+              <Route path="chatlar" element={<AdminChatsPage />} />
+              <Route path="elonlar" element={<AdminAnnouncementsPage />} />
             </Route>
             {/* O'qituvchi studiyasi: o'sha kontent sahifalari, faqat o'z kurslari doirasida */}
             <Route path="oqituvchi" element={<RequireAuth roles={['teacher', 'admin']}><TeacherLayout /></RequireAuth>}>
@@ -102,6 +113,8 @@ export function App() {
           </Route>
         </Route>
       </Routes>
+      {/* O'ng past burchakdagi doimiy chat: AI yordamchi va operator */}
+      <ChatWidget />
     </>
   )
 }
