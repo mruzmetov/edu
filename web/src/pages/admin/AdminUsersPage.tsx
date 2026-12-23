@@ -4,9 +4,10 @@ import { apiPatch } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
-import { Badge, Button as UiButton, EmptyState, ErrorNote, cx } from '../../components/ui'
+import { Avatar, Badge, Button as UiButton, EmptyState, ErrorNote, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
-import { FilterChips, Initials, ListSkeleton, SearchField, Select, TableCard, Toolbar, errorMessage, formatDate, tdCls, thCls, theadCls, toneFor, trCls } from './ui'
+import { UserCoursesModal } from './AccessGrant'
+import { FilterChips, IconButton, ListSkeleton, SearchField, Select, TableCard, Toolbar, errorMessage, formatDate, tdCls, thCls, theadCls, trCls } from './ui'
 
 interface UserRow {
   id: number
@@ -17,6 +18,8 @@ interface UserRow {
   is_blocked: number
   created_at: string
   last_login_at: string | null
+  /** Telegram profil rasmi versiyasi (bo'lsa rasm /api/avatar/:id dan olinadi) */
+  photo_v: string | null
 }
 
 const ROLES = ['student', 'teacher', 'admin'] as const
@@ -26,6 +29,8 @@ export function AdminUsersPage() {
   const { user: me } = useAuth()
   const [q, setQ] = useState('')
   const [role, setRole] = useState('')
+  /** Kurslari oynasi ochilgan foydalanuvchi */
+  const [coursesOf, setCoursesOf] = useState<{ id: number; name: string } | null>(null)
   const { data, error, loading, reload } = useApi<{ data: UserRow[] }>(`/admin/users?q=${encodeURIComponent(q)}&role=${role}`)
 
   const update = async (id: number, body: Record<string, unknown>) => {
@@ -97,7 +102,7 @@ export function AdminUsersPage() {
                   <tr key={u.id} className={cx(trCls, u.is_blocked ? 'bg-ink-950/60' : '')}>
                     <td className={tdCls}>
                       <div className={cx('flex items-center gap-3', u.is_blocked ? 'opacity-60' : '')}>
-                        <Initials text={u.first_name.slice(0, 1)} tone={toneFor(u.id)} className="rounded-full" />
+                        <Avatar name={u.first_name} src={u.photo_v ? `/api/avatar/${u.id}?v=${encodeURIComponent(u.photo_v)}` : null} className="size-10 text-sm" />
                         <div className="min-w-0">
                           <p className="flex items-center gap-2 font-semibold text-ink-100">
                             <span className="truncate">{name}</span>
@@ -138,6 +143,8 @@ export function AdminUsersPage() {
                     <td className={cx(tdCls, 'whitespace-nowrap text-ink-300')}>{formatDate(u.last_login_at)}</td>
                     <td className={cx(tdCls, 'whitespace-nowrap text-ink-500')}>{formatDate(u.created_at, false)}</td>
                     <td className={cx(tdCls, 'text-right')}>
+                      <span className="inline-flex items-center justify-end gap-1">
+                      <IconButton icon="layers" label={t('adminUi.access.openFor', { name })} onClick={() => setCoursesOf({ id: u.id, name })} />
                       {!isMe && (
                         <UiButton
                           size="sm"
@@ -149,6 +156,7 @@ export function AdminUsersPage() {
                           {u.is_blocked ? t('admin.unblock') : t('admin.block')}
                         </UiButton>
                       )}
+                      </span>
                     </td>
                   </tr>
                 )
@@ -157,6 +165,7 @@ export function AdminUsersPage() {
           </table>
         </TableCard>
       )}
+      {coursesOf && <UserCoursesModal user={coursesOf} onClose={() => setCoursesOf(null)} />}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { formatSum } from '../../../../shared/money'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useCatalog, normCategory } from '../../lib/catalog'
@@ -24,6 +25,7 @@ import {
   Textarea,
   Toggle,
   Toolbar,
+  errorField,
   errorMessage,
   norm,
   tdCls,
@@ -43,16 +45,19 @@ interface Course {
   title_uz: string
   title_ru: string | null
   description_uz: string | null
+  description_ru: string | null
   category: string
   cover_url: string | null
   teacher_id: number | null
   is_published: number
+  /** So'mda; NULL yoki 0 bo'lsa bepul */
+  price: number | null
   lab_count: number
 }
 
 type Status = 'all' | 'published' | 'draft'
 
-const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', is_published: false }
+const blank = { title_uz: '', title_ru: '', description_uz: '', description_ru: '', category: '', slug: '', cover_url: '', teacher_id: '', price: '', is_published: false }
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
@@ -64,6 +69,7 @@ export function AdminCoursesPage() {
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState<string | null>(null)
+  const [badField, setBadField] = useState<string | null>(null)
   const [listErr, setListErr] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<Status>('all')
@@ -87,10 +93,11 @@ export function AdminCoursesPage() {
 
   const open = (c?: Course) => {
     setErr(null)
+    setBadField(null)
     setEditing(c ? c.id : 'new')
     setForm(
       c
-        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', is_published: !!c.is_published }
+        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', description_ru: c.description_ru ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', price: c.price ? String(c.price) : '', is_published: !!c.is_published }
         : blank,
     )
   }
@@ -104,6 +111,7 @@ export function AdminCoursesPage() {
       reload()
     } catch (x) {
       setErr(errorMessage(x))
+      setBadField(errorField(x))
     }
   }
 
@@ -222,6 +230,7 @@ export function AdminCoursesPage() {
                         <p className="truncate text-xs text-ink-500">
                           /{c.slug}
                           {c.category && <> · {cat.labelOf(c.category)}</>}
+                          {!!c.price && <span className="font-semibold text-brand-700"> · {formatSum(c.price)}</span>}
                         </p>
                       </div>
                     </div>
@@ -289,6 +298,9 @@ export function AdminCoursesPage() {
             <Field label={t('admin.fields.descriptionUz')}>
               <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
             </Field>
+            <Field label={t('admin.fields.descriptionRu')}>
+              <Textarea rows={3} value={form.description_ru} onChange={(e) => setForm({ ...form, description_ru: e.target.value })} />
+            </Field>
           </FieldGroup>
           <FieldGroup title={scope.teacher ? t('adminUi.teach.sectionPlacement') : t('adminUi.courses.sections.placement')}>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -326,12 +338,17 @@ export function AdminCoursesPage() {
                 </Select>
               </Field>
             )}
+            {!scope.teacher && (
+              <Field label={t('adminUi.courses.price')} hint={t('adminUi.courses.priceHint')}>
+                <Input type="number" min={0} step={1000} inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="0" />
+              </Field>
+            )}
           </FieldGroup>
           <FieldGroup title={scope.teacher ? t('adminUi.teach.sectionLook') : t('adminUi.courses.sections.look')}>
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <Field label={t('admin.fields.coverUrl')}>
-                  <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
+                  <Input value={form.cover_url} aria-invalid={badField === 'cover_url' || undefined} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
                 </Field>
               </div>
               {form.cover_url && <img src={form.cover_url} alt={t('adminUi.courses.coverPreview')} className="mt-6 size-[46px] shrink-0 rounded-xl bg-ink-800 object-cover" />}

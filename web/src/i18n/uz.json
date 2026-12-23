@@ -157,7 +157,19 @@
     "loginToEnroll": "Yozilish uchun kiring",
     "open": "Ochish",
     "contents": "Kurs tarkibi",
-    "notFound": "Kurs topilmadi"
+    "notFound": "Kurs topilmadi",
+    "free": "Bepul",
+    "price": "Narxi",
+    "buy": "Sotib olish: {{price}}",
+    "payNote": "To'lov operator orqali amalga oshiriladi. Tanishuv darsi bepul.",
+    "tryFirst": "Bepul darsni ko'rish",
+    "freeLesson": "Bepul dars",
+    "locked": "Pullik",
+    "lockedHint": "Kurs sotib olingach ochiladi",
+    "payNoteNoPreview": "To'lov operator orqali amalga oshiriladi.",
+    "draftLesson": "Qoralama",
+    "archivedNote": "Bu kurs katalogdan olingan. Siz kursga yozilgansiz, shuning uchun darslar sizga ochiq qoladi.",
+    "draftNote": "Kurs hali e'lon qilinmagan: uni faqat admin va kurs o'qituvchisi ko'radi."
   },
   "lab": {
     "tabs": {
@@ -179,7 +191,7 @@
     "retry": "Qayta urinish",
     "result": "Natija: {{correct}} / {{total}} ({{percent}}%)",
     "passed": "Tabriklaymiz! Test topshirildi.",
-    "failed": "O'tish bali {{pass}}%. Xato javoblarni qayta ko'rib chiqing.",
+    "failed": "O'tish bali {{pass}}%. Darsni qayta ko'rib chiqib, yana urinib ko'ring.",
     "answerAll": "Barcha savollarga javob bering",
     "xpGained": "+{{n}} XP",
     "level": "{{level}}-daraja",
@@ -187,7 +199,13 @@
     "openExternal": "Yangi oynada ochish",
     "watchHint": "Videoni oxirigacha ko'ring: 90% ko'rilganda ball beriladi.",
     "notFound": "Laboratoriya topilmadi",
-    "back": "Kursga qaytish"
+    "back": "Kursga qaytish",
+    "paidTitle": "Bu dars pullik kurs tarkibida",
+    "paidText": "Kursni sotib olganingizdan keyin dars ochiladi. To'lov uchun operatorga yozing.",
+    "paidAction": "Operatorga yozish",
+    "cooldown": "Keyingi urinish {{time}} dan keyin mumkin.",
+    "submitFailed": "Javoblar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
+    "sessionExpired": "Sessiya tugagan. Sahifani yangilab, qayta kiring."
   },
   "admin": {
     "title": "Admin paneli",
@@ -196,7 +214,9 @@
       "courses": "Kurslar",
       "banners": "Bannerlar",
       "users": "Foydalanuvchilar",
-      "subjects": "Attestatsiya fanlari"
+      "subjects": "Attestatsiya fanlari",
+      "chats": "Chatlar",
+      "announcements": "E'lonlar"
     },
     "new": "Yangi qo'shish",
     "edit": "Tahrirlash",
@@ -241,7 +261,9 @@
       "noSubject": "Fanga bog'lanmagan",
       "icon": "Belgi (emoji)",
       "nameUz": "Fan nomi (o'zbekcha)",
-      "nameRu": "Fan nomi (ruscha)"
+      "nameRu": "Fan nomi (ruscha)",
+      "descriptionRu": "Tavsif (ruscha)",
+      "summaryRu": "Qisqacha tavsif (ruscha)"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",
@@ -257,7 +279,8 @@
     "lastLogin": "Oxirgi kirish",
     "search": "Ism yoki username bo'yicha qidirish",
     "placementHero": "Bosh sahifa",
-    "placementLogin": "Kirish sahifasi"
+    "placementLogin": "Kirish sahifasi",
+    "promptRu": "Savol matni (ruscha, ixtiyoriy)"
   },
   "errors": {
     "title_required": "Nomini kiriting.",
@@ -276,7 +299,10 @@
     "course_published": "E'lon qilingan kursni faqat admin o'chira oladi.",
     "has_students": "Kursda o'quvchilar bor: uni faqat admin o'chira oladi.",
     "has_progress": "Bu darsda o'quvchilar natijasi bor: uni faqat admin o'chira oladi.",
-    "too_many_courses": "Kurslar soni chegaraga yetdi."
+    "too_many_courses": "Kurslar soni chegaraga yetdi.",
+    "empty_message": "Xabar matnini yozing.",
+    "chat_limit": "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring.",
+    "payment_required": "Bu kurs pullik: kirish operator orqali ochiladi."
   },
   "calendar": {
     "title": "Kalendar",
@@ -478,7 +504,7 @@
     "openUnread": "Bildirishnomalar: {{count}} ta o'qilmagan",
     "unreadMark": "o'qilmagan",
     "empty": "Hozircha yangilik yo'q",
-    "emptyText": "Tadbirlar, topshirish muddatlari va yangi darslar shu yerda ko'rinadi.",
+    "emptyText": "Tadbirlar, topshirish muddatlari, yangi darslar va e'lonlar shu yerda ko'rinadi.",
     "kinds": {
       "event": "Tadbir",
       "deadline": "Topshirish muddati",
@@ -486,11 +512,52 @@
       "certificate": "Sertifikat berildi",
       "course_approved": "Kursingiz tasdiqlandi",
       "new_students": "Yangi o'quvchilar",
-      "courses_pending": "Tasdiq kutmoqda"
+      "courses_pending": "Tasdiq kutmoqda",
+      "announcement": "E'lon",
+      "continue": "Davom eting",
+      "certificate_ready": "Sertifikat tayyor",
+      "chat_waiting": "Chat"
     },
     "text": {
       "new_students": "Shu haftada {{count}} ta o'quvchi yozildi",
-      "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda"
+      "courses_pending": "{{count}} ta kurs tasdiqlashingizni kutmoqda",
+      "certificate_ready": "Kurs tugadi: sertifikatingizni oling",
+      "chat_waiting": "{{count}} ta suhbat javob kutmoqda"
+    }
+  },
+  "chat": {
+    "open": "Yordam chatini ochish",
+    "openUnread": "Yordam chati: {{count}} ta yangi xabar",
+    "close": "Chatni yopish",
+    "title": "Yordam",
+    "modeAi": "AI yordamchi",
+    "modeOperator": "Operator bilan",
+    "online": "Operator onlayn",
+    "offline": "Operator oflayn",
+    "greeting": "Assalomu alaykum! Men Zinnuraxon Education yordamchisiman. Kurslar, darslar, sertifikat yoki to'lov haqida so'rang.",
+    "placeholder": "Xabar yozing…",
+    "send": "Yuborish",
+    "toOperator": "Operator bilan bog'lanish",
+    "toAi": "AI yordamchiga qaytish",
+    "aiTyping": "AI yozmoqda",
+    "operatorTyping": "Biroz kuting, operator yozmoqda",
+    "operatorAway": "Shoshilinch bo'lsa shu raqamga bog'lanib ko'ring:",
+    "aiNote": "AI javoblari xato bo'lishi mumkin",
+    "login": "Telegram orqali kirish",
+    "senders": {
+      "ai": "AI yordamchi",
+      "operator": "Operator"
+    },
+    "system": {
+      "operator_waiting": "So'rovingiz operatorga yuborildi. Biroz kuting, operator hozir javob yozadi.",
+      "operator_offline": "Operator hozir oflayn. Xabaringiz saqlandi: javob shu yerga keladi.",
+      "operator_closed": "Operator suhbatni yakunladi. Endi savollaringizga yana AI yordamchi javob beradi.",
+      "access_granted": "To'lov tasdiqlandi: kursga kirish ochildi. O'qishni boshlashingiz mumkin!",
+      "ai_unavailable": "AI yordamchi hozir javob bera olmayapti. Operatorga yozing yoki qo'ng'iroq qiling:",
+      "login_required": "Operator bilan yozishish uchun saytga kiring yoki qo'ng'iroq qiling:",
+      "chat_limit": "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring yoki qo'ng'iroq qiling:",
+      "send_failed": "Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
+      "access_granted_course": "To'lov tasdiqlandi: «{{course}}» kursiga kirish ochildi. O'qishni boshlashingiz mumkin!"
     }
   }
 }
