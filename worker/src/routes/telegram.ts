@@ -3,15 +3,19 @@ import type { AppEnv } from '../lib/session'
 import { randomCode, safeEqual, sha256 } from '../lib/crypto'
 import { botLocale, escapeHtml, parseCommand, parseStartParam, type BotLocale, type TgUpdate } from '../lib/telegram'
 import BOT_COMMANDS from '../../../shared/bot-commands.json'
-import { addMessage, cleanText, setOperatorManual } from '../lib/chat'
+import { addMessage, cleanText, MANUAL_TTL_MS, notifyUserOfReply, setOperatorManual } from '../lib/chat'
 
 /** Kod amal qilish muddati */
 const CODE_TTL_MS = 5 * 60_000
 /** Kodni qayta yuborish oralig'i */
 const RESEND_COOLDOWN_MS = 30_000
 
-/** Bot matnlari: login xabarlari o'zgarmagan, yangi buyruqlar foydalanuvchi tilida */
-const TEXT: Record<BotLocale, Record<'greeting' | 'help' | 'stopped' | 'resumed' | 'notRegistered' | 'blocked', string>> = {
+/**
+ * Bot matnlari foydalanuvchi tilida. Til tartibi: kirish so'ralgan paytdagi sayt tili, keyin foydalanuvchining
+ * saqlangan tili (users.locale), oxirida Telegram ilovasi tili.
+ */
+type TextKey = 'greeting' | 'help' | 'stopped' | 'resumed' | 'notRegistered' | 'blocked' | 'expired' | 'otherAccount' | 'justSent'
+const TEXT: Record<BotLocale, Record<TextKey, string>> = {
   uz: {
     greeting:
       "Assalomu alaykum! Bu <b>Zinnuraxon Education</b> boti.\n\nKirish kodini olish uchun saytdagi <b>«Telegram orqali kirish»</b> tugmasini bosing.\n\nBuyruqlar: /help",
@@ -25,6 +29,9 @@ const TEXT: Record<BotLocale, Record<'greeting' | 'help' | 'stopped' | 'resumed'
     resumed: "Eslatmalar yoqildi. Jonli darslar va muddatlar haqida oldindan xabar beramiz.\n\nO'chirish: /stop",
     notRegistered: "Siz hali saytga kirmagansiz. Avval saytdagi «Telegram orqali kirish» tugmasini bosing.",
     blocked: "Hisobingiz bloklangan, shuning uchun kirish kodi yuborilmaydi. Savollar bo'lsa, administratorga murojaat qiling.",
+    expired: "Bu havolaning muddati tugagan. Saytga qaytib, «Telegram orqali kirish» tugmasini qayta bosing.",
+    otherAccount: "Bu havola boshqa hisob uchun yaratilgan. Saytdan yangi havola oling.",
+    justSent: 'Kod hozirgina yuborildi. Iltimos, yuqoridagi xabarni tekshiring.',
   },
   ru: {
     greeting:
@@ -39,8 +46,19 @@ const TEXT: Record<BotLocale, Record<'greeting' | 'help' | 'stopped' | 'resumed'
     resumed: 'Напоминания включены. Мы заранее сообщим о живых занятиях и сроках.\n\nОтключить: /stop',
     notRegistered: 'Вы ещё не входили на сайт. Сначала нажмите на сайте «Войти через Telegram».',
     blocked: 'Ваш аккаунт заблокирован, поэтому код входа не отправляется. По вопросам обратитесь к администратору.',
+    expired: 'Срок действия этой ссылки истёк. Вернитесь на сайт и снова нажмите «Войти через Telegram».',
+    otherAccount: 'Эта ссылка создана для другого аккаунта. Получите новую ссылку на сайте.',
+    justSent: 'Код только что отправлен. Пожалуйста, проверьте сообщение выше.',
   },
 }
+
+/** Kirish kodi xabari */
+const CODE_TEXT: Record<BotLocale, (name: string, code: string) => string> = {
+  uz: (name, code) => `Salom, ${name}!\n\nZinnuraxon Education'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
+  ru: (name, code) => `Здравствуйте, ${name}!\n\nВаш код для входа в Zinnuraxon Education:\n\n<code>${code}</code>\n\nКод действует 5 минут. Никому его не сообщайте.`,
+}
+
+const asBotLocale = (v: unknown): BotLocale | null => (v === 'ru' || v === 'uz' ? v : null)
 
 export const telegram = new Hono<AppEnv>()
 
@@ -62,15 +80,23 @@ telegram.post('/webhook', async (c) => {
     c.json({ method: 'sendMessage', chat_id: msg.chat.id, text, parse_mode: 'HTML', protect_content: true })
 
   const from = msg.from
-  const tr = TEXT[botLocale(from.language_code)]
+  // Saytda tanlangan til Telegram ilovasi tilidan ustun: foydalanuvchi saytni ruscha o'qisa, bot ham ruscha yozadi
+  const known = await c.env.DB.prepare(`SELECT locale, is_blocked, role FROM users WHERE telegram_id = ?1`).bind(from.id).first<{ locale: string; is_blocked: number; role: string }>()
+  const fallbackLocale = asBotLocale(known?.locale) ?? botLocale(from.language_code)
+  let tr = TEXT[fallbackLocale]
   const command = parseCommand(msg.text)
 
   // Operator (admin): chat xabariga "reply" qilib javob beradi va /online, /offline bilan holatini almashtiradi
   if (msg.reply_to_message || command === 'online' || command === 'offline') {
-    const isAdmin = !!(await c.env.DB.prepare(`SELECT 1 FROM users WHERE telegram_id = ?1 AND role = 'admin' AND is_blocked = 0`).bind(from.id).first())
+    const isAdmin = known?.role === 'admin' && !known.is_blocked
     if (isAdmin && (command === 'online' || command === 'offline')) {
       await setOperatorManual(c.env.DB, command === 'online')
-      return reply(command === 'online' ? '🟢 Siz onlaynsiz: saytdagi chatda «Operator onlayn» ko‘rinadi.\n\nO‘chirish: /offline' : '⚪ Siz oflaynsiz: chatda telefon raqami taklif qilinadi.\n\nYoqish: /online')
+      const hours = Math.round(MANUAL_TTL_MS / 3_600_000)
+      return reply(
+        command === 'online'
+          ? `🟢 Siz onlaynsiz: saytdagi chatda «Operator onlayn» ko‘rinadi.\n\nBu holat ${hours} soatdan keyin o‘zi o‘chadi. Uzaytirish uchun /online ni qayta yuboring.\n\nO‘chirish: /offline`
+          : '⚪ Siz oflaynsiz: chatda telefon raqami taklif qilinadi.\n\nYoqish: /online',
+      )
     }
     if (isAdmin && msg.reply_to_message) {
       const link = await c.env.DB.prepare(`SELECT thread_id FROM chat_tg_links WHERE tg_chat_id = ?1 AND tg_message_id = ?2`)
@@ -80,6 +106,13 @@ telegram.post('/webhook', async (c) => {
         const text = cleanText(msg.text)
         if (!text) return reply('Faqat matnli javob yuborish mumkin.')
         await addMessage(c.env.DB, link.thread_id, 'operator', text)
+        // Foydalanuvchi chatni yopgan bo'lsa, javob haqida Telegramda xabar oladi
+        const notice = notifyUserOfReply(c.env, { threadId: link.thread_id, text, origin: new URL(c.req.url).origin })
+        try {
+          c.executionCtx.waitUntil(notice)
+        } catch {
+          await notice // ExecutionContext yo'q muhit (testlar)
+        }
         return reply('✅ Javob saytdagi chatga yuborildi.')
       }
     }
@@ -101,35 +134,33 @@ telegram.post('/webhook', async (c) => {
   const now = Date.now()
   const nowIso = new Date(now).toISOString()
   const req = await c.env.DB.prepare(
-    `SELECT telegram_id, expires_at, consumed_at, code_sent_at FROM login_requests WHERE id = ?1`,
+    `SELECT telegram_id, expires_at, consumed_at, code_sent_at, locale FROM login_requests WHERE id = ?1`,
   )
     .bind(requestId)
-    .first<{ telegram_id: number | null; expires_at: string; consumed_at: string | null; code_sent_at: string | null }>()
+    .first<{ telegram_id: number | null; expires_at: string; consumed_at: string | null; code_sent_at: string | null; locale: string | null }>()
 
-  if (!req || req.consumed_at || req.expires_at <= nowIso) {
-    return reply("Bu havolaning muddati tugagan. Saytga qaytib, «Telegram orqali kirish» tugmasini qayta bosing.")
-  }
+  // Kirish so'ralgan paytdagi sayt tili (foydalanuvchi uni saytda o'zi tanlagan bo'lsa) hammasidan ustun
+  const siteLocale = asBotLocale(req?.locale)
+  const locale = siteLocale ?? fallbackLocale
+  tr = TEXT[locale]
+
+  if (!req || req.consumed_at || req.expires_at <= nowIso) return reply(tr.expired)
   // Havola boshqa Telegram hisobi tomonidan allaqachon ishlatilgan
-  if (req.telegram_id && req.telegram_id !== msg.from.id) {
-    return reply("Bu havola boshqa hisob uchun yaratilgan. Saytdan yangi havola oling.")
-  }
-  if (req.code_sent_at && now - Date.parse(req.code_sent_at) < RESEND_COOLDOWN_MS) {
-    return reply('Kod hozirgina yuborildi. Iltimos, yuqoridagi xabarni tekshiring.')
-  }
+  if (req.telegram_id && req.telegram_id !== msg.from.id) return reply(tr.otherAccount)
+  if (req.code_sent_at && now - Date.parse(req.code_sent_at) < RESEND_COOLDOWN_MS) return reply(tr.justSent)
 
   // Bloklangan foydalanuvchiga kod yubormaymiz (sayt baribir kirgizmaydi): sababini botning o'zida aytamiz
-  const existing = await c.env.DB.prepare(`SELECT is_blocked FROM users WHERE telegram_id = ?1`)
-    .bind(from.id)
-    .first<{ is_blocked: number }>()
-  if (existing?.is_blocked) return reply(tr.blocked)
+  if (known?.is_blocked) return reply(tr.blocked)
 
+  // Yangi foydalanuvchi tili: sayt tili, bo'lmasa Telegram ilovasi tili. Mavjud foydalanuvchida faqat saytda tanlangan til yoziladi
   await c.env.DB.prepare(
     `INSERT INTO users (telegram_id, first_name, last_name, username, locale)
      VALUES (?1, ?2, ?3, ?4, ?5)
      ON CONFLICT (telegram_id) DO UPDATE SET
-       first_name = excluded.first_name, last_name = excluded.last_name, username = excluded.username`,
+       first_name = excluded.first_name, last_name = excluded.last_name, username = excluded.username,
+       locale = COALESCE(?6, users.locale)`,
   )
-    .bind(from.id, from.first_name.slice(0, 100), from.last_name?.slice(0, 100) ?? null, from.username ?? null, from.language_code === 'ru' ? 'ru' : 'uz')
+    .bind(from.id, from.first_name.slice(0, 100), from.last_name?.slice(0, 100) ?? null, from.username ?? null, locale, siteLocale)
     .run()
 
   const code = randomCode()
@@ -139,9 +170,7 @@ telegram.post('/webhook', async (c) => {
     .bind(requestId, from.id, await sha256(`${requestId}:${code}`), nowIso, new Date(now + CODE_TTL_MS).toISOString())
     .run()
 
-  return reply(
-    `Salom, ${escapeHtml(from.first_name)}!\n\nZinnuraxon Education'ga kirish kodingiz:\n\n<code>${code}</code>\n\nKod 5 daqiqa amal qiladi. Uni hech kimga bermang.`,
-  )
+  return reply(CODE_TEXT[locale](escapeHtml(from.first_name), code))
 })
 
 /** Sozlamalar holati: qiymatlarning o'zi emas, faqat bor yoki yo'qligi ko'rsatiladi */

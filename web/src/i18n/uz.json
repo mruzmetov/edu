@@ -560,7 +560,8 @@
     "toOperator": "Operator bilan bog'lanish",
     "toAi": "AI yordamchiga qaytish",
     "aiTyping": "AI yozmoqda",
-    "operatorTyping": "Biroz kuting, operator yozmoqda",
+    "operatorTyping": "Operator yozmoqda",
+    "operatorPending": "Operator onlayn. Javobini kuting, xabaringiz unga yetkazildi.",
     "operatorAway": "Shoshilinch bo'lsa shu raqamga bog'lanib ko'ring:",
     "aiNote": "AI javoblari xato bo'lishi mumkin",
     "login": "Telegram orqali kirish",
@@ -569,13 +570,14 @@
       "operator": "Operator"
     },
     "system": {
-      "operator_waiting": "So'rovingiz operatorga yuborildi. Biroz kuting, operator hozir javob yozadi.",
-      "operator_offline": "Operator hozir oflayn. Xabaringiz saqlandi: javob shu yerga keladi.",
+      "operator_waiting": "So'rovingiz operatorga yuborildi. Javob shu yerga keladi; saytni yopsangiz, Telegram botimiz xabar beradi.",
+      "operator_offline": "Operator hozir oflayn. Xabaringiz saqlandi: javob shu yerga keladi, Telegram botimiz ham xabar beradi.",
       "operator_closed": "Operator suhbatni yakunladi. Endi savollaringizga yana AI yordamchi javob beradi.",
       "access_granted": "To'lov tasdiqlandi: kursga kirish ochildi. O'qishni boshlashingiz mumkin!",
       "ai_unavailable": "AI yordamchi hozir javob bera olmayapti. Operatorga yozing yoki qo'ng'iroq qiling:",
       "login_required": "Operator bilan yozishish uchun saytga kiring yoki qo'ng'iroq qiling:",
       "chat_limit": "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring yoki qo'ng'iroq qiling:",
+      "chat_daily_limit": "AI yordamchiga bugungi savollar chegarasi tugadi. Ertaga davom etishingiz, operatorga yozishingiz yoki qo'ng'iroq qilishingiz mumkin:",
       "send_failed": "Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
       "access_granted_course": "To'lov tasdiqlandi: «{{course}}» kursiga kirish ochildi. O'qishni boshlashingiz mumkin!"
     }

@@ -4,7 +4,7 @@ import { requireRole } from '../lib/session'
 import { avatarUrl } from '../lib/avatar'
 import { priceOf } from '../lib/access'
 import { grantAccess } from '../lib/payments'
-import { addMessage, cleanText, loadMessages, operatorStatus, setOperatorManual, touchOperatorSeen } from '../lib/chat'
+import { addMessage, cleanText, loadMessages, notifyUserOfReply, operatorStatus, setOperatorManual, touchOperatorSeen } from '../lib/chat'
 
 /** Admin panelidagi "Chatlar": operator suhbatlarga shu yerdan (yoki Telegramdan) javob beradi */
 export const adminChat = new Hono<AppEnv>()
@@ -60,7 +60,10 @@ adminChat.post('/threads/:id/messages', async (c) => {
   const text = cleanText(body.text)
   if (!text) return c.json({ error: 'empty_message' }, 400)
   if (!(await threadOf(c.env.DB, id))) return c.json({ error: 'not_found' }, 404)
-  return c.json({ message: await addMessage(c.env.DB, id, 'operator', text) }, 201)
+  const message = await addMessage(c.env.DB, id, 'operator', text)
+  // Foydalanuvchi chatni yopgan bo'lsa, javob haqida Telegramda xabar oladi
+  c.executionCtx.waitUntil(notifyUserOfReply(c.env, { threadId: id, text, origin: new URL(c.req.url).origin }))
+  return c.json({ message }, 201)
 })
 
 /** Operator yozayotganini bildiradi: foydalanuvchida "operator yozmoqda…" ko'rinadi */

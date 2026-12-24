@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
-import { createSession, destroySession } from '../lib/session'
+import { createSession, destroySession, requireRole } from '../lib/session'
 import { randomToken, safeEqual, sha256 } from '../lib/crypto'
 import { recordActivity } from './dashboard'
 import { avatarUrl, PHOTO_TTL_MS, refreshPhoto } from '../lib/avatar'
@@ -43,12 +43,16 @@ auth.post('/telegram/start', async (c) => {
     .first<{ n: number }>()
   if ((recent?.n ?? 0) >= MAX_REQUESTS_PER_IP) return c.json({ error: 'rate_limited' }, 429)
 
+  // Sayt tili (foydalanuvchi uni o'zi tanlagan bo'lsa yuboriladi): bot kirish kodini shu tilda yozadi va til hisobga saqlanadi
+  const body = await c.req.json<{ lang?: unknown }>().catch(() => ({}) as { lang?: unknown })
+  const lang = body.lang === 'ru' || body.lang === 'uz' ? body.lang : null
+
   const id = randomToken(24)
   const expiresAt = new Date(now + REQUEST_TTL_MS).toISOString()
   await c.env.DB.prepare(
-    `INSERT INTO login_requests (id, ip_hash, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)`,
+    `INSERT INTO login_requests (id, ip_hash, created_at, expires_at, locale) VALUES (?1, ?2, ?3, ?4, ?5)`,
   )
-    .bind(id, ipHash, new Date(now).toISOString(), expiresAt)
+    .bind(id, ipHash, new Date(now).toISOString(), expiresAt, lang)
     .run()
 
   // Eski yozuvlarni vaqti-vaqti bilan tozalash (cron kerak emas)
@@ -147,6 +151,14 @@ auth.get('/me', (c) => {
   }
   const { telegramId: _t, photoCheckedAt: _p, ...pub } = u
   return c.json({ user: pub })
+})
+
+/** Saytda til almashtirilganda: eslatmalar va bot xabarlari shu tilda keladi */
+auth.post('/locale', requireRole(), async (c) => {
+  const body = await c.req.json<{ locale?: unknown }>().catch(() => ({}) as { locale?: unknown })
+  if (body.locale !== 'uz' && body.locale !== 'ru') return c.json({ error: 'invalid_input' }, 400)
+  await c.env.DB.prepare(`UPDATE users SET locale = ?2 WHERE id = ?1`).bind(c.get('user')!.id, body.locale).run()
+  return c.json({ locale: body.locale })
 })
 
 auth.post('/logout', async (c) => {
