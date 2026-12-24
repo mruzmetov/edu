@@ -1,13 +1,18 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
-import { createSession, destroySession } from '../lib/session'
+import { createSession, destroySession, requireRole } from '../lib/session'
 import { randomToken, safeEqual, sha256 } from '../lib/crypto'
 import { recordActivity } from './dashboard'
+import { avatarUrl, PHOTO_TTL_MS, refreshPhoto } from '../lib/avatar'
 
 /** Kirish so'rovi (deep link) amal qilish muddati */
 const REQUEST_TTL_MS = 10 * 60_000
-/** Bir IP dan 10 daqiqada ruxsat etilgan kirish so'rovlari */
-const MAX_REQUESTS_PER_IP = 8
+/**
+ * Bir IP dan 10 daqiqada ruxsat etilgan kirish so'rovlari. Bitta Wi-Fi ortidagi butun sinf (30 o'quvchi, ba'zilari
+ * havolani qayta so'raydi) bir vaqtda kira olishi kerak; chegara faqat jadvalni to'ldirib tashlashdan himoya qiladi.
+ * Kodni topishga urinish alohida cheklangan (MAX_ATTEMPTS).
+ */
+export const MAX_REQUESTS_PER_IP = 60
 /** Kodni kiritishga urinishlar soni */
 export const MAX_ATTEMPTS = 5
 
@@ -38,12 +43,16 @@ auth.post('/telegram/start', async (c) => {
     .first<{ n: number }>()
   if ((recent?.n ?? 0) >= MAX_REQUESTS_PER_IP) return c.json({ error: 'rate_limited' }, 429)
 
+  // Sayt tili (foydalanuvchi uni o'zi tanlagan bo'lsa yuboriladi): bot kirish kodini shu tilda yozadi va til hisobga saqlanadi
+  const body = await c.req.json<{ lang?: unknown }>().catch(() => ({}) as { lang?: unknown })
+  const lang = body.lang === 'ru' || body.lang === 'uz' ? body.lang : null
+
   const id = randomToken(24)
   const expiresAt = new Date(now + REQUEST_TTL_MS).toISOString()
   await c.env.DB.prepare(
-    `INSERT INTO login_requests (id, ip_hash, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)`,
+    `INSERT INTO login_requests (id, ip_hash, created_at, expires_at, locale) VALUES (?1, ?2, ?3, ?4, ?5)`,
   )
-    .bind(id, ipHash, new Date(now).toISOString(), expiresAt)
+    .bind(id, ipHash, new Date(now).toISOString(), expiresAt, lang)
     .run()
 
   // Eski yozuvlarni vaqti-vaqti bilan tozalash (cron kerak emas)
@@ -108,6 +117,16 @@ auth.post('/telegram/verify', async (c) => {
   if (!user) return c.json({ error: 'blocked' }, 403)
 
   await createSession(c, user.id as number)
+  // Telegram profil rasmi: kirishda bir marta olinadi. Xato kirishga xalaqit bermaydi, sekin javob esa
+  // kirishni 3 soniyadan ortiq ushlab turmaydi (rasm fonda olinib, keyingi sahifa ochilishida ko'rinadi).
+  const photoJob = refreshPhoto(c.env, user.id as number, req.telegram_id)
+  try {
+    c.executionCtx.waitUntil(photoJob)
+  } catch {
+    // ExecutionContext yo'q muhit (testlar): kutish quyida
+  }
+  await Promise.race([photoJob, new Promise((resolve) => setTimeout(resolve, 3000))])
+  const photo = await c.env.DB.prepare(`SELECT photo_v FROM users WHERE id = ?1`).bind(user.id).first<{ photo_v: string | null }>()
   return c.json({
     user: {
       id: user.id,
@@ -116,6 +135,7 @@ auth.post('/telegram/verify', async (c) => {
       username: user.username,
       role: user.role,
       locale: user.locale,
+      avatarUrl: avatarUrl(user.id as number, photo?.photo_v),
     },
   })
 })
@@ -125,8 +145,20 @@ auth.get('/me', (c) => {
   c.header('Cache-Control', 'no-store')
   if (!u) return c.json({ user: null })
   c.executionCtx.waitUntil(recordActivity(c.env.DB, u.id))
-  const { telegramId: _t, ...pub } = u
+  // Rasm eskirgan bo'lsa fonda yangilanadi (foydalanuvchi Telegramda rasmini almashtirgan bo'lishi mumkin)
+  if (!u.photoCheckedAt || Date.now() - Date.parse(u.photoCheckedAt) > PHOTO_TTL_MS) {
+    c.executionCtx.waitUntil(refreshPhoto(c.env, u.id, u.telegramId))
+  }
+  const { telegramId: _t, photoCheckedAt: _p, ...pub } = u
   return c.json({ user: pub })
+})
+
+/** Saytda til almashtirilganda: eslatmalar va bot xabarlari shu tilda keladi */
+auth.post('/locale', requireRole(), async (c) => {
+  const body = await c.req.json<{ locale?: unknown }>().catch(() => ({}) as { locale?: unknown })
+  if (body.locale !== 'uz' && body.locale !== 'ru') return c.json({ error: 'invalid_input' }, 400)
+  await c.env.DB.prepare(`UPDATE users SET locale = ?2 WHERE id = ?1`).bind(c.get('user')!.id, body.locale).run()
+  return c.json({ locale: body.locale })
 })
 
 auth.post('/logout', async (c) => {

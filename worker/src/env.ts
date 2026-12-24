@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database
+  /** Workers AI: saytdagi AI yordamchi. Ulanmagan bo'lsa, chat operator va telefon raqamini taklif qiladi */
+  AI?: { run(model: string, input: unknown): Promise<unknown> }
   ASSETS: Fetcher
   APP_NAME: string
   /** Bot foydalanuvchi nomi, @ belgisisiz (masalan: edu_uz_bot) */

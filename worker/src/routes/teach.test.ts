@@ -72,7 +72,12 @@ describe.skipIf(!probe)("O'qituvchi studiyasi", () => {
     })
 
     it("yangi kurs qoralama bo'lib, o'ziga biriktirilib yaratiladi (so'rovda boshqacha yozilsa ham)", async () => {
-      const res = await call('POST', '/teach/courses', { title_uz: 'Yangi kurs', is_published: true, teacher_id: OTHER, cover_url: 'http://xavfli.example/a.png' })
+      // Xavfsiz bo'lmagan havola jimgina tashlab yuborilmaydi: xato qaytadi va kurs yaratilmaydi
+      const bad = await call('POST', '/teach/courses', { title_uz: 'Yangi kurs', cover_url: 'http://xavfli.example/a.png' })
+      expect([bad.status, await json(bad)]).toEqual([400, { error: 'invalid_url', field: 'cover_url' }])
+      expect(await one(`SELECT COUNT(*) AS n FROM courses WHERE title_uz = 'Yangi kurs'`)).toEqual({ n: 0 })
+
+      const res = await call('POST', '/teach/courses', { title_uz: 'Yangi kurs', is_published: true, teacher_id: OTHER })
       expect(res.status).toBe(201)
       const { data } = await json<{ data: { id: number; slug: string } }>(res)
       expect(data.slug).toBe('yangi-kurs')
@@ -203,11 +208,20 @@ describe.skipIf(!probe)("O'qituvchi studiyasi", () => {
       expect((await call('GET', '/labs/111')).status).toBe(200)
     })
 
-    it("kurssiz (attestatsiya) darsi avvalgidek faqat o'z belgisiga qaraydi", async () => {
-      await run(`INSERT INTO labs (id, course_id, title_uz, is_published) VALUES (301, NULL, 'Fan darsi', 1), (302, NULL, 'Yashirin', 0)`)
+    it("kurssiz (attestatsiya) darsi o'z belgisiga qaraydi; hech narsaga biriktirilmagan dars ochilmaydi", async () => {
+      await run(
+        `INSERT INTO labs (id, course_id, subject_id, title_uz, is_published)
+         SELECT 301, NULL, id, 'Fan darsi', 1 FROM attestation_subjects WHERE is_active = 1 LIMIT 1`,
+      )
+      await run(`INSERT INTO labs (id, course_id, title_uz, is_published) VALUES (302, NULL, 'Yashirin', 0), (303, NULL, 'Egasiz', 1)`)
       current = as(1, 'student')
       expect((await call('GET', '/labs/301')).status).toBe(200)
       expect((await call('GET', '/labs/302')).status).toBe(404)
+      // Kursga ham, fanga ham biriktirilmagan dars e'lon qilingan bo'lsa ham havola orqali ochilmaydi
+      expect((await call('GET', '/labs/303')).status).toBe(404)
+      // Fan o'chirib qo'yilsa, darsi ham yopiladi
+      await run(`UPDATE attestation_subjects SET is_active = 0 WHERE id = (SELECT subject_id FROM labs WHERE id = 301)`)
+      expect((await call('GET', '/labs/301')).status).toBe(404)
     })
   })
 })

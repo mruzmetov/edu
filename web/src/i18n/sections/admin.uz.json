@@ -28,7 +28,11 @@
       "noResultsText": "Qidiruv so'zini yoki saralashni o'zgartirib ko'ring.",
       "close": "Yopish",
       "saving": "Saqlanmoqda...",
-      "confirmHint": "Bu amalni ortga qaytarib bo'lmaydi."
+      "confirmHint": "Bu amalni ortga qaytarib bo'lmaydi.",
+      "pagerLabel": "Sahifalar",
+      "prevPage": "Oldingi",
+      "nextPage": "Keyingi",
+      "pageOf": "{{page}} / {{pages}}"
     },
     "labs": {
       "subtitle": "Video, prezentatsiya, test va simulyatsiyadan iborat darslar",
@@ -40,7 +44,8 @@
       "noVideo": "Video yo'q",
       "hasSlides": "Prezentatsiya qo'shilgan",
       "noSlides": "Prezentatsiya yo'q",
-      "questions": "{{count}} ta savol"
+      "questions": "{{count}} ta savol",
+      "deleteWithProgress": "{{count}} nafar o'quvchining shu darsdagi natijasi va ballari ham o'chadi."
     },
     "labEdit": {
       "newTitle": "Yangi laboratoriya",
@@ -75,7 +80,18 @@
         "questions": "Kamida bitta test savoli",
         "questionsComplete": "Barcha savollar to'liq",
         "simulation": "Simulyatsiya"
-      }
+      },
+      "freePreview": "Bepul tanishuv darsi",
+      "freePreviewHint": "Pullik kursda bu dars to'lovsiz ochiq bo'ladi. Kursning birinchi yaratilgan darsi o'zi shunday belgilanadi.",
+      "freePreviewOn": "Bu dars pullik kursda bepul tanishuv darsi sifatida ochiq. Belgini admin o'zgartiradi.",
+      "optionsRu": "Variantlarning ruscha matni",
+      "optionsRuHint": "Yoqilsa, har bir variant yonida ruscha maydon chiqadi. Bo'sh qolgan variant rus tilida ham o'zbekcha ko'rsatiladi.",
+      "optionRu": "{{n}}-variant (ruscha)",
+      "publishRule": "E'lon qilinadigan darsda video, prezentatsiya, test yoki simulyatsiyadan kamida bittasi bo'lishi va dars kursga yoki fanga biriktirilgan bo'lishi kerak.",
+      "unsaved": "Saqlanmagan o'zgarishlar bor",
+      "leaveTitle": "Saqlanmagan o'zgarishlar bor",
+      "leaveText": "Sahifadan chiqsangiz, kiritgan o'zgarishlaringiz yo'qoladi.",
+      "leaveYes": "Saqlamay chiqish"
     },
     "courses": {
       "subtitle": "Kurslar, ularning o'qituvchilari va laboratoriyalari",
@@ -91,7 +107,13 @@
         "look": "Ko'rinish va nashr"
       },
       "categoryPick": "Yo'nalishni tanlang",
-      "categoryLegacy": "{{name}} (eski nom, yangisini tanlang)"
+      "categoryLegacy": "{{name}} (eski nom, yangisini tanlang)",
+      "price": "Narxi (so'm)",
+      "priceHint": "Bo'sh yoki 0 bo'lsa kurs bepul. Pullik kursda birinchi dars hammaga ochiq, qolganlari kirish ochilgach ko'rinadi.",
+      "deleteWithStudents": "Kurs bilan birga {{labs}} ta dars, {{students}} nafar o'quvchining yozuvi, test natijalari va ballari o'chadi. Buni ortga qaytarib bo'lmaydi.",
+      "deleteWithLabs": "Kurs bilan birga {{labs}} ta dars ham o'chadi. Buni ortga qaytarib bo'lmaydi.",
+      "publishHint": "E'lon qilish uchun kursda kamida bitta tayyor dars bo'lishi kerak.",
+      "colContent": "Darslar va o'quvchilar"
     },
     "subjects": {
       "subtitle": "Attestatsiyaga tayyorlov fanlari",
@@ -119,7 +141,19 @@
       "sections": {
         "placement": "Joylashuv va holat",
         "content": "Matn",
-        "link": "Tugma, havola va rasm"
+        "link": "Tugma, havola va rasm",
+        "period": "Ko'rsatish muddati"
+      },
+      "badgeRu": "Belgi (ruscha)",
+      "subtitleRu": "Izoh (ruscha)",
+      "ctaRu": "Tugma matni (ruscha)",
+      "ruHint": "Ruscha maydon bo'sh qolsa, rus tilida ham o'zbekcha matn ko'rsatiladi.",
+      "startsAt": "Boshlanishi",
+      "endsAt": "Tugashi",
+      "periodHint": "Toshkent vaqti bilan. Bo'sh qoldirilsa, banner faol bo'lgan vaqt davomida doim ko'rsatiladi.",
+      "period": {
+        "scheduled": "Hali boshlanmagan",
+        "expired": "Muddati tugagan"
       }
     },
     "users": {
@@ -132,7 +166,20 @@
       "blocked": "Bloklangan",
       "blockedCount": "Bloklangan: {{count}}",
       "emptyTitle": "Foydalanuvchi topilmadi",
-      "emptyText": "Qidiruv so'zini yoki rol bo'yicha saralashni o'zgartirib ko'ring."
+      "emptyText": "Qidiruv so'zini yoki rol bo'yicha saralashni o'zgartirib ko'ring.",
+      "searchPlaceholder": "Ism, familiya, @username yoki Telegram ID",
+      "telegramId": "Telegram ID",
+      "confirmRole": "{{name}} rolini o'zgartirasizmi?",
+      "confirmRoleYes": "Rolni o'zgartirish",
+      "roleEffect": {
+        "student": "Foydalanuvchi faqat o'qiy oladi: boshqaruv bo'limlari yopiladi.",
+        "teacher": "Foydalanuvchi o'qituvchi studiyasida kurs va dars yarata oladi.",
+        "admin": "Foydalanuvchi to'liq boshqaruv huquqini oladi: kontent, foydalanuvchilar, to'lovlar va sertifikatlar."
+      },
+      "confirmBlock": "{{name}} bloklansinmi?",
+      "blockEffect": "Foydalanuvchi darhol tizimdan chiqariladi va qayta kira olmaydi. Natijalari saqlanib qoladi, blokni istalgan payt ochish mumkin.",
+      "confirmUnblock": "{{name}} blokdan chiqarilsinmi?",
+      "unblockEffect": "Foydalanuvchi yana Telegram orqali kira oladi."
     },
     "teach": {
       "title": "O'qituvchi studiyasi",
@@ -144,18 +191,174 @@
       "createCourse": "Kurs yaratish",
       "coursesSubtitle": "O'zingiz yaratgan va sizga biriktirilgan kurslar",
       "labsSubtitle": "Kurslaringizdagi darslar: video, prezentatsiya, test va simulyatsiya",
-      "approvalNote": "Yangi kurs qoralama bo'lib saqlanadi va o'quvchilarga ko'rinmaydi. Darslarni qo'shib bo'lgach adminga xabar bering: admin tasdiqlagach kurs saytga chiqadi.",
-      "pending": "Tasdiqlanmagan",
-      "courseDraftHint": "Bu kurs hali tasdiqlanmagan: o'quvchilar uni ko'rmaydi. Saytga chiqarishni admin bajaradi.",
-      "coursePublishedHint": "Kurs saytda ko'rinadi. Kiritgan o'zgarishlaringiz o'quvchilarga darhol chiqadi.",
-      "labPublishHint": "Belgi qo'yilgan dars kursi tasdiqlangan bo'lsa darhol, aks holda kurs tasdiqlangach o'quvchilarga ko'rinadi.",
+      "approvalNote": "Yangi kurs qoralama bo'lib saqlanadi va o'quvchilarga ko'rinmaydi. Darslarni qo'shib bo'lgach «Tekshiruvga yuborish» tugmasini bosing: admin tasdiqlasa kurs saytga chiqadi, tuzatish kerak bo'lsa izoh bilan qaytaradi. E'lon qilingan kursga qo'shilgan har bir yangi dars ham admin tasdig'idan o'tadi.",
+      "labPublishHint": "Kurs hali e'lon qilinmagan bo'lsa, belgi darsni «tayyor» deb belgilaydi: u kurs tasdiqlangach o'quvchilarga ko'rinadi.",
       "pickCourse": "Kursni tanlang",
       "noCoursesText": "Dars kursga bog'lanadi, sizda esa hali kurs yo'q.",
       "goCourses": "Avval kurs yarating",
       "labsEmptyText": "Avval «Kurslarim» bo'limida kurs yarating, so'ng unga video, slayd va test savollari bilan dars qo'shing.",
       "addLab": "«{{name}}» kursiga dars qo'shish",
       "sectionPlacement": "Yo'nalish va manzil",
-      "sectionLook": "Ko'rinish va holat"
+      "sectionLook": "Ko'rinish va holat",
+      "courseHint": {
+        "draft": "Bu kurs qoralama: o'quvchilar uni ko'rmaydi. Darslarni qo'shib, ro'yxatdagi «Tekshiruvga yuborish» tugmasini bosing.",
+        "review": "Kurs admin tekshiruvida. Natija haqida bildirishnoma keladi.",
+        "returned": "Admin kursni tuzatish uchun qaytardi. Izoh bo'yicha tuzatib, qayta tekshiruvga yuboring.",
+        "published": "Kurs saytda ko'rinadi. Mavjud darslardagi o'zgarishlar o'quvchilarga darhol chiqadi; yangi dars admin tasdig'idan keyin ko'rinadi."
+      },
+      "labNeedsApproval": "Bu kurs saytda e'lon qilingan: yangi dars avval admin tekshiruviga yuboriladi va tasdiqlangach o'quvchilarga ko'rinadi.",
+      "labInReview": "Dars admin tekshiruvida. Belgini o'chirsangiz, tekshiruvdan qaytarib olinadi."
+    },
+    "chat": {
+      "subtitle": "Saytdagi chatdan kelgan murojaatlar. Javobni shu yerda yoki Telegram botida (bot xabariga «Reply» qilib) yozing.",
+      "statusOn": "Siz onlaynsiz",
+      "statusOff": "Siz oflaynsiz",
+      "stayOnline": "Sahifa yopiq bo'lsa ham onlayn ko'rinish",
+      "stayOnlineHint": "Shu sahifa ochiq turganda avtomatik onlayn bo'lasiz. Telegramdan javob berayotgan bo'lsangiz, shu belgini yoqing (botda: /online va /offline). Belgi 12 soatdan keyin o'zi o'chadi.",
+      "stayOnlineUntil": "Hozir {{time}} gacha yoqilgan.",
+      "empty": "Hozircha murojaat yo'q",
+      "emptyText": "Foydalanuvchi operatorga yozsa yoki pullik kurs narxi tugmasini bossa, suhbat shu yerda paydo bo'ladi.",
+      "pick": "Suhbatni tanlang",
+      "waiting": "Operator bilan suhbatda",
+      "waitingCount": "{{count}} tasi javob kutmoqda",
+      "withAi": "AI yordamchi bilan",
+      "enrolled": "Kirish ochilgan",
+      "grant": "Kirishni ochish",
+      "grantHint": "To'lovni olganingizdan keyin tasdiqlang:",
+      "grantYes": "Ha, ochish",
+      "close": "Yakunlash",
+      "reply": "Javob yozing…",
+      "back": "Suhbatlar ro'yxati",
+      "askedHint": "O'quvchi shu kurs haqida so'ragan"
+    },
+    "announce": {
+      "subtitle": "E'lon tanlangan foydalanuvchilarning qo'ng'iroqchasida 30 kun ko'rinadi.",
+      "new": "Yangi e'lon",
+      "fieldTitle": "Sarlavha",
+      "fieldBody": "Matn",
+      "bodyHint": "Ixtiyoriy, 600 belgigacha.",
+      "audience": "Kimlarga",
+      "audiences": {
+        "all": "Hammaga",
+        "students": "O'quvchilarga",
+        "teachers": "O'qituvchilarga"
+      },
+      "publish": "E'lon qilish",
+      "published": "E'lon yuborildi.",
+      "listTitle": "Yuborilgan e'lonlar",
+      "empty": "Hali e'lon yo'q",
+      "emptyText": "Birinchi e'lonni chapdagi shakl orqali yuboring.",
+      "deleteConfirm": "E'lon o'chirilsinmi?",
+      "active": "Ko'rinmoqda",
+      "expired": "Muddati o'tgan",
+      "fieldTitleRu": "Sarlavha (ruscha)",
+      "fieldBodyRu": "Matn (ruscha)",
+      "ruHint": "Ixtiyoriy. Yozilmasa, rus tilidagi foydalanuvchilarga ham o'zbekcha matn ko'rsatiladi.",
+      "onlyUz": "Faqat o'zbekcha"
+    },
+    "access": {
+      "title": "Kurslari va to'lovlar",
+      "openFor": "{{name}}: kurslari",
+      "openCourses": "Kirish ochiq kurslar",
+      "none": "Hozircha hech bir kursga yozilmagan.",
+      "unpublished": "saytdan olingan",
+      "revoke": "Kirishni yopish",
+      "revokeHint": "Kirish yopilgach o'quvchi bu kursning pullik darslarini ocha olmaydi. Natijalari saqlanadi.",
+      "revokeReason": "Sabab (masalan: pul qaytarildi)",
+      "revokeYes": "Ha, yopish",
+      "grantTitle": "Kursga kirishni ochish",
+      "grantSubmit": "Kirishni ochish",
+      "grantWarning": "To'lov qaysi kursga qilinganini tekshirib, kursni o'zingiz tanlang.",
+      "askedCourse": "Suhbatda so'ralgan kurs: {{title}}",
+      "course": "Kurs",
+      "coursePick": "Kursni tanlang",
+      "amount": "Summa, so'm",
+      "method": "To'lov usuli",
+      "methods": {
+        "cash": "Naqd",
+        "card": "Kartaga o'tkazma",
+        "click": "Click",
+        "payme": "Payme",
+        "other": "Boshqa"
+      },
+      "note": "Izoh",
+      "noteHint": "Masalan chek raqami. O'quvchiga ko'rinmaydi.",
+      "history": "To'lovlar tarixi",
+      "active": "Faol",
+      "revoked": "Yopilgan",
+      "by": "mas'ul: {{name}}",
+      "revokedAt": "Yopilgan: {{date}}"
+    },
+    "review": {
+      "states": {
+        "published": "Nashr qilingan",
+        "review": "Tekshiruvda",
+        "returned": "Qaytarildi",
+        "draft": "Qoralama"
+      },
+      "submit": "Tekshiruvga yuborish",
+      "submitted": "«{{name}}» tekshiruvga yuborildi. Admin ko'rib chiqqach bildirishnoma keladi.",
+      "approve": "Tasdiqlash",
+      "approved": "«{{name}}» tasdiqlandi va saytga chiqdi.",
+      "approveCourse": "«{{name}}» kursini tasdiqlaysizmi?",
+      "approveCourseHint": "Kurs va uning tayyor darslari saytda o'quvchilarga ko'rinadi.",
+      "return": "Qaytarish",
+      "returned": "«{{name}}» izoh bilan o'qituvchiga qaytarildi.",
+      "returnTitle": "Tuzatish uchun qaytarish",
+      "noteLabel": "O'qituvchiga izoh",
+      "noteHint": "Nimani tuzatish kerakligini yozing. Izoh o'qituvchiga bildirishnomada va kurs yonida ko'rinadi.",
+      "adminNote": "Admin izohi",
+      "fixAndResend": "Tuzatib, «E'lon qilish» belgisini yoqing va saqlang: dars qayta tekshiruvga yuboriladi.",
+      "labSubmitted": "Saqlandi va tekshiruvga yuborildi: admin tasdiqlagach dars o'quvchilarga ko'rinadi."
+    },
+    "students": {
+      "title": "O'quvchilar faolligi",
+      "subtitle": "E'lon qilingan darslar: {{labs}}, shundan testi borlari: {{tests}}",
+      "back": "Kurslar",
+      "openFor": "«{{name}}» kursi o'quvchilari: {{count}}",
+      "emptyTitle": "Hali o'quvchi yo'q",
+      "emptyText": "Kursga yozilgan o'quvchilar va ularning natijalari shu yerda ko'rinadi.",
+      "emptyDraft": "Kurs hali e'lon qilinmagan: saytga chiqqach yozilgan o'quvchilar shu yerda ko'rinadi.",
+      "tiles": {
+        "total": "Yozilgan o'quvchilar",
+        "active": "Shu haftada faol",
+        "done": "Kursni tugatgan",
+        "avg": "O'rtacha test bali"
+      },
+      "search": "Ism yoki @username",
+      "filters": {
+        "active": "Faol (7 kun)",
+        "idle": "Boshlamagan",
+        "done": "Tugatgan"
+      },
+      "colStudent": "O'quvchi",
+      "colLessons": "Boshlagan darslari",
+      "colTests": "O'tgan testlari",
+      "colScore": "O'rtacha ball",
+      "colLast": "So'nggi faollik",
+      "cert": "Sertifikat",
+      "enrolled": "Yozilgan: {{date}}",
+      "notStarted": "Hali boshlamagan"
+    },
+    "certs": {
+      "subtitle": "Berilgan sertifikatlar: qidirish, tekshirish va bekor qilish",
+      "search": "Ism, kurs yoki sertifikat kodi",
+      "valid": "Haqiqiy",
+      "revoked": "Bekor qilingan",
+      "emptyTitle": "Hali sertifikat berilmagan",
+      "emptyText": "O'quvchi kursni tugatib sertifikat olgach, u shu ro'yxatda paydo bo'ladi.",
+      "colOwner": "Egasi va kodi",
+      "colCourse": "Kurs",
+      "colIssued": "Berilgan sana",
+      "revoke": "Bekor qilish",
+      "revokeTitle": "Sertifikatni bekor qilish",
+      "noteLabel": "Sabab (ixtiyoriy)",
+      "revokeHint": "Bekor qilingan sertifikat QR kod orqali tekshirilganda «haqiqiy emas» deb chiqadi. Yozuv o'chirilmaydi: keyin tiklash mumkin. Sabab faqat adminlarga ko'rinadi.",
+      "restore": "Tiklash",
+      "restoreTitle": "Sertifikat tiklansinmi?",
+      "restoreHint": "Sertifikat tekshiruvda yana haqiqiy deb chiqadi.",
+      "open": "Sertifikatni ochish: {{name}}",
+      "openTitle": "Tekshiruv sahifasi"
     }
   }
 }

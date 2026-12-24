@@ -36,6 +36,19 @@ export async function setLocale(lng: Locale): Promise<void> {
 }
 
 const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
+
+/**
+ * Foydalanuvchi shu brauzerda tilni o'zi tanlagan bo'lsa o'sha til, aks holda null
+ * (sayt shunchaki standart o'zbek tilida ochilgan: bu tanlov emas, hisobdagi tilni almashtirmasligi kerak).
+ */
+export function chosenLocale(): Locale | null {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY)
+    return v === 'uz' || v === 'ru' ? v : null
+  } catch {
+    return null
+  }
+}
 if (typeof document !== 'undefined') document.documentElement.lang = 'uz'
 
 i18n.on('languageChanged', (lng) => {

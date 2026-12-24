@@ -8,13 +8,30 @@ import { Icon, type IconName } from '../icons/Icon'
 import { cx } from '../ui'
 import { useDismiss } from './useDismiss'
 
-type Kind = 'event' | 'deadline' | 'new_lab' | 'certificate' | 'course_approved' | 'new_students' | 'courses_pending'
+type Kind =
+  | 'event'
+  | 'deadline'
+  | 'new_lab'
+  | 'certificate'
+  | 'course_approved'
+  | 'new_students'
+  | 'courses_pending'
+  | 'labs_pending'
+  | 'course_returned'
+  | 'lab_returned'
+  | 'lab_approved'
+  | 'announcement'
+  | 'continue'
+  | 'certificate_ready'
+  | 'chat_waiting'
 
 interface Item {
   id: string
   kind: Kind
   title: string
   course?: string
+  /** E'lon matni (to'liq ko'rsatiladi) */
+  body?: string
   count?: number
   when?: string
   allDay?: boolean
@@ -36,13 +53,22 @@ const ICONS: Record<Kind, IconName> = {
   course_approved: 'checkCircle',
   new_students: 'users',
   courses_pending: 'layers',
+  labs_pending: 'flask',
+  course_returned: 'edit',
+  lab_returned: 'edit',
+  lab_approved: 'checkCircle',
+  announcement: 'megaphone',
+  continue: 'play',
+  certificate_ready: 'award',
+  chat_waiting: 'chat',
 }
 
 /** Ro'yxat shu oraliqda o'zi yangilanadi (sahifa ochiq turganda) */
 const REFRESH_MS = 5 * 60_000
 
 /**
- * Header'dagi qo'ng'iroqcha: yaqin tadbirlar, muddatlar, yangi darslar, sertifikatlar va rolga xos xabarlar.
+ * Header'dagi qo'ng'iroqcha: yaqin tadbirlar, muddatlar, yangi darslar, sertifikatlar, tavsiyalar,
+ * admin e'lonlari va rolga xos xabarlar.
  * Ro'yxat serverda mavjud ma'lumotdan yig'iladi (/api/notifications); ochilganda hammasi o'qilgan deb belgilanadi.
  */
 export function NotificationBell() {
@@ -97,6 +123,11 @@ export function NotificationBell() {
   const detail = (n: Item): string | null => {
     if (n.kind === 'new_students') return t('notif.text.new_students', { count: n.count ?? 0 })
     if (n.kind === 'courses_pending') return t('notif.text.courses_pending', { count: n.count ?? 0 })
+    if (n.kind === 'labs_pending') return t('notif.text.labs_pending', { count: n.count ?? 0 })
+    // Qaytarilgan kurs yoki dars: admin izohi
+    if (n.kind === 'course_returned' || n.kind === 'lab_returned') return n.body ?? n.course ?? null
+    if (n.kind === 'chat_waiting') return t('notif.text.chat_waiting', { count: n.count ?? 0 })
+    if (n.kind === 'certificate_ready') return t('notif.text.certificate_ready')
     const parts = [n.course, n.when ? dayTime(n.when, lang, n.allDay) : null].filter(Boolean)
     return parts.length ? parts.join(' · ') : null
   }
@@ -148,22 +179,39 @@ export function NotificationBell() {
             <ul className="max-h-[min(26rem,70vh)] overflow-y-auto px-2 pb-2">
               {feed.items.map((n) => {
                 const sub = detail(n)
+                const rowCls = cx('flex items-start gap-3 rounded-2xl px-3 py-2.5', n.unread && 'bg-ink-950')
+                const mark = n.unread && (
+                  <span className="mt-2 size-2 shrink-0 rounded-full bg-rose-700">
+                    <span className="sr-only">{t('notif.unreadMark')}</span>
+                  </span>
+                )
+                // E'lon havola emas: sarlavha va matni to'liq o'qiladi
+                if (n.kind === 'announcement')
+                  return (
+                    <li key={n.id} className={rowCls}>
+                      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-sand-300/45 text-sand-700">
+                        <Icon name="megaphone" className="size-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[11px] font-bold tracking-wide text-brand-700 uppercase">{t('notif.kinds.announcement')}</span>
+                        <span className="block text-sm font-semibold text-ink-100">{n.title}</span>
+                        {n.body && <span className="mt-0.5 block text-xs leading-relaxed whitespace-pre-line text-ink-300">{n.body}</span>}
+                      </span>
+                      {mark}
+                    </li>
+                  )
                 return (
                   <li key={n.id}>
-                    <Link to={n.href} className={cx('flex items-start gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-brand-50', n.unread && 'bg-ink-950')}>
+                    <Link to={n.href} className={cx(rowCls, 'transition hover:bg-brand-50')}>
                       <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                         <Icon name={ICONS[n.kind]} className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[11px] font-bold tracking-wide text-brand-700 uppercase">{t(`notif.kinds.${n.kind}`)}</span>
                         {n.title && <span className="block truncate text-sm font-semibold text-ink-100">{n.title}</span>}
-                        {sub && <span className="block truncate text-xs text-ink-500">{sub}</span>}
+                        {sub && <span className={cx('block text-xs text-ink-500', n.kind === 'course_returned' || n.kind === 'lab_returned' ? 'line-clamp-3' : 'truncate')}>{sub}</span>}
                       </span>
-                      {n.unread && (
-                        <span className="mt-2 size-2 shrink-0 rounded-full bg-rose-700">
-                          <span className="sr-only">{t('notif.unreadMark')}</span>
-                        </span>
-                      )}
+                      {mark}
                     </Link>
                   </li>
                 )

@@ -29,11 +29,15 @@ export function HomePage() {
   const steps = t('pub.home.steps', { returnObjects: true }) as unknown
   const howSteps: HowStep[] = Array.isArray(steps) ? (steps as HowStep[]) : []
 
+  // Faqat haqiqatga mos ko'rsatkichlar: kurslar soni bazadan olinadi (e'lon qilingan kurs bo'lmasa ko'rsatilmaydi),
+  // qolganlari platformaning doimiy xususiyatlari. O'ylab topilgan baho yoki o'quvchilar soni yozilmaydi.
+  const courseCount = courses?.data.length ?? 0
   const stats = [
-    { value: '4.8', label: t('stats.rating'), star: true },
-    { value: '140+', label: t('stats.courses') },
-    { value: '12 000+', label: t('stats.students') },
+    ...(courseCount > 0 ? [{ value: String(courseCount), label: t('stats.courses') }] : []),
     { value: 'QR', label: t('stats.qr') },
+    { value: '2', label: t('stats.langs') },
+    { value: 'AI', label: t('stats.assistant') },
+    ...(courseCount > 0 ? [] : [{ value: 'XP', label: t('stats.xp') }]),
   ]
 
   return (
@@ -73,7 +77,6 @@ export function HomePage() {
                 <div key={s.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-xs leading-snug text-ink-500">{s.label}</dt>
                   <dd className="flex items-center gap-1 text-2xl font-extrabold tracking-tight text-ink-100">
-                    {s.star && <Icon name="star" className="size-5 text-sand-500" />}
                     {s.value}
                   </dd>
                 </div>
