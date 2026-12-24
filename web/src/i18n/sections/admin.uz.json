@@ -91,7 +91,10 @@
       "unsaved": "Saqlanmagan o'zgarishlar bor",
       "leaveTitle": "Saqlanmagan o'zgarishlar bor",
       "leaveText": "Sahifadan chiqsangiz, kiritgan o'zgarishlaringiz yo'qoladi.",
-      "leaveYes": "Saqlamay chiqish"
+      "leaveYes": "Saqlamay chiqish",
+      "transcriptRemove": "Transkripsiyani o'chirish",
+      "transcriptRemoved": "Saqlaganingizda joriy transkripsiya o'chiriladi.",
+      "transcriptUndo": "Qoldirish"
     },
     "courses": {
       "subtitle": "Kurslar, ularning o'qituvchilari va laboratoriyalari",
@@ -229,7 +232,10 @@
       "close": "Yakunlash",
       "reply": "Javob yozing…",
       "back": "Suhbatlar ro'yxati",
-      "askedHint": "O'quvchi shu kurs haqida so'ragan"
+      "askedHint": "O'quvchi shu kurs haqida so'ragan",
+      "search": "Ism yoki username bo'yicha qidirish",
+      "noMatch": "Mos suhbat topilmadi",
+      "more": "Yana ko'rsatish"
     },
     "announce": {
       "subtitle": "E'lon tanlangan foydalanuvchilarning qo'ng'iroqchasida 30 kun ko'rinadi.",

@@ -13,6 +13,7 @@ import { openChat } from '../../lib/chatBus'
 import { useAuth } from '../../lib/auth'
 import { loginState } from '../../lib/returnTo'
 import { useApi } from '../../lib/useApi'
+import { usePageTitle } from '../../components/layout/Seo'
 
 interface CourseDetail {
   course: { id: number; slug: string; title: string; description: string | null; category: string; price: number }
@@ -29,6 +30,7 @@ export function CoursePage() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { data, error, reload } = useApi<CourseDetail>(`/courses/${slug}?lang=${i18n.language}`)
+  usePageTitle(data?.course.title)
   const [busy, setBusy] = useState(false)
   const [enrollErr, setEnrollErr] = useState<string | null>(null)
   const cat = useCatalog()

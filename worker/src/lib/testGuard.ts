@@ -42,3 +42,32 @@ export function answersInOrder(questionIds: number[], answers: unknown): unknown
   }
   return []
 }
+
+/**
+ * Test tarkibining belgisi: savollar to'plami, variantlari va to'g'ri javoblari o'zgarsa belgi ham o'zgaradi.
+ * O'quvchi testni ochgandan keyin muallif savollarni tahrirlasa, eski javoblar yangi savollarga solishtirilmaydi:
+ * mijoz belgini javob bilan birga yuboradi, mos kelmasa test qayta yuklanadi (FNV-1a, 32 bit).
+ */
+export function testRevision(questions: { id: number; correct_index: number; options_json?: unknown }[]): string {
+  let h = 0x811c9dc5
+  const text = questions.map((q) => `${q.id}:${q.correct_index}:${typeof q.options_json === 'string' ? q.options_json : ''}`).join('|')
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(36)
+}
+
+/**
+ * XP uchun eng kam ko'rish vaqti (darsni birinchi ochgandan beri, ms).
+ * Video, slayd va simulyatsiya uchun XP oddiy so'rov bilan darhol olinmaydi: avval dars ochilgan bo'lishi va shu vaqt o'tishi kerak.
+ */
+export const MIN_VIEW_MS = { video: 30_000, slides: 15_000, sim: 15_000 } as const
+export type ViewPart = keyof typeof MIN_VIEW_MS
+
+/** Yana necha soniya kutish kerak; 0 bo'lsa bosqichni yakunlash mumkin. Dars hali ochilmagan bo'lsa to'liq vaqt */
+export function viewWaitSec(part: ViewPart, openedAt: unknown, now = Date.now()): number {
+  const opened = typeof openedAt === 'string' ? Date.parse(openedAt) : NaN
+  const left = Number.isNaN(opened) ? MIN_VIEW_MS[part] : opened + MIN_VIEW_MS[part] - now
+  return left > 0 ? Math.ceil(left / 1000) : 0
+}

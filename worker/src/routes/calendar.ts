@@ -2,6 +2,8 @@ import { Hono } from 'hono'
 import type { AppEnv, SessionUser } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { buildIcs } from '../lib/ics'
+import { localized, pickLocale } from '../lib/locale'
+import type { Locale } from '../../../shared/types'
 import { markEventMoved } from '../reminders'
 
 export const calendar = new Hono<AppEnv>()
@@ -36,9 +38,9 @@ function visibility(user: SessionUser): { sql: string; params: unknown[] } {
   }
 }
 
-async function loadEvents(db: D1Database, user: SessionUser, startIso: string, endIso: string) {
+async function loadEvents(db: D1Database, user: SessionUser, startIso: string, endIso: string, locale: Locale = 'uz') {
   const v = visibility(user)
-  const sql = `SELECT e.*, c.title_uz AS course_title, c.slug AS course_slug FROM events e LEFT JOIN courses c ON c.id = e.course_id
+  const sql = `SELECT e.*, c.title_uz AS course_title_uz, c.title_ru AS course_title_ru, c.slug AS course_slug FROM events e LEFT JOIN courses c ON c.id = e.course_id
      WHERE e.starts_at < ?1 AND COALESCE(e.ends_at, e.starts_at) >= ?2 AND ${v.sql.replace(/\?V/g, '?3')}
      ORDER BY e.starts_at LIMIT 500`
   const stmt = db.prepare(sql)
@@ -53,12 +55,12 @@ async function loadEvents(db: D1Database, user: SessionUser, startIso: string, e
     allDay: !!e.all_day,
     locationUrl: e.location_url as string | null,
     audience: e.audience as string,
-    course: e.course_id ? { id: e.course_id, title: e.course_title, slug: e.course_slug } : null,
+    course: e.course_id ? { id: e.course_id, title: localized(e, 'course_title', locale), slug: e.course_slug } : null,
     canEdit: user.role === 'admin' || e.created_by === user.id,
   }))
 }
 
-async function loadDeadlines(db: D1Database, user: SessionUser, startIso: string, endIso: string) {
+async function loadDeadlines(db: D1Database, user: SessionUser, startIso: string, endIso: string, locale: Locale = 'uz') {
   const scope =
     user.role === 'admin'
       ? '1 = 1'
@@ -67,7 +69,7 @@ async function loadDeadlines(db: D1Database, user: SessionUser, startIso: string
         : 'l.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?3)'
   const { results } = await db
     .prepare(
-      `SELECT l.id, l.title_uz, l.due_at, c.title_uz AS course_title, c.slug, p.test_passed_at
+      `SELECT l.id, l.title_uz, l.title_ru, l.due_at, c.title_uz AS course_title_uz, c.title_ru AS course_title_ru, c.slug, p.test_passed_at
        FROM labs l JOIN courses c ON c.id = l.course_id
        LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?3
        WHERE l.is_published = 1 AND l.due_at >= ?1 AND l.due_at < ?2 AND ${scope}
@@ -77,9 +79,9 @@ async function loadDeadlines(db: D1Database, user: SessionUser, startIso: string
     .all<Record<string, unknown>>()
   return results.map((r) => ({
     labId: r.id,
-    title: r.title_uz,
+    title: localized(r, 'title', locale),
     dueAt: r.due_at,
-    course: { title: r.course_title, slug: r.slug },
+    course: { title: localized(r, 'course_title', locale), slug: r.slug },
     done: !!r.test_passed_at,
   }))
 }
@@ -92,8 +94,10 @@ calendar.get('/', async (c) => {
   const { startIso, endIso, startSql, endSql } = rangeBounds(from, to)
   if (Date.parse(endIso) - Date.parse(startIso) > 100 * 86_400_000) return c.json({ error: 'range_too_large' }, 400)
   const db = c.env.DB
+  // Dars va kurs nomlari sayt tilida (ruscha nomi bo'lmasa o'zbekchasi)
+  const locale = pickLocale(c.req.query('lang'))
 
-  const [events, deadlines] = await Promise.all([loadEvents(db, user, startIso, endIso), loadDeadlines(db, user, startIso, endIso)])
+  const [events, deadlines] = await Promise.all([loadEvents(db, user, startIso, endIso, locale), loadDeadlines(db, user, startIso, endIso, locale)])
 
   // Kunlik ma'lumotlar (issiqlik xaritasi va kun paneli uchun)
   let daily: Record<string, Record<string, number>> = {}
@@ -113,13 +117,13 @@ calendar.get('/', async (c) => {
   } else if (user.role === 'teacher') {
     const { results } = await db
       .prepare(
-        `SELECT date(e.created_at, '${TZ}') AS d, e.created_at, u.first_name, u.last_name, c.title_uz AS course, c.slug
+        `SELECT date(e.created_at, '${TZ}') AS d, e.created_at, u.first_name, u.last_name, c.title_uz, c.title_ru, c.slug
          FROM enrollments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id
          WHERE c.teacher_id = ?1 AND e.created_at >= ?2 AND e.created_at < ?3 ORDER BY e.created_at LIMIT 1000`,
       )
       .bind(user.id, startSql, endSql)
       .all<Record<string, unknown>>()
-    enrollments = results.map((r) => ({ day: r.d, at: r.created_at, name: [r.first_name, r.last_name].filter(Boolean).join(' '), course: r.course, slug: r.slug }))
+    enrollments = results.map((r) => ({ day: r.d, at: r.created_at, name: [r.first_name, r.last_name].filter(Boolean).join(' '), course: localized(r, 'title', locale), slug: r.slug }))
     for (const r of results) {
       const d = (daily[r.d as string] ??= {})
       d.enrollments = (d.enrollments ?? 0) + 1
@@ -253,7 +257,7 @@ calendar.get('/export.ics', async (c) => {
   const now = Date.now()
   const startIso = new Date(now - 30 * 86_400_000).toISOString()
   const endIso = new Date(now + 90 * 86_400_000).toISOString()
-  const [events, deadlines] = await Promise.all([loadEvents(c.env.DB, user, startIso, endIso), loadDeadlines(c.env.DB, user, startIso, endIso)])
+  const [events, deadlines] = await Promise.all([loadEvents(c.env.DB, user, startIso, endIso, user.locale), loadDeadlines(c.env.DB, user, startIso, endIso, user.locale)])
   const origin = new URL(c.req.url).origin
   const ics = buildIcs('Zinnuraxon Education', [
     ...events.map((e) => ({ uid: `event-${e.id}@trymerge`, title: e.title, description: e.description, start: e.startsAt, end: e.endsAt, allDay: e.allDay, url: e.locationUrl })),
@@ -267,7 +271,7 @@ calendar.get('/export.ics', async (c) => {
   ])
   return c.body(ics, 200, {
     'Content-Type': 'text/calendar; charset=utf-8',
-    'Content-Disposition': 'attachment; filename="try-merge-kalendar.ics"',
+    'Content-Disposition': 'attachment; filename="zinnuraxon-kalendar.ics"',
     'Cache-Control': 'no-store',
   })
 })

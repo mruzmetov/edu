@@ -21,6 +21,8 @@ import { calendar } from './routes/calendar'
 import { attestation } from './routes/attestation'
 import { certificates } from './routes/certificates'
 import { sendReminders } from './reminders'
+import { cleanup } from './cleanup'
+import { sitemap } from './routes/seo'
 import type { Env } from './env'
 
 const app = new Hono<AppEnv>().basePath('/api')
@@ -58,8 +60,14 @@ app.onError((err, c) => {
 })
 
 export default {
-  fetch: app.fetch,
+  fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    // /api dan tashqari Worker'ga faqat sitemap keladi (wrangler.jsonc: run_worker_first); qolgan sahifalar statik
+    if (new URL(request.url).pathname === '/sitemap.xml') return sitemap(env)
+    return app.fetch(request, env, ctx)
+  },
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(sendReminders(env))
+    // Muddati o'tgan sessiyalar va eski yozuvlar (soatiga bir marta)
+    ctx.waitUntil(cleanup(env))
   },
 } satisfies ExportedHandler<Env>

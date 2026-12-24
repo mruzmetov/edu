@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
+import { doneSql, totalSql } from '../lib/progress'
 
 /** Attestatsiya fanlari: ro'yxat hamma uchun ochiq, materiallar kirgandan keyin */
 export const attestation = new Hono<AppEnv>()
@@ -11,8 +12,7 @@ attestation.get('/subjects', async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT s.*,
             (SELECT COUNT(*) FROM labs l WHERE l.subject_id = s.id AND l.is_published = 1) AS lab_count,
-            (SELECT COUNT(*) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
-               WHERE l.subject_id = s.id AND l.is_published = 1 AND p.test_passed_at IS NOT NULL) AS done
+            ${totalSql('s.id', 'subject_id')} AS test_count, ${doneSql('s.id', '?1', 'subject_id')} AS done
      FROM attestation_subjects s WHERE s.is_active = 1 ORDER BY s.sort_order, s.id`,
   )
     .bind(user?.id ?? 0)
@@ -26,6 +26,8 @@ attestation.get('/subjects', async (c) => {
       category: s.category,
       icon: s.icon,
       labCount: s.lab_count,
+      // O'zlashtirish testi bor darslar bo'yicha hisoblanadi (lib/progress.ts)
+      testCount: s.test_count,
       done: s.done,
     })),
   })

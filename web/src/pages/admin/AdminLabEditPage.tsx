@@ -76,6 +76,8 @@ export function AdminLabEditPage() {
   })
   const [badField, setBadField] = useState<string | null>(null)
   const [transcriptText, setTranscriptText] = useState('')
+  // Joriy transkripsiyani o'chirish belgisi: saqlanganda kuchga kiradi
+  const [clearTranscript, setClearTranscript] = useState(false)
   const [existingCues, setExistingCues] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
   const [busy, setBusy] = useState(false)
@@ -88,7 +90,7 @@ export function AdminLabEditPage() {
   /** Test variantlarining ruscha maydonlari ko'rsatilsinmi */
   const [showRu, setShowRu] = useState(false)
   // Oxirgi saqlangan (yoki yuklangan) holat: undan farq bo'lsa sahifadan chiqishda ogohlantiriladi
-  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText]), [form, questions, transcriptText])
+  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText, clearTranscript]), [form, questions, transcriptText, clearTranscript])
   const saved = useRef<string | null>(isNew ? snapshot : null)
   const dirty = loaded && !loadErr && saved.current !== null && saved.current !== snapshot
   const guard = useUnsavedGuard(dirty)
@@ -146,7 +148,7 @@ export function AdminLabEditPage() {
     setMsg(null)
     setBadField(null)
     // Yangi darsda belgi qo'yilmagan bo'lsa yuborilmaydi: kursning birinchi darsini server o'zi tanishuv darsi qiladi
-    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, questions }
+    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, transcript_clear: (clearTranscript && !transcriptText.trim()) || undefined, questions }
     try {
       let pending = false
       if (isNew) {
@@ -158,8 +160,10 @@ export function AdminLabEditPage() {
         pending = !!r.data?.pending
       }
       if (transcriptText) setExistingCues(-1)
+      else if (clearTranscript) setExistingCues(0)
       setTranscriptText('')
-      saved.current = JSON.stringify([form, questions, ''])
+      setClearTranscript(false)
+      saved.current = JSON.stringify([form, questions, '', false])
       if (scope.teacher) setReview((v) => ({ ...v, status: pending ? 'review' : form.is_published ? null : v.status === 'review' ? null : v.status, note: pending || form.is_published ? null : v.note, wasPublished: form.is_published && !pending }))
       else setReview((v) => ({ ...v, status: form.is_published ? null : v.status, note: form.is_published ? null : v.note, wasPublished: form.is_published }))
       setMsg({ ok: true, text: pending ? t('adminUi.review.labSubmitted') : t('admin.saved') })
@@ -185,7 +189,7 @@ export function AdminLabEditPage() {
   }
 
   // Tayyorlik tekshiruvi (faqat maslahat, saqlashni to'smaydi)
-  const hasTranscript = transcriptText.trim().length > 0 || existingCues !== 0
+  const hasTranscript = transcriptText.trim().length > 0 || (existingCues !== 0 && !clearTranscript)
   const questionsComplete = questions.length > 0 && questions.every((q) => q.prompt_uz.trim() && q.options.filter((o) => o.trim()).length >= 2 && q.options[q.correct_index]?.trim())
   const checks: { state: 'ok' | 'missing' | 'optional'; label: string }[] = [
     { state: form.title_uz.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.title') },
@@ -300,10 +304,27 @@ export function AdminLabEditPage() {
                   hint={
                     <>
                       {t('admin.fields.transcriptHint')}
-                      {existingCues > 0 && <> {t('admin.fields.transcriptKeep', { n: existingCues })}</>}
+                      {existingCues > 0 && !clearTranscript && <> {t('admin.fields.transcriptKeep', { n: existingCues })}</>}
                     </>
                   }
                 >
+                  {existingCues !== 0 && !transcriptText.trim() && (
+                    <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      {clearTranscript ? (
+                        <>
+                          <span className="font-semibold text-red-700">{t('adminUi.labEdit.transcriptRemoved')}</span>
+                          <button type="button" onClick={() => setClearTranscript(false)} className="font-semibold text-brand-700 hover:underline">
+                            {t('adminUi.labEdit.transcriptUndo')}
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" onClick={() => setClearTranscript(true)} className="inline-flex items-center gap-1.5 font-semibold text-red-700 hover:underline">
+                          <Icon name="trash" className="size-3.5" />
+                          {t('adminUi.labEdit.transcriptRemove')}
+                        </button>
+                      )}
+                    </p>
+                  )}
                   <input
                     type="file"
                     accept=".vtt,.srt,text/vtt"

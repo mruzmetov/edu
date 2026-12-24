@@ -84,6 +84,8 @@ describe.skipIf(!probe)('Pullik kurs, profil rasmi va tavsiyalar', () => {
 
     it('qulflangan dars ochilmaydi, bajarilmaydi va testi topshirilmaydi; birinchi dars ochiq', async () => {
       expect((await call('GET', '/labs/101')).status).toBe(200)
+      // XP uchun eng kam ko'rish vaqti o'tgan bo'lishi kerak (6-bosqich, S6): dars ancha oldin ochilgan deb belgilanadi
+      await run(`UPDATE lab_progress SET opened_at = '2020-01-01T00:00:00.000Z' WHERE user_id = 1 AND lab_id = 101`)
       expect((await call('POST', '/labs/101/complete', { part: 'video' })).status).toBe(200)
       const blocked: [string, string, unknown?][] = [
         ['GET', '/labs/102'],

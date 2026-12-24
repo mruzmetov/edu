@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { TELEGRAM_CHANNEL_URL } from '../../config/site'
+import { SUPPORT_BOT, SUPPORT_BOT_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from '../../../../shared/contact'
+import { openChat } from '../../lib/chatBus'
 import { TelegramIcon } from '../../components/brand/TelegramIcon'
 import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
-import { ButtonAnchor, ButtonLink, Card, Container } from '../../components/ui'
+import { Button, ButtonLink, Card, Container } from '../../components/ui'
 
 interface Faq {
   q: string
@@ -43,10 +45,37 @@ export function HelpPage() {
             </span>
             <h2 className="relative mt-4 text-xl font-extrabold">{t('pub.help.contactTitle')}</h2>
             <p className="relative mt-1.5 text-sm leading-relaxed text-white/80">{t('pub.help.contactText')}</p>
-            <ButtonAnchor href={TELEGRAM_CHANNEL_URL} variant="light" block className="relative mt-5">
+            <Button variant="light" block className="relative mt-5" onClick={() => openChat()}>
+              <Icon name="chat" className="size-4" />
               {t('pub.help.contactButton')}
-              <Icon name="external" className="size-4" />
-            </ButtonAnchor>
+            </Button>
+            <dl className="relative mt-5 space-y-2.5 text-sm">
+              <div>
+                <dt className="text-xs text-white/70">{t('pub.help.contactPhone')}</dt>
+                <dd>
+                  <a href={`tel:${SUPPORT_PHONE}`} className="font-bold underline-offset-4 hover:underline">
+                    {SUPPORT_PHONE_DISPLAY}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-white/70">{t('pub.help.contactBot')}</dt>
+                <dd>
+                  <a href={SUPPORT_BOT_URL} target="_blank" rel="noopener" className="font-semibold underline-offset-4 hover:underline">
+                    @{SUPPORT_BOT}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-white/70">{t('pub.help.contactChannel')}</dt>
+                <dd>
+                  <a href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline">
+                    Telegram
+                    <Icon name="external" className="size-3.5" />
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </div>
           <Card>
             <span className="grid size-11 place-items-center rounded-2xl bg-brand-50 text-brand-600">

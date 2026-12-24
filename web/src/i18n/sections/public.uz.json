@@ -250,7 +250,7 @@
       ],
       "attBadge": "Oliy toifa",
       "attTitle": "Oliy toifa sertifikati va 70% ustama",
-      "attText": "Attestatsiya fanlari bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni dashboardda kuzating.",
+      "attText": "Attestatsiya fanlari bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni shaxsiy kabinetda kuzating.",
       "attButton": "Attestatsiya bo'limi",
       "login": "Kabinetga kirish",
       "ctaTitle": "Savollaringiz bormi?",
@@ -259,7 +259,7 @@
     "help": {
       "eyebrow": "Yordam markazi",
       "title": "Ko'p beriladigan savollar",
-      "lead": "Javob topilmasa, Telegram orqali bizga yozing.",
+      "lead": "Javob topilmasa, operatorga yozing yoki qo'ng'iroq qiling.",
       "faq": [
         {
           "q": "Platformaga qanday kiraman?",
@@ -295,11 +295,14 @@
         }
       ],
       "contactTitle": "Bog'lanish",
-      "contactText": "Savol, taklif yoki texnik muammo bo'yicha Telegram orqali yozing.",
-      "contactButton": "Telegram kanalga o'tish",
+      "contactText": "Savol, taklif yoki texnik muammo bo'lsa, saytdagi chat orqali operatorga yozing yoki qo'ng'iroq qiling.",
+      "contactButton": "Chatni ochish",
       "howTitle": "Platforma qanday ishlaydi",
       "howText": "Kirish, kursga yozilish va XP haqida bosqichma-bosqich.",
-      "howButton": "Batafsil o'qish"
+      "howButton": "Batafsil o'qish",
+      "contactPhone": "Telefon",
+      "contactBot": "Bot (kirish kodi va eslatmalar)",
+      "contactChannel": "Telegram kanal (yangiliklar)"
     },
     "notFound": {
       "text": "Siz qidirgan sahifa o'chirilgan yoki manzil noto'g'ri kiritilgan.",
