@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost, apiPut } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
+import { isoToLocalInput, localInputToIso } from '../../lib/dates'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Badge, EmptyState, ErrorNote, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
@@ -20,6 +21,7 @@ import {
   TableCard,
   Toggle,
   Toolbar,
+  errorField,
   errorMessage,
   norm,
   tdCls,
@@ -36,8 +38,14 @@ interface BannerRow {
   badge_uz: string | null
   title_uz: string
   title_ru: string | null
+  badge_ru: string | null
   subtitle_uz: string | null
+  subtitle_ru: string | null
   cta_uz: string | null
+  cta_ru: string | null
+  /** Ko'rsatish muddati (UTC, "YYYY-MM-DD HH:MM:SS"); NULL = cheklanmagan */
+  starts_at: string | null
+  ends_at: string | null
   link_url: string | null
   image_url: string | null
   sort_order: number
@@ -45,7 +53,20 @@ interface BannerRow {
 }
 
 type Form = Omit<BannerRow, 'id' | 'is_active'> & { is_active: boolean }
-const blank: Form = { placement: 'hero', badge_uz: '', title_uz: '', title_ru: '', subtitle_uz: '', cta_uz: '', link_url: '', image_url: '', sort_order: 0, is_active: true }
+const blank: Form = { placement: 'hero', badge_uz: '', badge_ru: '', title_uz: '', title_ru: '', subtitle_uz: '', subtitle_ru: '', cta_uz: '', cta_ru: '', link_url: '', image_url: '', starts_at: '', ends_at: '', sort_order: 0, is_active: true }
+
+/** Bazadagi UTC vaqt ("YYYY-MM-DD HH:MM:SS") -> ISO; forma maydoni Toshkent vaqtida ko'rsatiladi */
+const dbToIso = (v: string | null) => (v ? (/[TZ]/.test(v) ? v : `${v.replace(' ', 'T')}Z`) : null)
+
+/** Banner hozir ko'rsatilyaptimi: muddati boshlanmagan yoki tugagan bo'lsa faol bo'lsa ham saytda chiqmaydi */
+function periodState(b: { starts_at: string | null; ends_at: string | null }): 'scheduled' | 'expired' | null {
+  const now = Date.now()
+  const start = b.starts_at ? Date.parse(dbToIso(b.starts_at)!) : NaN
+  const end = b.ends_at ? Date.parse(dbToIso(b.ends_at)!) : NaN
+  if (!Number.isNaN(end) && end <= now) return 'expired'
+  if (!Number.isNaN(start) && start > now) return 'scheduled'
+  return null
+}
 
 type PlacementFilter = 'all' | 'hero' | 'login'
 
@@ -94,9 +115,11 @@ export function AdminBannersPage() {
   const open = (b?: BannerRow) => {
     setErr(null)
     setEditing(b ? b.id : 'new')
-    setForm(b ? { ...b, is_active: !!b.is_active } : blank)
+    setForm(b ? { ...b, is_active: !!b.is_active, starts_at: isoToLocalInput(dbToIso(b.starts_at)), ends_at: isoToLocalInput(dbToIso(b.ends_at)) } : blank)
   }
+  const [badField, setBadField] = useState<string | null>(null)
   const f = (k: keyof Form) => ({
+    'aria-invalid': badField === k || undefined,
     value: (form[k] as string | number | null) ?? '',
     onChange: (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value }),
   })
@@ -104,13 +127,16 @@ export function AdminBannersPage() {
   async function save(e: FormEvent) {
     e.preventDefault()
     try {
-      const body = { ...form, sort_order: Number(form.sort_order) }
+      // Bo'sh muddat = cheklanmagan; server bo'sh satrni NULL deb oladi
+      const body = { ...form, sort_order: Number(form.sort_order), starts_at: localInputToIso(form.starts_at ?? '') ?? '', ends_at: localInputToIso(form.ends_at ?? '') ?? '' }
       if (editing === 'new') await apiPost('/admin/banners', body)
       else await apiPut(`/admin/banners/${editing}`, body)
       setEditing(null)
+      setBadField(null)
       reload()
     } catch (x) {
       setErr(errorMessage(x))
+      setBadField(errorField(x))
     }
   }
 
@@ -225,7 +251,16 @@ export function AdminBannersPage() {
                     </div>
                   </td>
                   <td className={tdCls}>
-                    <StatusPill on={!!b.is_active} onLabel={t('admin.active')} offLabel={t('admin.draft')} />
+                    <span className="inline-flex flex-col items-start gap-1">
+                      <StatusPill on={!!b.is_active} onLabel={t('admin.active')} offLabel={t('admin.draft')} />
+                      {/* Faol, lekin muddati tufayli saytda ko'rinmayotgan banner */}
+                      {!!b.is_active && periodState(b) && (
+                        <Badge tone={periodState(b) === 'expired' ? 'rose' : 'amber'} className="normal-case tracking-normal">
+                          <Icon name="clock" className="size-3.5" />
+                          {t(`adminUi.banners.period.${periodState(b)}`)}
+                        </Badge>
+                      )}
+                    </span>
                   </td>
                   <td className={cx(tdCls, 'text-right')}>
                     <div className="flex items-center justify-end gap-0.5">
@@ -287,23 +322,45 @@ export function AdminBannersPage() {
             <Toggle checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} label={t('admin.fields.isActive')} />
           </FieldGroup>
           <FieldGroup title={t('adminUi.banners.sections.content')}>
-            <Field label={t('admin.fields.badge')}>
-              <Input {...f('badge_uz')} placeholder="Attestatsiya" />
-            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('admin.fields.badge')}>
+                <Input {...f('badge_uz')} placeholder="Attestatsiya" />
+              </Field>
+              <Field label={t('adminUi.banners.badgeRu')}>
+                <Input lang="ru" {...f('badge_ru')} placeholder="Аттестация" />
+              </Field>
+            </div>
             <Field label={t('admin.fields.titleUz')}>
               <Input required {...f('title_uz')} />
             </Field>
             <Field label={t('admin.fields.titleRu')}>
-              <Input {...f('title_ru')} />
+              <Input lang="ru" {...f('title_ru')} />
             </Field>
             <Field label={t('admin.fields.subtitle')}>
               <Input {...f('subtitle_uz')} />
             </Field>
+            <Field label={t('adminUi.banners.subtitleRu')} hint={t('adminUi.banners.ruHint')}>
+              <Input lang="ru" {...f('subtitle_ru')} />
+            </Field>
+          </FieldGroup>
+          <FieldGroup title={t('adminUi.banners.sections.period')}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('adminUi.banners.startsAt')}>
+                <Input type="datetime-local" {...f('starts_at')} />
+              </Field>
+              <Field label={t('adminUi.banners.endsAt')}>
+                <Input type="datetime-local" {...f('ends_at')} />
+              </Field>
+            </div>
+            <p className="text-xs text-ink-500">{t('adminUi.banners.periodHint')}</p>
           </FieldGroup>
           <FieldGroup title={t('adminUi.banners.sections.link')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('admin.fields.cta')}>
                 <Input {...f('cta_uz')} placeholder="Batafsil" />
+              </Field>
+              <Field label={t('adminUi.banners.ctaRu')}>
+                <Input lang="ru" {...f('cta_ru')} placeholder="Подробнее" />
               </Field>
               <Field label={t('admin.fields.link')}>
                 <Input {...f('link_url')} placeholder="/attestatsiya" />

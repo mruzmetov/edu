@@ -1,21 +1,46 @@
 import type { SessionUser } from './session'
 import type { Locale } from '../../../shared/types'
 import { localized } from './locale'
+import { doneSql, isFinished, nextLabSql, totalSql } from './progress'
 
 /**
  * Bildirishnomalar alohida jadvalda saqlanmaydi: har so'rovda mavjud ma'lumotdan yig'iladi.
  * "O'qilgan" holati bitta vaqt belgisi bilan yuritiladi (users.notifications_seen_at):
  * undan keyin paydo bo'lgan yozuvlar o'qilmagan hisoblanadi.
  */
-export type NotificationKind = 'event' | 'deadline' | 'new_lab' | 'certificate' | 'course_approved' | 'new_students' | 'courses_pending'
+export type NotificationKind =
+  | 'event'
+  | 'deadline'
+  | 'new_lab'
+  | 'certificate'
+  | 'course_approved'
+  | 'new_students'
+  | 'courses_pending'
+  /** Admin: e'lon qilingan kursga qo'shilgan, tasdiq kutayotgan darslar */
+  | 'labs_pending'
+  /** O'qituvchi: kursi yoki darsi izoh bilan qaytarildi (body = izoh) */
+  | 'course_returned'
+  | 'lab_returned'
+  /** O'qituvchi: tekshiruvga yuborgan darsi tasdiqlandi */
+  | 'lab_approved'
+  /** Admin yozgan e'lon: title va body to'liq ko'rsatiladi, havolasi yo'q */
+  | 'announcement'
+  /** Tavsiya: boshlangan kursda bir necha kundan beri dars o'tilmagan */
+  | 'continue'
+  /** Tavsiya: kurs tugatilgan, sertifikat hali olinmagan */
+  | 'certificate_ready'
+  /** Admin: chatda javob kutayotgan suhbatlar */
+  | 'chat_waiting'
 
 export interface NotificationItem {
   id: string
   kind: NotificationKind
   /** Tadbir, dars yoki kurs nomi (courses_pending da bo'sh) */
   title: string
-  /** Dars qaysi kursga tegishli (new_lab, deadline) */
+  /** Dars qaysi kursga tegishli (new_lab, deadline, continue) */
   course?: string
+  /** E'lon matni */
+  body?: string
   count?: number
   /** Tadbir boshlanishi yoki topshirish muddati (ISO) */
   when?: string
@@ -31,6 +56,8 @@ const DAY = 86_400_000
 export const UPCOMING_DAYS = 7
 const NEW_LAB_DAYS = 14
 const RECENT_DAYS = 30
+/** Kursda shuncha kun dars o'tilmasa "davom eting" tavsiyasi chiqadi */
+export const IDLE_DAYS = 3
 export const MAX_ITEMS = 20
 
 /** Bazadagi "YYYY-MM-DD HH:MM:SS" (UTC) yoki ISO qiymatni ISO ga keltiradi */
@@ -157,6 +184,48 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
     })
   }
 
+  // 2b) Tavsiyalar: to'xtab qolgan kursni davom ettirish va tugatilgan kurs uchun sertifikat olish
+  const mine = await all(
+    `SELECT c.id, c.slug, c.title_uz, c.title_ru, en.created_at AS enrolled_at,
+            ${totalSql('c.id')} AS total, ${doneSql('c.id', '?1')} AS done,
+            (SELECT MAX(p.updated_at) FROM lab_progress p JOIN labs l ON l.id = p.lab_id WHERE p.user_id = ?1 AND l.course_id = c.id) AS last_at,
+            ${nextLabSql('c.id', '?1')} AS next_lab,
+            (SELECT 1 FROM certificates x WHERE x.user_id = ?1 AND x.course_id = c.id AND x.revoked_at IS NULL) AS has_cert
+     FROM enrollments en JOIN courses c ON c.id = en.course_id
+     WHERE en.user_id = ?1 AND c.is_published = 1 ORDER BY en.created_at DESC LIMIT 20`,
+    user.id,
+  )
+  const stalled = mine
+    .map((c) => ({ c, last: later(toIso(c.enrolled_at), toIso(c.last_at)) }))
+    .filter(({ c, last }) => c.next_lab != null && last && now.getTime() - Date.parse(last) >= IDLE_DAYS * DAY && now.getTime() - Date.parse(last) <= RECENT_DAYS * DAY)
+    .slice(0, 3)
+  if (stalled.length > 0) {
+    const ids = stalled.map(({ c }) => Number(c.next_lab))
+    const titles = await all(`SELECT id, title_uz, title_ru FROM labs WHERE id IN (${ids.map((_, i) => `?${i + 1}`).join(', ')})`, ...ids)
+    for (const { c, last } of stalled) {
+      const lab = titles.find((t) => t.id === c.next_lab)
+      // Muddati yaqin yoki yangi dars sifatida allaqachon ro'yxatda bo'lsa, takrorlanmaydi
+      if (!lab || drafts.some((d) => d.href === `/lab/${lab.id}`)) continue
+      drafts.push({ id: `continue:${c.id}`, kind: 'continue', title: name(lab), course: name(c), at: new Date(Date.parse(last) + IDLE_DAYS * DAY).toISOString(), href: `/lab/${lab.id}` })
+    }
+  }
+  for (const c of mine) {
+    if (!isFinished(c.total, c.done) || c.has_cert) continue
+    const at = toIso(c.last_at)
+    if (!at || at < recentIso) continue
+    drafts.push({ id: `certificate_ready:${c.id}`, kind: 'certificate_ready', title: name(c), at, href: `/kurslar/${c.slug}` })
+  }
+
+  // 2c) Admin e'lonlari (30 kun): auditoriya bo'yicha
+  const audience = user.role === 'admin' ? `1 = 1` : user.role === 'teacher' ? `audience IN ('all', 'teachers')` : `audience IN ('all', 'students')`
+  const news = await all(`SELECT id, title, body, title_ru, body_ru, created_at FROM announcements WHERE created_at >= ?1 AND ${audience} ORDER BY id DESC LIMIT 10`, recentIso)
+  for (const a of news) {
+    // Ruscha matn yozilgan bo'lsa rus tilida o'sha ko'rsatiladi; sarlavha va matn bir tilda bo'lishi uchun juft holda tanlanadi
+    const ru = locale === 'ru' && !!a.title_ru
+    const body = ru ? a.body_ru : a.body
+    drafts.push({ id: `announcement:${a.id}`, kind: 'announcement', title: String(ru ? a.title_ru : a.title), body: body ? String(body) : undefined, at: toIso(a.created_at), href: '' })
+  }
+
   // 3) O'qituvchi: kursi tasdiqlangani va kurslariga yangi yozilganlar
   if (user.role === 'teacher') {
     const [approved, joined] = await Promise.all([
@@ -178,17 +247,56 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
       drafts.push({ id: `course_approved:${c.id}`, kind: 'course_approved', title: name(c), at: toIso(c.published_at), href: `/kurslar/${c.slug}` })
     }
     for (const c of joined) {
-      drafts.push({ id: `new_students:${c.id}`, kind: 'new_students', title: name(c), count: Number(c.n), at: toIso(c.last_at), href: '/panel' })
+      drafts.push({ id: `new_students:${c.id}`, kind: 'new_students', title: name(c), count: Number(c.n), at: toIso(c.last_at), href: `/oqituvchi/kurslar/${c.id}/oquvchilar` })
+    }
+    // Tekshiruv natijalari: qaytarilgan kurs va darslar (izohi bilan), tasdiqlangan darslar
+    const [backCourses, backLabs, okLabs] = await Promise.all([
+      all(`SELECT id, title_uz, title_ru, review_note, review_at FROM courses WHERE teacher_id = ?1 AND review_status = 'returned' AND review_at >= ?2 ORDER BY review_at DESC LIMIT 10`, user.id, recentIso),
+      all(
+        `SELECT l.id, l.title_uz, l.title_ru, l.review_note, l.review_at, c.title_uz AS c_title_uz, c.title_ru AS c_title_ru
+         FROM labs l JOIN courses c ON c.id = l.course_id
+         WHERE c.teacher_id = ?1 AND l.review_status = 'returned' AND l.review_at >= ?2 ORDER BY l.review_at DESC LIMIT 10`,
+        user.id,
+        recentIso,
+      ),
+      all(
+        `SELECT l.id, l.title_uz, l.title_ru, l.review_at, c.title_uz AS c_title_uz, c.title_ru AS c_title_ru
+         FROM labs l JOIN courses c ON c.id = l.course_id
+         WHERE c.teacher_id = ?1 AND c.is_published = 1 AND l.is_published = 1 AND l.review_status IS NULL AND l.review_at >= ?2 ORDER BY l.review_at DESC LIMIT 10`,
+        user.id,
+        recentIso,
+      ),
+    ])
+    for (const c of backCourses) {
+      drafts.push({ id: `course_returned:${c.id}`, kind: 'course_returned', title: name(c), body: c.review_note ? String(c.review_note) : undefined, at: toIso(c.review_at), href: '/oqituvchi/kurslar' })
+    }
+    const courseName = (l: Row) => name({ title_uz: l.c_title_uz, title_ru: l.c_title_ru })
+    for (const l of backLabs) {
+      drafts.push({ id: `lab_returned:${l.id}`, kind: 'lab_returned', title: name(l), course: courseName(l), body: l.review_note ? String(l.review_note) : undefined, at: toIso(l.review_at), href: `/oqituvchi/laboratoriyalar/${l.id}` })
+    }
+    for (const l of okLabs) {
+      drafts.push({ id: `lab_approved:${l.id}`, kind: 'lab_approved', title: name(l), course: courseName(l), at: toIso(l.review_at), href: `/lab/${l.id}` })
     }
   }
 
-  // 4) Admin: tasdiq kutayotgan kurslar (o'qituvchisi va kamida bitta darsi bor qoralamalar) bitta yozuvda
+  // 4) Admin: o'qituvchi tekshiruvga yuborgan kurslar bitta yozuvda, tasdiq kutayotgan darslar yana bitta yozuvda
   if (user.role === 'admin') {
     const pending = await pendingCourses(db, locale)
     if (pending.length > 0) {
       const at = pending.map((p) => p.updatedAt).sort().at(-1)!
       drafts.push({ id: 'courses_pending', kind: 'courses_pending', title: pending.length === 1 ? pending[0].title : '', count: pending.length, at, href: '/admin/kurslar' })
     }
+    const labs = await pendingLabs(db, locale)
+    if (labs.length > 0) {
+      const at = labs.map((l) => l.updatedAt).sort().at(-1)!
+      drafts.push({ id: 'labs_pending', kind: 'labs_pending', title: labs.length === 1 ? labs[0].title : '', course: labs.length === 1 ? labs[0].course : undefined, count: labs.length, at, href: '/admin/laboratoriyalar' })
+    }
+  }
+
+  // 5) Admin: chatda javob kutayotgan suhbatlar
+  if (user.role === 'admin') {
+    const w = await db.prepare(`SELECT COUNT(*) AS n, MAX(updated_at) AS last FROM chat_threads WHERE unread_admin > 0`).first<{ n: number; last: string | null }>()
+    if (w && w.n > 0 && w.last) drafts.push({ id: 'chat_waiting', kind: 'chat_waiting', title: '', count: w.n, at: toIso(w.last), href: '/admin/chatlar' })
   }
 
   const seen = await db.prepare(`SELECT notifications_seen_at AS s FROM users WHERE id = ?1`).bind(user.id).first<{ s: string | null }>()
@@ -210,16 +318,16 @@ export interface PendingCourse {
   updatedAt: string
 }
 
-/** Admin tasdig'ini kutayotgan kurslar: o'qituvchisi bor, kamida bitta darsi bor, hali e'lon qilinmagan */
+/** Admin tasdig'ini kutayotgan kurslar: o'qituvchi tekshiruvga yuborgan, hali e'lon qilinmagan */
 export async function pendingCourses(db: D1Database, locale: Locale): Promise<PendingCourse[]> {
   const { results } = await db
     .prepare(
       `SELECT c.id, c.title_uz, c.title_ru, c.created_at, u.first_name, u.last_name,
               (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id) AS labs,
-              (SELECT MAX(l.updated_at) FROM labs l WHERE l.course_id = c.id) AS lab_at
+              c.review_at
        FROM courses c JOIN users u ON u.id = c.teacher_id
-       WHERE c.is_published = 0 AND EXISTS (SELECT 1 FROM labs l WHERE l.course_id = c.id)
-       ORDER BY c.created_at DESC LIMIT 50`,
+       WHERE c.is_published = 0 AND c.review_status = 'review'
+       ORDER BY c.review_at DESC, c.created_at DESC LIMIT 50`,
     )
     .all<Row>()
   return results.map((r) => ({
@@ -227,6 +335,33 @@ export async function pendingCourses(db: D1Database, locale: Locale): Promise<Pe
     title: localized(r, 'title', locale) ?? '',
     teacher: `${r.first_name} ${r.last_name ?? ''}`.trim(),
     labs: Number(r.labs),
-    updatedAt: later(toIso(r.created_at), toIso(r.lab_at)),
+    // Tekshiruvga yuborilgan vaqt
+    updatedAt: later(toIso(r.created_at), toIso(r.review_at)),
+  }))
+}
+
+export interface PendingLab {
+  id: number
+  title: string
+  course: string
+  teacher: string
+  updatedAt: string
+}
+
+/** Admin tasdig'ini kutayotgan darslar: e'lon qilingan kursga o'qituvchi qo'shgan */
+export async function pendingLabs(db: D1Database, locale: Locale): Promise<PendingLab[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT l.id, l.title_uz, l.title_ru, l.review_at, l.created_at, c.title_uz AS c_title_uz, c.title_ru AS c_title_ru, u.first_name, u.last_name
+       FROM labs l JOIN courses c ON c.id = l.course_id LEFT JOIN users u ON u.id = c.teacher_id
+       WHERE l.review_status = 'review' ORDER BY l.review_at DESC LIMIT 50`,
+    )
+    .all<Row>()
+  return results.map((r) => ({
+    id: Number(r.id),
+    title: localized(r, 'title', locale) ?? '',
+    course: localized({ title_uz: r.c_title_uz, title_ru: r.c_title_ru }, 'title', locale) ?? '',
+    teacher: `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim(),
+    updatedAt: later(toIso(r.created_at), toIso(r.review_at)),
   }))
 }

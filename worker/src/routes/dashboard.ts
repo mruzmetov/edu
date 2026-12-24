@@ -4,7 +4,8 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { levelFor } from '../lib/points'
 import { achievements, currentStreak, longestStreak, tashkentDay } from '../lib/gamification'
-import { pendingCourses } from '../lib/notifications'
+import { pendingCourses, pendingLabs } from '../lib/notifications'
+import { COUNTED_LAB, doneSql, totalSql } from '../lib/progress'
 
 export const dashboard = new Hono<AppEnv>()
 dashboard.use('*', requireRole())
@@ -21,7 +22,7 @@ dashboard.get('/', async (c) => {
   const today = tashkentDay()
   c.executionCtx.waitUntil(recordActivity(db, user.id))
 
-  const [xpRow, days, labStats, rank, courses, recent] = await Promise.all([
+  const [xpRow, days, labStats, rank, courses, recent, subjects] = await Promise.all([
     db.prepare(`SELECT COALESCE(SUM(points), 0) AS xp FROM points_ledger WHERE user_id = ?1`).bind(user.id).first<{ xp: number }>(),
     db.prepare(`SELECT day FROM user_activity WHERE user_id = ?1 AND day >= date(?2, '-400 days') ORDER BY day`)
       .bind(user.id, today)
@@ -40,9 +41,7 @@ dashboard.get('/', async (c) => {
       .first<{ r: number }>(),
     db.prepare(
       `SELECT c.id, c.slug, c.title_uz, c.title_ru, c.category,
-              (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id AND l.is_published = 1) AS total,
-              (SELECT COUNT(*) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
-                 WHERE l.course_id = c.id AND l.is_published = 1 AND p.test_passed_at IS NOT NULL) AS done
+              ${totalSql('c.id')} AS total, ${doneSql('c.id', '?1')} AS done
        FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ?1 ORDER BY e.created_at DESC LIMIT 12`,
     )
       .bind(user.id)
@@ -50,6 +49,17 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT source, ref_id, points, created_at FROM points_ledger WHERE user_id = ?1 ORDER BY id DESC LIMIT 8`)
       .bind(user.id)
       .all(),
+    // Attestatsiya: foydalanuvchi kamida bitta darsini boshlagan fanlar (sinov testlari natijasi)
+    db.prepare(
+      `SELECT s.id, s.slug, s.name_uz, s.name_ru, ${totalSql('s.id', 'subject_id')} AS total, ${doneSql('s.id', '?1', 'subject_id')} AS done,
+              (SELECT ROUND(AVG(p.best_score)) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
+                 WHERE l.subject_id = s.id AND ${COUNTED_LAB} AND p.best_score IS NOT NULL) AS avg
+       FROM attestation_subjects s
+       WHERE s.is_active = 1 AND EXISTS (SELECT 1 FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1 WHERE l.subject_id = s.id AND l.is_published = 1)
+       ORDER BY s.sort_order, s.id LIMIT 30`,
+    )
+      .bind(user.id)
+      .all<Record<string, unknown>>(),
   ])
 
   const dayList = days.results.map((d) => d.day)
@@ -79,6 +89,8 @@ dashboard.get('/', async (c) => {
       done: r.done,
     })),
     recent: recent.results,
+    // Attestatsiya fanlari bo'yicha natija: nechta sinov testi topshirilgan va o'rtacha ball
+    subjects: subjects.results.map((s) => ({ id: s.id, slug: s.slug, name: localized(s, 'name', locale), total: s.total, done: s.done, avg: s.avg ?? null })),
   }
 
   if (user.role === 'student') return c.json({ role: 'student', ...base })
@@ -87,6 +99,7 @@ dashboard.get('/', async (c) => {
     const { results: teaching } = await db
       .prepare(
         `SELECT c.id, c.slug, c.title_uz, c.title_ru,
+                c.is_published, c.review_status, c.review_note,
                 (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS students,
                 (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.created_at >= datetime('now', '-7 days')) AS new_week
          FROM courses c WHERE c.teacher_id = ?1 ORDER BY c.created_at DESC`,
@@ -96,7 +109,7 @@ dashboard.get('/', async (c) => {
     return c.json({
       role: 'teacher',
       ...base,
-      teaching: teaching.map((r) => ({ id: r.id, slug: r.slug, title: localized(r, 'title', locale), students: r.students, newWeek: r.new_week })),
+      teaching: teaching.map((r) => ({ id: r.id, slug: r.slug, title: localized(r, 'title', locale), students: r.students, newWeek: r.new_week, published: !!r.is_published, review: r.review_status, reviewNote: r.review_note ?? null })),
     })
   }
 
@@ -111,12 +124,14 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT COUNT(*) AS n FROM lab_progress WHERE test_passed_at >= datetime('now', '-30 days')`),
   ])
   const n = (r: D1Result<{ n: number }>) => r.results[0]?.n ?? 0
-  const pending = await pendingCourses(db, locale)
+  const [pending, pendingLabList] = await Promise.all([pendingCourses(db, locale), pendingLabs(db, locale)])
   return c.json({
     role: 'admin',
     ...base,
     // O'qituvchilar yaratgan, tasdiq kutayotgan kurslar
     pending: pending.map((p) => ({ id: p.id, title: p.title, teacher: p.teacher, labs: p.labs })),
+    // E'lon qilingan kurslarga qo'shilgan, tasdiq kutayotgan darslar
+    pendingLabs: pendingLabList.map((l) => ({ id: l.id, title: l.title, course: l.course, teacher: l.teacher })),
     platform: {
       users: n(users),
       activeToday: n(activeToday),

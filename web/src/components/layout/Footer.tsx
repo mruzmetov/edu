@@ -4,6 +4,8 @@ import { Logo } from '../brand/Logo'
 import { SocialLinks, TelegramIcon } from '../brand/TelegramIcon'
 import { ButtonAnchor, Container } from '../ui'
 import { DEVELOPER, FOOTER_COLUMNS, TELEGRAM_CHANNEL_URL } from '../../config/site'
+import { SUPPORT_BOT, SUPPORT_BOT_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from '../../../../shared/contact'
+import { openChat } from '../../lib/chatBus'
 
 /**
  * Sayt footeri (standart tartib): brend va qisqa tavsif + ijtimoiy tarmoqlar, havola ustunlari,
@@ -51,7 +53,24 @@ export function Footer() {
               {t('footer.subscribe')}
             </ButtonAnchor>
           </div>
-          <p className="mt-3 text-xs text-ink-500">{t('footer.writeUs')}</p>
+          <p className="mt-4 text-xs text-ink-500">{t('footer.writeUs')}</p>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            <li>
+              <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-ink-100 transition hover:text-brand-700">
+                {SUPPORT_PHONE_DISPLAY}
+              </a>
+            </li>
+            <li>
+              <button type="button" onClick={() => openChat()} className="text-ink-500 transition hover:text-brand-700">
+                {t('footer.chat')}
+              </button>
+            </li>
+            <li>
+              <a href={SUPPORT_BOT_URL} target="_blank" rel="noopener" className="text-ink-500 transition hover:text-brand-700">
+                {t('footer.bot')}: @{SUPPORT_BOT}
+              </a>
+            </li>
+          </ul>
         </div>
       </Container>
 
@@ -60,6 +79,14 @@ export function Footer() {
           <div className="space-y-1">
             <p>© {year} {t('brand.name')}. {t('footer.rights')}</p>
             <p>{t('footer.qrNote')}</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link to="/shartlar" className="transition hover:text-brand-700">
+                {t('legal.terms')}
+              </Link>
+              <Link to="/maxfiylik" className="transition hover:text-brand-700">
+                {t('legal.privacy')}
+              </Link>
+            </p>
           </div>
           <DeveloperCredit label={t('footer.developedBy')} />
         </Container>

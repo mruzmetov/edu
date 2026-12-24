@@ -7,13 +7,21 @@ import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { LabStepList, labParts, type LabItem } from '../../components/public/LabStepList'
 import { Button, ButtonLink, Card, Container, EmptyState, ProgressBar, Skeleton } from '../../components/ui'
-import { apiPost } from '../../lib/api'
+import { formatSum } from '../../../../shared/money'
+import { ApiError, apiPost } from '../../lib/api'
+import { openChat } from '../../lib/chatBus'
 import { useAuth } from '../../lib/auth'
+import { loginState } from '../../lib/returnTo'
 import { useApi } from '../../lib/useApi'
+import { usePageTitle } from '../../components/layout/Seo'
 
 interface CourseDetail {
-  course: { id: number; slug: string; title: string; description: string | null; category: string }
+  course: { id: number; slug: string; title: string; description: string | null; category: string; price: number }
   enrolled: boolean
+  /** Pullik kursda: kirish ochilganmi (bepul kursda doim true) */
+  access: boolean
+  /** 'draft': e'lon qilinmagan (admin va muallif ko'radi); 'archived': saytdan olingan, yozilganlarga ochiq */
+  state: 'published' | 'draft' | 'archived'
   labs: LabItem[]
 }
 
@@ -22,7 +30,9 @@ export function CoursePage() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { data, error, reload } = useApi<CourseDetail>(`/courses/${slug}?lang=${i18n.language}`)
+  usePageTitle(data?.course.title)
   const [busy, setBusy] = useState(false)
+  const [enrollErr, setEnrollErr] = useState<string | null>(null)
   const cat = useCatalog()
 
   if (error)
@@ -50,10 +60,22 @@ export function CoursePage() {
     )
 
   const { course, labs, enrolled } = data
+  const price = course.price ?? 0
+  const priceText = formatSum(price, i18n.language)
+  // Pullik kurs, kirish hali ochilmagan: yozilish o'rniga narx tugmasi
+  const mustPay = price > 0 && !data.access
+  // Bepul tanishuv darsi darsdagi belgi bilan aniqlanadi (ro'yxatdagi birinchi dars bo'lishi shart emas)
+  const previewLab = mustPay ? labs.find((l) => !l.locked) : undefined
   const place = cat.locate(course.category)
   const enroll = async () => {
     setBusy(true)
-    await apiPost(`/courses/${course.id}/enroll`).catch(() => {})
+    setEnrollErr(null)
+    try {
+      await apiPost(`/courses/${course.id}/enroll`)
+    } catch (e) {
+      // Sessiya tugagan bo'lsa sahifa o'zi «Kirish» tugmasini ko'rsatadi; bu yerda sababi aytiladi
+      setEnrollErr(t(e instanceof ApiError && e.status === 401 ? 'auth.sessionExpired' : 'courses.enrollFailed'))
+    }
     setBusy(false)
     reload()
   }
@@ -67,8 +89,23 @@ export function CoursePage() {
   const videoCount = labs.filter((l) => l.hasVideo).length
   const testCount = labs.filter((l) => l.questionCount > 0).length
 
-  const action = !user ? (
-    <ButtonLink to="/kirish" size="lg">
+  // Qoralama kursga yozilib bo'lmaydi: admin va muallif uni faqat ko'rib chiqadi
+  const action = data.state === 'draft' ? null : mustPay ? (
+    <>
+      <Button size="lg" onClick={() => openChat({ courseId: course.id })} aria-label={t('courses.buy', { price: priceText })}>
+        <Icon name="chat" className="size-4" />
+        {priceText}
+      </Button>
+      {previewLab && (
+        <ButtonLink to={user ? `/lab/${previewLab.id}` : '/kirish'} state={user ? undefined : loginState(`/lab/${previewLab.id}`)} size="lg" variant="outline">
+          <Icon name="play" className="size-4" />
+          {t('courses.tryFirst')}
+        </ButtonLink>
+      )}
+      <p className="w-full text-sm text-ink-500">{t(previewLab ? 'courses.payNote' : 'courses.payNoteNoPreview')}</p>
+    </>
+  ) : !user ? (
+    <ButtonLink to="/kirish" state={loginState(`/kurslar/${course.slug}`)} size="lg">
       {t('courses.loginToEnroll')}
       <Icon name="arrowRight" className="size-4" />
     </ButtonLink>
@@ -91,6 +128,11 @@ export function CoursePage() {
       <Icon name="arrowRight" className="size-4" />
     </Button>
   )
+  const actionNote = enrollErr && (
+    <p role="alert" className="w-full text-sm font-medium text-red-700">
+      {enrollErr}
+    </p>
+  )
 
   return (
     <>
@@ -104,7 +146,12 @@ export function CoursePage() {
         eyebrow={cat.labelOf(course.category)}
         title={course.title}
         lead={course.description ?? undefined}
-        actions={action}
+        actions={
+          <>
+            {action}
+            {actionNote}
+          </>
+        }
       />
 
       <Container className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -113,8 +160,14 @@ export function CoursePage() {
             {t('courses.contents')}
           </h2>
           <p className="mt-1.5 text-sm text-ink-500">{t('pub.course.labsLead')}</p>
+          {data.state !== 'published' && (
+            <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-brand-500/20 bg-brand-50 px-4 py-3 text-sm text-ink-300">
+              <Icon name="help" className="mt-0.5 size-4 shrink-0 text-brand-600" />
+              {t(data.state === 'draft' ? 'courses.draftNote' : 'courses.archivedNote')}
+            </p>
+          )}
           <div className="mt-6">
-            {labs.length > 0 ? <LabStepList labs={labs} signedIn={!!user} /> : <EmptyState icon="flask" title={t('pub.course.noLabs')} />}
+            {labs.length > 0 ? <LabStepList labs={labs} signedIn={!!user} preview={mustPay} /> : <EmptyState icon="flask" title={t('pub.course.noLabs')} />}
           </div>
         </section>
 
@@ -132,6 +185,13 @@ export function CoursePage() {
                     {cat.labelOf(course.category)}
                   </Link>
                 </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="flex items-center gap-2 text-ink-500">
+                  <Icon name="star" className="size-4 text-brand-500" />
+                  {t('courses.price')}
+                </dt>
+                <dd className={price > 0 ? 'font-bold text-brand-700 tabular-nums' : 'font-semibold text-emerald-800'}>{price > 0 ? priceText : t('courses.free')}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-2.5">
                 <dt className="flex items-center gap-2 text-ink-500">

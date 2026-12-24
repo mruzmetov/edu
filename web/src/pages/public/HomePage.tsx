@@ -7,7 +7,7 @@ import { Icon, type IconName } from '../../components/icons/Icon'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
 import { CtaBand, ctaGhostClass } from '../../components/public/CtaBand'
 import { DirectionCard, useDirections } from '../../components/public/DirectionCard'
-import { Badge, ButtonLink, Container, SectionHeading } from '../../components/ui'
+import { Badge, ButtonLink, Container, SectionHeading, Skeleton } from '../../components/ui'
 import { useApi } from '../../lib/useApi'
 import { useBanners } from '../../lib/useBanners'
 
@@ -29,11 +29,15 @@ export function HomePage() {
   const steps = t('pub.home.steps', { returnObjects: true }) as unknown
   const howSteps: HowStep[] = Array.isArray(steps) ? (steps as HowStep[]) : []
 
+  // Faqat haqiqatga mos ko'rsatkichlar: kurslar soni bazadan olinadi (e'lon qilingan kurs bo'lmasa ko'rsatilmaydi),
+  // qolganlari platformaning doimiy xususiyatlari. O'ylab topilgan baho yoki o'quvchilar soni yozilmaydi.
+  const courseCount = courses?.data.length ?? 0
   const stats = [
-    { value: '4.8', label: t('stats.rating'), star: true },
-    { value: '140+', label: t('stats.courses') },
-    { value: '12 000+', label: t('stats.students') },
+    ...(courseCount > 0 ? [{ value: String(courseCount), label: t('stats.courses') }] : []),
     { value: 'QR', label: t('stats.qr') },
+    { value: '2', label: t('stats.langs') },
+    { value: 'AI', label: t('stats.assistant') },
+    ...(courseCount > 0 ? [] : [{ value: 'XP', label: t('stats.xp') }]),
   ]
 
   return (
@@ -73,7 +77,6 @@ export function HomePage() {
                 <div key={s.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-xs leading-snug text-ink-500">{s.label}</dt>
                   <dd className="flex items-center gap-1 text-2xl font-extrabold tracking-tight text-ink-100">
-                    {s.star && <Icon name="star" className="size-5 text-sand-500" />}
                     {s.value}
                   </dd>
                 </div>
@@ -81,7 +84,12 @@ export function HomePage() {
             </dl>
           </div>
 
-          <BannerCarousel banners={banners} className="min-h-[380px] lg:min-h-[460px]" />
+          {/* Yuklanayotganda joy band qilinadi; faol banner bo'lmasa karusel ko'rsatilmaydi */}
+          {banners === null ? (
+            <Skeleton className="min-h-[380px] rounded-[2rem] lg:min-h-[460px]" />
+          ) : (
+            banners.length > 0 && <BannerCarousel banners={banners} className="min-h-[380px] lg:min-h-[460px]" />
+          )}
         </Container>
       </section>
 

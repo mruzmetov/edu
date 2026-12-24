@@ -1,8 +1,10 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { apiPost } from '../../lib/api'
+import { ApiError, apiPost } from '../../lib/api'
+import { openChat } from '../../lib/chatBus'
 import { useApi } from '../../lib/useApi'
+import { usePageTitle } from '../../components/layout/Seo'
 import type { Cue } from '../../lib/transcript'
 import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
 import { LabSteps, TAB_ICONS, type LabTab as Tab } from '../../components/learn/LabSteps'
@@ -24,8 +26,13 @@ interface LabData {
     course: { slug: string; title: string } | null
     subject: { slug: string; name: string } | null
   }
-  questions: { id: number; prompt: string; options: string[] }[]
-  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
+  /** Savollar va variantlar aralashtirilgan holda keladi; optionIds: ko'rsatilgan variantlarning asl indekslari */
+  questions: { id: number; prompt: string; options: string[]; optionIds: number[] }[]
+  /** Test tarkibi belgisi: javob bilan birga yuboriladi (savollar shu orada tahrirlansa test qayta yuklanadi) */
+  testRev?: string
+  progress: { video: boolean; slides: boolean; sim?: boolean; test: boolean; bestScore: number | null; attempts: number; retryAt: string | null }
+  /** Muallif yoki admin hali o'quvchilarga ko'rinmaydigan darsni sinab ko'ryapti: natija va XP saqlanmaydi */
+  trial?: boolean
 }
 
 interface TestResult {
@@ -34,8 +41,26 @@ interface TestResult {
   percent: number
   passed: boolean
   gained: number
-  review: { ok: boolean; correct?: number; explanation?: string | null }[]
+  /** Faqat test topshirilgach keladi: yiqilganda qaysi savol xato ekani ko'rsatilmaydi */
+  review: { id: number; ok: boolean; correct: number; explanation: string | null }[] | null
+  /** Yiqilgandan keyin shu vaqtgacha qayta topshirib bo'lmaydi */
+  retryAt: string | null
   xp: XpInfo
+}
+
+/**
+ * Tashqi material (taqdimot, simulyatsiya) uchun iframe cheklovi: sahifa saytning yuqori oynasini boshqa manzilga
+ * o'tkaza olmaydi va sayt nomidan oyna ochmaydi. Material shu saytning o'zida joylashgan bo'lsa, unga sayt cookie
+ * va xotirasi berilmaydi (allow-same-origin qo'yilmaydi).
+ */
+function frameSandbox(url: string) {
+  let sameSite = false
+  try {
+    sameSite = new URL(url, window.location.href).origin === window.location.origin
+  } catch {
+    sameSite = true
+  }
+  return `allow-scripts allow-forms allow-popups allow-presentation${sameSite ? '' : ' allow-same-origin'}`
 }
 
 /** Google Slides "pub"/"edit" havolasini embed ko'rinishiga keltiradi */
@@ -62,14 +87,61 @@ const panelId = (k: Tab) => `lab-panel-${k}`
 export function LabPage() {
   const { id } = useParams()
   const { t, i18n } = useTranslation()
-  const { data, error, setData } = useApi<LabData>(`/labs/${id}?lang=${i18n.language}`)
+  const { data, error, setData, reload } = useApi<LabData>(`/labs/${id}?lang=${i18n.language}&shuffle=1`)
+  usePageTitle(data?.lab.title)
   const [tab, setTab] = useState<Tab | null>(null)
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [result, setResult] = useState<TestResult | null>(null)
   const [toast, setToast] = useState<{ gained: number; xp: XpInfo } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [testErr, setTestErr] = useState<string | null>(null)
+  const [actionErr, setActionErr] = useState<string | null>(null)
+  // Bosqich hali yakunlanmaydi (ko'rish vaqti yetmagan): xabar ko'rsatiladi va vaqt o'tgach o'zi qayta urinadi
+  const [actionInfo, setActionInfo] = useState<string | null>(null)
+  const retryTimer = useRef<number | null>(null)
+  useEffect(() => () => {
+    if (retryTimer.current) window.clearTimeout(retryTimer.current)
+  }, [id])
+  // Keyingi urinishgacha kutish: server aytgan vaqt, ekranda soniyama-soniya sanaladi
+  const [retryAt, setRetryAt] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const waitUntil = retryAt ?? data?.progress.retryAt ?? null
+  useEffect(() => {
+    if (!waitUntil) return
+    const end = Date.parse(waitUntil)
+    setNow(Date.now())
+    const timer = window.setInterval(() => {
+      setNow(Date.now())
+      if (Date.now() >= end) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [waitUntil])
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
+  if (error instanceof ApiError && error.code === 'payment_required') {
+    // Pullik kursning yopiq darsi: operatorga shu kurs bo'yicha yozish taklif qilinadi
+    const courseId = Number(error.data.courseId) || undefined
+    return (
+      <Container className="py-16">
+        <EmptyState
+          icon="lock"
+          title={t('lab.paidTitle')}
+          text={t('lab.paidText')}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => openChat({ courseId })}>
+                <Icon name="chat" className="size-4" />
+                {t('lab.paidAction')}
+              </Button>
+              <ButtonLink to="/kurslar" variant="soft">
+                {t('learnUi.lab.backToCourses')}
+              </ButtonLink>
+            </div>
+          }
+        />
+      </Container>
+    )
+  }
   if (error)
     return (
       <Container className="py-16">
@@ -105,9 +177,12 @@ export function LabPage() {
     ...(lab.simulationUrl ? (['sim'] as const) : []),
   ]
   const current = tab ?? tabs[0] ?? 'test'
-  const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, test: progress.test, sim: false }
+  const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, test: progress.test, sim: !!progress.sim }
   const idx = tabs.indexOf(current)
-  const answeredCount = Object.keys(answers).length
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
+  const waitSec = !progress.test && waitUntil ? Math.max(0, Math.ceil((Date.parse(waitUntil) - now) / 1000)) : 0
+  const waitLabel = `${Math.floor(waitSec / 60)}:${String(waitSec % 60).padStart(2, '0')}`
+  const reviewOf = (qid: number) => result?.review?.find((r) => r.id === qid)
 
   const crumbs: Crumb[] = lab.course
     ? [{ label: t('nav.courses'), to: '/kurslar' }, { label: lab.course.title, to: `/kurslar/${lab.course.slug}` }, { label: lab.title }]
@@ -124,20 +199,45 @@ export function LabPage() {
   const complete = async (part: 'video' | 'slides' | 'sim') => {
     try {
       const r = await apiPost<{ gained: number; xp: XpInfo }>(`/labs/${lab.id}/complete`, { part })
-      if (part !== 'sim') setData({ ...data, progress: { ...progress, [part]: true } })
+      setData((d) => (d ? { ...d, progress: { ...d.progress, [part]: true } } : d))
+      setActionErr(null)
+      setActionInfo(null)
       showToast(r.gained, r.xp)
-    } catch {
-      /* tarmoq xatosi: keyingi urinishda qayta yuboriladi */
+    } catch (e) {
+      // Server ko'rish vaqtini tekshiradi: vaqt yetmagan bo'lsa kutib, o'zi qayta yuboradi
+      if (e instanceof ApiError && e.code === 'too_early') {
+        const wait = Math.min(120, Math.max(1, Number(e.data.waitSec) || 1))
+        setActionErr(null)
+        setActionInfo(t('lab.tooEarly', { count: wait }))
+        if (retryTimer.current) window.clearTimeout(retryTimer.current)
+        retryTimer.current = window.setTimeout(() => void complete(part), wait * 1000 + 300)
+        return
+      }
+      setActionInfo(null)
+      // Sessiya tugagan bo'lsa (401) sahifa kirishga o'tkazadi; boshqa xatoda tugma jim qolmaydi
+      if (!(e instanceof ApiError && e.status === 401)) setActionErr(t('lab.saveFailed'))
     }
   }
 
   const submitTest = async () => {
     setBusy(true)
+    setTestErr(null)
     try {
-      const r = await apiPost<TestResult>(`/labs/${lab.id}/test`, { answers: questions.map((_, i) => answers[i] ?? -1) })
+      // Javob savol id si va variantning asl indeksi bilan yuboriladi: aralashtirilgan tartib bahoga ta'sir qilmaydi
+      const r = await apiPost<TestResult>(`/labs/${lab.id}/test`, { answers, rev: data.testRev })
       setResult(r)
-      if (r.passed) setData({ ...data, progress: { ...progress, test: true, bestScore: Math.max(progress.bestScore ?? 0, r.percent) } })
+      setRetryAt(r.retryAt)
+      if (r.passed) setData((d) => (d ? { ...d, progress: { ...d.progress, test: true, bestScore: Math.max(d.progress.bestScore ?? 0, r.percent) } } : d))
       showToast(r.gained, r.xp)
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'test_cooldown' && typeof e.data.retryAt === 'string') setRetryAt(e.data.retryAt)
+      else if (e instanceof ApiError && e.code === 'test_changed') {
+        // Muallif savollarni shu orada tahrirlagan: eski javoblar baholanmaydi, test yangidan yuklanadi
+        setAnswers({})
+        setResult(null)
+        setTestErr(t('lab.testChanged'))
+        reload()
+      } else setTestErr(t(e instanceof ApiError && e.status === 401 ? 'lab.sessionExpired' : 'lab.submitFailed'))
     } finally {
       setBusy(false)
     }
@@ -177,6 +277,14 @@ export function LabPage() {
       />
 
       <Container className="py-8 lg:py-10">
+        {data.trial && (
+          <div role="note" className="mb-6 flex items-start gap-3 rounded-2xl border border-sand-500/40 bg-sand-300/30 px-4 py-3 text-sm text-ink-100">
+            <Icon name="flask" className="mt-0.5 size-5 shrink-0 text-sand-700" />
+            <p>
+              <span className="font-bold">{t('learnUi.lab.trialTitle')}.</span> {t('learnUi.lab.trialText')}
+            </p>
+          </div>
+        )}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             {tabs.length > 0 && (
@@ -224,6 +332,17 @@ export function LabPage() {
               id={tabs.length > 0 ? panelId(current) : undefined}
               aria-labelledby={tabs.length > 0 ? tabId(current) : undefined}
             >
+              {actionErr && (
+                <p role="alert" className="mb-4 rounded-2xl border border-red-500/25 bg-red-500/5 px-4 py-3 text-sm text-red-700">
+                  {actionErr}
+                </p>
+              )}
+              {actionInfo && !actionErr && (
+                <p role="status" className="mb-4 flex items-center gap-2.5 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3 text-sm text-ink-300">
+                  <Icon name="clock" className="size-4 shrink-0 text-brand-600" />
+                  {actionInfo}
+                </p>
+              )}
               {current === 'video' && lab.youtubeId && (
                 <VideoWithTranscript videoId={lab.youtubeId} cues={lab.transcript} onWatched={() => !progress.video && complete('video')} />
               )}
@@ -231,7 +350,7 @@ export function LabPage() {
               {current === 'slides' && lab.presentationUrl && (
                 <div className="space-y-4">
                   <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-white shadow-card">
-                    <iframe src={embedUrl(lab.presentationUrl)} title={t('lab.tabs.slides')} className="aspect-[16/10] w-full" allowFullScreen />
+                    <iframe src={embedUrl(lab.presentationUrl)} title={t('lab.tabs.slides')} sandbox={frameSandbox(lab.presentationUrl)} referrerPolicy="strict-origin-when-cross-origin" className="aspect-[16/10] w-full" allowFullScreen />
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     {progress.slides ? (
@@ -274,7 +393,7 @@ export function LabPage() {
                     </div>
 
                     {questions.map((q, qi) => {
-                      const rv = result?.review[qi]
+                      const rv = reviewOf(q.id)
                       return (
                         <fieldset
                           key={q.id}
@@ -297,8 +416,8 @@ export function LabPage() {
                           </div>
                           <div className="mt-4 space-y-2">
                             {q.options.map((o, oi) => {
-                              const isCorrect = rv?.correct === oi
-                              const picked = answers[qi] === oi
+                              const isCorrect = rv?.correct === q.optionIds[oi]
+                              const picked = answers[q.id] === q.optionIds[oi]
                               return (
                                 <label
                                   key={oi}
@@ -313,11 +432,11 @@ export function LabPage() {
                                 >
                                   <input
                                     type="radio"
-                                    name={`q${qi}`}
+                                    name={`q${q.id}`}
                                     checked={picked}
                                     disabled={!!result?.passed}
                                     onChange={() => {
-                                      setAnswers({ ...answers, [qi]: oi })
+                                      setAnswers({ ...answers, [q.id]: q.optionIds[oi] })
                                       if (result && !result.passed) setResult(null)
                                     }}
                                     className="size-4 accent-brand-500"
@@ -350,10 +469,21 @@ export function LabPage() {
                         </div>
                       </div>
                     )}
+                    {testErr && (
+                      <p role="alert" className="rounded-2xl border border-red-500/25 bg-red-500/5 px-4 py-3 text-sm text-red-700">
+                        {testErr}
+                      </p>
+                    )}
+                    {!progress.test && !result?.passed && waitSec > 0 && (
+                      <p role="status" className="flex items-center gap-2.5 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3 text-sm text-ink-300">
+                        <Icon name="clock" className="size-4 shrink-0 text-brand-600" />
+                        {t('lab.cooldown', { time: waitLabel })}
+                      </p>
+                    )}
                     {!result?.passed && (
                       <Button
                         size="lg"
-                        disabled={busy || answeredCount < questions.length}
+                        disabled={busy || waitSec > 0 || answeredCount < questions.length}
                         onClick={submitTest}
                         title={answeredCount < questions.length ? t('lab.answerAll') : undefined}
                       >
@@ -367,12 +497,19 @@ export function LabPage() {
               {current === 'sim' && lab.simulationUrl && (
                 <div className="space-y-4">
                   <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-white shadow-card">
-                    <iframe src={lab.simulationUrl} title={t('lab.tabs.sim')} sandbox="allow-scripts allow-same-origin allow-forms" className="aspect-video w-full" />
+                    <iframe src={lab.simulationUrl} title={t('lab.tabs.sim')} sandbox={frameSandbox(lab.simulationUrl)} referrerPolicy="strict-origin-when-cross-origin" className="aspect-video w-full" />
                   </div>
-                  <Button onClick={() => complete('sim')}>
-                    <Icon name="check" className="size-4" />
-                    {t('lab.simDone')}
-                  </Button>
+                  {progress.sim ? (
+                    <span className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-500/12 px-5 text-sm font-semibold text-emerald-800">
+                      <Icon name="checkCircle" className="size-4" />
+                      {t('lab.simDoneShort')}
+                    </span>
+                  ) : (
+                    <Button onClick={() => complete('sim')}>
+                      <Icon name="check" className="size-4" />
+                      {t('lab.simDone')}
+                    </Button>
+                  )}
                 </div>
               )}
             </div>

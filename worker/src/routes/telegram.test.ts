@@ -50,8 +50,12 @@ describe.skipIf(!probe)('Telegram webhook', () => {
     await addUser(555)
     expect(await replyText(await send('/stop'))).toContain("o'chirildi")
     expect((await db.prepare(`SELECT reminders_off AS v FROM users WHERE telegram_id = 555`).first<{ v: number }>())!.v).toBe(1)
-    expect(await replyText(await send('/resume', { language_code: 'ru' }))).toContain('включены')
+    // Saytda saqlangan til Telegram ilovasi tilidan ustun
+    expect(await replyText(await send('/resume', { language_code: 'ru' }))).toContain('yoqildi')
     expect((await db.prepare(`SELECT reminders_off AS v FROM users WHERE telegram_id = 555`).first<{ v: number }>())!.v).toBe(0)
+    await db.prepare(`UPDATE users SET locale = 'ru' WHERE telegram_id = 555`).run()
+    expect(await replyText(await send('/stop'))).toContain('отключены')
+    expect(await replyText(await send('/resume'))).toContain('включены')
   })
 
   it("saytga kirmagan foydalanuvchiga /stop tushuntirish beradi", async () => {

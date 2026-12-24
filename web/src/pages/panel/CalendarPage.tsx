@@ -38,7 +38,7 @@ export function CalendarPage() {
   const grid = useMemo(() => monthGrid(y, m - 1), [y, m])
   const week = useMemo(() => weekDays(cursor), [cursor])
   const range = view === 'week' ? [week[0], week[6]] : [grid[0], grid[41]]
-  const { data, reload } = useApi<CalData>(`/calendar?from=${range[0]}&to=${range[1]}`)
+  const { data, reload } = useApi<CalData>(`/calendar?from=${range[0]}&to=${range[1]}&lang=${i18n.language}`)
 
   const role = data?.role ?? user?.role ?? 'student'
   const activeMetric = metric ?? METRICS[role][0]

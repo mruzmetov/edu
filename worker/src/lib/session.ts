@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { Env } from '../env'
 import type { Role } from '../../../shared/types'
 import { randomToken, sha256 } from './crypto'
+import { avatarUrl } from './avatar'
 
 export const SESSION_COOKIE = 'ixt_session'
 const SESSION_DAYS = 30
@@ -15,6 +16,10 @@ export interface SessionUser {
   username: string | null
   role: Exclude<Role, 'guest'>
   locale: 'uz' | 'ru'
+  /** Telegram profil rasmi (sayt ichidagi manzil); rasm yo'q bo'lsa null */
+  avatarUrl?: string | null
+  /** Rasm oxirgi tekshirilgan vaqt: mijozga yuborilmaydi */
+  photoCheckedAt?: string | null
 }
 
 export type AppEnv = { Bindings: Env; Variables: { user: SessionUser | null } }
@@ -42,13 +47,27 @@ export async function destroySession(c: Context<AppEnv>) {
   deleteCookie(c, SESSION_COOKIE, { path: '/' })
 }
 
+/** Joriy sessiyadan boshqa hammasini yopadi (boshqa qurilmalardan chiqish). Yopilgan sessiyalar sonini qaytaradi */
+export async function destroyOtherSessions(c: Context<AppEnv>, userId: number): Promise<number> {
+  const token = getCookie(c, SESSION_COOKIE)
+  const current = token ? await sha256(token) : ''
+  const r = await c.env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2`).bind(userId, current).run()
+  return r.meta.changes ?? 0
+}
+
+/** Muddati o'tgan sessiyalarni o'chiradi (cron chaqiradi) */
+export async function purgeExpiredSessions(db: D1Database, now = new Date()): Promise<number> {
+  const r = await db.prepare(`DELETE FROM sessions WHERE expires_at <= ?1`).bind(now.toISOString()).run()
+  return r.meta.changes ?? 0
+}
+
 /** Har bir so'rovda cookie bo'yicha foydalanuvchini aniqlaydi (bitta D1 o'qish) */
 export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   c.set('user', null)
   const token = getCookie(c, SESSION_COOKIE)
   if (token) {
     const row = await c.env.DB.prepare(
-      `SELECT u.id, u.telegram_id, u.first_name, u.last_name, u.username, u.role, u.locale
+      `SELECT u.id, u.telegram_id, u.first_name, u.last_name, u.username, u.role, u.locale, u.photo_v, u.photo_checked_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ?1 AND s.expires_at > ?2 AND u.is_blocked = 0`,
     )
@@ -63,6 +82,8 @@ export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
         username: (row.username as string | null) ?? null,
         role: row.role as SessionUser['role'],
         locale: row.locale as SessionUser['locale'],
+        avatarUrl: avatarUrl(row.id as number, row.photo_v as string | null),
+        photoCheckedAt: (row.photo_checked_at as string | null) ?? null,
       })
     }
   }
