@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest'
+import { ALPHABET, looksOld, normalizeText, toNew, toOld } from '../../../shared/alphabet'
+import { type Practice, addLetters, buildDrill, cleanLetters, parsePractice, practiceRevision, practiceWords, readPractice, scorePractice, stepUnits, weakLetters } from '../../../shared/practice'
+
+const ok = (steps: unknown) => {
+  const r = parsePractice({ steps })
+  if (!r.ok || !r.data) throw new Error('mashq qabul qilinmadi')
+  return r.data
+}
+const reason = (steps: unknown) => {
+  const r = parsePractice({ steps })
+  return r.ok ? null : r.reason
+}
+
+describe('Yangi alifbo', () => {
+  it('28 harf va tutuq belgisi, qonundagi tartibda', () => {
+    expect(ALPHABET).toHaveLength(29)
+    expect(ALPHABET.join('')).toBe('ABDEFGĞHIJKLMNOÖPQRSŞÇTUVXYZʼ')
+  })
+
+  it('eski yozuvga: kichik, bosh va to\'liq katta harf', () => {
+    expect(toOld('şahar çöl boğ')).toBe('shahar choʻl bogʻ')
+    expect(toOld('Şahar Özbekiston')).toBe('Shahar Oʻzbekiston')
+    expect(toOld('ŞAHAR TOŞ ÖQUVÇI')).toBe('SHAHAR TOSH OʻQUVCHI')
+    expect(toOld('Ş')).toBe('Sh')
+  })
+
+  it('yangi yozuvga: har xil apostroflar, ajratilgan s va h o\'zgarmaydi', () => {
+    expect(toNew("O'qituvchi bog‘da, shahar G`ijduvon")).toBe('Öqituvçi boğda, şahar Ğijduvon')
+    expect(toNew('CHOY SHAHAR')).toBe('ÇOY ŞAHAR')
+    expect(toNew("Is'hoq")).toBe('Isʼhoq')
+    for (const w of ['öquvçi', 'ğişt', 'yomğir yoğdi', 'Çorşanba']) expect(toNew(toOld(w))).toBe(w)
+  })
+
+  it('belgilar bir xil ko\'rinishga keladi, eski yozuv belgisi topiladi', () => {
+    expect(normalizeText(' s\u0327ahar  ma\u2019no ')).toBe('şahar maʼno')
+    expect(normalizeText('\u0219ahar')).toBe('şahar')
+    expect([looksOld('shahar'), looksOld("bog'"), looksOld('şahar maʼno'), looksOld('Isʼhoq')]).toEqual([true, true, false, false])
+  })
+})
+
+describe('Mashqni tekshirish', () => {
+  it('bo\'sh qatorlar tashlanadi, bo\'sh mashq null bo\'ladi', () => {
+    expect(ok([{ kind: 'gap', items: ['  şahar ', '', 'quş'] }, { kind: 'text', items: ['  '] }]).steps).toEqual([{ kind: 'gap', items: ['şahar', 'quş'] }])
+    expect(parsePractice(null)).toEqual({ ok: true, data: null })
+    expect(parsePractice({ steps: [] })).toEqual({ ok: true, data: null })
+  })
+
+  it('noto\'g\'ri mazmun sababi bilan rad etiladi', () => {
+    expect(reason([{ kind: 'gap', items: ['kitob'] }])).toBe('no_new_letter')
+    expect(reason([{ kind: 'gap', items: ['katta şahar'] }])).toBe('one_word')
+    expect(reason([{ kind: 'spot', items: ['Şahar'] }])).toBe('sentence')
+    expect(reason([{ kind: 'text', items: ['narxi 5$'] }])).toBe('char')
+    expect(reason([{ kind: 'text', items: ['cola'] }])).toBe('char')
+    expect(reason([{ kind: 'meet', items: ['ş olma'] }])).toBe('meet_format')
+    expect(reason([{ kind: 'meet', items: ['ş şahar'] }])).toBe('no_task')
+    expect(reason([{ kind: 'video', items: ['x'] }])).toBe('format')
+    expect(reason('x')).toBe('format')
+    expect(reason([{ kind: 'gap', items: Array(41).fill('quş') }])).toBe('too_many_items')
+    expect(reason([{ kind: 'text', items: ['a'.repeat(201)] }])).toBe('too_long')
+    expect(parsePractice({ steps: [{ kind: 'gap', items: ['quş'] }, { kind: 'gap', items: ['quş', 'kitob'] }] })).toMatchObject({ step: 1, item: 1 })
+  })
+
+  it('bazadagi buzilgan yozuv mashq yo\'qdek ko\'rinadi', () => {
+    expect(readPractice('{')).toBeNull()
+    expect(readPractice('{"steps":5}')).toBeNull()
+    expect(readPractice(null)).toBeNull()
+  })
+})
+
+describe('Baholash', () => {
+  const p: Practice = ok([
+    { kind: 'meet', items: ['ş şahar'] },
+    { kind: 'gap', items: ['şahar', 'quş', 'çoy', 'töğ'] },
+    { kind: 'text', items: ['quş uçdi.', 'çoy'] },
+  ])
+  const base = { ok: [4, 12], typingSeconds: 12, seconds: 40, letters: { ş: [2, 2] as [number, number] } }
+
+  it('aniqlik bosqichlar o\'rtachasi, tezlik faqat yozish vaqtidan', () => {
+    expect(p.steps.map(stepUnits)).toEqual([0, 4, 12])
+    expect(scorePractice(p, base)).toEqual({ accuracy: 100, wpm: 12, letters: { ş: [2, 2] } })
+    expect(scorePractice(p, { ...base, ok: [2, 12] })?.accuracy).toBe(75)
+    expect(scorePractice(p, { ...base, ok: [0, 0] })?.accuracy).toBe(0)
+  })
+
+  it('bitta xato bo\'lsa ham 100% chiqmaydi', () => {
+    const long = ok([{ kind: 'text', items: Array(20).fill('olma anor uzum behi nok') }])
+    const n = stepUnits(long.steps[0])
+    expect(scorePractice(long, { ok: [n - 1], typingSeconds: 200, seconds: 200, letters: {} })?.accuracy).toBe(99)
+  })
+
+  it('soxta natija rad etiladi', () => {
+    expect(scorePractice(p, { ...base, ok: [5, 12] })).toBeNull()
+    expect(scorePractice(p, { ...base, ok: [4] })).toBeNull()
+    expect(scorePractice(p, { ...base, ok: [4, 1.5] })).toBeNull()
+    expect(scorePractice(p, { ...base, typingSeconds: 0.1 })).toBeNull()
+    expect(scorePractice(p, { ...base, seconds: 0.5, typingSeconds: 0.5 })).toBeNull()
+    expect(scorePractice(p, { ...base, typingSeconds: 60 })).toBeNull()
+    expect(scorePractice(p, {})).toBeNull()
+  })
+
+  it('mazmun o\'zgarsa belgi ham o\'zgaradi', () => {
+    expect(practiceRevision(p)).toBe(practiceRevision(structuredClone(p)))
+    expect(practiceRevision(ok([{ kind: 'gap', items: ['quş'] }]))).not.toBe(practiceRevision(ok([{ kind: 'convert', items: ['quş'] }])))
+  })
+})
+
+describe('Zaif harflar', () => {
+  it('begona kalit va noto\'g\'ri sonlar hisobga olinmaydi', () => {
+    expect(cleanLetters({ ş: [1, 2], w: [1, 2], a: [3, 2], b: 'x', d: [-1, 2], __proto__: [1, 1], e: [0, 0] })).toEqual({ ş: [1, 2] })
+  })
+
+  it('eng zaifi birinchi; kam uchragan va yaxshi harf chiqmaydi', () => {
+    const s = addLetters({ ş: [5, 10], a: [99, 100] }, { ş: [1, 2], ç: [9, 10], ö: [0, 4] })
+    expect(weakLetters(s)).toEqual([
+      { letter: 'ş', accuracy: 50, count: 12 },
+      { letter: 'ç', accuracy: 90, count: 10 },
+    ])
+  })
+
+  it('mashq o\'zi ko\'rgan so\'zlardan tuziladi va tekshiruvdan o\'tadi', () => {
+    const words = practiceWords(ok([{ kind: 'meet', items: ['ş şahar quş'] }, { kind: 'keys', items: ['şşş'] }, { kind: 'text', items: ['Quş uçdi, bog 12.'] }]))
+    expect(words).toEqual(['şahar', 'quş', 'uçdi', 'bog'])
+    const drill = buildDrill(['ş'], words)!
+    expect(drill.steps[0].items.join(' ').split(' ').sort()).toEqual(['quş', 'şahar'])
+    expect(parsePractice(drill)).toMatchObject({ ok: true })
+    expect(buildDrill(['z'], words)).toBeNull()
+  })
+})

@@ -4,6 +4,8 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
 import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
+import { practiceRevision, readPractice, scorePractice, type PracticeResult } from '../../../shared/practice'
+import { saveResult } from '../lib/practice'
 import { answersInOrder, retryAt, shuffle, testRevision, viewWaitSec, type ViewPart } from '../lib/testGuard'
 
 export const labs = new Hono<AppEnv>()
@@ -137,6 +139,7 @@ labs.get('/:id', async (c) => {
     return { id: q.id, prompt: localized(q, 'prompt', locale), options: optionIds.map((i) => options[i]), optionIds }
   })
   if (mix) shuffle(questions)
+  const practice = readPractice(lab.practice_json)
 
   return c.json({
     lab: {
@@ -153,6 +156,9 @@ labs.get('/:id', async (c) => {
     },
     // To'g'ri javoblar mijozga yuborilmaydi
     questions,
+    // Mashq brauzerda bajariladi: mazmuni to'liq yuboriladi, rev natija bilan birga qaytadi
+    practice,
+    practiceRev: practice ? practiceRevision(practice) : null,
     // Javob bilan birga qaytariladi: savollar shu orada tahrirlangan bo'lsa test qayta yuklanadi
     testRev,
     // Sinov rejimi: dars hali o'quvchilarga ko'rinmaydi, natija va XP yozilmaydi
@@ -161,6 +167,9 @@ labs.get('/:id', async (c) => {
       video: !!progress?.video_done_at,
       slides: !!progress?.slides_done_at,
       sim: !!progress?.sim_done_at,
+      practice: !!progress?.practice_done_at,
+      practiceBest: (progress?.practice_best as number | null | undefined) ?? null,
+      practiceAttempts: (progress?.practice_attempts as number | undefined) ?? 0,
       test: !!progress?.test_passed_at,
       bestScore: (progress?.best_score as number | null) ?? null,
       attempts: (progress?.test_attempts as number | undefined) ?? 0,
@@ -198,6 +207,52 @@ labs.post('/:id/complete', async (c) => {
   const gained = await award(c.env.DB, user.id, PART_SOURCE[part], labId)
   await autoEnroll(c.env.DB, lab, user)
   return c.json({ gained, xp: await totalXp(c.env.DB, user.id) })
+})
+
+/**
+ * Mashq natijasi: butun mashq oxirida bitta so'rov. Aniqlik o'tish balidan past bo'lsa ham natija saqlanadi (zaif harflar
+ * hisobi uchun), lekin dars bajarilmagan bo'lib qoladi. Qayta urinish cheklanmaydi: takrorlash mashqning maqsadi.
+ */
+labs.post('/:id/practice', async (c) => {
+  const user = c.get('user')!
+  const body = await c.req.json<Partial<PracticeResult>>().catch(() => ({}) as Partial<PracticeResult>)
+  const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
+  if (!found) return c.json({ error: 'not_found' }, 404)
+  const { lab, trial } = found
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  const labId = lab.id as number
+  const practice = readPractice(lab.practice_json)
+  if (!practice) return c.json({ error: 'no_practice' }, 400)
+  // Mashq shu orada tahrirlangan: natija boshqa mazmunga tegishli
+  if (body.rev !== practiceRevision(practice)) return c.json({ error: 'practice_changed' }, 409)
+  const score = scorePractice(practice, body)
+  if (!score) return c.json({ error: 'practice_result_invalid' }, 400)
+  const passed = score.accuracy >= (lab.pass_percent as number)
+  const result = { accuracy: score.accuracy, wpm: score.wpm, passed }
+  if (trial) return c.json({ ...result, gained: 0, xp: await totalXp(c.env.DB, user.id), trial: true })
+
+  // Dars ochilganidan beri o'tgan vaqt mashqning o'zidan kam bo'lsa natija haqiqiy emas (soat farqi uchun 5 soniya).
+  // Dars umuman ochilmagan bo'lsa ham rad etiladi: sahifa uni ochishda o'zi belgilaydi
+  const seen = await c.env.DB.prepare(`SELECT opened_at FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`).bind(user.id, labId).first<{ opened_at: string | null }>()
+  const openedAt = Date.parse(seen?.opened_at ?? '')
+  if (Number.isNaN(openedAt)) await markOpened(c.env.DB, user.id, labId)
+  if (Number.isNaN(openedAt) || Date.now() - openedAt < (Number(body.seconds) - 5) * 1000) return c.json({ error: 'practice_result_invalid' }, 400)
+
+  await c.env.DB.prepare(
+    `INSERT INTO lab_progress (user_id, lab_id, practice_best, practice_attempts, practice_done_at)
+     VALUES (?1, ?2, ?3, 1, CASE WHEN ?4 = 1 THEN datetime('now') END)
+     ON CONFLICT (user_id, lab_id) DO UPDATE SET
+       practice_best = MAX(COALESCE(practice_best, 0), ?3),
+       practice_attempts = practice_attempts + 1,
+       practice_done_at = COALESCE(practice_done_at, CASE WHEN ?4 = 1 THEN datetime('now') END),
+       updated_at = datetime('now')`,
+  )
+    .bind(user.id, labId, score.accuracy, passed ? 1 : 0)
+    .run()
+  await saveResult(c.env.DB, user.id, labId, score, Number(body.seconds))
+  const gained = passed ? await award(c.env.DB, user.id, 'lab_practice', labId) : 0
+  await autoEnroll(c.env.DB, lab, user)
+  return c.json({ ...result, gained, xp: await totalXp(c.env.DB, user.id) })
 })
 
 labs.post('/:id/test', async (c) => {

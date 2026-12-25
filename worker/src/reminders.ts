@@ -1,5 +1,6 @@
 import type { Env } from './env'
 import { escapeHtml, type BotLocale } from './lib/telegram'
+import { LAB_DONE } from './lib/progress'
 
 /**
  * Cron (har 10 daqiqada): yaqinlashayotgan tadbirlar va laboratoriya muddatlari haqida Telegram eslatmasi.
@@ -271,7 +272,7 @@ export async function sendReminders(env: Env, send?: Sender, now = new Date()): 
         .prepare(
           `SELECT u.id, u.telegram_id, u.locale FROM enrollments en JOIN users u ON u.id = en.user_id
            WHERE en.course_id = ?2 AND ${ACTIVE}
-             AND NOT EXISTS (SELECT 1 FROM lab_progress p WHERE p.user_id = u.id AND p.lab_id = ?3 AND p.test_passed_at IS NOT NULL)
+             AND NOT EXISTS (SELECT 1 FROM lab_progress p JOIN labs l ON l.id = p.lab_id WHERE p.user_id = u.id AND p.lab_id = ?3 AND ${LAB_DONE})
            LIMIT ?4`,
         )
         .bind(ref, l.course_id, l.id, BUDGET - sent)

@@ -5,7 +5,8 @@ import { localized, pickLocale } from '../lib/locale'
 import { levelFor } from '../lib/points'
 import { achievements, currentStreak, longestStreak, tashkentDay } from '../lib/gamification'
 import { pendingCourses, pendingLabs } from '../lib/notifications'
-import { COUNTED_LAB, doneSql, totalSql } from '../lib/progress'
+import { COUNTED_LAB, LAB_DONE, LAB_DONE_AT, doneSql, totalSql } from '../lib/progress'
+import { practiceSummary } from '../lib/practice'
 
 export const dashboard = new Hono<AppEnv>()
 dashboard.use('*', requireRole())
@@ -22,14 +23,14 @@ dashboard.get('/', async (c) => {
   const today = tashkentDay()
   c.executionCtx.waitUntil(recordActivity(db, user.id))
 
-  const [xpRow, days, labStats, rank, courses, recent, subjects] = await Promise.all([
+  const [xpRow, days, labStats, rank, courses, recent, subjects, practice] = await Promise.all([
     db.prepare(`SELECT COALESCE(SUM(points), 0) AS xp FROM points_ledger WHERE user_id = ?1`).bind(user.id).first<{ xp: number }>(),
     db.prepare(`SELECT day FROM user_activity WHERE user_id = ?1 AND day >= date(?2, '-400 days') ORDER BY day`)
       .bind(user.id, today)
       .all<{ day: string }>(),
     db.prepare(
-      `SELECT COUNT(test_passed_at) AS passed, SUM(CASE WHEN best_score = 100 THEN 1 ELSE 0 END) AS perfect, COUNT(video_done_at) AS videos
-       FROM lab_progress WHERE user_id = ?1`,
+      `SELECT COALESCE(SUM(${LAB_DONE}), 0) AS passed, SUM(CASE WHEN p.best_score = 100 THEN 1 ELSE 0 END) AS perfect, COUNT(p.video_done_at) AS videos
+       FROM lab_progress p JOIN labs l ON l.id = p.lab_id WHERE p.user_id = ?1`,
     )
       .bind(user.id)
       .first<{ passed: number; perfect: number | null; videos: number }>(),
@@ -52,14 +53,15 @@ dashboard.get('/', async (c) => {
     // Attestatsiya: foydalanuvchi kamida bitta darsini boshlagan fanlar (sinov testlari natijasi)
     db.prepare(
       `SELECT s.id, s.slug, s.name_uz, s.name_ru, ${totalSql('s.id', 'subject_id')} AS total, ${doneSql('s.id', '?1', 'subject_id')} AS done,
-              (SELECT ROUND(AVG(p.best_score)) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
-                 WHERE l.subject_id = s.id AND ${COUNTED_LAB} AND p.best_score IS NOT NULL) AS avg
+              (SELECT ROUND(AVG(COALESCE(p.best_score, p.practice_best))) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
+                 WHERE l.subject_id = s.id AND ${COUNTED_LAB} AND COALESCE(p.best_score, p.practice_best) IS NOT NULL) AS avg
        FROM attestation_subjects s
        WHERE s.is_active = 1 AND EXISTS (SELECT 1 FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1 WHERE l.subject_id = s.id AND l.is_published = 1)
        ORDER BY s.sort_order, s.id LIMIT 30`,
     )
       .bind(user.id)
       .all<Record<string, unknown>>(),
+    practiceSummary(db, user.id),
   ])
 
   const dayList = days.results.map((d) => d.day)
@@ -91,6 +93,8 @@ dashboard.get('/', async (c) => {
     recent: recent.results,
     // Attestatsiya fanlari bo'yicha natija: nechta sinov testi topshirilgan va o'rtacha ball
     subjects: subjects.results.map((s) => ({ id: s.id, slug: s.slug, name: localized(s, 'name', locale), total: s.total, done: s.done, avg: s.avg ?? null })),
+    // Mashq natijalari: haqiqiy aniqlik, tezlik va zaif harflar (hali mashq qilmagan bo'lsa null)
+    practice: practice.results > 0 ? practice : null,
   }
 
   if (user.role === 'student') return c.json({ role: 'student', ...base })
@@ -121,7 +125,11 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT COUNT(*) AS n FROM users WHERE created_at >= datetime('now', '-1 day')`),
     db.prepare(`SELECT COUNT(*) AS n FROM users WHERE created_at >= datetime('now', '-30 days')`),
     db.prepare(`SELECT COUNT(*) AS n FROM enrollments WHERE created_at >= datetime('now', '-30 days')`),
-    db.prepare(`SELECT COUNT(*) AS n FROM lab_progress WHERE test_passed_at >= datetime('now', '-30 days')`),
+    db.prepare(
+      `SELECT COUNT(*) AS n FROM lab_progress p JOIN labs l ON l.id = p.lab_id
+       WHERE (p.test_passed_at >= datetime('now', '-30 days') OR p.practice_done_at >= datetime('now', '-30 days'))
+         AND ${LAB_DONE} AND ${LAB_DONE_AT} >= datetime('now', '-30 days')`,
+    ),
   ])
   const n = (r: D1Result<{ n: number }>) => r.results[0]?.n ?? 0
   const [pending, pendingLabList] = await Promise.all([pendingCourses(db, locale), pendingLabs(db, locale)])

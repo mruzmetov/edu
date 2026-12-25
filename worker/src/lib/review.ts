@@ -21,11 +21,11 @@ export async function approveCourseLabs(db: D1Database, courseId: number, at: st
     .run()
 }
 
-/** Darsda o'quvchi ko'radigan narsa bormi: video, slayd, simulyatsiya yoki test */
+/** Darsda o'quvchi ko'radigan narsa bormi: video, slayd, simulyatsiya, mashq yoki test */
 export async function labHasContent(db: D1Database, labId: number): Promise<boolean> {
   const r = await db
     .prepare(
-      `SELECT (youtube_id IS NOT NULL OR presentation_url IS NOT NULL OR simulation_url IS NOT NULL
+      `SELECT (youtube_id IS NOT NULL OR presentation_url IS NOT NULL OR simulation_url IS NOT NULL OR practice_json IS NOT NULL
                OR EXISTS (SELECT 1 FROM lab_questions q WHERE q.lab_id = labs.id)) AS ok FROM labs WHERE id = ?1`,
     )
     .bind(labId)
