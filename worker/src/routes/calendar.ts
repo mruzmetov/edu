@@ -3,6 +3,7 @@ import type { AppEnv, SessionUser } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { buildIcs } from '../lib/ics'
 import { localized, pickLocale } from '../lib/locale'
+import { LAB_DONE, LAB_DONE_AT } from '../lib/progress'
 import type { Locale } from '../../../shared/types'
 import { markEventMoved } from '../reminders'
 
@@ -69,7 +70,7 @@ async function loadDeadlines(db: D1Database, user: SessionUser, startIso: string
         : 'l.course_id IN (SELECT course_id FROM enrollments WHERE user_id = ?3)'
   const { results } = await db
     .prepare(
-      `SELECT l.id, l.title_uz, l.title_ru, l.due_at, c.title_uz AS course_title_uz, c.title_ru AS course_title_ru, c.slug, p.test_passed_at
+      `SELECT l.id, l.title_uz, l.title_ru, l.due_at, c.title_uz AS course_title_uz, c.title_ru AS course_title_ru, c.slug, ${LAB_DONE} AS done
        FROM labs l JOIN courses c ON c.id = l.course_id
        LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?3
        WHERE l.is_published = 1 AND l.due_at >= ?1 AND l.due_at < ?2 AND ${scope}
@@ -82,7 +83,7 @@ async function loadDeadlines(db: D1Database, user: SessionUser, startIso: string
     title: localized(r, 'title', locale),
     dueAt: r.due_at,
     course: { title: localized(r, 'course_title', locale), slug: r.slug },
-    done: !!r.test_passed_at,
+    done: !!r.done,
   }))
 }
 
@@ -133,7 +134,10 @@ calendar.get('/', async (c) => {
       db.prepare(`SELECT date(created_at, '${TZ}') AS d, COUNT(*) AS n FROM users WHERE created_at >= ?1 AND created_at < ?2 GROUP BY d`).bind(startSql, endSql),
       db.prepare(`SELECT day AS d, COUNT(*) AS n FROM user_activity WHERE day BETWEEN ?1 AND ?2 GROUP BY day`).bind(from, to),
       db.prepare(`SELECT date(created_at, '${TZ}') AS d, COUNT(*) AS n FROM enrollments WHERE created_at >= ?1 AND created_at < ?2 GROUP BY d`).bind(startSql, endSql),
-      db.prepare(`SELECT date(test_passed_at, '${TZ}') AS d, COUNT(*) AS n FROM lab_progress WHERE test_passed_at >= ?1 AND test_passed_at < ?2 GROUP BY d`).bind(startSql, endSql),
+      db.prepare(
+        `SELECT date(at, '${TZ}') AS d, COUNT(*) AS n FROM (SELECT ${LAB_DONE_AT} AS at FROM lab_progress p JOIN labs l ON l.id = p.lab_id
+           WHERE (p.test_passed_at >= ?1 OR p.practice_done_at >= ?1) AND ${LAB_DONE}) WHERE at >= ?1 AND at < ?2 GROUP BY d`,
+      ).bind(startSql, endSql),
     ])
     merge(reg.results, 'registrations')
     merge(act.results, 'active')

@@ -181,7 +181,7 @@ export const LEGAL: Record<LegalDoc, Record<LegalLang, LegalText>> = {
           title: "1. Qanday ma'lumotlar to'planadi",
           items: [
             "Telegram orqali kirganda: Telegram ID, ism, familiya, foydalanuvchi nomi (username), profil rasmi va Telegram ilovasi tili. Telefon raqamingiz va Telegram yozishmalaringiz olinmaydi.",
-            "O'qish jarayoni: yozilgan kurslar, ko'rilgan darslar, test natijalari va urinishlar soni, to'plangan XP.",
+            "O'qish jarayoni: yozilgan kurslar, ko'rilgan darslar, test va mashq natijalari (aniqlik, tezlik, adashgan harflar), urinishlar soni, to'plangan XP. Mashqda bosgan har bir tugmangiz emas, faqat yakuniy hisob saqlanadi; mashq natijalari 180 kundan keyin o'chiriladi.",
             "Sertifikat: sertifikatga yozish uchun o'zingiz kiritgan ism-familiya, kurs nomi va berilgan sana.",
             "Chat: AI yordamchi va operator bilan yozishmalaringiz (saytga kirgan bo'lsangiz saqlanadi; mehmon suhbati saqlanmaydi).",
             "To'lov qaydi: qaysi kursga kirish ochilgani, summa, to'lov usuli va operator izohi. Bank kartasi ma'lumotlari saytga kiritilmaydi va saqlanmaydi.",
@@ -248,7 +248,7 @@ export const LEGAL: Record<LegalDoc, Record<LegalLang, LegalText>> = {
           title: '1. Какие данные собираются',
           items: [
             'При входе через Telegram: Telegram ID, имя, фамилия, имя пользователя (username), фото профиля и язык приложения Telegram. Номер телефона и ваша переписка в Telegram не запрашиваются.',
-            'Обучение: курсы, на которые вы записаны, просмотренные уроки, результаты тестов и число попыток, набранные XP.',
+            'Обучение: курсы, на которые вы записаны, просмотренные уроки, результаты тестов и упражнений (точность, скорость, буквы с ошибками), число попыток, набранные XP. В упражнениях сохраняется только итог, а не каждое нажатие клавиши; результаты упражнений удаляются через 180 дней.',
             'Сертификат: имя и фамилия, которые вы сами указали для сертификата, название курса и дата выдачи.',
             'Чат: ваша переписка с AI-помощником и оператором (сохраняется, если вы вошли на сайт; разговор гостя не сохраняется).',
             'Запись об оплате: к какому курсу открыт доступ, сумма, способ оплаты и комментарий оператора. Данные банковской карты на сайте не вводятся и не хранятся.',

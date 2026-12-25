@@ -148,6 +148,7 @@
     "sources": {
       "lab_video": "Video ko'rildi",
       "lab_slides": "Prezentatsiya",
+      "lab_practice": "Mashq bajarildi",
       "lab_test": "Test topshirildi",
       "lab_sim": "Simulyatsiya"
     },
@@ -193,6 +194,7 @@
     "tabs": {
       "video": "Video",
       "slides": "Prezentatsiya",
+      "practice": "Mashq",
       "test": "Test",
       "sim": "Simulyatsiya"
     },
@@ -327,7 +329,7 @@
     "chat_limit": "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring.",
     "payment_required": "Bu kurs pullik: kirish operator orqali ochiladi.",
     "course_no_labs": "Kursda tayyor (e'lon qilishga belgilangan) dars yo'q. Avval kamida bitta darsni tayyorlang.",
-    "lab_empty": "Bo'sh darsni e'lon qilib bo'lmaydi: video, prezentatsiya, test yoki simulyatsiyadan kamida bittasini qo'shing.",
+    "lab_empty": "Bo'sh darsni e'lon qilib bo'lmaydi: video, prezentatsiya, mashq, test yoki simulyatsiyadan kamida bittasini qo'shing.",
     "lab_unattached": "Darsni e'lon qilish uchun uni kursga yoki attestatsiya faniga biriktiring.",
     "note_required": "Izoh yozing: o'qituvchi nimani tuzatishni bilishi kerak.",
     "invalid_action": "Noma'lum amal.",
@@ -335,7 +337,9 @@
     "invalid_dates": "Muddat noto'g'ri: tugash vaqti boshlanishidan keyin bo'lishi kerak.",
     "cannot_modify_self": "O'z rolingizni yoki holatingizni o'zgartira olmaysiz.",
     "invalid_role": "Noto'g'ri rol.",
-    "not_found": "Topilmadi: yozuv o'chirilgan yoki allaqachon o'zgartirilgan bo'lishi mumkin."
+    "not_found": "Topilmadi: yozuv o'chirilgan yoki allaqachon o'zgartirilgan bo'lishi mumkin.",
+    "practice_invalid": "Mashq mazmunida xato bor. Belgilangan bosqichni tekshiring.",
+    "practice_no_task": "Mashqda tanishuvdan tashqari kamida bitta baholanadigan bosqich bo'lsin."
   },
   "calendar": {
     "title": "Kalendar",
@@ -626,6 +630,7 @@
       "privacy": "Maxfiylik siyosati",
       "certificate": "Sertifikatni tekshirish",
       "lab": "Dars",
+      "practice": "Zaif harflar mashqi",
       "dashboard": "Shaxsiy kabinet",
       "calendar": "Kalendar",
       "profile": "Profil",

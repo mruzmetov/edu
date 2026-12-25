@@ -18,7 +18,7 @@
       "howLead": "Mavzuni ko'rasiz, takrorlaysiz, tekshirasiz va amalda sinab ko'rasiz. Har bir qadam uchun XP ball beriladi.",
       "howMore": "Batafsil: qanday ishlaydi",
       "certTitle": "QR kodli sertifikat",
-      "certText": "Kursdagi barcha testlarni topshirgach sertifikat olasiz. Undagi QR kod orqali istalgan kishi haqiqiyligini saytda tekshira oladi.",
+      "certText": "Kursdagi barcha test va mashqlarni bajargach sertifikat olasiz. Undagi QR kod orqali istalgan kishi haqiqiyligini saytda tekshira oladi.",
       "steps": [
         {
           "title": "Video dars",
@@ -77,7 +77,7 @@
       "details": "Batafsil ko'rish"
     },
     "course": {
-      "labsLead": "Laboratoriyalarni tartib bilan bajaring: video, prezentatsiya, test va simulyatsiya.",
+      "labsLead": "Laboratoriyalarni tartib bilan bajaring: video, prezentatsiya, mashq, test va simulyatsiya.",
       "step": "{{n}}-qadam",
       "done": "bajarildi",
       "noLabs": "Bu kursga laboratoriyalar hali qo'shilmagan.",
@@ -88,7 +88,7 @@
       "tests": "Testlar",
       "progress": "Sizning natijangiz",
       "xpTitle": "XP qanday beriladi",
-      "xpText": "Video +30, prezentatsiya +30, test +40, simulyatsiya +20 XP. Har bir qadam bir marta hisoblanadi.",
+      "xpText": "Video +30, prezentatsiya +30, mashq +30, test +40, simulyatsiya +20 XP. Har bir qadam bir marta hisoblanadi.",
       "continue": "Davom ettirish",
       "back": "Kurslarga qaytish"
     },
@@ -171,7 +171,7 @@
         },
         {
           "title": "Sertifikat",
-          "text": "Kursdagi barcha testlar topshirilgach, kurs sahifasida sertifikat olasiz. U QR kod va raqam orqali saytda tekshiriladi."
+          "text": "Kursdagi barcha test va mashqlar bajarilgach, kurs sahifasida sertifikat olasiz. U QR kod va raqam orqali saytda tekshiriladi."
         }
       ],
       "xpTitle": "XP jadvali",
@@ -190,6 +190,11 @@
         {
           "step": "Prezentatsiya",
           "condition": "Prezentatsiya ko'rib chiqilgan",
+          "xp": "+30"
+        },
+        {
+          "step": "Mashq",
+          "condition": "Aniqlik o'tish balidan past emas",
           "xp": "+30"
         },
         {
@@ -275,7 +280,7 @@
         },
         {
           "q": "XP qanday hisoblanadi?",
-          "a": "Har bir laboratoriyada video (+30), prezentatsiya (+30), test (+40) va simulyatsiya (+20) uchun ball beriladi. Har bir qadam bir marta hisoblanadi, har 500 XP — yangi daraja."
+          "a": "Har bir laboratoriyada video (+30), prezentatsiya (+30), mashq (+30), test (+40) va simulyatsiya (+20) uchun ball beriladi. Har bir qadam bir marta hisoblanadi, har 500 XP — yangi daraja."
         },
         {
           "q": "Test qanday baholanadi?",

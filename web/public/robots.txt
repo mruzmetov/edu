@@ -4,6 +4,7 @@ Allow: /
 Disallow: /api/
 Disallow: /panel
 Disallow: /kalendar
+Disallow: /mashq
 Disallow: /profil
 Disallow: /admin
 Disallow: /oqituvchi/

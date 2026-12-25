@@ -51,7 +51,7 @@
       "attestationHint": "Fanlar bo'yicha topshirilgan sinov testlari",
       "attestationAvg": "o'rtacha {{avg}}%",
       "attestationAll": "Barcha fanlar",
-      "noTests": "Bu kursda testli dars hali yo'q"
+      "noTests": "Bu kursda test yoki mashqli dars hali yo'q"
     },
     "calendar": {
       "subtitle": "Jonli darslar, muddatlar va tadbirlar bir joyda",
@@ -101,6 +101,136 @@
       "cancel": "Bekor qilish"
     }
   },
+  "practice": {
+    "intro": {
+      "title": "Mashqqa tayyormisiz?",
+      "text": "Taxminan {{count}} daqiqa. Natija mashq oxirida saqlanadi, istagancha takrorlashingiz mumkin.",
+      "pass": "O'tish uchun aniqlik kamida {{pass}}% bo'lsin.",
+      "computer": "Bu mashq kompyuter klaviaturasi uchun. Telefonda ham ochiladi, lekin o'n barmoq bilan yozishni o'rgatmaydi.",
+      "start": "Mashqni boshlash",
+      "best": "Eng yaxshi aniqlik: {{best}}%"
+    },
+    "language": "Mashq tili",
+    "languages": {
+      "uz-new": "O'zbekcha (yangi lotin)",
+      "en": "Inglizcha",
+      "ru": "Ruscha"
+    },
+    "steps": {
+      "meet": {
+        "title": "Harflar bilan tanishuv",
+        "text": "Yangi shaklni eskisi bilan solishtiring."
+      },
+      "gap": {
+        "title": "Tushgan harf",
+        "text": "So'zda qaysi harf tushib qolgan? Tanlang."
+      },
+      "convert": {
+        "title": "Eskidan yangiga",
+        "text": "So'zni yangi alifboda yozing."
+      },
+      "spot": {
+        "title": "Xatoni toping",
+        "text": "Gapda bitta so'z eski yozuvda qolgan. Uni bosing."
+      },
+      "keys": {
+        "title": "Yangi tugmalar",
+        "text": "Belgilangan tugmani bosing. Avval aniq, keyin tez."
+      },
+      "text": {
+        "title": "Matn yozish",
+        "text": "Matnni ko'chirib yozing. Katta harfni alohida bosish shart emas."
+      }
+    },
+    "caps": {
+      "title": "Bosh harflar",
+      "keys": "Bosh harfni Shift bilan yozing: chap qo'l harfiga o'ng Shift, o'ng qo'l harfiga chap Shift.",
+      "text": "Matnni bosh harflari bilan ko'chirib yozing."
+    },
+    "meet": {
+      "old": "Amaldagi yozuv",
+      "new": "Yangi yozuv",
+      "cyrillic": "Kirillda",
+      "oneLetter": "Bitta tovush, bitta harf.",
+      "alphabet": "Alifbodagi o'rni",
+      "next": "Keyingi harf"
+    },
+    "gap": {
+      "blank": "tushgan harf"
+    },
+    "convert": {
+      "write": "Yangi alifboda yozing:"
+    },
+    "oldSpelling": "Amaldagi yozuvda",
+    "questionOf": "{{n}}-savol, jami {{total}} ta",
+    "stepOf": "{{n}}-bosqich, jami {{total}} ta",
+    "right": "To'g'ri: {{answer}}",
+    "tryAgain": "Yana o'ylab ko'ring",
+    "typingArea": "Yozish maydoni: matnni klaviaturadan tering",
+    "clickToType": "Yozishni davom ettirish uchun shu yerni bosing",
+    "needSpace": "Bo'sh joy kerak",
+    "needLetter": "Kerakli belgi: {{letter}}",
+    "keyHint": "{{letter}}: {{key}} tugmasi, {{finger}}",
+    "fingerHint": "{{letter}}: {{finger}}",
+    "shiftHint": "{{letter}}: {{shift}} va {{key}} tugmasi, {{finger}}",
+    "capsLockOn": "Caps Lock yoqilgan. Uni o'chirib, bosh harfni Shift bilan yozing.",
+    "shiftLeft": "chap Shift",
+    "shiftRight": "o'ng Shift",
+    "space": "bo'sh joy",
+    "fingers": {
+      "leftPinky": "chap jimjiloq",
+      "leftRing": "chap nomsiz barmoq",
+      "leftMiddle": "chap o'rta barmoq",
+      "leftIndex": "chap ko'rsatkich barmoq",
+      "rightIndex": "o'ng ko'rsatkich barmoq",
+      "rightMiddle": "o'ng o'rta barmoq",
+      "rightRing": "o'ng nomsiz barmoq",
+      "rightPinky": "o'ng jimjiloq"
+    },
+    "accuracy": "Aniqlik",
+    "speed": "So'z/daqiqa",
+    "layout": "Tugmalar tartibi",
+    "approximate": "taxminiy",
+    "layoutNote": "Rasmiy tartib hali tasdiqlanmagan, yangi harflarning o'rni o'zgarishi mumkin.",
+    "blind": "Qaramasdan yozish: klaviatura rasmini yashirish",
+    "back": "Oldingi",
+    "continue": "Davom etish",
+    "again": "Qaytadan",
+    "nextLesson": "Keyingi dars",
+    "saving": "Natija saqlanmoqda…",
+    "saveFailed": "Natija saqlanmadi. Internetni tekshirib, qayta yuboring: natijangiz shu sahifada turibdi.",
+    "sendAgain": "Qayta yuborish",
+    "rejected": "Bu natijani hisobga olib bo'lmadi. Mashqni qaytadan bajarib ko'ring.",
+    "changed": "Muallif mashqni shu orada yangiladi. Yangi ko'rinishini boshidan bajaring.",
+    "result": {
+      "stars": "{{count}} ta yulduz, eng ko'pi 3 ta",
+      "stars1": "Bajarildi. Sekinroq, lekin xatosiz yozib ko'ring.",
+      "stars2": "Yaxshi! Uch yulduz uchun 97% aniqlik kerak.",
+      "stars3": "A'lo natija!",
+      "notPassed": "O'tish uchun {{pass}}% aniqlik kerak. Yana bir urinib ko'ring.",
+      "accuracy": "Haqiqiy aniqlik",
+      "slips": "Adashgan harflar",
+      "how": "Haqiqiy aniqlik: birinchi bosishda to'g'ri bajarilganlar ulushi."
+    },
+    "weak": {
+      "title": "Zaif harflar mashqi",
+      "lead": "Oxirgi mashqlaringizda ko'p adashgan harflaringizdan tuziladi. Har safar so'zlar yangilanadi.",
+      "letters": "Mashq qilinadigan harflar",
+      "none": "Zaif harf topilmadi: yangi harflarni mustahkamlaymiz.",
+      "noneOther": "Zaif harf topilmadi: o'tgan so'zlarni takrorlaymiz.",
+      "empty": "Hali mashq natijasi yo'q",
+      "emptyText": "Avval bir-ikki mashqli darsni bajaring, shundan keyin shaxsiy mashq tuziladi.",
+      "crumb": "Mashq"
+    },
+    "card": {
+      "title": "Mashq natijalari",
+      "hint": "Oxirgi {{count}} ta mashq bo'yicha",
+      "weak": "Zaif harflar",
+      "none": "Zaif harf yo'q. Zo'r!",
+      "action": "Shu harflarni mashq qilish",
+      "actionNone": "Takrorlash mashqi"
+    }
+  },
   "cert": {
     "title": "Sertifikat",
     "crumb": "Sertifikat",
@@ -132,22 +262,22 @@
     "allCourses": "Kurslarni ko'rish",
     "card": {
       "title": "Sertifikat",
-      "guest": "Kursning barcha testlarini topshirgan o'quvchiga QR kodli sertifikat beriladi.",
-      "progress": "Sertifikat uchun testlar: {{done}} / {{total}}",
-      "progressHint": "Barcha testlarni topshirsangiz, sertifikat olishingiz mumkin.",
-      "ready": "Tabriklaymiz! Barcha testlar topshirildi.",
+      "guest": "Kursning barcha test va mashqlarini bajargan o'quvchiga QR kodli sertifikat beriladi.",
+      "progress": "Sertifikat uchun darslar: {{done}} / {{total}}",
+      "progressHint": "Barcha test va mashqlarni bajarsangiz, sertifikat olishingiz mumkin.",
+      "ready": "Tabriklaymiz! Barcha test va mashqlar bajarildi.",
       "nameLabel": "Ism va familiya",
       "nameHint": "Sertifikatga shu ko'rinishda yoziladi. Keyin o'zgartirib bo'lmaydi.",
       "get": "Sertifikatni olish",
       "issued": "Sertifikat berilgan",
       "view": "Sertifikatni ko'rish",
       "invalidName": "Ism va familiyani to'liq yozing: faqat harflar, 2–80 belgi.",
-      "notEligible": "Hali barcha testlar topshirilmagan."
+      "notEligible": "Hali barcha test va mashqlar bajarilmagan."
     },
     "mine": {
       "title": "Sertifikatlarim",
       "hint": "Tamomlangan kurslar uchun",
-      "empty": "Kursning barcha testlarini topshirsangiz, sertifikat shu yerda paydo bo'ladi.",
+      "empty": "Kursning barcha test va mashqlarini bajarsangiz, sertifikat shu yerda paydo bo'ladi.",
       "revoked": "bekor qilingan"
     }
   }

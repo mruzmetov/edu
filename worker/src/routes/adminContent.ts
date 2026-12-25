@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { parseTranscript, youtubeId } from '../lib/transcript'
 import { priceOf } from '../lib/access'
+import { parsePractice, readPractice } from '../../../shared/practice'
 import { approveCourseLabs, cleanNote, hasReadyLab, labHasContent } from '../lib/review'
 
 /** Admin: kurslar, laboratoriyalar, test savollari va bannerlarni boshqarish */
@@ -183,7 +184,7 @@ adminContent.delete('/courses/:id', async (c) => {
 adminContent.get('/labs', async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT l.id, l.title_uz, l.course_id, l.is_published, l.sort_order, l.youtube_id, l.presentation_url, l.updated_at, l.review_status, l.review_note,
-            COALESCE(c.title_uz, s.name_uz) AS course_title, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count,
+            COALESCE(c.title_uz, s.name_uz) AS course_title, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count, l.practice_json IS NOT NULL AS has_practice,
             (SELECT COUNT(*) FROM lab_progress p WHERE p.lab_id = l.id) AS progress_count
      FROM labs l LEFT JOIN courses c ON c.id = l.course_id LEFT JOIN attestation_subjects s ON s.id = l.subject_id ORDER BY l.updated_at DESC`,
   ).all()
@@ -203,7 +204,7 @@ const parseList = (v: unknown): string[] | null => {
 export async function labDetail(db: D1Database, lab: Record<string, unknown>) {
   const { results: questions } = await db.prepare(`SELECT * FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`).bind(lab.id).all<Record<string, unknown>>()
   return {
-    lab: { ...lab, transcript: lab.transcript_json ? JSON.parse(lab.transcript_json as string) : [] },
+    lab: { ...lab, transcript: lab.transcript_json ? JSON.parse(lab.transcript_json as string) : [], practice: readPractice(lab.practice_json) },
     questions: questions.map((q) => ({ ...q, options: JSON.parse(q.options_json as string), options_ru: parseList(q.options_ru_json) })),
   }
 }
@@ -270,6 +271,10 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   if (!qv.ok) return c.json({ error: qv.error }, 400)
   const bad = badUrlField(b, 'presentation_url', 'simulation_url')
   if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
+  // Mashq: yuborilmagan bo'lsa avvalgisi qoladi, null yoki bo'sh bo'lsa olib tashlanadi. Xato bo'lsa qaysi bosqich va qator ekani aytiladi
+  const pr = parsePractice(b.practice)
+  if (!pr.ok) return c.json({ error: pr.error, reason: pr.reason, step: pr.step, item: pr.item }, 400)
+  const practiceJson = pr.data ? JSON.stringify(pr.data) : null
 
   const courseId = b.course_id ? int(b.course_id) : null
   let coursePublished = false
@@ -289,7 +294,7 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   const cur =
     id === null
       ? null
-      : await c.env.DB.prepare(`SELECT course_id, title_ru, summary_uz, summary_ru, is_free_preview, is_published, review_status, review_note, review_at, approved_at FROM labs WHERE id = ?1`).bind(id).first<Record<string, unknown>>()
+      : await c.env.DB.prepare(`SELECT course_id, title_ru, summary_uz, summary_ru, practice_json, is_free_preview, is_published, review_status, review_note, review_at, approved_at FROM labs WHERE id = ?1`).bind(id).first<Record<string, unknown>>()
   if (id !== null && !cur) return c.json({ error: 'not_found' }, 404)
 
   // Bepul tanishuv darsi (pullik kursda to'lovsiz ochiq dars) tartib raqami bilan emas, alohida belgi bilan aniqlanadi.
@@ -306,7 +311,8 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
     // Bo'sh yoki hech narsaga biriktirilmagan dars e'lon qilinmaydi
     const questionCount =
       b.questions !== undefined ? qv.data.length : id === null ? 0 : ((await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM lab_questions WHERE lab_id = ?1`).bind(id).first<{ n: number }>())?.n ?? 0)
-    if (!yt && !safeUrl(b.presentation_url) && !safeUrl(b.simulation_url) && questionCount === 0) return c.json({ error: 'lab_empty' }, 400)
+    const hasPractice = 'practice' in b ? practiceJson !== null : cur?.practice_json != null
+    if (!yt && !safeUrl(b.presentation_url) && !safeUrl(b.simulation_url) && !hasPractice && questionCount === 0) return c.json({ error: 'lab_empty' }, 400)
     if (!courseId && !subjectId) return c.json({ error: 'lab_unattached' }, 400)
   }
 
@@ -357,13 +363,14 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
     review.note,
     review.at,
     approvedAt,
+    'practice' in b ? practiceJson : ((cur?.practice_json as string | null | undefined) ?? null),
   ]
 
   let labId = id
   if (labId === null) {
     const r = await c.env.DB.prepare(
-      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, subject_id, is_free_preview, review_status, review_note, review_at, approved_at, created_by)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20) RETURNING id`,
+      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, subject_id, is_free_preview, review_status, review_note, review_at, approved_at, practice_json, created_by)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21) RETURNING id`,
     )
       .bind(...params, c.get('user')!.id)
       .first<{ id: number }>()
@@ -371,9 +378,9 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   } else {
     const r = await c.env.DB.prepare(
       `UPDATE labs SET course_id = ?2, title_uz = ?3, title_ru = ?4, summary_uz = ?5, summary_ru = ?6, youtube_id = ?7,
-         transcript_json = CASE WHEN ?21 = 1 THEN NULL ELSE COALESCE(?8, transcript_json) END, presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
+         transcript_json = CASE WHEN ?22 = 1 THEN NULL ELSE COALESCE(?8, transcript_json) END, presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
          sort_order = ?12, is_published = ?13, due_at = ?14, subject_id = ?15, is_free_preview = ?16,
-         review_status = ?17, review_note = ?18, review_at = ?19, approved_at = ?20, updated_at = datetime('now') WHERE id = ?1`,
+         review_status = ?17, review_note = ?18, review_at = ?19, approved_at = ?20, practice_json = ?21, updated_at = datetime('now') WHERE id = ?1`,
     )
       .bind(labId, ...params, clearTranscript ? 1 : 0)
       .run()

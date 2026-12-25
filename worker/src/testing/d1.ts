@@ -25,6 +25,8 @@ export async function createTestD1(): Promise<D1Database | null> {
       return (db.prepare(sql).get(...params) ?? null) as T | null
     },
     async run() {
+      // Haqiqiy D1 da run() va batch() SELECT qatorlarini ham qaytaradi (kabinet va kalendar statistikasi batch orqali o'qiydi)
+      if (/^\s*(SELECT|WITH)\b/i.test(sql)) return { success: true, results: db.prepare(sql).all(...params) as Row[], meta: {} }
       const r = db.prepare(sql).run(...params)
       return { success: true, results: [], meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }
     },
