@@ -35,7 +35,7 @@
       "pageOf": "{{page}} / {{pages}}"
     },
     "labs": {
-      "subtitle": "Video, prezentatsiya, test va simulyatsiyadan iborat darslar",
+      "subtitle": "Video, prezentatsiya, mashq, test va simulyatsiyadan iborat darslar",
       "emptyTitle": "Hali laboratoriya yo'q",
       "emptyText": "Birinchi laboratoriyani yarating: video, slaydlar va test savollarini qo'shing.",
       "colLab": "Laboratoriya",
@@ -44,6 +44,8 @@
       "noVideo": "Video yo'q",
       "hasSlides": "Prezentatsiya qo'shilgan",
       "noSlides": "Prezentatsiya yo'q",
+      "hasPractice": "Mashq qo'shilgan",
+      "noPractice": "Mashq yo'q",
       "questions": "{{count}} ta savol",
       "deleteWithProgress": "{{count}} nafar o'quvchining shu darsdagi natijasi va ballari ham o'chadi."
     },
@@ -66,6 +68,7 @@
         "basicsHint": "Nomi, qisqacha tavsif, kurs va fanga bog'lash",
         "videoHint": "YouTube havolasi va transkripsiya",
         "slidesHint": "PDF yoki Google Slides «embed» havolasi",
+        "practiceHint": "Yangi alifbo va klaviatura mashqlari (ixtiyoriy)",
         "testHint": "Savollar, variantlar, to'g'ri javob va izohlar",
         "simHint": "Interaktiv simulyatsiya (ixtiyoriy)",
         "publish": "Nashr sozlamalari",
@@ -77,6 +80,7 @@
         "video": "Video havolasi",
         "transcript": "Transkripsiya",
         "slides": "Prezentatsiya",
+        "practice": "Mashq",
         "questions": "Kamida bitta test savoli",
         "questionsComplete": "Barcha savollar to'liq",
         "simulation": "Simulyatsiya"
@@ -87,7 +91,7 @@
       "optionsRu": "Variantlarning ruscha matni",
       "optionsRuHint": "Yoqilsa, har bir variant yonida ruscha maydon chiqadi. Bo'sh qolgan variant rus tilida ham o'zbekcha ko'rsatiladi.",
       "optionRu": "{{n}}-variant (ruscha)",
-      "publishRule": "E'lon qilinadigan darsda video, prezentatsiya, test yoki simulyatsiyadan kamida bittasi bo'lishi va dars kursga yoki fanga biriktirilgan bo'lishi kerak.",
+      "publishRule": "E'lon qilinadigan darsda video, prezentatsiya, mashq, test yoki simulyatsiyadan kamida bittasi bo'lishi va dars kursga yoki fanga biriktirilgan bo'lishi kerak.",
       "unsaved": "Saqlanmagan o'zgarishlar bor",
       "leaveTitle": "Saqlanmagan o'zgarishlar bor",
       "leaveText": "Sahifadan chiqsangiz, kiritgan o'zgarishlaringiz yo'qoladi.",
@@ -95,6 +99,53 @@
       "transcriptRemove": "Transkripsiyani o'chirish",
       "transcriptRemoved": "Saqlaganingizda joriy transkripsiya o'chiriladi.",
       "transcriptUndo": "Qoldirish"
+    },
+    "practiceEdit": {
+      "none": "Bu darsda mashq yo'q",
+      "noneText": "Bosqich qo'shing: harf bilan tanishuv, tushgan harf, xatoni topish yoki yozish.",
+      "add": "Bosqich qo'shish",
+      "count": "{{count}} bosqich",
+      "step": "{{n}}-bosqich",
+      "kind": "Mashq turi",
+      "items": "Mazmun: har qatorda bittadan",
+      "itemsCount": "{{count}} qator",
+      "remove": "Bosqichni olib tashlash",
+      "up": "Yuqoriga",
+      "down": "Pastga",
+      "convert": "Yangi alifboga o'girish",
+      "convertHint": "Matnda eski yozuvga o'xshash joy bor (sh, ch, o', g'). Mashq matni yangi alifboda yoziladi, eskisini sayt o'zi hosil qiladi.",
+      "passHint": "Mashqning o'tish bali ham «Nashr sozlamalari»dagi o'tish foizi. Mashq uchun 85% tavsiya qilinadi.",
+      "kinds": {
+        "meet": "Harf bilan tanishuv",
+        "gap": "Tushgan harf",
+        "convert": "Eskidan yangiga",
+        "spot": "Xatoni toping",
+        "keys": "Yangi tugmalar",
+        "text": "Matn yozish"
+      },
+      "hints": {
+        "meet": "Har qatorda harf va shu harfli so'zlar: ş şahar quş",
+        "gap": "Har qatorda yangi harfi bor bitta so'z: şahar",
+        "convert": "Har qatorda yangi harfi bor so'z yoki qisqa ibora: çiroyli köylak",
+        "spot": "Har qatorda bitta gap. Qaysi so'z eski yozuvda chiqishini sayt har safar o'zi tanlaydi",
+        "keys": "Har qatorda tugma mashqi: şşş ççç şçş",
+        "text": "Har qatorda bitta gap. Harf, raqam va . , ? ! : ; - belgilari mumkin"
+      },
+      "errorAt": "{{step}}-bosqich, {{item}}-qator: {{reason}}",
+      "errorStep": "{{step}}-bosqich: {{reason}}",
+      "reasons": {
+        "no_new_letter": "yangi harf (ş, ç, ö, ğ) yo'q",
+        "one_word": "bitta so'z bo'lishi kerak",
+        "sentence": "kamida ikki so'zli gap bo'lishi kerak",
+        "char": "klaviaturada yo'q belgi bor (masalan w, c yoki maxsus belgi)",
+        "meet_format": "avval harf, keyin shu harf bor so'zlar yozilsin",
+        "too_long": "qator juda uzun (200 belgigacha)",
+        "too_many_items": "qatorlar 40 tadan oshmasin",
+        "too_many_steps": "bosqichlar 12 tadan oshmasin",
+        "too_big": "mashq juda katta, uni ikki darsga bo'ling",
+        "no_task": "tanishuvdan tashqari kamida bitta baholanadigan bosqich kerak",
+        "format": "mazmun noto'g'ri"
+      }
     },
     "courses": {
       "subtitle": "Kurslar, ularning o'qituvchilari va laboratoriyalari",
@@ -193,7 +244,7 @@
       "manage": "Kurslarni boshqarish",
       "createCourse": "Kurs yaratish",
       "coursesSubtitle": "O'zingiz yaratgan va sizga biriktirilgan kurslar",
-      "labsSubtitle": "Kurslaringizdagi darslar: video, prezentatsiya, test va simulyatsiya",
+      "labsSubtitle": "Kurslaringizdagi darslar: video, prezentatsiya, mashq, test va simulyatsiya",
       "approvalNote": "Yangi kurs qoralama bo'lib saqlanadi va o'quvchilarga ko'rinmaydi. Darslarni qo'shib bo'lgach «Tekshiruvga yuborish» tugmasini bosing: admin tasdiqlasa kurs saytga chiqadi, tuzatish kerak bo'lsa izoh bilan qaytaradi. E'lon qilingan kursga qo'shilgan har bir yangi dars ham admin tasdig'idan o'tadi.",
       "labPublishHint": "Kurs hali e'lon qilinmagan bo'lsa, belgi darsni «tayyor» deb belgilaydi: u kurs tasdiqlangach o'quvchilarga ko'rinadi.",
       "pickCourse": "Kursni tanlang",
@@ -319,7 +370,7 @@
     },
     "students": {
       "title": "O'quvchilar faolligi",
-      "subtitle": "E'lon qilingan darslar: {{labs}}, shundan testi borlari: {{tests}}",
+      "subtitle": "E'lon qilingan darslar: {{labs}}, shundan test yoki mashqi borlari: {{tests}}",
       "back": "Kurslar",
       "openFor": "«{{name}}» kursi o'quvchilari: {{count}}",
       "emptyTitle": "Hali o'quvchi yo'q",
@@ -329,7 +380,7 @@
         "total": "Yozilgan o'quvchilar",
         "active": "Shu haftada faol",
         "done": "Kursni tugatgan",
-        "avg": "O'rtacha test bali"
+        "avg": "O'rtacha ball"
       },
       "search": "Ism yoki @username",
       "filters": {
@@ -339,7 +390,7 @@
       },
       "colStudent": "O'quvchi",
       "colLessons": "Boshlagan darslari",
-      "colTests": "O'tgan testlari",
+      "colTests": "Bajargan darslari",
       "colScore": "O'rtacha ball",
       "colLast": "So'nggi faollik",
       "cert": "Sertifikat",

@@ -108,7 +108,7 @@ labs.get('/:id', async (c) => {
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id }, 402)
   if (!trial) await autoEnroll(c.env.DB, lab, user)
 
-  const [{ results: qs }, progress, course, subject] = await Promise.all([
+  const [{ results: qs }, progress, course, subject, next] = await Promise.all([
     c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json, options_ru_json, correct_index FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
       .bind(lab.id)
       .all<Record<string, unknown>>(),
@@ -118,6 +118,14 @@ labs.get('/:id', async (c) => {
       : Promise.resolve(null),
     lab.subject_id
       ? c.env.DB.prepare(`SELECT slug, name_uz, name_ru FROM attestation_subjects WHERE id = ?1`).bind(lab.subject_id).first<Record<string, unknown>>()
+      : Promise.resolve(null),
+    // Kursdagi keyingi dars: mashq tugagach kurs sahifasiga qaytmasdan davom etish uchun
+    lab.course_id
+      ? c.env.DB.prepare(
+          `SELECT id, title_uz, title_ru FROM labs WHERE course_id = ?1 AND is_published = 1 AND (sort_order, id) > (?2, ?3) ORDER BY sort_order, id LIMIT 1`,
+        )
+          .bind(lab.course_id, lab.sort_order, lab.id)
+          .first<Record<string, unknown>>()
       : Promise.resolve(null),
   ])
 
@@ -153,6 +161,7 @@ labs.get('/:id', async (c) => {
       passPercent: lab.pass_percent,
       course: course ? { slug: course.slug, title: localized(course, 'title', locale) } : null,
       subject: subject ? { slug: subject.slug, name: localized(subject, 'name', locale) } : null,
+      next: next ? { id: next.id, title: localized(next, 'title', locale) } : null,
     },
     // To'g'ri javoblar mijozga yuborilmaydi
     questions,

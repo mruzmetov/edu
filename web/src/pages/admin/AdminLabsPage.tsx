@@ -39,6 +39,7 @@ interface Row {
   youtube_id: string | null
   presentation_url: string | null
   question_count: number
+  has_practice: number
   updated_at: string
   /** NULL | review | returned */
   review_status: string | null
@@ -50,7 +51,7 @@ interface Row {
 type Status = 'all' | 'published' | 'review' | 'draft'
 
 /** Tarkib belgisi: bor bo'lsa binafsha, yo'q bo'lsa xira */
-function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides'; label: string }) {
+function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides' | 'keyboard'; label: string }) {
   return (
     <span title={label} className={cx('grid size-8 place-items-center rounded-xl', on ? 'bg-brand-50 text-brand-600' : 'bg-ink-800 text-ink-500/60')}>
       <Icon name={icon} className="size-4" />
@@ -211,6 +212,7 @@ export function AdminLabsPage() {
                     <div className="flex items-center gap-1.5">
                       <ContentDot on={!!r.youtube_id} icon="play" label={r.youtube_id ? t('adminUi.labs.hasVideo') : t('adminUi.labs.noVideo')} />
                       <ContentDot on={!!r.presentation_url} icon="slides" label={r.presentation_url ? t('adminUi.labs.hasSlides') : t('adminUi.labs.noSlides')} />
+                      <ContentDot on={!!r.has_practice} icon="keyboard" label={r.has_practice ? t('adminUi.labs.hasPractice') : t('adminUi.labs.noPractice')} />
                       <Badge tone={r.question_count > 0 ? 'brand' : 'neutral'} className="ml-1 normal-case tracking-normal">
                         <Icon name="test" className="size-3.5" />
                         {t('adminUi.labs.questions', { count: r.question_count })}

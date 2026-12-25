@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../icons/Icon'
 import { Card, ProgressBar, cx } from '../ui'
 
-export type LabTab = 'video' | 'slides' | 'test' | 'sim'
+export type LabTab = 'video' | 'slides' | 'practice' | 'test' | 'sim'
 
-export const TAB_ICONS: Record<LabTab, IconName> = { video: 'play', slides: 'slides', test: 'test', sim: 'monitor' }
+export const TAB_ICONS: Record<LabTab, IconName> = { video: 'play', slides: 'slides', practice: 'keyboard', test: 'test', sim: 'monitor' }
 
 /**
  * Yon kartochka: laboratoriya bosqichlari ro'yxati (bajarilganlari belgilangan) va umumiy jarayon.

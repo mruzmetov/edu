@@ -33,7 +33,7 @@ export const isTyping = (kind: StepKind) => kind === 'convert' || kind === 'keys
 export const isScored = (kind: StepKind) => kind !== 'meet'
 
 /** Terib bo'ladigan belgilar: alifbo harflari, raqam va shu tinish belgilari */
-const TYPABLE = new Set([...ALPHABET.map((l) => l.toLowerCase()), ...'0123456789', ...' .,?!:;-'])
+export const TYPABLE: ReadonlySet<string> = new Set([...ALPHABET.map((l) => l.toLowerCase()), ...'0123456789', ...' .,?!:;-'])
 const LETTERS = new Set<string>(ALPHABET.map((l) => l.toLowerCase()))
 /** Statistika yuritiladigan belgi: alifbo harfi yoki tutuq belgisi */
 export const isLetter = (c: string) => LETTERS.has(c)

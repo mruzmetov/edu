@@ -9,6 +9,7 @@ export interface LabItem {
   summary: string | null
   hasVideo: boolean
   hasSlides: boolean
+  hasPractice?: boolean
   questionCount: number
   /** Pullik kursda kirish ochilmaguncha yopiq dars */
   locked?: boolean
@@ -16,7 +17,7 @@ export interface LabItem {
   preview?: boolean
   /** Hali e'lon qilinmagan dars (faqat admin va kurs muallifi ko'radi) */
   draft?: boolean
-  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null }
+  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null; practice?: boolean; practiceBest?: number | null }
 }
 
 interface Part {
@@ -26,11 +27,18 @@ interface Part {
   done: boolean
 }
 
-/** Laboratoriyaning tarkibiy qismlari (video, prezentatsiya, test) va ularning holati */
+/** Laboratoriyaning tarkibiy qismlari (video, prezentatsiya, mashq, test) va ularning holati */
 export function labParts(l: LabItem, t: (k: string) => string): Part[] {
   const parts: Part[] = []
   if (l.hasVideo) parts.push({ key: 'video', icon: 'play', label: t('lab.tabs.video'), done: l.progress.video })
   if (l.hasSlides) parts.push({ key: 'slides', icon: 'slides', label: t('lab.tabs.slides'), done: l.progress.slides })
+  if (l.hasPractice)
+    parts.push({
+      key: 'practice',
+      icon: 'keyboard',
+      label: `${t('lab.tabs.practice')}${l.progress.practiceBest != null ? ` ${l.progress.practiceBest}%` : ''}`,
+      done: !!l.progress.practice,
+    })
   if (l.questionCount > 0)
     parts.push({
       key: 'test',

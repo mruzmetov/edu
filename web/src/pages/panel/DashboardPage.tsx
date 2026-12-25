@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MyCertificates } from '../../components/cert/MyCertificates'
+import { WeakLetters } from '../../components/practice/WeakLetters'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
@@ -21,6 +22,8 @@ interface Dash {
   recent: { source: string; points: number; created_at: string }[]
   /** Attestatsiya: boshlangan fanlar bo'yicha topshirilgan sinov testlari */
   subjects?: { id: number; slug: string; name: string; total: number; done: number; avg: number | null }[]
+  /** Mashq darslari natijasi va zaif harflar (mashq qilmagan bo'lsa null) */
+  practice?: { results: number; accuracy: number | null; wpm: number | null; weak: { letter: string; accuracy: number; count: number }[] } | null
   teaching?: { id: number; slug: string; title: string; students: number; newWeek: number; published: boolean; review: string | null }[]
   platform?: Record<string, number>
   /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
@@ -40,7 +43,7 @@ const PLATFORM_META: Record<string, { icon: IconName; tone: 'brand' | 'amber' | 
   labsPassed30: { icon: 'flask', tone: 'success' },
 }
 
-const SOURCE_ICONS: Record<string, IconName> = { lab_video: 'play', lab_slides: 'slides', lab_test: 'test', lab_sim: 'monitor' }
+const SOURCE_ICONS: Record<string, IconName> = { lab_video: 'play', lab_slides: 'slides', lab_test: 'test', lab_sim: 'monitor', lab_practice: 'keyboard' }
 
 function DashSkeleton() {
   return (
@@ -316,6 +319,33 @@ export function DashboardPage() {
 
             <div className="space-y-6">
               <MyCertificates />
+              {data.practice && (
+                <Card>
+                  <CardHeader title={t('practice.card.title')} subtitle={t('practice.card.hint', { count: data.practice.results })} />
+                  <dl className="grid grid-cols-2 gap-2">
+                    <div className="rounded-2xl bg-ink-800 p-3">
+                      <dt className="text-xs font-semibold text-ink-500">{t('practice.result.accuracy')}</dt>
+                      <dd className="mt-1 text-lg font-extrabold text-ink-100 tabular-nums">{data.practice.accuracy}%</dd>
+                    </div>
+                    <div className="rounded-2xl bg-ink-800 p-3">
+                      <dt className="text-xs font-semibold text-ink-500">{t('practice.speed')}</dt>
+                      <dd className="mt-1 text-lg font-extrabold text-ink-100 tabular-nums">{data.practice.wpm ?? '—'}</dd>
+                    </div>
+                  </dl>
+                  {data.practice.weak.length > 0 ? (
+                    <>
+                      <h3 className="mt-4 text-sm font-bold text-ink-100">{t('practice.card.weak')}</h3>
+                      <WeakLetters items={data.practice.weak} className="mt-2" />
+                    </>
+                  ) : (
+                    <p className="mt-4 text-sm text-ink-300">{t('practice.card.none')}</p>
+                  )}
+                  <ButtonLink to="/mashq/zaif-harflar" variant="soft" block className="mt-4">
+                    <Icon name="keyboard" className="size-4" />
+                    {data.practice.weak.length > 0 ? t('practice.card.action') : t('practice.card.actionNone')}
+                  </ButtonLink>
+                </Card>
+              )}
               {data.subjects && data.subjects.length > 0 && (
                 <Card>
                   <CardHeader
