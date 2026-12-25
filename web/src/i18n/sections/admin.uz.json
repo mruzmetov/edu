@@ -112,6 +112,7 @@
       "kind": "Mashq turi",
       "items": "Mazmun: har qatorda bittadan",
       "itemsCount": "{{count}} qator",
+      "caps": "Bosh harflar Shift bilan yozilsin (kompyuterda)",
       "remove": "Bosqichni olib tashlash",
       "up": "Yuqoriga",
       "down": "Pastga",

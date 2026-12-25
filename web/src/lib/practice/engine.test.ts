@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES, LANGUAGE_IDS } from '../../../../shared/languages'
 import { stepUnits } from '../../../../shared/practice'
-import { charFromKey, gapChoice, IDLE_CAP_MS, liveWpm, newTyping, pressKey, shuffled, spotChoice, toLines, wantedChar } from './engine'
-import { LAYOUTS, codeOf, desktopRows, fingerOf, layoutLabel, layoutsFor, phoneRows, shiftedCodeOf, type KeyRow } from './keyboards'
+import { casedCharFromKey, charFromKey, gapChoice, IDLE_CAP_MS, liveWpm, newTyping, pressKey, shuffled, spotChoice, toLines, wantedChar } from './engine'
+import { LAYOUTS, codeOf, desktopRows, fingerOf, layoutLabel, layoutsFor, phoneRows, shiftFor, shiftedCodeOf, type KeyRow } from './keyboards'
 
 const type = (items: string[], keys: string, gap = 100) => {
   const lines = toLines(items)
@@ -25,6 +25,16 @@ describe('Yozish mashqi', () => {
     const s = type(['şu'], 'saşu')
     expect(s).toMatchObject({ done: true, typed: 2, ok: 1, letters: { ş: [0, 1], u: [1, 1] } })
     expect(type(['şu'], 'sa')).toMatchObject({ pos: 0, misses: 2, typed: 0, done: false })
+  })
+
+  it('bosh harf farqlanadigan bosqich: kichik harf xato, harf hisobi bitta', () => {
+    const lines = toLines(['Aa'], true)
+    expect(lines).toEqual([['A', 'a']])
+    expect(toLines(['Aa'])).toEqual([['a', 'a']])
+    let s = newTyping()
+    for (const c of ['a', 'A', 'a']) s = pressKey(lines, s, c, 0)
+    expect(s).toMatchObject({ done: true, typed: 2, ok: 1, letters: { a: [1, 2] } })
+    expect(s.letters.A).toBeUndefined()
   })
 
   it('tugagandan keyingi bosish hech narsani o\'zgartirmaydi', () => {
@@ -172,6 +182,43 @@ describe('Klaviatura tartiblari', () => {
     expect(charFromKey({ key: ':', code: 'Semicolon', shiftKey: true }, ru, 'ж')).toBe('ж')
     expect(charFromKey({ key: '&', code: 'Digit7', shiftKey: true }, ru, '?')).toBe('?')
     expect(shiftedCodeOf(ru, ',')).toBe('Slash')
+  })
+
+  it('raqam, tinish belgisi va Shift tugmalari faqat kerak bo\'lsa ko\'rsatiladi', () => {
+    const set = (s: string) => new Set([...s])
+    expect(desktopRows(en, set('abc'))).toHaveLength(3)
+    const digits = desktopRows(en, set('a 5'))
+    expect(digits.map((r) => r.offset)).toEqual([0, 6, 7, 9])
+    expect(digits[0].caps.find((c) => c.char === '5')).toMatchObject({ id: 'Digit5', muted: false })
+    expect(digits[0].caps.find((c) => c.char === '6')).toMatchObject({ muted: true })
+    // Nuqta-vergul inglizcha asosiy qatorda: matnda bo'lsa xira turmaydi
+    expect(desktopRows(en, set(';'))[1].caps.find((c) => c.char === ';')).toMatchObject({ muted: false })
+    // So'roq belgisi Shift + /: ikkala Shift ham, / tugmasi ham chiqadi, A qatori o'z joyida qoladi
+    const ask = desktopRows(en, set('a?'))
+    expect(ask[2].caps.map((c) => c.id)).toEqual(['ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash', 'ShiftRight'])
+    expect(ask[2].caps[0]).toMatchObject({ span: 3, mod: true })
+    expect(ask[2].offset).toBe(0)
+    expect(desktopRows(ru, set('а'), true)[3].caps[0]).toMatchObject({ id: 'ShiftLeft', span: 9 })
+    expect(desktopRows(ru, set('а,'))[3].caps.at(-1)).toMatchObject({ id: 'ShiftRight' })
+    expect(chars(phoneRows('en', set('a1')))[0].join('')).toBe('1234567890')
+    expect(phoneRows('en', set('a'))).toHaveLength(3)
+    expect([shiftedCodeOf(en, '?'), shiftedCodeOf(en, '!'), shiftedCodeOf(zone, ':'), shiftedCodeOf(ru, '?')]).toEqual(['Slash', 'Digit1', undefined, 'Digit7'])
+  })
+
+  it('bosh harf: Shift qarama-qarshi qo\'lda, Caps Lock ham hisobga olinadi', () => {
+    expect([shiftFor('KeyA'), shiftFor('KeyP'), shiftFor('BracketRight')]).toEqual(['ShiftRight', 'ShiftLeft', 'ShiftLeft'])
+    const key = (k: string, code: string, shiftKey = false, capsLock = false) => ({ key: k, code, shiftKey, capsLock })
+    expect(casedCharFromKey(key('A', 'KeyA', true), en, 'A')).toBe('A')
+    expect(casedCharFromKey(key('a', 'KeyA'), en, 'A')).toBe('a')
+    expect(casedCharFromKey(key('A', 'KeyA', false, true), en, 'a')).toBe('A')
+    // Belgi tugmasidagi harf: ko'rinishidan bilib bo'lmaydi, Shift holatiga qaraladi
+    expect(casedCharFromKey(key('{', 'BracketLeft', true), zone, 'Ğ')).toBe('Ğ')
+    expect(casedCharFromKey(key('[', 'BracketLeft'), zone, 'Ğ')).toBe('ğ')
+    expect(casedCharFromKey(key('Ф', 'KeyA', true), en, 'A')).toBe('A')
+    expect(casedCharFromKey(key('Q', 'KeyQ', true), ru, 'Й')).toBe('Й')
+    expect(casedCharFromKey(key(':', 'Semicolon', true), ru, 'Ж')).toBe('Ж')
+    expect(casedCharFromKey(key('?', 'Slash', true), ru, ',')).toBe(',')
+    expect(casedCharFromKey(key('.', 'Period'), en, '.')).toBe('.')
   })
 
   it('barmoqlar', () => {

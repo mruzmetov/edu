@@ -8,6 +8,13 @@ describe('Mashq muharriri', () => {
     expect(fromForm(toForm(null))).toBeNull()
   })
 
+  it('bosh harf belgisi saqlanadi, yozish bo\'lmagan bosqichda yuborilmaydi', () => {
+    const p = { v: 1 as const, alphabet: 'en' as const, steps: [{ kind: 'text' as const, items: ['Ann ran.'], caps: true as const }] }
+    expect(toForm(p)[0].caps).toBe(true)
+    expect(fromForm(toForm(p), 'en')).toEqual({ alphabet: 'en', steps: p.steps })
+    expect(fromForm([newStep('meet', 'a apple', true)], 'en')!.steps[0]).toEqual({ kind: 'meet', items: ['a apple'] })
+  })
+
   it('xato qatori matn maydonidagi o\'rni bilan ko\'rsatiladi', () => {
     expect(checkForm([newStep('gap', 'quş\n\nkitob')])).toEqual({ reason: 'no_new_letter', step: 0, line: 2 })
     expect(checkForm([newStep('gap', 'quş'), newStep('spot', 'Şahar')])).toEqual({ reason: 'sentence', step: 1, line: 0 })

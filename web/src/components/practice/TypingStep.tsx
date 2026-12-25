@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import { useTranslation } from 'react-i18next'
 import { toOld } from '../../../../shared/alphabet'
 import { LANGUAGES, isLetterOf, type LanguageId } from '../../../../shared/languages'
-import { charFromKey, liveWpm, newTyping, pressKey, shuffled, toLines, wantedChar } from '../../lib/practice/engine'
-import { baseChar, codeOf, desktopRows, fingerOf, keyLabel, layoutLabel, layoutsFor, phoneRows, rememberBlind, rememberLayout, savedBlind, savedLayout, shiftedCodeOf } from '../../lib/practice/keyboards'
+import { casedCharFromKey, charFromKey, liveWpm, newTyping, pressKey, shuffled, toLines, wantedChar } from '../../lib/practice/engine'
+import { PHONE_QUERY, baseChar, codeOf, desktopRows, fingerOf, keyLabel, layoutLabel, layoutsFor, phoneRows, rememberBlind, rememberLayout, savedBlind, savedLayout, shiftFor, shiftedCodeOf } from '../../lib/practice/keyboards'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { Select, Toggle, cx } from '../ui'
 import type { StepResult } from './ChoiceStep'
@@ -13,10 +13,12 @@ import { ScreenKeyboard } from './ScreenKeyboard'
  * Yozish: tugmalar (keys), matn (text) va eskidan yangiga (convert).
  * Xato bosilsa kursor turadi va kerakli tugma ko'rsatiladi. Bosishlar shu blok fokusda bo'lganda olinadi:
  * chat yoki boshqa maydonga yozilgan matn mashqqa tushmaydi.
+ * caps: bosh harf Shift bilan yoziladi (kompyuterda).
  */
-export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; kind: 'keys' | 'text' | 'convert'; items: string[]; onDone: (r: StepResult) => void }) {
+export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: LanguageId; kind: 'keys' | 'text' | 'convert'; caps?: boolean; items: string[]; onDone: (r: StepResult) => void }) {
   const { t } = useTranslation()
-  const phone = useMediaQuery('(max-width: 640px), (pointer: coarse)')
+  const phone = useMediaQuery(PHONE_QUERY)
+  const cased = caps && !phone
   const [layout, setLayout] = useState(() => savedLayout(lang))
   const layouts = layoutsFor(lang)
   // Qaramasdan yozish: kompyuterda klaviatura rasmi yashiriladi, tugma va barmoq faqat xatodan keyin matn bilan aytiladi
@@ -24,7 +26,7 @@ export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; ki
   const blind = blindChoice && !phone
   // So'zlar har urinishda boshqa tartibda; matn va tugma mashqlari muallif tartibida
   const [shown] = useState(() => (kind === 'convert' ? shuffled(items) : items))
-  const lines = useMemo(() => toLines(shown), [shown])
+  const lines = useMemo(() => toLines(shown, cased), [shown, cased])
   const [state, setState] = useState(newTyping)
   const live = useRef(state)
   const finished = useRef(false)
@@ -62,7 +64,8 @@ export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; ki
     // Brauzer va tizim buyruqlari (Ctrl+R va h.k.) ishlayveradi; AltGr bilan yoziladigan harflar olinadi
     if (((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph')) || e.metaKey || e.nativeEvent.isComposing) return
     if ((e.target as HTMLElement).closest('select')) return
-    const char = charFromKey(e, layout, wantedChar(lines, live.current))
+    const wanted = wantedChar(lines, live.current)
+    const char = cased ? casedCharFromKey({ key: e.key, code: e.code, shiftKey: e.shiftKey, capsLock: e.getModifierState('CapsLock') }, layout, wanted) : charFromKey(e, layout, wanted)
     if (!char) return
     e.preventDefault()
     if (!e.repeat) press(char)
@@ -71,29 +74,48 @@ export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; ki
   const want = wantedChar(lines, state) ?? null
   const missed = state.misses > 0
   const hinting = kind === 'keys' || missed
-  const rows = useMemo(() => (phone ? phoneRows(lang) : desktopRows(layout)), [phone, lang, layout])
+  const chars = useMemo(() => new Set(lines.flat().map((c) => c.toLowerCase())), [lines])
+  const rows = useMemo(() => (phone ? phoneRows(lang, chars) : desktopRows(layout, chars, cased)), [phone, lang, layout, chars, cased])
   const extra = useMemo(() => {
     const have = new Set([...rows.flatMap((r) => r.caps.map((c) => c.char)), ' '])
-    return [...new Set(lines.flat())].filter((c) => !have.has(c))
-  }, [lines, rows])
+    return [...chars].filter((c) => !have.has(c) && (phone || !shiftedCodeOf(layout, c)))
+  }, [chars, rows, phone, layout])
+  // Sichqoncha bilan bosilganda Shift yo'q: ekrandagi harf kerakli ko'rinishida olinadi
+  const pressScreen = useCallback(
+    (char: string, touch: boolean) => {
+      const wanted = wantedChar(lines, live.current)
+      press(wanted?.toLowerCase() === char ? wanted : char, touch)
+    },
+    [lines, press],
+  )
 
   const line = Math.min(state.line, shown.length - 1)
   // Ko'rinishda bosh harf saqlanadi, solishtirishda katta-kichik farq qilmaydi
-  const chars = [...shown[line]]
+  const text = [...shown[line]]
   const accuracy = state.typed ? Math.round((state.ok / state.typed) * 100) : null
   const wpm = liveWpm(state)
 
   let hint = ''
   if (want && missed) hint = want === ' ' ? t('practice.needSpace') : t('practice.needLetter', { letter: want })
+  // Bosiladigan tugma: kompyuterda jismoniy tugma (bosh harfda Shift bilan), telefonda belgining o'zi
+  let active = want ? [want.toLowerCase()] : []
   // Kompyuterda qaysi barmoq bosishi ham aytiladi: tugma mashqida oldindan, boshqa bosqichlarda xatodan keyin.
   // Klaviaturada o'zi yozilmagan bo'lishi mumkin bo'lgan harfda (yangi harflar, kirill) lotincha tugma nomi ham aytiladi
   if (want && want !== ' ' && !phone && (missed || (kind === 'keys' && !blind))) {
-    const code = codeOf(layout, want)
-    const withShift = shiftedCodeOf(layout, want)
-    if (withShift) hint = t('practice.shiftHint', { letter: want, key: keyLabel(withShift) })
-    else if (code) {
+    const letter = want.toLowerCase()
+    const code = codeOf(layout, letter)
+    const withShift = code ? undefined : shiftedCodeOf(layout, letter)
+    if (withShift) {
+      hint = t('practice.shiftHint', { letter: want, key: keyLabel(withShift) })
+      active = [withShift, shiftFor(withShift)]
+    } else if (code) {
       const finger = t(`practice.fingers.${fingerOf(code)}`)
-      hint = isLetterOf(lang, want) && baseChar(code) !== want && want !== 'ʼ' ? t('practice.keyHint', { letter: want, key: keyLabel(code), finger }) : t('practice.fingerHint', { letter: want, finger })
+      active = [code]
+      if (want !== letter) {
+        const shift = shiftFor(code)
+        active.push(shift)
+        hint = t('practice.capsHint', { letter: want, shift: t(shift === 'ShiftLeft' ? 'practice.shiftLeft' : 'practice.shiftRight'), key: keyLabel(code), finger })
+      } else hint = isLetterOf(lang, want) && baseChar(code) !== want && want !== 'ʼ' ? t('practice.keyHint', { letter: want, key: keyLabel(code), finger }) : t('practice.fingerHint', { letter: want, finger })
     }
   }
 
@@ -119,14 +141,14 @@ export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; ki
             {/* Ekran o'quvchisi qatorni bo'laklab emas, butun holda o'qiydi */}
             <span className="sr-only">{kind === 'convert' ? toOld(shown[line]) : shown[line]}</span>
             <span aria-hidden="true">
-              <span className="text-emerald-700">{chars.slice(0, state.pos).join('')}</span>
+              <span className="text-emerald-700">{text.slice(0, state.pos).join('')}</span>
               {!state.done && (
                 <span className={cx('rounded px-0.5', missed ? 'bg-red-500/15 text-red-700' : 'bg-brand-100 text-brand-700')}>
-                  {chars[state.pos] === ' ' || (kind === 'convert' && !missed) ? '\u00A0' : chars[state.pos]}
+                  {text[state.pos] === ' ' || (kind === 'convert' && !missed) ? '\u00A0' : text[state.pos]}
                 </span>
               )}
               <span className="text-ink-500">
-                {chars
+                {text
                   .slice(state.pos + 1)
                   .map((c) => (kind === 'convert' && c !== ' ' ? '·' : c))
                   .join('')}
@@ -145,7 +167,7 @@ export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; ki
 
         {!blind && (
           <div className="mt-4">
-            <ScreenKeyboard rows={rows} extra={extra} highlight={hinting ? want : null} desktop={!phone} onPress={press} />
+            <ScreenKeyboard rows={rows} extra={extra} active={hinting ? active : []} desktop={!phone} onPress={pressScreen} />
           </div>
         )}
       </div>

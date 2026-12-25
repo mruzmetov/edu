@@ -106,6 +106,7 @@
       "title": "Mashqqa tayyormisiz?",
       "text": "Taxminan {{count}} daqiqa. Natija mashq oxirida saqlanadi, istagancha takrorlashingiz mumkin.",
       "pass": "O'tish uchun aniqlik kamida {{pass}}% bo'lsin.",
+      "computer": "Bu mashq kompyuter klaviaturasi uchun. Telefonda ham ochiladi, lekin o'n barmoq bilan yozishni o'rgatmaydi.",
       "start": "Mashqni boshlash",
       "best": "Eng yaxshi aniqlik: {{best}}%"
     },
@@ -141,6 +142,11 @@
         "text": "Matnni ko'chirib yozing. Katta harfni alohida bosish shart emas."
       }
     },
+    "caps": {
+      "title": "Bosh harflar",
+      "keys": "Bosh harfni Shift bilan yozing: chap qo'l harfiga o'ng Shift, o'ng qo'l harfiga chap Shift.",
+      "text": "Matnni bosh harflari bilan ko'chirib yozing."
+    },
     "meet": {
       "old": "Amaldagi yozuv",
       "new": "Yangi yozuv",
@@ -167,6 +173,9 @@
     "keyHint": "{{letter}}: {{key}} tugmasi, {{finger}}",
     "fingerHint": "{{letter}}: {{finger}}",
     "shiftHint": "{{letter}}: Shift va {{key}}",
+    "capsHint": "{{letter}}: {{shift}} va {{key}} tugmasi, {{finger}}",
+    "shiftLeft": "chap Shift",
+    "shiftRight": "o'ng Shift",
     "space": "bo'sh joy",
     "fingers": {
       "leftPinky": "chap jimjiloq",

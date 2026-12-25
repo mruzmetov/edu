@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addLetters, isScored, isTyping, stepUnits, type LetterStats, type Practice, type PracticeResult } from '../../../../shared/practice'
+import { addLetters, isScored, isTyping, stepUnits, type LetterStats, type Practice, type PracticeResult, type PracticeStep } from '../../../../shared/practice'
 import { DEFAULT_LANGUAGE } from '../../../../shared/languages'
 import { ApiError } from '../../lib/api'
+import { PHONE_QUERY } from '../../lib/practice/keyboards'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { Icon } from '../icons/Icon'
 import { Button, ButtonLink, cx } from '../ui'
 import { ChoiceStep, type StepResult } from './ChoiceStep'
@@ -41,6 +43,10 @@ const minutesOf = (p: Practice) => Math.max(1, Math.round(p.steps.reduce((s, x) 
 /** Mashqni boshidan oxirigacha olib boradi: bosqichlar, natijani bitta so'rov bilan saqlash va yakun */
 export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onStale, next, onAgain, autoStart = false }: Props) {
   const { t } = useTranslation()
+  const phone = useMediaQuery(PHONE_QUERY)
+  // Bosh harflar mashqi faqat kompyuterda alohida: telefonda Shift yo'q, oddiy yozish mashqi bo'lib qoladi
+  const titleOf = (s: PracticeStep) => (s.caps && s.kind === 'keys' && !phone ? t('practice.caps.title') : t(`practice.steps.${s.kind}.title`))
+  const textOf = (s: PracticeStep) => (s.caps && !phone ? t(s.kind === 'keys' ? 'practice.caps.keys' : 'practice.caps.text') : t(`practice.steps.${s.kind}.text`))
   const [step, setStep] = useState(autoStart ? 0 : -1)
   const [round, setRound] = useState(0)
   const [phase, setPhase] = useState<'run' | 'saving' | 'failed' | 'done'>('run')
@@ -109,10 +115,17 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
           {practice.steps.map((s, i) => (
             <li key={i} className="flex items-center gap-3 text-sm font-semibold text-ink-100">
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-50 text-xs font-bold text-brand-700">{i + 1}</span>
-              {t(`practice.steps.${s.kind}.title`)}
+              {titleOf(s)}
             </li>
           ))}
         </ol>
+        {/* Faqat yozishdan iborat mashq (klaviatura kursi) telefonda o'n barmoqni o'rgatmaydi: oldindan aytiladi */}
+        {phone && practice.steps.every((s) => isTyping(s.kind)) && (
+          <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-sand-300/30 px-4 py-3 text-sm text-ink-100">
+            <Icon name="keyboard" className="mt-0.5 size-4 shrink-0 text-sand-700" />
+            {t('practice.intro.computer')}
+          </p>
+        )}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Button size="lg" onClick={start}>
             <Icon name="play" className="size-4" />
@@ -189,7 +202,7 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
   const s = practice.steps[step]
   const key = `${round}-${step}`
   return (
-    <StepSection key={key} label={t(`practice.steps.${s.kind}.title`)} takeFocus={!isTyping(s.kind)}>
+    <StepSection key={key} label={titleOf(s)} takeFocus={!isTyping(s.kind)}>
       <div className="mb-5">
         {practice.steps.length > 1 && (
           <div className="mb-3 flex gap-1.5" aria-hidden="true">
@@ -200,16 +213,16 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
         )}
         <h2 className="text-lg font-extrabold text-ink-100">
           {practice.steps.length > 1 && <span className="sr-only">{t('practice.stepOf', { n: step + 1, total: practice.steps.length })}: </span>}
-          {t(`practice.steps.${s.kind}.title`)}
+          {titleOf(s)}
         </h2>
-        <p className="mt-0.5 text-sm text-ink-500">{t(`practice.steps.${s.kind}.text`)}</p>
+        <p className="mt-0.5 text-sm text-ink-500">{textOf(s)}</p>
       </div>
       {s.kind === 'meet' ? (
         <MeetStep lang={practice.alphabet} items={s.items} onDone={finishStep} />
       ) : s.kind === 'gap' || s.kind === 'spot' ? (
         <ChoiceStep kind={s.kind} items={s.items} onDone={finishStep} />
       ) : (
-        <TypingStep lang={practice.alphabet} kind={s.kind} items={s.items} onDone={finishStep} />
+        <TypingStep lang={practice.alphabet} kind={s.kind} caps={s.caps} items={s.items} onDone={finishStep} />
       )}
     </StepSection>
   )

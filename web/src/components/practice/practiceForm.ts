@@ -1,6 +1,6 @@
 import { looksOld, toNew } from '../../../../shared/alphabet'
 import { DEFAULT_LANGUAGE, type LanguageId } from '../../../../shared/languages'
-import { parsePractice, type Practice, type PracticeStep, type StepKind } from '../../../../shared/practice'
+import { isTyping, parsePractice, type Practice, type PracticeStep, type StepKind } from '../../../../shared/practice'
 
 /** Muharrirdagi bosqich: qatorlar bitta matn maydonida turadi */
 export interface StepForm {
@@ -8,15 +8,17 @@ export interface StepForm {
   key: string
   kind: StepKind
   text: string
+  /** Bosh harflar Shift bilan yozilsin (faqat yozish bosqichlarida ma'noli) */
+  caps: boolean
 }
 
 let seq = 0
-export const newStep = (kind: StepKind = 'gap', text = ''): StepForm => ({ key: `s${++seq}`, kind, text })
-export const toForm = (p: Practice | null | undefined): StepForm[] => (p?.steps ?? []).map((s) => newStep(s.kind, s.items.join('\n')))
+export const newStep = (kind: StepKind = 'gap', text = '', caps = false): StepForm => ({ key: `s${++seq}`, kind, text, caps })
+export const toForm = (p: Practice | null | undefined): StepForm[] => (p?.steps ?? []).map((s) => newStep(s.kind, s.items.join('\n'), !!s.caps))
 
 /** Serverga yuboriladigan ko'rinish; bosqich yo'q bo'lsa null (mashq olib tashlanadi) */
 export const fromForm = (steps: StepForm[], lang: LanguageId = DEFAULT_LANGUAGE): { alphabet: LanguageId; steps: PracticeStep[] } | null =>
-  (steps.length ? { alphabet: lang, steps: steps.map((s) => ({ kind: s.kind, items: s.text.split('\n') })) } : null)
+  (steps.length ? { alphabet: lang, steps: steps.map((s) => ({ kind: s.kind, items: s.text.split('\n'), ...(s.caps && isTyping(s.kind) ? { caps: true as const } : {}) })) } : null)
 
 export interface FormProblem {
   reason: string

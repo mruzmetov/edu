@@ -48,18 +48,33 @@ const PHONE: Record<LanguageId, string[]> = {
   ru: ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбюъё'],
 }
 
-/** Ekrandagi bitta tugma; muted: alifboda yo'q, home: ko'rsatkich barmoq turadigan tugma (haqiqiysida bo'rtiq bor) */
+/** Telefon yoki sensorli ekran: tugmalar ekrandan bosiladi, Shift va barmoq ko'rsatmasi yo'q */
+export const PHONE_QUERY = '(max-width: 640px), (pointer: coarse)'
+
+/** Ekrandagi bitta tugma */
 export interface KeyCap {
+  /** Kompyuterda jismoniy tugma (KeyboardEvent.code), telefonda belgining o'zi */
+  id: string
   char: string
+  /** Alifboda yo'q va shu matnda kerak emas: xira */
   muted?: boolean
+  /** Ko'rsatkich barmoq turadigan tugma (haqiqiysida bo'rtiq bor) */
   home?: boolean
+  /** Eni, tugmaning choragi hisobida (odatda 4) */
+  span?: number
+  /** Shift: faqat ko'rsatiladi, bosilmaydi */
+  mod?: boolean
 }
 /** offset: qatorning chapdan surilishi, tugmaning choragi hisobida */
 export interface KeyRow {
   offset: number
   caps: KeyCap[]
 }
-export const phoneRows = (lang: LanguageId): KeyRow[] => PHONE[lang].map((r) => ({ offset: 0, caps: [...r].map((char) => ({ char })) }))
+const NO_CHARS: ReadonlySet<string> = new Set()
+
+/** chars: matnda uchraydigan belgilar; raqam bo'lsa ustiga raqamlar qatori qo'shiladi */
+export const phoneRows = (lang: LanguageId, chars: ReadonlySet<string> = NO_CHARS): KeyRow[] =>
+  [...([...'0123456789'].some((d) => chars.has(d)) ? ['1234567890'] : []), ...PHONE[lang]].map((r) => ({ offset: 0, caps: [...r].map((char) => ({ id: char, char })) }))
 
 const DIGITS = ['Backquote', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal']
 const ROWS = [
@@ -69,37 +84,51 @@ const ROWS = [
 ]
 const CODES = [...DIGITS, ...ROWS.flat()]
 const PUNCTUATION: Record<string, string> = { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/' }
+/** Odatdagi (inglizcha) klaviaturada Shift bilan chiqadigan, mashqda uchraydigan belgilar */
+const SHIFTED: Record<string, string> = { Digit1: '!', Semicolon: ':', Slash: '?' }
 
 /** Tugmaning odatdagi (inglizcha klaviaturadagi) belgisi */
 export const baseChar = (code: string): string => (/^Key[A-Z]$/.test(code) ? code[3].toLowerCase() : /^Digit\d$/.test(code) ? code[5] : (PUNCTUATION[code] ?? ''))
 export const charOf = (layout: KeyboardLayout, code: string): string => layout.keys[code] ?? (code === 'Backquote' ? '`' : fixApostrophes(baseChar(code), layout.lang))
-/** Belgini beradigan tugma (yordam matni uchun) */
+/** Shu tugma Shift bilan beradigan tinish belgisi. Tugmada harf tursa Shift bosh harf beradi, belgi emas */
+export const shiftedCharOf = (layout: KeyboardLayout, code: string): string | undefined => layout.shifted?.[code] ?? (layout.keys[code] ? undefined : SHIFTED[code])
+/** Belgini beradigan tugma: oddiy bosishda va Shift bilan */
 export const codeOf = (layout: KeyboardLayout, char: string): string | undefined => CODES.find((k) => charOf(layout, k) === char)
-/** Shift bilan chiqadigan belgining tugmasi, faqat inglizcha joyidan farq qilsa */
-export const shiftedCodeOf = (layout: KeyboardLayout, char: string): string | undefined => Object.keys(layout.shifted ?? {}).find((k) => layout.shifted![k] === char)
+export const shiftedCodeOf = (layout: KeyboardLayout, char: string): string | undefined => CODES.find((k) => shiftedCharOf(layout, k) === char)
 
 /** Tugma ustidagi yozuv (yordam matni va tartib nomi uchun) */
 export const keyLabel = (code: string): string => baseChar(code).toUpperCase()
 
 /** Haqiqiy klaviaturada qatorlar surilgan: raqamlar qatoriga nisbatan Q 1,5, A 1,75, Z 2,25 tugma o'ngda */
-const OFFSETS = { digits: 0, rows: [6, 7, 9] }
+const OFFSETS = [6, 7, 9]
 
 /**
  * Kompyuter klaviaturasi rasmi. Har tugma o'z joyida turadi: alifboda yo'q tugmalar ham ko'rsatiladi (xira), aks holda
  * qolgan harflar surilib, qaramasdan yozishni o'rganayotgan odam noto'g'ri joyni eslab qoladi.
- * Raqamlar qatori faqat unda harf bo'lsa chiqadi (ruscha ё).
+ * chars: matnda uchraydigan belgilar. Raqamlar qatori faqat kerak bo'lsa chiqadi (raqam, tire, undov yoki ruscha ё),
+ * Shift tugmalari esa bosh harf (capitals) yoki Shift bilan yoziladigan belgi bo'lsa.
  */
-export function desktopRows(layout: KeyboardLayout): KeyRow[] {
+export function desktopRows(layout: KeyboardLayout, chars: ReadonlySet<string> = NO_CHARS, capitals = false): KeyRow[] {
+  const direct = (code: string) => chars.has(charOf(layout, code))
+  const viaShift = (code: string) => {
+    const c = shiftedCharOf(layout, code)
+    return c !== undefined && chars.has(c) && !codeOf(layout, c)
+  }
   const cap = (code: string): KeyCap => {
     const char = charOf(layout, code)
-    return { char, home: code === 'KeyF' || code === 'KeyJ', muted: !isLetterOf(layout.lang, char) && char !== '.' && char !== ',' }
+    const needed = direct(code) || viaShift(code) || isLetterOf(layout.lang, char) || char === '.' || char === ','
+    return { id: code, char, home: code === 'KeyF' || code === 'KeyJ', muted: !needed }
   }
-  const digits = DIGITS.some((k) => layout.keys[k])
-  const first = digits ? 0 : OFFSETS.rows[0]
-  return [
-    ...(digits ? [{ offset: OFFSETS.digits, caps: DIGITS.map(cap) }] : []),
-    ...ROWS.map((r, i) => ({ offset: OFFSETS.rows[i] - first, caps: r.map(cap).filter((c) => c.char !== '\\' && c.char !== '/') })),
-  ]
+  const digits = DIGITS.some((k) => layout.keys[k] || direct(k) || viaShift(k))
+  const shift = capitals || CODES.some(viaShift)
+  const first = digits ? 0 : OFFSETS[0]
+  const rows = ROWS.map((r, i) => ({ offset: OFFSETS[i] - first, caps: r.map(cap).filter((c) => c.char !== '\\' && (c.char !== '/' || shift)) }))
+  if (shift) {
+    const last = rows[2]
+    last.caps = [{ id: 'ShiftLeft', char: '⇧', span: last.offset, mod: true }, ...last.caps, { id: 'ShiftRight', char: '⇧', span: 6, mod: true }]
+    last.offset = 0
+  }
+  return digits ? [{ offset: 0, caps: DIGITS.map(cap) }, ...rows] : rows
 }
 
 /** "Ş = ] · Ç = ' · Ö = ; · Ğ = [": yangi o'zbek tartiblarining nomi, tarjima talab qilmaydi */
@@ -116,6 +145,8 @@ const FINGERS = [
 ] as const
 export type Finger = (typeof FINGERS)[number][0] | 'rightPinky'
 export const fingerOf = (code: string): Finger => FINGERS.find(([, keys]) => (keys as readonly string[]).includes(code))?.[0] ?? 'rightPinky'
+/** Bosh harfda Shift qarama-qarshi qo'l bilan bosiladi: chap qo'l harfiga o'ng Shift */
+export const shiftFor = (code: string): 'ShiftLeft' | 'ShiftRight' => (fingerOf(code).startsWith('left') ? 'ShiftRight' : 'ShiftLeft')
 
 const layoutKey = (lang: LanguageId) => (lang === DEFAULT_LANGUAGE ? 'edu.keyboard' : `edu.keyboard.${lang}`)
 export function savedLayout(lang: LanguageId): KeyboardLayout {

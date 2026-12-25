@@ -19,6 +19,11 @@ export type StepKind = (typeof STEP_KINDS)[number]
 export interface PracticeStep {
   kind: StepKind
   items: string[]
+  /**
+   * Bosh harflar Shift bilan yozilsin (faqat yozish bosqichlarida). Telefonda Shift tugmasi yo'q, shuning uchun u yerda
+   * bosh va kichik harf farqlanmaydi; topshiriqlar soni ikkalasida bir xil.
+   */
+  caps?: true
 }
 
 export interface Practice {
@@ -86,7 +91,7 @@ export function parsePractice(raw: unknown): { ok: true; data: Practice | null }
       if (bad) return fail(bad, si, ii)
       total += item.length
     }
-    steps.push({ kind, items })
+    steps.push(s.caps === true && isTyping(kind) ? { kind, items, caps: true } : { kind, items })
   }
   if (total > LIMITS.totalChars) return fail('too_big')
   if (steps.length === 0) return { ok: true, data: null }
@@ -200,26 +205,31 @@ export function weakLetters(stats: LetterStats, limit = 4): { letter: string; ac
     .map(([letter, [ok, all]]) => ({ letter, accuracy: Math.round((ok / all) * 100), count: all }))
 }
 
-/** Mashqdagi so'zlar (tinish belgisiz, takrorsiz): zaif harflar mashqi shulardan tuziladi */
-export function practiceWords(p: Practice): string[] {
+/**
+ * Mashqdagi so'zlar (tinish belgisiz, takrorsiz): zaif harflar mashqi shulardan tuziladi. Bosh harfli so'z olinmaydi:
+ * mashq kichik harfda tuziladi, ism va joy nomi esa xato yozilgandek ko'rinardi.
+ * drills: so'zlar o'rniga tugma mashqlaridagi bo'laklar (birinchi darslarda hali so'z yo'q)
+ */
+export function practiceWords(p: Practice, drills = false): string[] {
   const words = p.steps
-    .filter((s) => s.kind !== 'keys')
+    .filter((s) => (s.kind === 'keys') === drills)
     .flatMap((s) => s.items.flatMap((i) => (s.kind === 'meet' ? i.split(' ').slice(1) : i.split(' '))))
+    .filter((w) => w.slice(0, 1) === w.slice(0, 1).toLowerCase())
     .map((w) => w.toLowerCase().replace(/[^\p{L}ʼ'-]/gu, ''))
     .filter((w) => [...w].length >= 2 && [...w].every((c) => isLetterOf(p.alphabet, c)))
   return [...new Set(words)]
 }
 
-/** Zaif harflar mashqi: shu harflar ko'p uchraydigan so'zlardan ikki qator yozish. So'z yetmasa null */
+/** Zaif harflar mashqi: shu harflar ko'p uchraydigan so'zlardan ikki qator yozish. Ikkita ham so'z bo'lmasa null */
 export function buildDrill(letters: string[], words: string[], lang: LanguageId = DEFAULT_LANGUAGE, random: () => number = Math.random): Practice | null {
-  // Zaif harf bo'lmasa: o'zbekchada yangi harflar mustahkamlanadi, boshqa tillarda har qanday so'z yaraydi
-  const targets = letters.length ? letters : lang === DEFAULT_LANGUAGE ? [...NEW_LETTERS] : [...new Set(words.join(''))]
-  const ranked = words
-    .map((w) => ({ w, n: [...w].filter((c) => targets.includes(c)).length, r: random() }))
-    .filter((x) => x.n > 0)
-    .sort((a, b) => b.n - a.n || a.r - b.r)
-    // Har safar bir xil so'zlar chiqmasin: eng mos 16 tadan 8 tasi tasodifiy
-    .slice(0, 16)
+  // Zaif harf bo'lmasa o'zbekchada yangi harflar mustahkamlanadi, boshqa tillarda o'tilgan so'zlar takrorlanadi
+  const targets = letters.length ? letters : lang === DEFAULT_LANGUAGE ? [...NEW_LETTERS] : []
+  const all = words.map((w) => ({ w, n: [...w].filter((c) => targets.includes(c)).length, r: random() })).sort((a, b) => b.n - a.n || a.r - b.r)
+  const hits = all.filter((x) => x.n > 0)
+  // Mos so'z ko'p bo'lsa har safar boshqasi chiqadi (eng mos 16 tadan 8 tasi); kam bo'lsa o'tilgan boshqa so'zlar bilan
+  // to'ldiriladi, aks holda klaviatura kursini o'qiyotgan odamga (unda yangi harf yo'q) mashq umuman tuzilmasdi
+  const chosen = hits.length >= 8 ? hits.slice(0, 16) : all.slice(0, 8)
+  const ranked = chosen
     .sort((a, b) => a.r - b.r)
     .slice(0, 8)
     .map((x) => x.w)

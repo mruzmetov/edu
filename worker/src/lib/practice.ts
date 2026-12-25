@@ -57,5 +57,7 @@ export async function knownWords(db: D1Database, userId: number, lang: LanguageI
     .bind(userId, lang)
     .all<{ practice_json: string }>()
   const lists = results.map((r) => readPractice(r.practice_json)).filter((p): p is Practice => p !== null)
-  return [...new Set(lists.flatMap(practiceWords))]
+  const words = [...new Set(lists.flatMap((p) => practiceWords(p)))]
+  // Klaviatura kursining birinchi darslarida hali so'z yo'q: tugma mashqlaridagi bo'laklar olinadi
+  return words.length >= 2 ? words : [...new Set([...words, ...lists.flatMap((p) => practiceWords(p, true))])]
 }

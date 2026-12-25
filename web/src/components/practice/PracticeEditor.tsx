@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_IDS, type LanguageId } from '../../../../shared/languages'
-import { kindsFor, type StepKind } from '../../../../shared/practice'
+import { isTyping, kindsFor, type StepKind } from '../../../../shared/practice'
 import { Icon } from '../icons/Icon'
-import { Field, Select, Textarea } from '../ui'
+import { Field, Select, Textarea, Toggle } from '../ui'
 import { IconButton } from '../../pages/admin/ui'
 import { checkForm, convertText, hasOldSpelling, newStep, type FormProblem, type StepForm } from './practiceForm'
 
@@ -90,6 +90,7 @@ export function PracticeEditor({ steps, lang, onChange, onLang }: { steps: StepF
                 <ProblemText problem={bad} />
               </p>
             )}
+            {isTyping(s.kind) && <Toggle checked={s.caps} onChange={(caps) => set(i, { caps })} label={t('adminUi.practiceEdit.caps')} />}
             {old && (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand-300/30 px-3.5 py-3 text-xs text-ink-100">
                 <p className="min-w-0 flex-1 basis-56">{t('adminUi.practiceEdit.convertHint')}</p>

@@ -61,6 +61,15 @@ describe('Mashqni tekshirish', () => {
     expect(parsePractice({ steps: [{ kind: 'gap', items: ['quş'] }, { kind: 'gap', items: ['quş', 'kitob'] }] })).toMatchObject({ step: 1, item: 1 })
   })
 
+  it('bosh harf belgisi faqat yozish bosqichida saqlanadi', () => {
+    expect(ok([{ kind: 'text', items: ['Aziz keldi.'], caps: true }]).steps[0]).toEqual({ kind: 'text', items: ['Aziz keldi.'], caps: true })
+    expect(ok([{ kind: 'gap', items: ['quş'], caps: true }]).steps[0]).toEqual({ kind: 'gap', items: ['quş'] })
+    expect(ok([{ kind: 'text', items: ['Aziz'], caps: 'ha' }]).steps[0]).toEqual({ kind: 'text', items: ['Aziz'] })
+    const [a, b] = [ok([{ kind: 'text', items: ['Aziz'] }]), ok([{ kind: 'text', items: ['Aziz'], caps: true }])]
+    expect(practiceRevision(a)).not.toBe(practiceRevision(b))
+    expect(stepUnits(a.steps[0])).toBe(stepUnits(b.steps[0]))
+  })
+
   it('bazadagi buzilgan yozuv mashq yo\'qdek ko\'rinadi', () => {
     expect(readPractice('{')).toBeNull()
     expect(readPractice('{"steps":5}')).toBeNull()
@@ -98,7 +107,9 @@ describe('Boshqa tillar', () => {
     expect(cleanLetters({ c: [1, 2], ж: [1, 2] }, 'ru')).toEqual({ ж: [1, 2] })
     expect(practiceWords(en.data)).toEqual(['cat', 'sat'])
     expect(buildDrill([], ['cat', 'sat'], 'en')).toMatchObject({ alphabet: 'en' })
-    expect(buildDrill(['к'], ['кот', 'сок', 'мама'], 'ru')!.steps[0].items.join(' ').split(' ').sort()).toEqual(['кот', 'сок'])
+    expect(buildDrill(['к'], ['кот', 'сок', 'мама'], 'ru')!.steps[0].items.join(' ').split(' ').sort()).toEqual(['кот', 'мама', 'сок'])
+    const many = [...'абвгдежз'].map((c) => `к${c}`)
+    expect(buildDrill(['к'], [...many, 'мама', 'дом'], 'ru')!.steps[0].items.join(' ')).not.toContain('мама')
   })
 })
 
@@ -152,12 +163,24 @@ describe('Zaif harflar', () => {
     ])
   })
 
+  it('bosh harfli so\'z va tugma bo\'laklari so\'z hisoblanmaydi, bo\'laklar alohida so\'raladi', () => {
+    const p = ok([{ kind: 'keys', items: ['fff jjj f'] }, { kind: 'text', items: ['Aziz bozorga bordi.'], caps: true }])
+    expect(practiceWords(p)).toEqual(['bozorga', 'bordi'])
+    expect(practiceWords(p, true)).toEqual(['fff', 'jjj'])
+  })
+
+  it('klaviatura kursi: yangi harf bo\'lmasa ham takrorlash mashqi tuziladi', () => {
+    expect(buildDrill([], ['olma', 'bola', 'kitob'])!.steps[0].items.join(' ').split(' ').sort()).toEqual(['bola', 'kitob', 'olma'])
+  })
+
   it('mashq o\'zi ko\'rgan so\'zlardan tuziladi va tekshiruvdan o\'tadi', () => {
     const words = practiceWords(ok([{ kind: 'meet', items: ['ş şahar quş'] }, { kind: 'keys', items: ['şşş'] }, { kind: 'text', items: ['Quş uçdi, bog 12.'] }]))
     expect(words).toEqual(['şahar', 'quş', 'uçdi', 'bog'])
     const drill = buildDrill(['ş'], words)!
-    expect(drill.steps[0].items.join(' ').split(' ').sort()).toEqual(['quş', 'şahar'])
+    expect(drill.steps[0].items.join(' ').split(' ')).toEqual(expect.arrayContaining(['quş', 'şahar']))
     expect(parsePractice(drill)).toMatchObject({ ok: true })
-    expect(buildDrill(['z'], words)).toBeNull()
+    // Zaif harfli so'z bo'lmasa ham o'tilgan so'zlar takrorlanadi; so'z umuman bo'lmasa mashq yo'q
+    expect(buildDrill(['z'], words)!.steps[0].items.join(' ').split(' ').sort()).toEqual(['bog', 'quş', 'uçdi', 'şahar'].sort())
+    expect(buildDrill(['z'], [])).toBeNull()
   })
 })

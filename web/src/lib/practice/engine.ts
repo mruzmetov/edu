@@ -1,7 +1,7 @@
 import { NEW_LETTERS, isNewLetter, toOld } from '../../../../shared/alphabet'
-import { fixApostrophes, isTypable } from '../../../../shared/languages'
+import { fixApostrophes, isLetterOf, isTypable } from '../../../../shared/languages'
 import { addLetters, isLetter, typable, type LetterStats } from '../../../../shared/practice'
-import { baseChar, type KeyboardLayout } from './keyboards'
+import { baseChar, shiftedCharOf, type KeyboardLayout } from './keyboards'
 
 /** Mashq mantig'i: sof funksiyalar (React'siz), shuning uchun to'liq testlanadi */
 
@@ -82,7 +82,8 @@ export interface TypingState {
 export const newTyping = (): TypingState => ({ line: 0, pos: 0, misses: 0, typed: 0, ok: 0, activeMs: 0, lastAt: null, letters: {}, done: false })
 
 export const wantedChar = (lines: string[][], s: TypingState): string | undefined => (s.done ? undefined : lines[s.line]?.[s.pos])
-export const toLines = (items: string[]): string[][] => items.map(typable)
+/** caps: bosh harf o'z holicha qoladi (Shift bilan yozish), aks holda katta-kichik farqlanmaydi */
+export const toLines = (items: string[], caps = false): string[][] => items.map((i) => (caps ? [...i] : typable(i)))
 
 /** Bitta bosish. Xato bosilsa kursor joyida turadi: haqiqiy aniqlik faqat birinchi bosishdan hisoblanadi */
 export function pressKey(lines: string[][], s: TypingState, char: string, now: number): TypingState {
@@ -97,7 +98,8 @@ export function pressKey(lines: string[][], s: TypingState, char: string, now: n
     misses: 0,
     typed: s.typed + 1,
     ok: s.ok + (first ? 1 : 0),
-    letters: isLetter(want) ? addLetters(structuredClone(s.letters), { [want]: [first ? 1 : 0, 1] }) : s.letters,
+    // Harf hisobi kichik harfda: "A" va "a" bitta tugma
+    letters: isLetter(want.toLowerCase()) ? addLetters(structuredClone(s.letters), { [want.toLowerCase()]: [first ? 1 : 0, 1] }) : s.letters,
     line: lastChar ? s.line + 1 : s.line,
     pos: lastChar ? 0 : s.pos + 1,
     done: lastChar && s.line + 1 >= lines.length,
@@ -119,10 +121,22 @@ export function charFromKey(e: { key: string; code: string; shiftKey?: boolean }
   // İ va ı (turkcha klaviatura) oddiy i bo'ladi; har xil apostroflar shu tildagisiga keladi
   const key = fixApostrophes(e.key.toLowerCase().replace(/\u0307/g, '').replace('ı', 'i'), lang)
   const mapped = layout.keys[e.code]
-  const shifted = e.shiftKey ? layout.shifted?.[e.code] : undefined
+  const shifted = e.shiftKey ? shiftedCharOf(layout, e.code) : undefined
   if (want && (key === want || shifted === want || mapped === want)) return want
   const base = baseChar(e.code)
   if (mapped && (e.key.toLowerCase() === base || !isTypable(lang, key))) return shifted ?? mapped
   if (isTypable(lang, key)) return key
   return isTypable(lang, base) ? base : /^\p{L}$/u.test(key) ? key : null
+}
+
+/**
+ * Bosh harfi farqlanadigan bosqich uchun: harf Shift (yoki Caps Lock) bilan bosilgan bo'lsa katta qaytadi.
+ * Tugmaning o'zi harf bo'lsa kompyuter bergan ko'rinishiga qaraladi, belgi tugmasi bo'lsa ([ o'rnidagi Ğ) Shift holatiga.
+ */
+export function casedCharFromKey(e: { key: string; code: string; shiftKey?: boolean; capsLock?: boolean }, layout: KeyboardLayout, want?: string | null): string | null {
+  const char = charFromKey(e, layout, want?.toLowerCase())
+  if (!char || !isLetterOf(layout.lang, char)) return char
+  const cased = e.key.toLowerCase() !== e.key.toUpperCase()
+  const upper = cased ? e.key === e.key.toUpperCase() : !!e.shiftKey !== !!e.capsLock
+  return upper ? char.toUpperCase() : char
 }
