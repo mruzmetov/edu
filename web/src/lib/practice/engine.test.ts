@@ -82,7 +82,34 @@ describe('Klaviatura tartiblari', () => {
     expect(new Set(LAYOUTS.map(layoutLabel)).size).toBe(LAYOUTS.length)
   })
 
-  const [wc, , tr] = LAYOUTS
+  const by = (id: string) => LAYOUTS.find((l) => l.id === id)!
+  const [zone, wc, tr] = [by('zone'), by('wc'), by('tr')]
+
+  it('asosiy tartib: yangi harflar [ ] ; \' tugmalarida, taxminiy deb belgilangan', () => {
+    expect(LAYOUTS[0]).toBe(zone)
+    expect(zone.approximate).toBe(true)
+    expect(['ğ', 'ş', 'ö', 'ç'].map((c) => codeOf(zone, c))).toEqual(['BracketLeft', 'BracketRight', 'Semicolon', 'Quote'])
+    expect(layoutLabel(zone)).toBe("Ş = ] · Ç = ' · Ö = ; · Ğ = [")
+    expect(charFromKey({ key: ';', code: 'Semicolon' }, zone)).toBe('ö')
+    expect(charFromKey({ key: 'ж', code: 'Semicolon' }, zone)).toBe('ö')
+    expect(charFromKey({ key: '"', code: 'Quote' }, zone)).toBe('ç')
+  })
+
+  it('ikki ma\'noli tugmada matn kutayotgan belgi olinadi', () => {
+    expect(charFromKey({ key: ':', code: 'Semicolon' }, zone, 'ö')).toBe('ö')
+    expect(charFromKey({ key: ':', code: 'Semicolon' }, zone, ':')).toBe(':')
+    expect(charFromKey({ key: "'", code: 'Quote' }, zone, 'ʼ')).toBe('ʼ')
+    expect(charFromKey({ key: "'", code: 'Quote' }, zone, 'a')).toBe('ç')
+    expect(charFromKey({ key: 'w', code: 'KeyW' }, zone, 'ş')).toBe('w')
+  })
+
+  it('kompyuter klaviaturasi rasmida tugmalar surilmaydi', () => {
+    for (const l of LAYOUTS) {
+      const [top, home, bottom] = desktopRows(l)
+      expect([top[2], top[9], home[3], home[8], bottom[1], bottom[6]], l.id).toEqual(['e', 'p', 'f', 'l', 'x', 'm'])
+    }
+    expect(desktopRows(by('quote'))[0].slice(10)).toEqual(['[', ']', 'ğ'])
+  })
   it('inglizcha klaviaturada tanlangan tartib ishlaydi', () => {
     expect(charFromKey({ key: 'w', code: 'KeyW' }, wc)).toBe('ş')
     expect(charFromKey({ key: 'W', code: 'KeyW' }, wc)).toBe('ş')

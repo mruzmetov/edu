@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import { useTranslation } from 'react-i18next'
 import { isNewLetter, toOld } from '../../../../shared/alphabet'
 import { charFromKey, liveWpm, newTyping, pressKey, shuffled, toLines, wantedChar } from '../../lib/practice/engine'
-import { LAYOUTS, PHONE_ROWS, baseChar, codeOf, desktopRows, fingerOf, layoutLabel, rememberLayout, savedLayout } from '../../lib/practice/keyboards'
+import { LAYOUTS, PHONE_ROWS, codeOf, desktopRows, fingerOf, keyLabel, layoutLabel, rememberBlind, rememberLayout, savedBlind, savedLayout } from '../../lib/practice/keyboards'
 import { useMediaQuery } from '../../lib/useMediaQuery'
-import { Select, cx } from '../ui'
+import { Select, Toggle, cx } from '../ui'
 import type { StepResult } from './ChoiceStep'
 import { ScreenKeyboard } from './ScreenKeyboard'
 
@@ -17,6 +17,9 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
   const { t } = useTranslation()
   const phone = useMediaQuery('(max-width: 640px), (pointer: coarse)')
   const [layout, setLayout] = useState(savedLayout)
+  // Qaramasdan yozish: kompyuterda klaviatura rasmi yashiriladi, tugma va barmoq faqat xatodan keyin matn bilan aytiladi
+  const [blindChoice, setBlind] = useState(savedBlind)
+  const blind = blindChoice && !phone
   // So'zlar har urinishda boshqa tartibda; matn va tugma mashqlari muallif tartibida
   const [shown] = useState(() => (kind === 'convert' ? shuffled(items) : items))
   const lines = useMemo(() => toLines(shown), [shown])
@@ -48,7 +51,7 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
     // Brauzer va tizim buyruqlari (Ctrl+R va h.k.) ishlayveradi; AltGr bilan yoziladigan harflar olinadi
     if (((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph')) || e.metaKey || e.nativeEvent.isComposing) return
     if ((e.target as HTMLElement).closest('select')) return
-    const char = charFromKey(e, layout)
+    const char = charFromKey(e, layout, wantedChar(lines, live.current))
     if (!char) return
     e.preventDefault()
     if (!e.repeat) press(char)
@@ -71,9 +74,12 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
 
   let hint = ''
   if (want && missed) hint = want === ' ' ? t('practice.needSpace') : t('practice.needLetter', { letter: want })
-  else if (want && kind === 'keys' && !phone && isNewLetter(want)) {
-    const code = codeOf(layout, want)
-    if (code) hint = t('practice.keyHint', { letter: want, key: baseChar(code).toUpperCase(), finger: t(`practice.fingers.${fingerOf(code)}`) })
+  // Kompyuterda qaysi barmoq bosishi ham aytiladi: tugma mashqida oldindan, boshqa bosqichlarda xatodan keyin.
+  // Yangi harfda tugma nomi ham kerak, chunki klaviaturada u harf yozilmagan
+  const code = want && want !== ' ' && !phone && (missed || (kind === 'keys' && !blind)) ? codeOf(layout, want) : undefined
+  if (want && code) {
+    const finger = t(`practice.fingers.${fingerOf(code)}`)
+    hint = isNewLetter(want) ? t('practice.keyHint', { letter: want, key: keyLabel(code), finger }) : t('practice.fingerHint', { letter: want, finger })
   }
 
   return (
@@ -122,9 +128,11 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
           </p>
         </div>
 
-        <div className="mt-4">
-          <ScreenKeyboard rows={rows} extra={extra} highlight={hinting ? want : null} onPress={press} />
-        </div>
+        {!blind && (
+          <div className="mt-4">
+            <ScreenKeyboard rows={rows} extra={extra} highlight={hinting ? want : null} desktop={!phone} onPress={press} />
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-500">
@@ -153,12 +161,27 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
               {LAYOUTS.map((l) => (
                 <option key={l.id} value={l.id}>
                   {layoutLabel(l)}
+                  {l.approximate && ` (${t('practice.approximate')})`}
                 </option>
               ))}
             </Select>
           </label>
         )}
       </div>
+      {!phone && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-ink-500">
+          <Toggle
+            checked={blindChoice}
+            onChange={(on) => {
+              setBlind(on)
+              rememberBlind(on)
+              box.current?.focus({ preventScroll: true })
+            }}
+            label={t('practice.blind')}
+          />
+          <p>{t('practice.layoutNote')}</p>
+        </div>
+      )}
     </div>
   )
 }

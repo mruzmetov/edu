@@ -159,6 +159,7 @@
     "needSpace": "Bo'sh joy kerak",
     "needLetter": "Kerakli belgi: {{letter}}",
     "keyHint": "{{letter}}: {{key}} tugmasi, {{finger}}",
+    "fingerHint": "{{letter}}: {{finger}}",
     "space": "bo'sh joy",
     "fingers": {
       "leftPinky": "chap jimjiloq",
@@ -173,6 +174,9 @@
     "accuracy": "Aniqlik",
     "speed": "So'z/daqiqa",
     "layout": "Tugmalar tartibi",
+    "approximate": "taxminiy",
+    "layoutNote": "Rasmiy tartib hali tasdiqlanmagan, yangi harflarning o'rni o'zgarishi mumkin.",
+    "blind": "Qaramasdan yozish: klaviatura rasmini yashirish",
     "back": "Oldingi",
     "continue": "Davom etish",
     "again": "Qaytadan",

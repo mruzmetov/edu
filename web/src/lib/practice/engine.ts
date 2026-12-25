@@ -109,8 +109,10 @@ export const liveWpm = (s: TypingState): number | null => (s.activeMs >= 2_000 ?
 /**
  * Jismoniy klaviaturadan kelgan bosishni belgiga aylantiradi. Kompyuterda yangi alifbo klaviaturasi o'rnatilgan bo'lsa
  * harfning o'zi keladi; o'rnatilmagan bo'lsa (inglizcha, ruscha) tanlangan tartib ishlaydi: hech narsa o'rnatish shart emas.
+ * want: hozir kerak bo'lgan belgi. Bitta tugma ikki ma'noli bo'lishi mumkin (masalan Shift + ; ham "Ö", ham ":"): shunda
+ * matn kutayotgani olinadi.
  */
-export function charFromKey(e: { key: string; code: string }, layout: KeyboardLayout): string | null {
+export function charFromKey(e: { key: string; code: string }, layout: KeyboardLayout, want?: string | null): string | null {
   if ([...e.key].length !== 1) return null
   const key = e.key
     .toLowerCase()
@@ -119,6 +121,7 @@ export function charFromKey(e: { key: string; code: string }, layout: KeyboardLa
     .replace(/[\u0027\u0060\u00B4\u2018\u2019\u02BB]/, 'ʼ')
   if (isNewLetter(key)) return key
   const mapped = layout.keys[e.code]
+  if (want && (key === want || mapped === want)) return want
   const base = baseChar(e.code)
   if (mapped && (key === base || !TYPABLE.has(key))) return mapped
   if (TYPABLE.has(key)) return key
