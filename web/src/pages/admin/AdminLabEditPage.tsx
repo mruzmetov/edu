@@ -11,6 +11,7 @@ import { Button, Field, FormSection, IconButton, Input, ReviewPill, Select, Text
 import { useUnsavedGuard } from './useUnsavedGuard'
 import { useScope } from './scope'
 import type { Practice } from '../../../../shared/practice'
+import { DEFAULT_LANGUAGE, type LanguageId } from '../../../../shared/languages'
 import { PracticeEditor } from '../../components/practice/PracticeEditor'
 import { checkForm, fromForm, toForm, type StepForm } from '../../components/practice/practiceForm'
 
@@ -84,6 +85,7 @@ export function AdminLabEditPage() {
   const [existingCues, setExistingCues] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
   const [practice, setPractice] = useState<StepForm[]>([])
+  const [practiceLang, setPracticeLang] = useState<LanguageId>(DEFAULT_LANGUAGE)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   // Faqat ko'rinish uchun: mavjud laboratoriya yuklanayotganini va yuklash xatosini ko'rsatish
@@ -94,7 +96,7 @@ export function AdminLabEditPage() {
   /** Test variantlarining ruscha maydonlari ko'rsatilsinmi */
   const [showRu, setShowRu] = useState(false)
   // Oxirgi saqlangan (yoki yuklangan) holat: undan farq bo'lsa sahifadan chiqishda ogohlantiriladi
-  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText, clearTranscript, fromForm(practice)]), [form, questions, transcriptText, clearTranscript, practice])
+  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText, clearTranscript, fromForm(practice, practiceLang)]), [form, questions, transcriptText, clearTranscript, practice, practiceLang])
   const saved = useRef<string | null>(isNew ? snapshot : null)
   const dirty = loaded && !loadErr && saved.current !== null && saved.current !== snapshot
   const guard = useUnsavedGuard(dirty)
@@ -133,10 +135,12 @@ export function AdminLabEditPage() {
         setExistingCues(l.transcript.length)
         setQuestions(qs)
         const steps = toForm(l.practice)
+        const lang = l.practice?.alphabet ?? DEFAULT_LANGUAGE
         setPractice(steps)
+        setPracticeLang(lang)
         setShowRu(qs.some((q) => q.options_ru.some((o) => o.trim())))
         setReview({ status: (l.review_status as string | null) ?? null, note: (l.review_note as string | null) ?? null, coursePublished: !!l.course_published, wasPublished: !!l.is_published })
-        saved.current = JSON.stringify([next, qs, '', false, fromForm(steps)])
+        saved.current = JSON.stringify([next, qs, '', false, fromForm(steps, lang)])
         setLoaded(true)
       })
       .catch((x) => {
@@ -151,7 +155,7 @@ export function AdminLabEditPage() {
   async function save(e: FormEvent) {
     e.preventDefault()
     // Mashqdagi xato shu yerda ushlanadi: qaysi bosqich va qator ekani bo'limning o'zida yozib turiladi
-    if (checkForm(practice)) {
+    if (checkForm(practice, practiceLang)) {
       setMsg({ ok: false, text: t('errors.practice_invalid') })
       document.getElementById('practice')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
       return
@@ -160,7 +164,7 @@ export function AdminLabEditPage() {
     setMsg(null)
     setBadField(null)
     // Yangi darsda belgi qo'yilmagan bo'lsa yuborilmaydi: kursning birinchi darsini server o'zi tanishuv darsi qiladi
-    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, transcript_clear: (clearTranscript && !transcriptText.trim()) || undefined, questions, practice: fromForm(practice) }
+    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, transcript_clear: (clearTranscript && !transcriptText.trim()) || undefined, questions, practice: fromForm(practice, practiceLang) }
     try {
       let pending = false
       if (isNew) {
@@ -175,7 +179,7 @@ export function AdminLabEditPage() {
       else if (clearTranscript) setExistingCues(0)
       setTranscriptText('')
       setClearTranscript(false)
-      saved.current = JSON.stringify([form, questions, '', false, fromForm(practice)])
+      saved.current = JSON.stringify([form, questions, '', false, fromForm(practice, practiceLang)])
       if (scope.teacher) setReview((v) => ({ ...v, status: pending ? 'review' : form.is_published ? null : v.status === 'review' ? null : v.status, note: pending || form.is_published ? null : v.note, wasPublished: form.is_published && !pending }))
       else setReview((v) => ({ ...v, status: form.is_published ? null : v.status, note: form.is_published ? null : v.note, wasPublished: form.is_published }))
       setMsg({ ok: true, text: pending ? t('adminUi.review.labSubmitted') : t('admin.saved') })
@@ -210,7 +214,7 @@ export function AdminLabEditPage() {
     { state: form.youtube.trim() ? 'ok' : practiceOnly ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.video') },
     { state: hasTranscript ? 'ok' : 'optional', label: t('adminUi.labEdit.checks.transcript') },
     { state: form.presentation_url.trim() ? 'ok' : practiceOnly ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.slides') },
-    { state: practice.length > 0 ? (checkForm(practice) ? 'missing' : 'ok') : 'optional', label: t('adminUi.labEdit.checks.practice') },
+    { state: practice.length > 0 ? (checkForm(practice, practiceLang) ? 'missing' : 'ok') : 'optional', label: t('adminUi.labEdit.checks.practice') },
     { state: questions.length > 0 ? 'ok' : practiceOnly ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.questions') },
     { state: questionsComplete ? 'ok' : questions.length === 0 ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.questionsComplete') },
     { state: form.simulation_url.trim() ? 'ok' : 'optional', label: t('adminUi.labEdit.checks.simulation') },
@@ -368,7 +372,7 @@ export function AdminLabEditPage() {
                 hint={t('adminUi.labEdit.sections.practiceHint')}
                 action={<Badge tone={practice.length ? 'brand' : 'neutral'}>{t('adminUi.practiceEdit.count', { count: practice.length })}</Badge>}
               >
-                <PracticeEditor steps={practice} onChange={setPractice} />
+                <PracticeEditor steps={practice} lang={practiceLang} onChange={setPractice} onLang={setPracticeLang} />
               </FormSection>
 
               <FormSection

@@ -109,6 +109,12 @@
       "start": "Mashqni boshlash",
       "best": "Eng yaxshi aniqlik: {{best}}%"
     },
+    "language": "Mashq tili",
+    "languages": {
+      "uz-new": "O'zbekcha (yangi lotin)",
+      "en": "Inglizcha",
+      "ru": "Ruscha"
+    },
     "steps": {
       "meet": {
         "title": "Harflar bilan tanishuv",
@@ -160,6 +166,7 @@
     "needLetter": "Kerakli belgi: {{letter}}",
     "keyHint": "{{letter}}: {{key}} tugmasi, {{finger}}",
     "fingerHint": "{{letter}}: {{finger}}",
+    "shiftHint": "{{letter}}: Shift va {{key}}",
     "space": "bo'sh joy",
     "fingers": {
       "leftPinky": "chap jimjiloq",
@@ -201,8 +208,9 @@
       "lead": "Oxirgi mashqlaringizda ko'p adashgan harflaringizdan tuziladi. Har safar so'zlar yangilanadi.",
       "letters": "Mashq qilinadigan harflar",
       "none": "Zaif harf topilmadi: yangi harflarni mustahkamlaymiz.",
+      "noneOther": "Zaif harf topilmadi: o'tgan so'zlarni takrorlaymiz.",
       "empty": "Hali mashq natijasi yo'q",
-      "emptyText": "Avval yangi alifbo kursidan bir-ikki mashqli darsni bajaring, shundan keyin shaxsiy mashq tuziladi.",
+      "emptyText": "Avval bir-ikki mashqli darsni bajaring, shundan keyin shaxsiy mashq tuziladi.",
       "crumb": "Mashq"
     },
     "card": {

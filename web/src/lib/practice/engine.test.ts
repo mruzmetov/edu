@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { NEW_LETTERS } from '../../../../shared/alphabet'
+import { LANGUAGES, LANGUAGE_IDS } from '../../../../shared/languages'
 import { stepUnits } from '../../../../shared/practice'
 import { charFromKey, gapChoice, IDLE_CAP_MS, liveWpm, newTyping, pressKey, shuffled, spotChoice, toLines, wantedChar } from './engine'
-import { LAYOUTS, codeOf, desktopRows, fingerOf, layoutLabel, PHONE_ROWS } from './keyboards'
+import { LAYOUTS, codeOf, desktopRows, fingerOf, layoutLabel, layoutsFor, phoneRows, shiftedCodeOf, type KeyRow } from './keyboards'
 
 const type = (items: string[], keys: string, gap = 100) => {
   const lines = toLines(items)
@@ -71,27 +71,42 @@ describe('Tanlash mashqlari', () => {
 })
 
 describe('Klaviatura tartiblari', () => {
-  it('har tartibda va ekran klaviaturasida to\'rt yangi harf, nuqta va hamma eski harf bor', () => {
-    const letters = [...'abdefghijklmnopqrstuvxyz', ...NEW_LETTERS]
-    for (const l of LAYOUTS) {
-      for (const c of [...letters, '.', ',']) expect(codeOf(l, c), `${l.id}: ${c}`).toBeTruthy()
-      expect(desktopRows(l).flat()).toEqual(expect.arrayContaining(letters))
-      expect(new Set(desktopRows(l).flat()).size).toBe(desktopRows(l).flat().length)
+  const chars = (rows: KeyRow[]) => rows.map((r) => r.caps.map((c) => c.char))
+
+  it.each(LANGUAGE_IDS)('%s: har tartibda va telefon klaviaturasida alifboning hamma harfi, nuqta va vergul bor', (lang) => {
+    const letters = LANGUAGES[lang].letters.map((l) => l.toLowerCase()).filter((l) => l !== 'ʼ')
+    expect(layoutsFor(lang).length).toBeGreaterThan(0)
+    for (const l of layoutsFor(lang)) {
+      for (const c of letters) expect(codeOf(l, c), `${l.id}: ${c}`).toBeTruthy()
+      for (const c of '.,') expect(codeOf(l, c) ?? shiftedCodeOf(l, c), `${l.id}: ${c}`).toBeTruthy()
+      const shown = chars(desktopRows(l)).flat()
+      expect(shown).toEqual(expect.arrayContaining(letters))
+      expect(new Set(shown).size).toBe(shown.length)
+      expect(desktopRows(l).flatMap((r) => r.caps.filter((c) => c.home))).toHaveLength(2)
     }
-    expect(PHONE_ROWS.flat().sort()).toEqual(letters.sort())
-    expect(new Set(LAYOUTS.map(layoutLabel)).size).toBe(LAYOUTS.length)
+    expect(chars(phoneRows(lang)).flat().sort()).toEqual([...letters].sort())
+    // Telefonda eng uzun qator 11 tugma: 360 px da tugma barmoq bilan bosiladigan kenglikda qoladi
+    expect(Math.max(...chars(phoneRows(lang)).map((r) => r.length))).toBeLessThanOrEqual(11)
+  })
+
+  it('asosiy til va tartib nomlari', () => {
+    expect(LANGUAGE_IDS[0]).toBe('uz-new')
+    expect(LAYOUTS[0].lang).toBe('uz-new')
+    const uz = layoutsFor('uz-new')
+    expect(new Set(uz.map(layoutLabel)).size).toBe(uz.length)
   })
 
   const by = (id: string) => LAYOUTS.find((l) => l.id === id)!
-  const [zone, wc, tr] = [by('zone'), by('wc'), by('tr')]
+  const [zone, wc, tr, en, ru] = ['zone', 'wc', 'tr', 'qwerty', 'jcuken'].map(by)
 
-  it('asosiy tartib: yangi harflar [ ] ; \' tugmalarida, taxminiy deb belgilangan', () => {
+  it('o\'zbekcha asosiy tartib: yangi harflar [ ] ; \' tugmalarida, taxminiy deb belgilangan', () => {
     expect(LAYOUTS[0]).toBe(zone)
     expect(zone.approximate).toBe(true)
     expect(['ğ', 'ş', 'ö', 'ç'].map((c) => codeOf(zone, c))).toEqual(['BracketLeft', 'BracketRight', 'Semicolon', 'Quote'])
     expect(layoutLabel(zone)).toBe("Ş = ] · Ç = ' · Ö = ; · Ğ = [")
     expect(charFromKey({ key: ';', code: 'Semicolon' }, zone)).toBe('ö')
     expect(charFromKey({ key: 'ж', code: 'Semicolon' }, zone)).toBe('ö')
+    expect(charFromKey({ key: "'", code: 'Quote' }, zone)).toBe('ç')
     expect(charFromKey({ key: '"', code: 'Quote' }, zone)).toBe('ç')
   })
 
@@ -103,13 +118,20 @@ describe('Klaviatura tartiblari', () => {
     expect(charFromKey({ key: 'w', code: 'KeyW' }, zone, 'ş')).toBe('w')
   })
 
-  it('kompyuter klaviaturasi rasmida tugmalar surilmaydi', () => {
-    for (const l of LAYOUTS) {
-      const [top, home, bottom] = desktopRows(l)
+  it('kompyuter klaviaturasi rasmida tugmalar surilmaydi, alifboda yo\'g\'i xira', () => {
+    for (const l of layoutsFor('uz-new')) {
+      const [top, home, bottom] = chars(desktopRows(l))
       expect([top[2], top[9], home[3], home[8], bottom[1], bottom[6]], l.id).toEqual(['e', 'p', 'f', 'l', 'x', 'm'])
     }
-    expect(desktopRows(by('quote'))[0].slice(10)).toEqual(['[', ']', 'ğ'])
+    expect(chars(desktopRows(by('quote')))[0].slice(10)).toEqual(['[', ']', 'ğ'])
+    expect(desktopRows(zone)[0].caps[1]).toMatchObject({ char: 'w', muted: true })
+    expect(desktopRows(en)[0].caps[1]).toMatchObject({ char: 'w', muted: false })
+    // Ruscha ё raqamlar qatorida: qatorlar bir-biriga nisbatan surilishini saqlaydi
+    expect(desktopRows(ru).map((r) => r.offset)).toEqual([0, 6, 7, 9])
+    expect(desktopRows(en).map((r) => r.offset)).toEqual([0, 1, 3])
+    expect(desktopRows(ru)[0].caps[0]).toMatchObject({ char: 'ё', muted: false })
   })
+
   it('inglizcha klaviaturada tanlangan tartib ishlaydi', () => {
     expect(charFromKey({ key: 'w', code: 'KeyW' }, wc)).toBe('ş')
     expect(charFromKey({ key: 'W', code: 'KeyW' }, wc)).toBe('ş')
@@ -124,6 +146,8 @@ describe('Klaviatura tartiblari', () => {
     expect(charFromKey({ key: 'ц', code: 'KeyW' }, wc)).toBe('ş')
     expect(charFromKey({ key: 'ф', code: 'KeyA' }, wc)).toBe('a')
     expect(charFromKey({ key: 'ю', code: 'Period' }, wc)).toBe('.')
+    expect(charFromKey({ key: 'ф', code: 'KeyA' }, en)).toBe('a')
+    expect(charFromKey({ key: 'э', code: 'Quote' }, en, "'")).toBe("'")
   })
 
   it('yangi alifbo yoki turkcha klaviatura o\'rnatilgan bo\'lsa harfning o\'zi olinadi', () => {
@@ -135,7 +159,22 @@ describe('Klaviatura tartiblari', () => {
     expect(charFromKey({ key: ',', code: 'Comma' }, tr)).toBe('ö')
   })
 
+  it('ruscha mashq: kirill klaviaturada ham, inglizchada ham', () => {
+    expect(charFromKey({ key: 'Й', code: 'KeyQ' }, ru)).toBe('й')
+    expect(charFromKey({ key: 'q', code: 'KeyQ' }, ru)).toBe('й')
+    expect(charFromKey({ key: ';', code: 'Semicolon' }, ru)).toBe('ж')
+    expect(charFromKey({ key: "'", code: 'Quote' }, ru)).toBe('э')
+    expect(charFromKey({ key: '`', code: 'Backquote' }, ru)).toBe('ё')
+    expect(charFromKey({ key: '/', code: 'Slash' }, ru)).toBe('.')
+    // Vergul ruscha tartibda Shift + / da; bosh Ж inglizcha klaviaturada ":" bo'lib keladi
+    expect(charFromKey({ key: '?', code: 'Slash', shiftKey: true }, ru, ',')).toBe(',')
+    expect(charFromKey({ key: ',', code: 'Slash', shiftKey: true }, ru, ',')).toBe(',')
+    expect(charFromKey({ key: ':', code: 'Semicolon', shiftKey: true }, ru, 'ж')).toBe('ж')
+    expect(charFromKey({ key: '&', code: 'Digit7', shiftKey: true }, ru, '?')).toBe('?')
+    expect(shiftedCodeOf(ru, ',')).toBe('Slash')
+  })
+
   it('barmoqlar', () => {
-    expect([fingerOf('KeyW'), fingerOf('KeyC'), fingerOf('KeyH'), fingerOf('BracketLeft')]).toEqual(['leftRing', 'leftMiddle', 'rightIndex', 'rightPinky'])
+    expect(['KeyW', 'KeyC', 'KeyH', 'BracketLeft', 'Backquote'].map(fingerOf)).toEqual(['leftRing', 'leftMiddle', 'rightIndex', 'rightPinky', 'leftPinky'])
   })
 })

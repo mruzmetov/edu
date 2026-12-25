@@ -1,9 +1,9 @@
 import { cx } from '../ui'
 
 /** Zaif harflar: harf, aniqlik chizig'i va foiz */
-export function WeakLetters({ items, className }: { items: { letter: string; accuracy: number }[]; className?: string }) {
+export function WeakLetters({ items, lang, className }: { items: { letter: string; accuracy: number }[]; lang?: string; className?: string }) {
   return (
-    <ul className={cx('space-y-2', className)}>
+    <ul lang={lang} className={cx('space-y-2', className)}>
       {items.map((w) => (
         <li key={w.letter} className="flex items-center gap-3 text-sm">
           <b className="grid size-8 shrink-0 place-items-center rounded-lg bg-sand-300/50 text-ink-100">{w.letter.toUpperCase()}</b>

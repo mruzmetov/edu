@@ -205,6 +205,22 @@ describe.skipIf(!probe)('Mashq darslari', () => {
     expect((await call('POST', '/practice/weak', { ok: [1] })).status).toBe(400)
   })
 
+  it('tillar alohida hisoblanadi: ruscha xato o\'zbekcha zaif harflarga qo\'shilmaydi', async () => {
+    await submit(101, { ...GOOD, letters: { ş: [3, 6] } })
+    await run(`INSERT INTO labs (id, course_id, title_uz, is_published, sort_order, practice_json) VALUES (105, 10, 'Ruscha', 1, 5, ?1)`, JSON.stringify({ v: 1, alphabet: 'ru', steps: [{ kind: 'text', items: ['жук жил', 'уж жив'] }] }))
+    const r = await submit(105, { ok: [10], typingSeconds: 10, seconds: 20, letters: { ж: [1, 5], ş: [0, 9] } })
+    expect(r.json).toMatchObject({ passed: true })
+    type Weak = { lang: string; languages: string[]; results: number; weak: { letter: string }[]; practice: { alphabet: string } | null }
+    const last = (await call<Weak>('GET', '/practice/weak')).json
+    expect(last).toMatchObject({ lang: 'ru', languages: ['ru', 'uz-new'], results: 1, practice: { alphabet: 'ru' } })
+    expect(last.weak.map((w) => w.letter)).toEqual(['ж'])
+    const uz = (await call<Weak>('GET', '/practice/weak?alphabet=uz-new')).json
+    expect(uz).toMatchObject({ lang: 'uz-new', results: 1, practice: { alphabet: 'uz-new' } })
+    expect(uz.weak.map((w) => w.letter)).toEqual(['ş'])
+    expect((await call<Weak>('GET', '/practice/weak?alphabet=en')).json).toMatchObject({ lang: 'en', results: 0, practice: null })
+    expect((await call<{ practice: Weak }>('GET', '/dashboard')).json.practice).toMatchObject({ lang: 'ru', results: 1 })
+  })
+
   it('muharrir: saqlash, qisman tahrir, olib tashlash va xato joyi', async () => {
     current = ADMIN
     const base = { title_uz: 'Yangi dars', course_id: 10, questions: [], is_published: true }

@@ -101,6 +101,9 @@
       "transcriptUndo": "Qoldirish"
     },
     "practiceEdit": {
+      "language": "Mashq tili",
+      "languageHint": "Asosiysi yangi o'zbek lotini. Matn yangi alifboda yoziladi, eskisini sayt o'zi hosil qiladi.",
+      "languageOther": "Bu tilda tanishuv, tugmalar va matn yozish mashqlari bor. Tushgan harf, eskidan yangiga va xatoni topish faqat o'zbekcha yangi alifbo uchun.",
       "none": "Bu darsda mashq yo'q",
       "noneText": "Bosqich qo'shing: harf bilan tanishuv, tushgan harf, xatoni topish yoki yozish.",
       "add": "Bosqich qo'shish",
@@ -124,11 +127,11 @@
         "text": "Matn yozish"
       },
       "hints": {
-        "meet": "Har qatorda harf va shu harfli so'zlar: ş şahar quş",
+        "meet": "Har qatorda harf va shu harfli so'zlar: {{example}}",
         "gap": "Har qatorda yangi harfi bor bitta so'z: şahar",
         "convert": "Har qatorda yangi harfi bor so'z yoki qisqa ibora: çiroyli köylak",
         "spot": "Har qatorda bitta gap. Qaysi so'z eski yozuvda chiqishini sayt har safar o'zi tanlaydi",
-        "keys": "Har qatorda tugma mashqi: şşş ççç şçş",
+        "keys": "Har qatorda tugma mashqi: {{example}}",
         "text": "Har qatorda bitta gap. Harf, raqam va . , ? ! : ; - belgilari mumkin"
       },
       "errorAt": "{{step}}-bosqich, {{item}}-qator: {{reason}}",
@@ -137,14 +140,16 @@
         "no_new_letter": "yangi harf (ş, ç, ö, ğ) yo'q",
         "one_word": "bitta so'z bo'lishi kerak",
         "sentence": "kamida ikki so'zli gap bo'lishi kerak",
-        "char": "klaviaturada yo'q belgi bor (masalan w, c yoki maxsus belgi)",
+        "char": "tanlangan til klaviaturasida yo'q belgi bor",
         "meet_format": "avval harf, keyin shu harf bor so'zlar yozilsin",
         "too_long": "qator juda uzun (200 belgigacha)",
         "too_many_items": "qatorlar 40 tadan oshmasin",
         "too_many_steps": "bosqichlar 12 tadan oshmasin",
         "too_big": "mashq juda katta, uni ikki darsga bo'ling",
         "no_task": "tanishuvdan tashqari kamida bitta baholanadigan bosqich kerak",
-        "format": "mazmun noto'g'ri"
+        "format": "mazmun noto'g'ri",
+        "kind_language": "bu mashq turi faqat o'zbekcha yangi alifboda bor, boshqa turni tanlang",
+        "language": "mashq tili noto'g'ri"
       }
     },
     "courses": {

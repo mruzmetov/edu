@@ -1,5 +1,6 @@
 import { NEW_LETTERS, isNewLetter, toOld } from '../../../../shared/alphabet'
-import { TYPABLE, addLetters, isLetter, typable, type LetterStats } from '../../../../shared/practice'
+import { fixApostrophes, isTypable } from '../../../../shared/languages'
+import { addLetters, isLetter, typable, type LetterStats } from '../../../../shared/practice'
 import { baseChar, type KeyboardLayout } from './keyboards'
 
 /** Mashq mantig'i: sof funksiyalar (React'siz), shuning uchun to'liq testlanadi */
@@ -112,18 +113,16 @@ export const liveWpm = (s: TypingState): number | null => (s.activeMs >= 2_000 ?
  * want: hozir kerak bo'lgan belgi. Bitta tugma ikki ma'noli bo'lishi mumkin (masalan Shift + ; ham "Ö", ham ":"): shunda
  * matn kutayotgani olinadi.
  */
-export function charFromKey(e: { key: string; code: string }, layout: KeyboardLayout, want?: string | null): string | null {
+export function charFromKey(e: { key: string; code: string; shiftKey?: boolean }, layout: KeyboardLayout, want?: string | null): string | null {
   if ([...e.key].length !== 1) return null
-  const key = e.key
-    .toLowerCase()
-    .replace(/\u0307/g, '')
-    .replace('ı', 'i')
-    .replace(/[\u0027\u0060\u00B4\u2018\u2019\u02BB]/, 'ʼ')
-  if (isNewLetter(key)) return key
+  const { lang } = layout
+  // İ va ı (turkcha klaviatura) oddiy i bo'ladi; har xil apostroflar shu tildagisiga keladi
+  const key = fixApostrophes(e.key.toLowerCase().replace(/\u0307/g, '').replace('ı', 'i'), lang)
   const mapped = layout.keys[e.code]
-  if (want && (key === want || mapped === want)) return want
+  const shifted = e.shiftKey ? layout.shifted?.[e.code] : undefined
+  if (want && (key === want || shifted === want || mapped === want)) return want
   const base = baseChar(e.code)
-  if (mapped && (key === base || !TYPABLE.has(key))) return mapped
-  if (TYPABLE.has(key)) return key
-  return base && TYPABLE.has(base) ? base : /^[a-z]$/.test(key) ? key : null
+  if (mapped && (e.key.toLowerCase() === base || !isTypable(lang, key))) return shifted ?? mapped
+  if (isTypable(lang, key)) return key
+  return isTypable(lang, base) ? base : /^\p{L}$/u.test(key) ? key : null
 }

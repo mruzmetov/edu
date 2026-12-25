@@ -1,14 +1,23 @@
 import { useTranslation } from 'react-i18next'
-import { STEP_KINDS, type StepKind } from '../../../../shared/practice'
+import { LANGUAGE_IDS, type LanguageId } from '../../../../shared/languages'
+import { kindsFor, type StepKind } from '../../../../shared/practice'
 import { Icon } from '../icons/Icon'
 import { Field, Select, Textarea } from '../ui'
 import { IconButton } from '../../pages/admin/ui'
 import { checkForm, convertText, hasOldSpelling, newStep, type FormProblem, type StepForm } from './practiceForm'
 
-/** Dars formasidagi mashq bo'limi: bosqichlar, har birida qatorma-qator mazmun. Mazmun yangi alifboda yoziladi */
-export function PracticeEditor({ steps, onChange }: { steps: StepForm[]; onChange: (s: StepForm[]) => void }) {
+/** Har til uchun qator namunasi */
+const EXAMPLES: Record<LanguageId, { meet: string; keys: string }> = {
+  'uz-new': { meet: 'ş şahar quş', keys: 'şşş ççç şçş' },
+  en: { meet: 'a apple cat', keys: 'fff jjj fjf' },
+  ru: { meet: 'а мама арбуз', keys: 'ааа ооо аоа' },
+}
+
+/** Dars formasidagi mashq bo'limi: til, bosqichlar va har birida qatorma-qator mazmun */
+export function PracticeEditor({ steps, lang, onChange, onLang }: { steps: StepForm[]; lang: LanguageId; onChange: (s: StepForm[]) => void; onLang: (l: LanguageId) => void }) {
   const { t } = useTranslation()
-  const problem = checkForm(steps)
+  const problem = checkForm(steps, lang)
+  const kinds = kindsFor(lang)
   const set = (i: number, patch: Partial<StepForm>) => onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)))
   const move = (i: number, by: number) => {
     const next = [...steps]
@@ -19,6 +28,16 @@ export function PracticeEditor({ steps, onChange }: { steps: StepForm[]; onChang
 
   return (
     <>
+      <Field label={t('adminUi.practiceEdit.language')} hint={t(lang === 'uz-new' ? 'adminUi.practiceEdit.languageHint' : 'adminUi.practiceEdit.languageOther')}>
+        <Select value={lang} onChange={(e) => onLang(e.target.value as LanguageId)}>
+          {LANGUAGE_IDS.map((l) => (
+            <option key={l} value={l}>
+              {t(`practice.languages.${l}`)}
+            </option>
+          ))}
+        </Select>
+      </Field>
+
       {steps.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-ink-100/12 bg-ink-950/60 px-5 py-8 text-center">
           <p className="font-semibold text-ink-100">{t('adminUi.practiceEdit.none')}</p>
@@ -30,7 +49,7 @@ export function PracticeEditor({ steps, onChange }: { steps: StepForm[]; onChang
 
       {steps.map((s, i) => {
         const bad = problem?.step === i && s.text.trim() ? problem : null
-        const old = hasOldSpelling(s.text)
+        const old = lang === 'uz-new' && hasOldSpelling(s.text)
         const count = s.text.split('\n').filter((l) => l.trim()).length
         return (
           <fieldset key={s.key} className="space-y-3 rounded-2xl border border-ink-100/8 bg-ink-950/60 p-4">
@@ -48,7 +67,8 @@ export function PracticeEditor({ steps, onChange }: { steps: StepForm[]; onChang
             </div>
             <Field label={t('adminUi.practiceEdit.kind')}>
               <Select value={s.kind} onChange={(e) => set(i, { kind: e.target.value as StepKind })}>
-                {STEP_KINDS.map((k) => (
+                {/* Til almashganda mos kelmay qolgan tur ham ro'yxatda turadi: matn yo'qolmaydi, xabar nimani o'zgartirishni aytadi */}
+                {[...kinds, ...(kinds.includes(s.kind) ? [] : [s.kind])].map((k) => (
                   <option key={k} value={k}>
                     {t(`adminUi.practiceEdit.kinds.${k}`)}
                   </option>
@@ -59,7 +79,7 @@ export function PracticeEditor({ steps, onChange }: { steps: StepForm[]; onChang
               label={t('adminUi.practiceEdit.items')}
               hint={
                 <>
-                  {t(`adminUi.practiceEdit.hints.${s.kind}`)} · {t('adminUi.practiceEdit.itemsCount', { count })}
+                  {t(`adminUi.practiceEdit.hints.${s.kind}`, { example: s.kind === 'meet' || s.kind === 'keys' ? EXAMPLES[lang][s.kind] : '' })} · {t('adminUi.practiceEdit.itemsCount', { count })}
                 </>
               }
             >
@@ -91,7 +111,7 @@ export function PracticeEditor({ steps, onChange }: { steps: StepForm[]; onChang
 
       <button
         type="button"
-        onClick={() => onChange([...steps, newStep(steps.length === 0 ? 'meet' : 'gap')])}
+        onClick={() => onChange([...steps, newStep(steps.length === 0 ? 'meet' : kinds.includes('gap') ? 'gap' : 'keys')])}
         disabled={steps.length >= 12}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 disabled:opacity-50"
       >

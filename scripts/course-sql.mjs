@@ -19,7 +19,7 @@ WHERE NOT EXISTS (SELECT 1 FROM courses WHERE slug = ${q(c.slug)});`,
   c.labs.forEach((l, i) => {
     const order = i + 1
     const lab = `(SELECT id FROM labs WHERE course_id = ${course} AND title_uz = ${q(l.title_uz)} ORDER BY id LIMIT 1)`
-    const practice = l.steps?.length ? JSON.stringify({ v: 1, alphabet: 'uz-new', steps: l.steps }) : null
+    const practice = l.steps?.length ? JSON.stringify({ v: 1, alphabet: c.alphabet ?? 'uz-new', steps: l.steps }) : null
     out.push(
       `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, pass_percent, sort_order, is_published, is_free_preview, practice_json)
 SELECT ${course}, ${[l.title_uz, l.title_ru, l.summary_uz, l.summary_ru, l.pass_percent ?? c.pass_percent ?? 70, order].map(q).join(', ')}, 1, ${order === 1 ? 1 : 0}, ${q(practice)}

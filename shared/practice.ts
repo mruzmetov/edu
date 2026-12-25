@@ -1,7 +1,9 @@
-import { ALPHABET, NEW_LETTERS, isNewLetter, normalizeText } from './alphabet'
+import { NEW_LETTERS, isNewLetter } from './alphabet'
+import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_IDS, isLanguage, isLetterOf, isTypable, normalizeFor, type LanguageId } from './languages'
 
 /**
- * Mashq: darsning beshinchi qismi. Bir necha bosqichdan iborat, har bosqichda qatorlar ro'yxati (yangi alifboda).
+ * Mashq: darsning beshinchi qismi. Bir necha bosqichdan iborat, har bosqichda qatorlar ro'yxati. Mashq bitta tilda
+ * (alphabet), asosiysi yangi o'zbek lotini; gap, convert va spot eski yozuvga tayanadi, shuning uchun faqat unda bor.
  * Shu fayl server (tekshiruv, baholash) va brauzer (mashqni ko'rsatish) uchun umumiy: qoida ikki joyda farq qilmaydi.
  *
  * meet     harf bilan tanishuv. Qator: harf va unga misol so'zlar ("ş şahar quş"). Baholanmaydi
@@ -21,7 +23,7 @@ export interface PracticeStep {
 
 export interface Practice {
   v: 1
-  alphabet: 'uz-new'
+  alphabet: LanguageId
   steps: PracticeStep[]
 }
 
@@ -32,26 +34,26 @@ export const isChoice = (kind: StepKind) => kind === 'gap' || kind === 'spot'
 export const isTyping = (kind: StepKind) => kind === 'convert' || kind === 'keys' || kind === 'text'
 export const isScored = (kind: StepKind) => kind !== 'meet'
 
-/** Terib bo'ladigan belgilar: alifbo harflari, raqam va shu tinish belgilari */
-export const TYPABLE: ReadonlySet<string> = new Set([...ALPHABET.map((l) => l.toLowerCase()), ...'0123456789', ...' .,?!:;-'])
-const LETTERS = new Set<string>(ALPHABET.map((l) => l.toLowerCase()))
-/** Statistika yuritiladigan belgi: alifbo harfi yoki tutuq belgisi */
-export const isLetter = (c: string) => LETTERS.has(c)
+const needsSpelling = (kind: StepKind) => kind === 'gap' || kind === 'convert' || kind === 'spot'
+/** Shu tilda bor mashq turlari */
+export const kindsFor = (lang: LanguageId): StepKind[] => STEP_KINDS.filter((k) => LANGUAGES[lang].spelling || !needsSpelling(k))
+/** Biror mashq tilining harfi: statistika faqat harflar uchun yuritiladi */
+export const isLetter = (c: string) => LANGUAGE_IDS.some((l) => isLetterOf(l, c))
 
 /** Taqqoslash uchun: katta-kichik harf farq qilmaydi (ekran klaviaturasida katta harf yo'q). İ/ı turkcha qoida qo'llanmaydi */
 export const typable = (text: string): string[] => [...text.toLowerCase()]
 
 export type PracticeError = { ok: false; error: 'practice_invalid' | 'practice_no_task'; reason: string; step?: number; item?: number }
 
-function itemProblem(kind: StepKind, item: string): string | null {
+function itemProblem(kind: StepKind, item: string, lang: LanguageId): string | null {
   if (item.length > LIMITS.itemLength) return 'too_long'
   if (kind === 'meet') {
     const [letter, ...words] = item.split(' ')
-    if ([...letter].length !== 1 || !isLetter(letter.toLowerCase()) || words.length === 0) return 'meet_format'
+    if ([...letter].length !== 1 || !isLetterOf(lang, letter.toLowerCase()) || words.length === 0) return 'meet_format'
     return words.every((w) => w.toLowerCase().includes(letter.toLowerCase())) ? null : 'meet_format'
   }
-  if (isTyping(kind) && typable(item).some((c) => !TYPABLE.has(c))) return 'char'
-  if ((kind === 'gap' || kind === 'convert' || kind === 'spot') && ![...item].some(isNewLetter)) return 'no_new_letter'
+  if (isTyping(kind) && typable(item).some((c) => !isTypable(lang, c))) return 'char'
+  if (needsSpelling(kind) && ![...item].some(isNewLetter)) return 'no_new_letter'
   if (kind === 'gap' && item.includes(' ')) return 'one_word'
   if (kind === 'spot' && item.split(' ').length < 2) return 'sentence'
   return null
@@ -66,6 +68,8 @@ export function parsePractice(raw: unknown): { ok: true; data: Practice | null }
   const fail = (reason: string, step?: number, item?: number): PracticeError => ({ ok: false, error: 'practice_invalid', reason, step, item })
   const list = (raw as { steps?: unknown }).steps
   if (typeof raw !== 'object' || !Array.isArray(list)) return fail('format')
+  const lang = (raw as { alphabet?: unknown }).alphabet ?? DEFAULT_LANGUAGE
+  if (!isLanguage(lang)) return fail('language')
   if (list.length > LIMITS.steps) return fail('too_many_steps')
   const steps: PracticeStep[] = []
   let total = 0
@@ -73,11 +77,12 @@ export function parsePractice(raw: unknown): { ok: true; data: Practice | null }
     if (!s || !STEP_KINDS.includes(s.kind as StepKind) || !Array.isArray(s.items)) return fail('format', si)
     const kind = s.kind as StepKind
     if (s.items.some((x) => typeof x !== 'string')) return fail('format', si)
-    const items = s.items.map(normalizeText).filter(Boolean)
+    const items = s.items.map((x) => normalizeFor(x, lang)).filter(Boolean)
     if (items.length === 0) continue
+    if (!kindsFor(lang).includes(kind)) return fail('kind_language', si)
     if (items.length > LIMITS.items) return fail('too_many_items', si)
     for (const [ii, item] of items.entries()) {
-      const bad = itemProblem(kind, item)
+      const bad = itemProblem(kind, item, lang)
       if (bad) return fail(bad, si, ii)
       total += item.length
     }
@@ -87,7 +92,7 @@ export function parsePractice(raw: unknown): { ok: true; data: Practice | null }
   if (steps.length === 0) return { ok: true, data: null }
   // Faqat tanishuvdan iborat mashqni baholab bo'lmaydi
   if (!steps.some((s) => isScored(s.kind))) return { ok: false, error: 'practice_no_task', reason: 'no_task' }
-  return { ok: true, data: { v: 1, alphabet: 'uz-new', steps } }
+  return { ok: true, data: { v: 1, alphabet: lang, steps } }
 }
 
 /** Bazadagi JSON: buzilgan yozuv sahifani yiqitmaydi, mashq yo'qdek ko'rinadi */
@@ -107,7 +112,7 @@ export const stepUnits = (s: PracticeStep): number => (isChoice(s.kind) ? s.item
 /** Belgi va tarkib belgisi: o'quvchi mashq qilayotganda muallif uni o'zgartirsa, natija eski mazmun bilan baholanmaydi (FNV-1a) */
 export function practiceRevision(p: Practice): string {
   let h = 0x811c9dc5
-  for (const c of JSON.stringify(p.steps)) {
+  for (const c of JSON.stringify(p.steps) + (p.alphabet === DEFAULT_LANGUAGE ? '' : p.alphabet)) {
     h ^= c.codePointAt(0)!
     h = Math.imul(h, 0x01000193)
   }
@@ -162,16 +167,16 @@ export function scorePractice(p: Practice, r: Partial<PracticeResult>): Practice
     // 99,6% "100%" bo'lib ko'rinmasin: bitta xato ham bo'lsa 100 emas
     accuracy: accuracy === 100 && r.ok.some((n, i) => n < units[i]) ? 99 : accuracy,
     wpm: chars > 0 ? Math.round(chars / 5 / (typing / 60)) : null,
-    letters: cleanLetters(r.letters, chars + answers * LIMITS.itemLength),
+    letters: cleanLetters(r.letters, p.alphabet, chars + answers * LIMITS.itemLength),
   }
 }
 
-/** Harflar hisobi: faqat alifbo harflari, musbat butun sonlar */
-export function cleanLetters(input: unknown, max = Number.MAX_SAFE_INTEGER): LetterStats {
+/** Harflar hisobi: faqat shu til harflari, musbat butun sonlar */
+export function cleanLetters(input: unknown, lang: LanguageId, max = Number.MAX_SAFE_INTEGER): LetterStats {
   const out: LetterStats = {}
   if (!input || typeof input !== 'object') return out
   for (const [k, v] of Object.entries(input)) {
-    if (!isLetter(k) || !Array.isArray(v) || !isCount(v[0]) || !isCount(v[1]) || v[1] === 0 || v[0] > v[1] || v[1] > max) continue
+    if (!isLetterOf(lang, k) || !Array.isArray(v) || !isCount(v[0]) || !isCount(v[1]) || v[1] === 0 || v[0] > v[1] || v[1] > max) continue
     out[k] = [v[0], v[1]]
   }
   return out
@@ -200,14 +205,15 @@ export function practiceWords(p: Practice): string[] {
   const words = p.steps
     .filter((s) => s.kind !== 'keys')
     .flatMap((s) => s.items.flatMap((i) => (s.kind === 'meet' ? i.split(' ').slice(1) : i.split(' '))))
-    .map((w) => w.toLowerCase().replace(/[^\p{L}ʼ]/gu, ''))
-    .filter((w) => [...w].length >= 2 && [...w].every(isLetter))
+    .map((w) => w.toLowerCase().replace(/[^\p{L}ʼ'-]/gu, ''))
+    .filter((w) => [...w].length >= 2 && [...w].every((c) => isLetterOf(p.alphabet, c)))
   return [...new Set(words)]
 }
 
 /** Zaif harflar mashqi: shu harflar ko'p uchraydigan so'zlardan ikki qator yozish. So'z yetmasa null */
-export function buildDrill(letters: string[], words: string[], random: () => number = Math.random): Practice | null {
-  const targets = letters.length ? letters : [...NEW_LETTERS]
+export function buildDrill(letters: string[], words: string[], lang: LanguageId = DEFAULT_LANGUAGE, random: () => number = Math.random): Practice | null {
+  // Zaif harf bo'lmasa: o'zbekchada yangi harflar mustahkamlanadi, boshqa tillarda har qanday so'z yaraydi
+  const targets = letters.length ? letters : lang === DEFAULT_LANGUAGE ? [...NEW_LETTERS] : [...new Set(words.join(''))]
   const ranked = words
     .map((w) => ({ w, n: [...w].filter((c) => targets.includes(c)).length, r: random() }))
     .filter((x) => x.n > 0)
@@ -219,5 +225,5 @@ export function buildDrill(letters: string[], words: string[], random: () => num
     .map((x) => x.w)
   if (ranked.length < 2) return null
   const half = Math.ceil(ranked.length / 2)
-  return { v: 1, alphabet: 'uz-new', steps: [{ kind: 'text', items: [ranked.slice(0, half).join(' '), ranked.slice(half).join(' ')].filter(Boolean) }] }
+  return { v: 1, alphabet: lang, steps: [{ kind: 'text', items: [ranked.slice(0, half).join(' '), ranked.slice(half).join(' ')].filter(Boolean) }] }
 }

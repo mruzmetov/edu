@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isNewLetter, toOld } from '../../../../shared/alphabet'
+import { toOld } from '../../../../shared/alphabet'
+import { LANGUAGES, isLetterOf, type LanguageId } from '../../../../shared/languages'
 import { charFromKey, liveWpm, newTyping, pressKey, shuffled, toLines, wantedChar } from '../../lib/practice/engine'
-import { LAYOUTS, PHONE_ROWS, codeOf, desktopRows, fingerOf, keyLabel, layoutLabel, rememberBlind, rememberLayout, savedBlind, savedLayout } from '../../lib/practice/keyboards'
+import { baseChar, codeOf, desktopRows, fingerOf, keyLabel, layoutLabel, layoutsFor, phoneRows, rememberBlind, rememberLayout, savedBlind, savedLayout, shiftedCodeOf } from '../../lib/practice/keyboards'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { Select, Toggle, cx } from '../ui'
 import type { StepResult } from './ChoiceStep'
@@ -13,10 +14,11 @@ import { ScreenKeyboard } from './ScreenKeyboard'
  * Xato bosilsa kursor turadi va kerakli tugma ko'rsatiladi. Bosishlar shu blok fokusda bo'lganda olinadi:
  * chat yoki boshqa maydonga yozilgan matn mashqqa tushmaydi.
  */
-export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'convert'; items: string[]; onDone: (r: StepResult) => void }) {
+export function TypingStep({ lang, kind, items, onDone }: { lang: LanguageId; kind: 'keys' | 'text' | 'convert'; items: string[]; onDone: (r: StepResult) => void }) {
   const { t } = useTranslation()
   const phone = useMediaQuery('(max-width: 640px), (pointer: coarse)')
-  const [layout, setLayout] = useState(savedLayout)
+  const [layout, setLayout] = useState(() => savedLayout(lang))
+  const layouts = layoutsFor(lang)
   // Qaramasdan yozish: kompyuterda klaviatura rasmi yashiriladi, tugma va barmoq faqat xatodan keyin matn bilan aytiladi
   const [blindChoice, setBlind] = useState(savedBlind)
   const blind = blindChoice && !phone
@@ -34,14 +36,23 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
   }, [])
 
   const press = useCallback(
-    (char: string) => {
+    (char: string, touch = false) => {
       if (finished.current) return
       const next = pressKey(lines, live.current, char, performance.now())
       live.current = next
       setState(next)
       if (next.done) {
         finished.current = true
-        onDone({ ok: next.ok, letters: next.letters, typingMs: next.activeMs })
+        const finish = () => onDone({ ok: next.ok, letters: next.letters, typingMs: next.activeMs })
+        if (!touch) return finish()
+        // Ekran klaviaturasida: barmoq hali ko'tarilmagan. Bosqich darrov almashsa, ko'tarilgandagi click yangi
+        // bosqichning tugmasiga tushib, nohaq xato yozardi. Shuning uchun avval barmoq ko'tarilishi kutiladi
+        const release = new AbortController()
+        const lifted = () => {
+          release.abort()
+          window.setTimeout(finish, 60)
+        }
+        for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, lifted, { signal: release.signal })
       }
     },
     [lines, onDone],
@@ -60,9 +71,9 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
   const want = wantedChar(lines, state) ?? null
   const missed = state.misses > 0
   const hinting = kind === 'keys' || missed
-  const rows = useMemo(() => (phone ? PHONE_ROWS : desktopRows(layout)), [phone, layout])
+  const rows = useMemo(() => (phone ? phoneRows(lang) : desktopRows(layout)), [phone, lang, layout])
   const extra = useMemo(() => {
-    const have = new Set([...rows.flat(), ' '])
+    const have = new Set([...rows.flatMap((r) => r.caps.map((c) => c.char)), ' '])
     return [...new Set(lines.flat())].filter((c) => !have.has(c))
   }, [lines, rows])
 
@@ -75,11 +86,15 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
   let hint = ''
   if (want && missed) hint = want === ' ' ? t('practice.needSpace') : t('practice.needLetter', { letter: want })
   // Kompyuterda qaysi barmoq bosishi ham aytiladi: tugma mashqida oldindan, boshqa bosqichlarda xatodan keyin.
-  // Yangi harfda tugma nomi ham kerak, chunki klaviaturada u harf yozilmagan
-  const code = want && want !== ' ' && !phone && (missed || (kind === 'keys' && !blind)) ? codeOf(layout, want) : undefined
-  if (want && code) {
-    const finger = t(`practice.fingers.${fingerOf(code)}`)
-    hint = isNewLetter(want) ? t('practice.keyHint', { letter: want, key: keyLabel(code), finger }) : t('practice.fingerHint', { letter: want, finger })
+  // Klaviaturada o'zi yozilmagan bo'lishi mumkin bo'lgan harfda (yangi harflar, kirill) lotincha tugma nomi ham aytiladi
+  if (want && want !== ' ' && !phone && (missed || (kind === 'keys' && !blind))) {
+    const code = codeOf(layout, want)
+    const withShift = shiftedCodeOf(layout, want)
+    if (withShift) hint = t('practice.shiftHint', { letter: want, key: keyLabel(withShift) })
+    else if (code) {
+      const finger = t(`practice.fingers.${fingerOf(code)}`)
+      hint = isLetterOf(lang, want) && baseChar(code) !== want && want !== 'ʼ' ? t('practice.keyHint', { letter: want, key: keyLabel(code), finger }) : t('practice.fingerHint', { letter: want, finger })
+    }
   }
 
   return (
@@ -100,7 +115,7 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
               {t('practice.convert.write')} <b className="ml-1 text-2xl text-ink-100">{toOld(shown[line])}</b>
             </p>
           )}
-          <p className={cx('leading-relaxed font-bold break-words whitespace-pre-wrap', kind === 'text' ? 'text-xl sm:text-2xl' : 'text-2xl tracking-wide sm:text-3xl')}>
+          <p lang={LANGUAGES[lang].tag} className={cx('leading-relaxed font-bold break-words whitespace-pre-wrap', kind === 'text' ? 'text-xl sm:text-2xl' : 'text-2xl tracking-wide sm:text-3xl')}>
             {/* Ekran o'quvchisi qatorni bo'laklab emas, butun holda o'qiydi */}
             <span className="sr-only">{kind === 'convert' ? toOld(shown[line]) : shown[line]}</span>
             <span aria-hidden="true">
@@ -119,7 +134,7 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
             </span>
           </p>
           {kind === 'text' && shown[line + 1] && (
-            <p className="mt-2 text-sm text-ink-500" aria-hidden="true">
+            <p lang={LANGUAGES[lang].tag} className="mt-2 text-sm text-ink-500" aria-hidden="true">
               {shown[line + 1]}
             </p>
           )}
@@ -145,20 +160,20 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
         <span className="tabular-nums">
           {line + 1} / {shown.length}
         </span>
-        {!phone && (
+        {!phone && layouts.length > 1 && (
           <label className="ml-auto flex items-center gap-2">
             {t('practice.layout')}
             <Select
               value={layout.id}
               onChange={(e) => {
-                const next = LAYOUTS.find((l) => l.id === e.target.value) ?? LAYOUTS[0]
+                const next = layouts.find((l) => l.id === e.target.value) ?? layouts[0]
                 setLayout(next)
-                rememberLayout(next.id)
+                rememberLayout(next)
                 box.current?.focus({ preventScroll: true })
               }}
               className="w-auto"
             >
-              {LAYOUTS.map((l) => (
+              {layouts.map((l) => (
                 <option key={l.id} value={l.id}>
                   {layoutLabel(l)}
                   {l.approximate && ` (${t('practice.approximate')})`}
@@ -179,7 +194,7 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
             }}
             label={t('practice.blind')}
           />
-          <p>{t('practice.layoutNote')}</p>
+          {layout.lang === 'uz-new' && <p>{t('practice.layoutNote')}</p>}
         </div>
       )}
     </div>

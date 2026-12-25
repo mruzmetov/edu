@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALPHABET, looksOld, normalizeText, toNew, toOld } from '../../../shared/alphabet'
-import { type Practice, addLetters, buildDrill, cleanLetters, parsePractice, practiceRevision, practiceWords, readPractice, scorePractice, stepUnits, weakLetters } from '../../../shared/practice'
+import { type Practice, addLetters, buildDrill, cleanLetters, kindsFor, parsePractice, practiceRevision, practiceWords, readPractice, scorePractice, stepUnits, weakLetters } from '../../../shared/practice'
 
 const ok = (steps: unknown) => {
   const r = parsePractice({ steps })
@@ -68,6 +68,40 @@ describe('Mashqni tekshirish', () => {
   })
 })
 
+describe('Boshqa tillar', () => {
+  const parse = (alphabet: unknown, steps: unknown) => parsePractice({ alphabet, steps })
+  it('til ko\'rsatilmasa yangi o\'zbek lotini', () => {
+    expect(ok([{ kind: 'text', items: ['quş'] }]).alphabet).toBe('uz-new')
+    expect(parse('xx', [{ kind: 'text', items: ['a'] }])).toMatchObject({ ok: false, reason: 'language' })
+  })
+
+  it('inglizcha va ruscha matn o\'z alifbosi bilan tekshiriladi', () => {
+    expect(parse('en', [{ kind: 'text', items: ['Don\u2019t worry, we can wait.'] }])).toMatchObject({ ok: true, data: { alphabet: 'en', steps: [{ items: ["Don't worry, we can wait."] }] } })
+    expect(parse('ru', [{ kind: 'meet', items: ['ж жук'] }, { kind: 'text', items: ['Ёжик живёт в лесу.'] }])).toMatchObject({ ok: true })
+    expect(parse('ru', [{ kind: 'text', items: ['hello'] }])).toMatchObject({ reason: 'char' })
+    expect(parse('en', [{ kind: 'text', items: ['şahar'] }])).toMatchObject({ reason: 'char' })
+    expect(parse('en', [{ kind: 'meet', items: ['ş şahar'] }, { kind: 'text', items: ['a'] }])).toMatchObject({ reason: 'meet_format' })
+  })
+
+  it('eski yozuvga tayangan mashqlar faqat o\'zbekchada', () => {
+    for (const kind of ['gap', 'convert', 'spot']) expect(parse('en', [{ kind, items: ['şahar şahar'] }])).toMatchObject({ reason: 'kind_language', step: 0 })
+    expect(kindsFor('uz-new')).toHaveLength(6)
+    expect(kindsFor('ru')).toEqual(['meet', 'keys', 'text'])
+  })
+
+  it('belgi, harf hisobi va zaif harflar mashqi tilga bog\'liq', () => {
+    const en = parse('en', [{ kind: 'text', items: ['a cat sat'] }])
+    const uz = parse('uz-new', [{ kind: 'text', items: ['a sat sat'] }])
+    if (!en.ok || !en.data || !uz.ok || !uz.data) throw new Error('mashq qabul qilinmadi')
+    expect(practiceRevision(en.data)).not.toBe(practiceRevision({ ...en.data, alphabet: 'uz-new' }))
+    expect(cleanLetters({ c: [1, 2], ş: [1, 2], ж: [1, 2] }, 'en')).toEqual({ c: [1, 2] })
+    expect(cleanLetters({ c: [1, 2], ж: [1, 2] }, 'ru')).toEqual({ ж: [1, 2] })
+    expect(practiceWords(en.data)).toEqual(['cat', 'sat'])
+    expect(buildDrill([], ['cat', 'sat'], 'en')).toMatchObject({ alphabet: 'en' })
+    expect(buildDrill(['к'], ['кот', 'сок', 'мама'], 'ru')!.steps[0].items.join(' ').split(' ').sort()).toEqual(['кот', 'сок'])
+  })
+})
+
 describe('Baholash', () => {
   const p: Practice = ok([
     { kind: 'meet', items: ['ş şahar'] },
@@ -107,7 +141,7 @@ describe('Baholash', () => {
 
 describe('Zaif harflar', () => {
   it('begona kalit va noto\'g\'ri sonlar hisobga olinmaydi', () => {
-    expect(cleanLetters({ ş: [1, 2], w: [1, 2], a: [3, 2], b: 'x', d: [-1, 2], __proto__: [1, 1], e: [0, 0] })).toEqual({ ş: [1, 2] })
+    expect(cleanLetters({ ş: [1, 2], w: [1, 2], a: [3, 2], b: 'x', d: [-1, 2], __proto__: [1, 1], e: [0, 0] }, 'uz-new')).toEqual({ ş: [1, 2] })
   })
 
   it('eng zaifi birinchi; kam uchragan, yaxshi va bir marta adashilgan harf chiqmaydi', () => {

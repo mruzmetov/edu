@@ -1,4 +1,5 @@
 import { looksOld, toNew } from '../../../../shared/alphabet'
+import { DEFAULT_LANGUAGE, type LanguageId } from '../../../../shared/languages'
 import { parsePractice, type Practice, type PracticeStep, type StepKind } from '../../../../shared/practice'
 
 /** Muharrirdagi bosqich: qatorlar bitta matn maydonida turadi */
@@ -14,7 +15,8 @@ export const newStep = (kind: StepKind = 'gap', text = ''): StepForm => ({ key: 
 export const toForm = (p: Practice | null | undefined): StepForm[] => (p?.steps ?? []).map((s) => newStep(s.kind, s.items.join('\n')))
 
 /** Serverga yuboriladigan ko'rinish; bosqich yo'q bo'lsa null (mashq olib tashlanadi) */
-export const fromForm = (steps: StepForm[]): { steps: PracticeStep[] } | null => (steps.length ? { steps: steps.map((s) => ({ kind: s.kind, items: s.text.split('\n') })) } : null)
+export const fromForm = (steps: StepForm[], lang: LanguageId = DEFAULT_LANGUAGE): { alphabet: LanguageId; steps: PracticeStep[] } | null =>
+  (steps.length ? { alphabet: lang, steps: steps.map((s) => ({ kind: s.kind, items: s.text.split('\n') })) } : null)
 
 export interface FormProblem {
   reason: string
@@ -25,8 +27,8 @@ export interface FormProblem {
 }
 
 /** Saqlashdan oldingi tekshiruv: server bilan bir xil qoida (shared/practice.ts), faqat qator raqami formadagidek */
-export function checkForm(steps: StepForm[]): FormProblem | null {
-  const r = parsePractice(fromForm(steps))
+export function checkForm(steps: StepForm[], lang: LanguageId = DEFAULT_LANGUAGE): FormProblem | null {
+  const r = parsePractice(fromForm(steps, lang))
   if (r.ok) return null
   if (r.step === undefined || r.item === undefined) return { reason: r.reason, step: r.step }
   const filled = steps[r.step].text.split('\n').flatMap((l, i) => (l.trim() ? [i] : []))

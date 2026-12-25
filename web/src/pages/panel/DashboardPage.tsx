@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MyCertificates } from '../../components/cert/MyCertificates'
 import { WeakLetters } from '../../components/practice/WeakLetters'
+import type { LanguageId } from '../../../../shared/languages'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../lib/auth'
 import { useApi } from '../../lib/useApi'
@@ -23,7 +24,7 @@ interface Dash {
   /** Attestatsiya: boshlangan fanlar bo'yicha topshirilgan sinov testlari */
   subjects?: { id: number; slug: string; name: string; total: number; done: number; avg: number | null }[]
   /** Mashq darslari natijasi va zaif harflar (mashq qilmagan bo'lsa null) */
-  practice?: { results: number; accuracy: number | null; wpm: number | null; weak: { letter: string; accuracy: number; count: number }[] } | null
+  practice?: { lang: LanguageId; languages: LanguageId[]; results: number; accuracy: number | null; wpm: number | null; weak: { letter: string; accuracy: number; count: number }[] } | null
   teaching?: { id: number; slug: string; title: string; students: number; newWeek: number; published: boolean; review: string | null }[]
   platform?: Record<string, number>
   /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
@@ -321,7 +322,7 @@ export function DashboardPage() {
               <MyCertificates />
               {data.practice && (
                 <Card>
-                  <CardHeader title={t('practice.card.title')} subtitle={t('practice.card.hint', { count: data.practice.results })} />
+                  <CardHeader title={t('practice.card.title')} subtitle={`${data.practice.lang !== 'uz-new' || data.practice.languages.length > 1 ? `${t(`practice.languages.${data.practice.lang}`)} · ` : ''}${t('practice.card.hint', { count: data.practice.results })}`} />
                   <dl className="grid grid-cols-2 gap-2">
                     <div className="rounded-2xl bg-ink-800 p-3">
                       <dt className="text-xs font-semibold text-ink-500">{t('practice.result.accuracy')}</dt>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addLetters, isScored, isTyping, stepUnits, type LetterStats, type Practice, type PracticeResult } from '../../../../shared/practice'
+import { DEFAULT_LANGUAGE } from '../../../../shared/languages'
 import { ApiError } from '../../lib/api'
 import { Icon } from '../icons/Icon'
 import { Button, ButtonLink, cx } from '../ui'
@@ -98,6 +99,12 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
         <p className="mt-2 text-sm leading-relaxed text-ink-300">
           {t('practice.intro.text', { count: minutesOf(practice) })} {passPercent !== undefined && t('practice.intro.pass', { pass: passPercent })}
         </p>
+        {practice.alphabet !== DEFAULT_LANGUAGE && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+            <Icon name="globe" className="size-3.5" />
+            {t('practice.language')}: {t(`practice.languages.${practice.alphabet}`)}
+          </p>
+        )}
         <ol className="mt-5 space-y-2">
           {practice.steps.map((s, i) => (
             <li key={i} className="flex items-center gap-3 text-sm font-semibold text-ink-100">
@@ -198,11 +205,11 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
         <p className="mt-0.5 text-sm text-ink-500">{t(`practice.steps.${s.kind}.text`)}</p>
       </div>
       {s.kind === 'meet' ? (
-        <MeetStep items={s.items} onDone={finishStep} />
+        <MeetStep lang={practice.alphabet} items={s.items} onDone={finishStep} />
       ) : s.kind === 'gap' || s.kind === 'spot' ? (
         <ChoiceStep kind={s.kind} items={s.items} onDone={finishStep} />
       ) : (
-        <TypingStep kind={s.kind} items={s.items} onDone={finishStep} />
+        <TypingStep lang={practice.alphabet} kind={s.kind} items={s.items} onDone={finishStep} />
       )}
     </StepSection>
   )

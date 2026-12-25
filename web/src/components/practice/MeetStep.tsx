@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ALPHABET, CYRILLIC, isNewLetter, toOld, type NewLetter } from '../../../../shared/alphabet'
+import { CYRILLIC, isNewLetter, toOld, type NewLetter } from '../../../../shared/alphabet'
+import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageId } from '../../../../shared/languages'
 import { Icon } from '../icons/Icon'
 import { Button, cx } from '../ui'
 import { NewLetters } from './NewLetters'
 
 /** Harf bilan tanishuv: eski va yangi shakli, kirilldagi juftligi, misol so'zlar va alifbodagi o'rni. Baholanmaydi */
-export function MeetStep({ items, onDone }: { items: string[]; onDone: () => void }) {
+export function MeetStep({ lang, items, onDone }: { lang: LanguageId; items: string[]; onDone: () => void }) {
   const { t } = useTranslation()
   const [at, setAt] = useState(0)
   const [raw, ...words] = items[at].split(' ')
   const letter = raw.toLowerCase()
   const upper = letter.toUpperCase()
-  const isNew = isNewLetter(letter)
+  // Eski yozuv bilan solishtirish faqat o'zbekchada ma'noli (nemischa yoki turkcha ö ham bor)
+  const isNew = lang === DEFAULT_LANGUAGE && isNewLetter(letter)
 
   return (
     <div>
@@ -42,32 +44,32 @@ export function MeetStep({ items, onDone }: { items: string[]; onDone: () => voi
         </p>
       )}
 
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul lang={LANGUAGES[lang].tag} className="mt-4 grid gap-2 sm:grid-cols-2">
         {words.map((w, i) => (
           <li key={i} className="flex items-center gap-3 rounded-2xl border border-ink-100/8 bg-ink-900 px-4 py-3">
-            {toOld(w) !== w && (
+            {isNew && toOld(w) !== w && (
               <span className="text-ink-500">
                 <span className="sr-only">{t('practice.meet.old')}: </span>
                 {toOld(w)}
               </span>
             )}
-            {toOld(w) !== w && <Icon name="arrowRight" className="size-4 shrink-0 text-ink-500" />}
+            {isNew && toOld(w) !== w && <Icon name="arrowRight" className="size-4 shrink-0 text-ink-500" />}
             <span className="text-lg font-bold text-ink-100">
-              <NewLetters text={w} />
+              {lang === DEFAULT_LANGUAGE ? <NewLetters text={w} /> : w}
             </span>
           </li>
         ))}
       </ul>
 
       <p className="mt-5 text-xs font-semibold text-ink-500">{t('practice.meet.alphabet')}</p>
-      <ol className="mt-2 flex flex-wrap gap-1">
-        {ALPHABET.map((l) => (
+      <ol lang={LANGUAGES[lang].tag} className="mt-2 flex flex-wrap gap-1">
+        {LANGUAGES[lang].letters.map((l) => (
           <li
             key={l}
             aria-current={l.toLowerCase() === letter ? 'true' : undefined}
             className={cx(
               'grid size-8 place-items-center rounded-lg text-sm font-bold',
-              l.toLowerCase() === letter ? 'bg-brand-500 text-white' : isNewLetter(l) ? 'bg-sand-300/60 text-brand-700' : 'bg-ink-800 text-ink-300',
+              l.toLowerCase() === letter ? 'bg-brand-500 text-white' : lang === DEFAULT_LANGUAGE && isNewLetter(l) ? 'bg-sand-300/60 text-brand-700' : 'bg-ink-800 text-ink-300',
             )}
           >
             {l}

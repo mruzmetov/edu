@@ -258,7 +258,7 @@ labs.post('/:id/practice', async (c) => {
   )
     .bind(user.id, labId, score.accuracy, passed ? 1 : 0)
     .run()
-  await saveResult(c.env.DB, user.id, labId, score, Number(body.seconds))
+  await saveResult(c.env.DB, user.id, labId, practice.alphabet, score, Number(body.seconds))
   const gained = passed ? await award(c.env.DB, user.id, 'lab_practice', labId) : 0
   await autoEnroll(c.env.DB, lab, user)
   return c.json({ ...result, gained, xp: await totalXp(c.env.DB, user.id) })

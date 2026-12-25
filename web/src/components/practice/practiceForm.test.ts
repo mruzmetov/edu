@@ -4,7 +4,7 @@ import { checkForm, convertText, fromForm, hasOldSpelling, newStep, toForm } fro
 describe('Mashq muharriri', () => {
   it('saqlangan mashq formaga va qaytib bir xil o\'tadi', () => {
     const p = { v: 1 as const, alphabet: 'uz-new' as const, steps: [{ kind: 'gap' as const, items: ['quş', 'şahar'] }] }
-    expect(fromForm(toForm(p))).toEqual({ steps: p.steps })
+    expect(fromForm(toForm(p))).toEqual({ alphabet: 'uz-new', steps: p.steps })
     expect(fromForm(toForm(null))).toBeNull()
   })
 
