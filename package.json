@@ -11,6 +11,7 @@
     "db:migrate:local": "wrangler d1 migrations apply ixtidor-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply ixtidor-db --remote",
     "deploy": "npm run build && wrangler deploy",
+    "content:sql": "node scripts/course-sql.mjs",
     "cf:deploy": "wrangler d1 migrations apply ixtidor-db --remote && wrangler deploy"
   },
   "dependencies": {

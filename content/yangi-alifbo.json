@@ -1,0 +1,172 @@
+{
+  "slug": "yangi-alifbo",
+  "category": "Boshlang'ich ta'lim",
+  "title_uz": "Yangi o'zbek alifbosi",
+  "title_ru": "Новый узбекский алфавит",
+  "description_uz": "Ö, Ğ, Ş va Ç harflarini tanish, so'zda to'g'ri qo'llash va klaviaturada yozish. Darslar qisqa: telefonda ham, kompyuterda ham bajariladi. Yangi alifbo 2027-yil 22-apreldan kuchga kiradi.",
+  "description_ru": "Буквы Ö, Ğ, Ş и Ç: узнаём, правильно пишем в словах и набираем на клавиатуре. Уроки короткие, подходят и для телефона, и для компьютера. Новый алфавит вступает в силу 22 апреля 2027 года.",
+  "pass_percent": 80,
+  "labs": [
+    {
+      "title_uz": "Ş harfi",
+      "title_ru": "Буква Ş",
+      "summary_uz": "Sh o'rnida bitta harf: şahar, quş, toş.",
+      "summary_ru": "Одна буква вместо sh: şahar, quş, toş.",
+      "steps": [
+        { "kind": "meet", "items": ["ş şahar quş muşuk toş"] },
+        { "kind": "gap", "items": ["şahar", "quş", "muşuk", "beş", "şamol", "kumuş"] },
+        { "kind": "keys", "items": ["şşş aş oş", "şa şo şu", "quş toş beş"] },
+        { "kind": "convert", "items": ["şahar", "quyoş", "yaxşi", "oşxona"] }
+      ]
+    },
+    {
+      "title_uz": "Ç harfi",
+      "title_ru": "Буква Ç",
+      "summary_uz": "Ch o'rnida bitta harf: çoy, uç, kuç.",
+      "summary_ru": "Одна буква вместо ch: çoy, uç, kuç.",
+      "steps": [
+        { "kind": "meet", "items": ["ç çoy uç çiroq soç"] },
+        { "kind": "gap", "items": ["çoy", "uç", "çiroq", "soç", "kuçuk", "çumoli"] },
+        { "kind": "keys", "items": ["ççç aç uç", "ça ço çi", "çoy soç kuç"] },
+        { "kind": "convert", "items": ["çelak", "piçoq", "kiçik", "çaqmoq"] }
+      ]
+    },
+    {
+      "title_uz": "Ş va Ç: adashtirmaymiz",
+      "title_ru": "Ş и Ç: не путаем",
+      "summary_uz": "Bir-biriga o'xshash ikki harfni so'zda ajratish.",
+      "summary_ru": "Различаем две похожие буквы в словах.",
+      "steps": [
+        { "kind": "gap", "items": ["uç", "beş", "kuç", "oş", "keça", "peşin", "oçiq", "qişloq"] },
+        { "kind": "spot", "items": ["Muşuk sut içdi.", "Şamol kuçli esdi.", "Onam çoy damladi.", "Quş daraxtda sayradi."] },
+        { "kind": "text", "items": ["uç quş, beş muşuk", "Muşuk sut içdi."] }
+      ]
+    },
+    {
+      "title_uz": "Ö harfi",
+      "title_ru": "Буква Ö",
+      "summary_uz": "Oʻ o'rnida bitta harf: köl, söz, döst.",
+      "summary_ru": "Одна буква вместо oʻ: köl, söz, döst.",
+      "steps": [
+        { "kind": "meet", "items": ["ö köl söz döst örmon"] },
+        { "kind": "gap", "items": ["köl", "söz", "yöl", "qöl", "döst", "örmon"] },
+        { "kind": "keys", "items": ["ööö öt ön", "kö sö dö", "köz söz yöl"] },
+        { "kind": "convert", "items": ["döst", "tört", "böri", "özbek"] }
+      ]
+    },
+    {
+      "title_uz": "Ğ harfi",
+      "title_ru": "Буква Ğ",
+      "summary_uz": "Gʻ o'rnida bitta harf: boğ, toğ, ğoz.",
+      "summary_ru": "Одна буква вместо gʻ: boğ, toğ, ğoz.",
+      "steps": [
+        { "kind": "meet", "items": ["ğ boğ toğ ğoz yomğir"] },
+        { "kind": "gap", "items": ["boğ", "toğ", "ğoz", "qoğoz", "yomğir", "qarğa"] },
+        { "kind": "keys", "items": ["ğğğ oğ iğ", "ğa ğo ği", "boğ toğ yoğ"] },
+        { "kind": "convert", "items": ["buğdoy", "soğlom", "oğir", "ğalaba"] }
+      ]
+    },
+    {
+      "title_uz": "Ö va Ğ bitta so'zda",
+      "title_ru": "Ö и Ğ в одном слове",
+      "summary_uz": "Töğri, öğil: ikki yangi harf yonma-yon.",
+      "summary_ru": "Töğri, öğil: две новые буквы рядом.",
+      "steps": [
+        { "kind": "gap", "items": ["töğri", "öğil", "öğit", "köl", "boğ", "yöl", "toğ", "qoğoz"] },
+        { "kind": "spot", "items": ["Toğda qor yoğdi.", "Öğlim kitob öqidi.", "Bugun yomğir yoğdi.", "Bu yöl töğri."] },
+        { "kind": "text", "items": ["töğri yöl, katta boğ", "Bugun yomğir yoğdi."] }
+      ]
+    },
+    {
+      "title_uz": "To'rt harf birga",
+      "title_ru": "Все четыре буквы вместе",
+      "summary_uz": "Qöşiq, boğça, köça: bir so'zda ikki yangi harf.",
+      "summary_ru": "Qöşiq, boğça, köça: две новые буквы в слове.",
+      "steps": [
+        { "kind": "meet", "items": ["ş qöşiq qöşni", "ç köça boğça", "ö öquvçi böş", "ğ ğişt boğça"] },
+        { "kind": "gap", "items": ["qöşiq", "köça", "boğça", "ğişt", "öquvçi", "qöşni", "böş", "qöziçoq"] },
+        { "kind": "convert", "items": ["qöşni", "boğça", "öquvçi", "ğişt", "köça"] }
+      ]
+    },
+    {
+      "title_uz": "Bosh harflar: ism va joy nomlari",
+      "title_ru": "Заглавные буквы: имена и места",
+      "summary_uz": "Şahnoza, Öktam, Çirçiq, Farğona.",
+      "summary_ru": "Şahnoza, Öktam, Çirçiq, Farğona.",
+      "steps": [
+        { "kind": "meet", "items": ["Ş Şahnoza Toşkent", "Ç Çaros Çirçiq", "Ö Öktam Özbekiston", "Ğ Ğulom Ğijduvon"] },
+        { "kind": "gap", "items": ["Şerzod", "Çust", "Öktam", "Ğulom", "Toşkent", "Farğona", "Qöqon", "Şahrisabz"] },
+        { "kind": "spot", "items": ["Şahnoza Toşkentda yaşaydi.", "Öktam Farğonaga ketdi.", "Ğulom Çirçiqda işlaydi."] }
+      ]
+    },
+    {
+      "title_uz": "Eski yozuvni topamiz",
+      "title_ru": "Находим старое написание",
+      "summary_uz": "Matnda eski yozuvda qolgan so'zni topish.",
+      "summary_ru": "Ищем в тексте слово в старом написании.",
+      "steps": [
+        {
+          "kind": "spot",
+          "items": [
+            "Öqituvçi yangi mavzuni tuşuntirdi.",
+            "Köçada bolalar öynadi.",
+            "Qişloqda toza havo bor.",
+            "Qöşnimiz yaxşi boğbon.",
+            "Biz beş kun toğda böldik.",
+            "Çorşanba kuni dars yöq."
+          ]
+        },
+        { "kind": "text", "items": ["Qişloqda toza havo bor.", "Köçada bolalar öynadi."] }
+      ]
+    },
+    {
+      "title_uz": "1-bo'lim yakuni",
+      "title_ru": "Итог первого раздела",
+      "summary_uz": "To'rt harf bo'yicha mashq va qisqa test.",
+      "summary_ru": "Упражнение по четырём буквам и короткий тест.",
+      "steps": [
+        { "kind": "gap", "items": ["çaqaloq", "şifokor", "öquvçi", "ğalla", "qöşiq", "soğlom", "kumuş", "piçoq"] },
+        { "kind": "convert", "items": ["özbek", "yomğir", "çiroyli", "töğri", "qişloq", "köça"] },
+        { "kind": "text", "items": ["Döstim yangi kitob öqidi.", "Boğda gul oçildi."] }
+      ],
+      "questions": [
+        {
+          "prompt_uz": "Yangi alifboda nechta harf bor (tutuq belgisidan tashqari)?",
+          "prompt_ru": "Сколько букв в новом алфавите (не считая знака тутук)?",
+          "options": ["26", "28", "29", "30"],
+          "correct": 1,
+          "explanation": "28 harf va tutuq belgisi."
+        },
+        {
+          "prompt_uz": "Qaysi to'rt harfning shakli o'zgardi?",
+          "prompt_ru": "Какие четыре буквы изменили написание?",
+          "options": ["Oʻ, Gʻ, Sh, Ch", "Oʻ, Gʻ, Ng, X", "Sh, Ch, Ng, J", "Q, X, H, Y"],
+          "options_ru": ["Oʻ, Gʻ, Sh, Ch", "Oʻ, Gʻ, Ng, X", "Sh, Ch, Ng, J", "Q, X, H, Y"],
+          "correct": 0,
+          "explanation": "Oʻ → Ö, Gʻ → Ğ, Sh → Ş, Ch → Ç."
+        },
+        {
+          "prompt_uz": "Alifboda S harfidan keyin qaysi harf keladi?",
+          "prompt_ru": "Какая буква идёт в алфавите после S?",
+          "options": ["T", "Ç", "Ş", "U"],
+          "correct": 2,
+          "explanation": "Tartib: S, Ş, Ç, T."
+        },
+        {
+          "prompt_uz": "«Oʻqituvchi» so'zi yangi alifboda qanday yoziladi?",
+          "prompt_ru": "Как пишется слово «oʻqituvchi» в новом алфавите?",
+          "options": ["Öqituvşi", "Oqituvçi", "Öqituvçi", "Ğqituvçi"],
+          "correct": 2,
+          "explanation": "Oʻ → Ö, ch → ç."
+        },
+        {
+          "prompt_uz": "«Bogʻcha» so'zi yangi alifboda qanday yoziladi?",
+          "prompt_ru": "Как пишется слово «bogʻcha» в новом алфавите?",
+          "options": ["Boğça", "Böğça", "Bogça", "Boğşa"],
+          "correct": 0,
+          "explanation": "Gʻ → ğ, ch → ç, o o'zgarmaydi."
+        }
+      ]
+    }
+  ]
+}

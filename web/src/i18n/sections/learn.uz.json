@@ -186,7 +186,7 @@
       "stars": "{{count}} ta yulduz, eng ko'pi 3 ta",
       "stars1": "Bajarildi. Sekinroq, lekin xatosiz yozib ko'ring.",
       "stars2": "Yaxshi! Uch yulduz uchun 97% aniqlik kerak.",
-      "stars3": "A'lo! Keyingi darsga o'ting.",
+      "stars3": "A'lo natija!",
       "notPassed": "O'tish uchun {{pass}}% aniqlik kerak. Yana bir urinib ko'ring.",
       "accuracy": "Haqiqiy aniqlik",
       "slips": "Adashgan harflar",

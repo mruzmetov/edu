@@ -110,11 +110,11 @@ describe('Zaif harflar', () => {
     expect(cleanLetters({ ş: [1, 2], w: [1, 2], a: [3, 2], b: 'x', d: [-1, 2], __proto__: [1, 1], e: [0, 0] })).toEqual({ ş: [1, 2] })
   })
 
-  it('eng zaifi birinchi; kam uchragan va yaxshi harf chiqmaydi', () => {
-    const s = addLetters({ ş: [5, 10], a: [99, 100] }, { ş: [1, 2], ç: [9, 10], ö: [0, 4] })
+  it('eng zaifi birinchi; kam uchragan, yaxshi va bir marta adashilgan harf chiqmaydi', () => {
+    const s = addLetters({ ş: [5, 10], a: [99, 100] }, { ş: [1, 2], ç: [18, 20], ö: [0, 4], ğ: [9, 10] })
     expect(weakLetters(s)).toEqual([
       { letter: 'ş', accuracy: 50, count: 12 },
-      { letter: 'ç', accuracy: 90, count: 10 },
+      { letter: 'ç', accuracy: 90, count: 20 },
     ])
   })
 

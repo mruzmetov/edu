@@ -12,6 +12,8 @@ export interface PracticeOutcome {
   accuracy: number
   wpm: number | null
   passed: boolean
+  /** Shu mashq uchun berilgan XP (takrorda 0) */
+  gained?: number
 }
 
 interface Props {
@@ -131,6 +133,12 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
           ))}
         </p>
         <ResultTitle>{failed ? t('practice.result.notPassed', { pass: passPercent }) : t(`practice.result.stars${stars as 1 | 2 | 3}`)}</ResultTitle>
+        {!!outcome.gained && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3.5 py-1.5 text-sm font-bold text-brand-700">
+            <Icon name="sparkle" className="size-4" />
+            {t('lab.xpGained', { n: outcome.gained })}
+          </p>
+        )}
         <dl className="mt-5 flex flex-wrap justify-center gap-3">
           <Stat label={t('practice.result.accuracy')} value={`${outcome.accuracy}%`} />
           {outcome.wpm !== null && <Stat label={t('practice.speed')} value={outcome.wpm} />}
@@ -174,7 +182,7 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
   const s = practice.steps[step]
   const key = `${round}-${step}`
   return (
-    <section aria-label={t(`practice.steps.${s.kind}.title`)}>
+    <StepSection key={key} label={t(`practice.steps.${s.kind}.title`)} takeFocus={!isTyping(s.kind)}>
       <div className="mb-5">
         {practice.steps.length > 1 && (
           <div className="mb-3 flex gap-1.5" aria-hidden="true">
@@ -190,12 +198,33 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
         <p className="mt-0.5 text-sm text-ink-500">{t(`practice.steps.${s.kind}.text`)}</p>
       </div>
       {s.kind === 'meet' ? (
-        <MeetStep key={key} items={s.items} onDone={finishStep} />
+        <MeetStep items={s.items} onDone={finishStep} />
       ) : s.kind === 'gap' || s.kind === 'spot' ? (
-        <ChoiceStep key={key} kind={s.kind} items={s.items} onDone={finishStep} />
+        <ChoiceStep kind={s.kind} items={s.items} onDone={finishStep} />
       ) : (
-        <TypingStep key={key} kind={s.kind} items={s.items} onDone={finishStep} />
+        <TypingStep kind={s.kind} items={s.items} onDone={finishStep} />
       )}
+    </StepSection>
+  )
+}
+
+/**
+ * Bosqich bloki. Oldingi bosqich uzunroq bo'lsa sahifa pastda qolib ketardi: yangi bosqich ekranga sig'masa yoki
+ * yuqorida qolgan bo'lsa, uning boshiga o'tiladi (telefonda matn va klaviatura birga ko'rinadi). Fokus ham shu yerga
+ * ko'chadi; yozish bosqichi fokusni o'z maydoniga oladi.
+ */
+function StepSection({ label, takeFocus, children }: { label: string; takeFocus: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (takeFocus) el.focus({ preventScroll: true })
+    const { top, bottom } = el.getBoundingClientRect()
+    if (top < 80 || bottom > window.innerHeight) el.scrollIntoView({ block: 'start' })
+  }, [takeFocus])
+  return (
+    <section ref={ref} tabIndex={-1} aria-label={label} className="scroll-mt-20 outline-none">
+      {children}
     </section>
   )
 }
@@ -203,7 +232,9 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
 /** Natija chiqqanda fokus sarlavhaga o'tadi: klaviaturada yozib turgan odam va ekran o'quvchisi natijani o'tkazib yubormaydi */
 function ResultTitle({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null)
-  useEffect(() => ref.current?.focus({ preventScroll: true }), [])
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true })
+  }, [])
   return (
     <h2 ref={ref} tabIndex={-1} className="mt-4 text-xl font-extrabold text-ink-100 outline-none">
       {children}

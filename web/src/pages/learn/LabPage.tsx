@@ -101,7 +101,10 @@ const panelId = (k: Tab) => `lab-panel-${k}`
  */
 export function LabPage() {
   const { id } = useParams()
-  useEffect(() => window.scrollTo(0, 0), [id])
+  useEffect(() => {
+    // Jingalak qavs shart: yangi brauzerlarda scrollTo Promise qaytaradi, React uni tozalash funksiyasi deb chaqirib qulaydi
+    window.scrollTo(0, 0)
+  }, [id])
   return <LabView key={id} />
 }
 
@@ -241,11 +244,11 @@ function LabView() {
     }
   }
 
-  /** Mashq natijasi: xato bo'lsa runner o'zi ko'rsatadi va qayta yuborishni taklif qiladi */
+  /** Mashq natijasi: XP ham, xato ham mashq blokining o'zida ko'rsatiladi (suzuvchi oyna telefonda natija tugmalarini yopardi) */
   const submitPractice = async (body: PracticeResult): Promise<PracticeOutcome> => {
-    const r = await apiPost<PracticeOutcome & { gained: number; xp: XpInfo }>(`/labs/${lab.id}/practice`, body)
+    const r = await apiPost<PracticeOutcome>(`/labs/${lab.id}/practice`, body)
+    setActionErr(null)
     setData((d) => (d ? { ...d, progress: { ...d.progress, practice: d.progress.practice || r.passed, practiceBest: Math.max(d.progress.practiceBest ?? 0, r.accuracy) } } : d))
-    showToast(r.gained, r.xp)
     return r
   }
 

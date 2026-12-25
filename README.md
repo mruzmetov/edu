@@ -91,18 +91,19 @@ post qilib chiqarish uchun botni kanalga administrator qilib qo'shing va `wrangl
 
 ## Laboratoriya qo'shish (admin)
 
-Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
+Admin paneli: `/admin`. Laboratoriya 5 qismdan iborat bo'lishi mumkin:
 
 1. **Video:** YouTube'dagi **Unlisted** video havolasi. Transkripsiya uchun YouTube Studio > Subtitrlar dan `.vtt` yoki `.srt` faylni yuklab, formaga tanlang. Video ostida o'qilayotgan qator jonli belgilanadi, qatorni bosish videoni shu joyga o'tkazadi.
 2. **Prezentatsiya:** PDF havolasi yoki Google Slides havolasi (avtomatik `embed` ko'rinishiga o'tkaziladi).
-3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda. Savollar va variantlar har ochilganda aralashtiriladi (`?shuffle=1`, javob savol id si bilan yuboriladi). Yiqilganda faqat umumiy foiz ko'rsatiladi; to'g'ri javoblar va izohlar faqat test topshirilgach ochiladi. Ketma-ket yiqilgandan keyin kutish: 1, 5, so'ng 15 daqiqa (`worker/src/lib/testGuard.ts`).
-4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
+3. **Mashq (ixtiyoriy):** yangi alifbo va klaviatura mashqlari, pastdagi «Mashq darslari» bo'limiga qarang. Mashqning o'zi to'liq dars bo'la oladi.
+4. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda. Savollar va variantlar har ochilganda aralashtiriladi (`?shuffle=1`, javob savol id si bilan yuboriladi). Yiqilganda faqat umumiy foiz ko'rsatiladi; to'g'ri javoblar va izohlar faqat test topshirilgach ochiladi. Ketma-ket yiqilgandan keyin kutish: 1, 5, so'ng 15 daqiqa (`worker/src/lib/testGuard.ts`).
+5. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
 
 Formada har bir matnning ruscha varianti bor (nom, qisqacha tavsif, savol matni, test variantlari: «Variantlarning ruscha matni»). Ruscha matn kiritilmasa rus tilidagi o'quvchi o'zbekchasini ko'radi. Saqlashda yuborilmagan maydon o'zgarmaydi. Havola `https://` bilan boshlanmasa server `400 invalid_url` va maydon nomini qaytaradi, forma o'sha maydonni belgilaydi (jimgina o'chirib yuborilmaydi).
 
 E'lon qilinmagan kursni admin va kurs o'qituvchisi sayt sahifasida qoralama sifatida ko'ra oladi. E'lon qilingan kurs keyin saytdan olinsa, u yozilgan o'quvchilar uchun **arxiv** bo'lib qoladi: darslari ochiq, sertifikat olish mumkin, yangi o'quvchi esa uni ko'rmaydi va yozila olmaydi. Bepul kursning darsini ochgan o'quvchi kursga o'zi yoziladi.
 
-**E'lon qilish shartlari:** bo'sh darsni (video, prezentatsiya, test va simulyatsiyaning hech biri yo'q) e'lon qilib bo'lmaydi (`400 lab_empty`); dars kursga yoki attestatsiya faniga biriktirilgan bo'lishi kerak (`lab_unattached`); kursni saytga chiqarish uchun unda kamida bitta tayyor dars bo'lishi kerak (`course_no_labs`).
+**E'lon qilish shartlari:** bo'sh darsni (video, prezentatsiya, mashq, test va simulyatsiyaning hech biri yo'q) e'lon qilib bo'lmaydi (`400 lab_empty`); dars kursga yoki attestatsiya faniga biriktirilgan bo'lishi kerak (`lab_unattached`); kursni saytga chiqarish uchun unda kamida bitta tayyor dars bo'lishi kerak (`course_no_labs`).
 
 **Sinov rejimi:** hali o'quvchilarga ko'rinmaydigan darsni admin va kurs o'qituvchisi «Ochish» orqali o'quvchi ko'zi bilan sinab ko'radi. Test tekshiriladi va to'g'ri javoblar ko'rsatiladi, lekin natija, urinishlar va XP saqlanmaydi.
 
@@ -110,7 +111,35 @@ E'lon qilinmagan kursni admin va kurs o'qituvchisi sayt sahifasida qoralama sifa
 
 **Saqlanmagan o'zgarishlar:** dars formasida o'zgarish bo'lsa, sahifadan chiqishda ogohlantirish chiqadi (brauzerning «Orqaga» tugmasi bundan mustasno).
 
-XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
+XP: video 90% ko'rilganda +30, prezentatsiya +30, mashq (aniqlik ≥ o'tish bali) +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
+
+## Mashq darslari (yangi alifbo va klaviatura)
+
+Darsning mashq qismi bir necha bosqichdan iborat. Admin yoki o'qituvchi dars formasidagi «Mashq» bo'limida bosqich turini tanlaydi va mazmunni har qatorga bittadan yozadi.
+
+| Tur (`kind`) | O'quvchi nima qiladi | Qatorda nima yoziladi |
+| --- | --- | --- |
+| `meet` | harfning eski va yangi shaklini ko'radi (baholanmaydi) | harf va unga misollar: `ş şahar quş` |
+| `gap` | tushib qolgan harfni tanlaydi | yangi harfi bor bitta so'z |
+| `convert` | eski yozuvdagi so'zni yangi alifboda teradi | so'z yoki qisqa ibora |
+| `spot` | gapda eski yozuvda qolgan so'zni topadi | bitta gap |
+| `keys` | yangi tugmalarni ko'rsatma bilan bosadi | tugma mashqi: `şşş ççç` |
+| `text` | matnni ko'chirib yozadi | bitta gap |
+
+- **Mazmun faqat yangi alifboda saqlanadi** (`labs.practice_json`), amaldagi yozuvni sayt o'zi hosil qiladi (`shared/alphabet.ts`). Eski yozuvda kiritilsa forma ogohlantiradi va bir bosishda o'giradi. Yangi imlo qoidalari chiqmaguncha «Isʼhoq» kabi bahsli so'zlar darsga qo'yilmaydi.
+- **Haqiqiy aniqlik:** faqat birinchi bosish (birinchi tanlov) hisoblanadi, umumiy natija bosqichlar o'rtachasi. O'tish bali darsning «O'tish bali»dan olinadi. Qoida server va brauzer uchun bitta faylda: `shared/practice.ts`.
+- **Saqlash:** `POST /api/labs/:id/practice` mashq oxirida bir marta yuboriladi (har bosishda emas), `practice_results` ga bitta yozuv tushadi va 180 kundan keyin tozalanadi. Internet uzilsa natija sahifada turadi, «Qayta yuborish» bilan jo'natiladi. Mashq brauzerda bajarilgani uchun server har harfni ko'rmaydi: mazmunga mos kelmaydigan yoki odam uddalay olmaydigan tezlikdagi natijani rad etadi. Shu sababli sertifikatli kursning yakunida serverda baholanadigan test ham bo'lsin.
+- **Zaif harflar:** oxirgi 30 ta mashqdagi harf aniqligidan hisoblanadi. Kabinetda «Mashq natijalari» kartasi, `/mashq/zaif-harflar` da shu harflardan tuzilgan shaxsiy mashq bor (`GET/POST /api/practice/weak`, XP berilmaydi).
+- **Klaviatura tartibi:** yangi alifbo uchun yagona rasmiy tartib hali yo'q, shuning uchun u kodga yozilmagan: `web/src/lib/practice/keyboards.ts` dagi ro'yxat. Standart chiqsa, ro'yxat boshiga qo'shiladi. Kompyuterga hech narsa o'rnatish shart emas: inglizcha va ruscha klaviaturada ham tugma o'rni bo'yicha ishlaydi.
+
+**Tayyor kurs.** `content/yangi-alifbo.json` da «Yangi o'zbek alifbosi» kursining birinchi bo'limi (10 dars) bor. Uni bazaga qoralama qilib qo'shish:
+
+```bash
+npm run content:sql                                                                  # JSON o'zgargan bo'lsa SQL ni yangilaydi
+npx wrangler d1 execute ixtidor-db --remote --file content/yangi-alifbo.sql
+```
+
+Kurs saytda ko'rinmaydi: `/admin/kurslar` da darslarni tekshirib, keyin o'zingiz e'lon qilasiz. SQL ni qayta ishlatish xavfsiz, bor darslarga tegmaydi.
 
 ## O'qituvchi studiyasi
 
@@ -127,7 +156,7 @@ O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'li
 
 ## Sertifikatlar
 
-- **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak). Shaxsiy kabinetdagi «bajarildi» hisobi, «Sertifikat tayyor» bildirishnomasi va attestatsiya fanlaridagi o'zlashtirish ham aynan shu qoida bilan hisoblanadi (`worker/src/lib/progress.ts`).
+- **Shart:** kursdagi e'lon qilingan, testi yoki mashqi bor har bir laboratoriya bajarilgan bo'lsin: testi topshirilgan, mashqi o'tish balidan o'tgan (ikkalasi bor darsda ikkalasi ham; ikkalasi ham yo'q laboratoriya hisobga kirmaydi; kamida bitta shunday laboratoriya kerak). Shaxsiy kabinetdagi «bajarildi» hisobi, «Sertifikat tayyor» bildirishnomasi va attestatsiya fanlaridagi o'zlashtirish ham aynan shu qoida bilan hisoblanadi (`worker/src/lib/progress.ts`).
 - **Olish:** o'quvchi kurs sahifasida ism-familiyasini tasdiqlab "Sertifikatni olish"ni bosadi. Ism keyin o'zgarmaydi; bir kursga bitta sertifikat.
 - **Tekshirish:** har sertifikatning raqami bor (`ZE-XXXXX-XXXXX`). `/sertifikat/<raqam>` sahifasi kirishsiz ochiladi, QR kod shu sahifaga olib boradi.
 - **Chop etish:** sertifikat sahifasidagi tugma A4 albom varaq chiqaradi (brauzerda "PDF sifatida saqlash").

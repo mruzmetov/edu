@@ -26,7 +26,9 @@ export function TypingStep({ kind, items, onDone }: { kind: 'keys' | 'text' | 'c
   const box = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState(true)
 
-  useEffect(() => box.current?.focus({ preventScroll: true }), [])
+  useEffect(() => {
+    box.current?.focus({ preventScroll: true })
+  }, [])
 
   const press = useCallback(
     (char: string) => {

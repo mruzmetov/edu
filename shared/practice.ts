@@ -186,10 +186,10 @@ export function addLetters(into: LetterStats, more: LetterStats): LetterStats {
   return into
 }
 
-/** Zaif harf: kamida 5 marta uchragan va aniqligi 95% dan past. Eng zaifi birinchi, ko'pi bilan `limit` ta */
+/** Zaif harf: kamida 5 marta uchragan, kamida 2 marta xato qilingan va aniqligi 95% dan past (bitta tasodifiy bosish zaiflik emas). Eng zaifi birinchi, ko'pi bilan `limit` ta */
 export function weakLetters(stats: LetterStats, limit = 4): { letter: string; accuracy: number; count: number }[] {
   return Object.entries(stats)
-    .filter(([, [ok, all]]) => all >= 5 && ok / all < 0.95)
+    .filter(([, [ok, all]]) => all >= 5 && all - ok >= 2 && ok / all < 0.95)
     .sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1] || b[1][1] - a[1][1])
     .slice(0, limit)
     .map(([letter, [ok, all]]) => ({ letter, accuracy: Math.round((ok / all) * 100), count: all }))

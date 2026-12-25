@@ -213,7 +213,7 @@ export function AdminLabsPage() {
                       <ContentDot on={!!r.youtube_id} icon="play" label={r.youtube_id ? t('adminUi.labs.hasVideo') : t('adminUi.labs.noVideo')} />
                       <ContentDot on={!!r.presentation_url} icon="slides" label={r.presentation_url ? t('adminUi.labs.hasSlides') : t('adminUi.labs.noSlides')} />
                       <ContentDot on={!!r.has_practice} icon="keyboard" label={r.has_practice ? t('adminUi.labs.hasPractice') : t('adminUi.labs.noPractice')} />
-                      <Badge tone={r.question_count > 0 ? 'brand' : 'neutral'} className="ml-1 normal-case tracking-normal">
+                      <Badge tone={r.question_count > 0 ? 'brand' : 'neutral'} className="ml-1 whitespace-nowrap normal-case tracking-normal">
                         <Icon name="test" className="size-3.5" />
                         {t('adminUi.labs.questions', { count: r.question_count })}
                       </Badge>
