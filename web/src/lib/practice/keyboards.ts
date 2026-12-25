@@ -24,8 +24,13 @@ export const LAYOUTS: KeyboardLayout[] = [
   { id: 'zone', lang: 'uz-new', approximate: true, keys: { BracketLeft: 'ğ', BracketRight: 'ş', Semicolon: 'ö', Quote: 'ç' } },
   { id: 'wc', lang: 'uz-new', keys: { KeyW: 'ş', KeyC: 'ç', BracketLeft: 'ğ', BracketRight: 'ö' } },
   { id: 'quote', lang: 'uz-new', keys: { KeyW: 'ş', KeyC: 'ç', Quote: 'ö', Backslash: 'ğ' } },
-  // Turkcha Q tartibi: ko'p kompyuterda tayyor turadi
-  { id: 'tr', lang: 'uz-new', keys: { Semicolon: 'ş', Period: 'ç', BracketLeft: 'ğ', Comma: 'ö', Slash: '.', Backslash: ',' } },
+  // Turkcha Q tartibi: ko'p kompyuterda tayyor turadi. Tire, so'roq va ikki nuqta ham odatdagidan boshqa joyda
+  {
+    id: 'tr',
+    lang: 'uz-new',
+    keys: { Semicolon: 'ş', Period: 'ç', BracketLeft: 'ğ', Comma: 'ö', Slash: '.', Backslash: ',', Minus: '*', Equal: '-' },
+    shifted: { Minus: '?', Slash: ':', Backslash: ';' },
+  },
   { id: 'qwerty', lang: 'en', keys: {} },
   // Windows'dagi odatdagi ruscha tartib (ЙЦУКЕН)
   {
@@ -119,7 +124,7 @@ export function desktopRows(layout: KeyboardLayout, chars: ReadonlySet<string> =
     const needed = direct(code) || viaShift(code) || isLetterOf(layout.lang, char) || char === '.' || char === ','
     return { id: code, char, home: code === 'KeyF' || code === 'KeyJ', muted: !needed }
   }
-  const digits = DIGITS.some((k) => layout.keys[k] || direct(k) || viaShift(k))
+  const digits = DIGITS.some((k) => isLetterOf(layout.lang, charOf(layout, k)) || direct(k) || viaShift(k))
   const shift = capitals || CODES.some(viaShift)
   const first = digits ? 0 : OFFSETS[0]
   const rows = ROWS.map((r, i) => ({ offset: OFFSETS[i] - first, caps: r.map(cap).filter((c) => c.char !== '\\' && (c.char !== '/' || shift)) }))

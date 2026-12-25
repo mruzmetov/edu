@@ -131,17 +131,28 @@ Darsning mashq qismi bir necha bosqichdan iborat. Admin yoki o'qituvchi dars for
 - **Haqiqiy aniqlik:** faqat birinchi bosish (birinchi tanlov) hisoblanadi, umumiy natija bosqichlar o'rtachasi. O'tish bali darsning «O'tish bali»dan olinadi. Qoida server va brauzer uchun bitta faylda: `shared/practice.ts`.
 - **Saqlash:** `POST /api/labs/:id/practice` mashq oxirida bir marta yuboriladi (har bosishda emas), `practice_results` ga bitta yozuv tushadi va 180 kundan keyin tozalanadi. Internet uzilsa natija sahifada turadi, «Qayta yuborish» bilan jo'natiladi. Mashq brauzerda bajarilgani uchun server har harfni ko'rmaydi: mazmunga mos kelmaydigan yoki odam uddalay olmaydigan tezlikdagi natijani rad etadi. Shu sababli sertifikatli kursning yakunida serverda baholanadigan test ham bo'lsin.
 - **Qaramasdan yozish (kompyuter):** ekrandagi klaviatura tugmalari haqiqiysidek joylashgan, F va J da belgi bor, qaysi barmoq bosishi aytiladi. «Qaramasdan yozish» belgisi klaviatura rasmini yashiradi, shunda tugma va barmoq faqat xatodan keyin aytiladi.
+- **Bosh harf, raqam va belgilar:** `keys` va `text` bosqichida «Bosh harflar Shift bilan yozilsin» belgisi yoqilsa (`caps: true`) bosh harf faqat Shift bilan qabul qilinadi, qaysi Shift va qaysi barmoq ekani aytiladi. Raqamlar qatori va Shift tugmalari rasmda faqat matnda kerak bo'lsa chiqadi. Telefonda Shift yo'q, shuning uchun u yerda bosh va kichik harf farqlanmaydi; faqat yozishdan iborat dars telefonda ochilsa, u kompyuter uchun ekani aytiladi.
 - **Zaif harflar:** oxirgi 30 ta mashqdagi harf aniqligidan hisoblanadi. Kabinetda «Mashq natijalari» kartasi, `/mashq/zaif-harflar` da shu harflardan tuzilgan shaxsiy mashq bor (`GET/POST /api/practice/weak`, XP berilmaydi).
 - **Klaviatura tartibi:** yangi alifbo uchun yagona rasmiy tartib hali tasdiqlanmagan, shuning uchun u kodga yozilmagan: `web/src/lib/practice/keyboards.ts` dagi ro'yxat. Asosiysi hozir Ğ = [, Ş = ], Ö = ;, Ç = ' («taxminiy» belgisi bilan): Senatda yangi harflarni `[ ] \ ; '` hududiga qo'yish taklif qilingan, lekin qaysi harf qaysi tugmada bo'lishi aytilmagan. O'quvchi boshqa tartibni tanlashi mumkin. Standart chiqsa, ro'yxat boshiga qo'shiladi, darslarni qayta yozish shart emas. Kompyuterga hech narsa o'rnatish shart emas: inglizcha va ruscha klaviaturada ham tugma o'rni bo'yicha ishlaydi.
 
-**Tayyor kurs.** `content/yangi-alifbo.json` da «Yangi o'zbek alifbosi» kursining birinchi bo'limi (10 dars) bor. Uni bazaga qoralama qilib qo'shish:
+**Tayyor kurslar** (`content/<nom>.json`):
+
+| Nom | Kurs | Darslar |
+| --- | --- | --- |
+| `yangi-alifbo` | Yangi o'zbek alifbosi, birinchi bo'lim | 10 dars, yakuniy test |
+| `klaviatura-ozbekcha` | Klaviaturada qaramasdan yozish: o'zbekcha | 24 dars, yakuniy test |
+| `klaviatura-inglizcha` | Klaviaturada qaramasdan yozish: inglizcha | 24 dars, yakuniy test |
+| `klaviatura-ruscha` | Klaviaturada qaramasdan yozish: ruscha | 24 dars, yakuniy test |
+
+O'zbekcha klaviatura kursi faqat o'rni o'zgarmaydigan tugmalarni o'rgatadi (Ö, Ğ, Ş, Ç yo'q): yangi harflarning darslari rasmiy tartib tasdiqlangach qo'shiladi. Kurslarni bazaga qoralama qilib qo'shish:
 
 ```bash
-npm run content:sql                                                                  # JSON o'zgargan bo'lsa SQL ni yangilaydi
-npx wrangler d1 execute ixtidor-db --remote --file content/yangi-alifbo.sql
+npm run content:sql                              # JSON o'zgargan bo'lsa SQL ni yangilaydi
+npm run content:remote                           # hammasini saytning bazasiga qo'shadi
+npm run content:remote -- klaviatura-ozbekcha    # faqat bittasini
 ```
 
-Kurs saytda ko'rinmaydi: `/admin/kurslar` da darslarni tekshirib, keyin o'zingiz e'lon qilasiz. SQL ni qayta ishlatish xavfsiz, bor darslarga tegmaydi.
+Kurslar saytda ko'rinmaydi va narxi yo'q. `/admin/kurslar` da darslarni tekshirasiz, **avval narxini qo'yasiz**, keyin e'lon qilasiz: narxsiz e'lon qilingan kurs bepul bo'ladi. Birinchi dars bepul sinov darsi: saytga kirgan har kim ochadi. Buyruqni qayta ishlatish xavfsiz, bor kurs va darslarga tegmaydi. Har dars `letters` maydonida o'zining yangi belgilarini aytadi; test mazmunda hali o'tilmagan harf uchramasligini tekshiradi.
 
 ## O'qituvchi studiyasi
 

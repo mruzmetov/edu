@@ -32,6 +32,7 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
   const finished = useRef(false)
   const box = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState(true)
+  const [capsLock, setCapsLock] = useState(false)
 
   useEffect(() => {
     box.current?.focus({ preventScroll: true })
@@ -65,7 +66,9 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
     if (((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph')) || e.metaKey || e.nativeEvent.isComposing) return
     if ((e.target as HTMLElement).closest('select')) return
     const wanted = wantedChar(lines, live.current)
-    const char = cased ? casedCharFromKey({ key: e.key, code: e.code, shiftKey: e.shiftKey, capsLock: e.getModifierState('CapsLock') }, layout, wanted) : charFromKey(e, layout, wanted)
+    const locked = e.getModifierState('CapsLock')
+    if (cased) setCapsLock(locked)
+    const char = cased ? casedCharFromKey({ key: e.key, code: e.code, shiftKey: e.shiftKey, capsLock: locked }, layout, wanted) : charFromKey(e, layout, wanted)
     if (!char) return
     e.preventDefault()
     if (!e.repeat) press(char)
@@ -103,20 +106,19 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
   // Klaviaturada o'zi yozilmagan bo'lishi mumkin bo'lgan harfda (yangi harflar, kirill) lotincha tugma nomi ham aytiladi
   if (want && want !== ' ' && !phone && (missed || (kind === 'keys' && !blind))) {
     const letter = want.toLowerCase()
-    const code = codeOf(layout, letter)
-    const withShift = code ? undefined : shiftedCodeOf(layout, letter)
-    if (withShift) {
-      hint = t('practice.shiftHint', { letter: want, key: keyLabel(withShift) })
-      active = [withShift, shiftFor(withShift)]
-    } else if (code) {
+    const plain = codeOf(layout, letter)
+    const code = plain ?? shiftedCodeOf(layout, letter)
+    if (code) {
       const finger = t(`practice.fingers.${fingerOf(code)}`)
       active = [code]
-      if (want !== letter) {
+      // Bosh harf va Shift bilan chiqadigan belgi (?, !): qaysi Shift va qaysi barmoq ekani ham aytiladi
+      if (!plain || want !== letter) {
         const shift = shiftFor(code)
         active.push(shift)
-        hint = t('practice.capsHint', { letter: want, shift: t(shift === 'ShiftLeft' ? 'practice.shiftLeft' : 'practice.shiftRight'), key: keyLabel(code), finger })
+        hint = t('practice.shiftHint', { letter: want, shift: t(shift === 'ShiftLeft' ? 'practice.shiftLeft' : 'practice.shiftRight'), key: keyLabel(code), finger })
       } else hint = isLetterOf(lang, want) && baseChar(code) !== want && want !== 'ʼ' ? t('practice.keyHint', { letter: want, key: keyLabel(code), finger }) : t('practice.fingerHint', { letter: want, finger })
     }
+    if (cased && missed && capsLock) hint = t('practice.capsLockOn')
   }
 
   return (
@@ -184,7 +186,7 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
         </span>
         {!phone && layouts.length > 1 && (
           <label className="ml-auto flex items-center gap-2">
-            {t('practice.layout')}
+            <span className="whitespace-nowrap">{t('practice.layout')}</span>
             <Select
               value={layout.id}
               onChange={(e) => {

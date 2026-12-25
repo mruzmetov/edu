@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LANGUAGES, LANGUAGE_IDS } from '../../../../shared/languages'
+import { LANGUAGES, LANGUAGE_IDS, type LanguageId } from '../../../../shared/languages'
 import { stepUnits } from '../../../../shared/practice'
 import { casedCharFromKey, charFromKey, gapChoice, IDLE_CAP_MS, liveWpm, newTyping, pressKey, shuffled, spotChoice, toLines, wantedChar } from './engine'
 import { LAYOUTS, codeOf, desktopRows, fingerOf, layoutLabel, layoutsFor, phoneRows, shiftFor, shiftedCodeOf, type KeyRow } from './keyboards'
@@ -203,6 +203,30 @@ describe('Klaviatura tartiblari', () => {
     expect(chars(phoneRows('en', set('a1')))[0].join('')).toBe('1234567890')
     expect(phoneRows('en', set('a'))).toHaveLength(3)
     expect([shiftedCodeOf(en, '?'), shiftedCodeOf(en, '!'), shiftedCodeOf(zone, ':'), shiftedCodeOf(ru, '?')]).toEqual(['Slash', 'Digit1', undefined, 'Digit7'])
+    // Turkcha tartibda so'roq va tire boshqa tugmada
+    expect([shiftedCodeOf(tr, '?'), codeOf(tr, '-'), shiftedCodeOf(tr, '!')]).toEqual(['Minus', 'Equal', 'Digit1'])
+    expect(charFromKey({ key: '-', code: 'Minus' }, tr, '-')).toBe('-')
+    expect(charFromKey({ key: '?', code: 'Minus', shiftKey: true }, tr, '?')).toBe('?')
+  })
+
+  it('klaviatura kurslaridagi hamma belgi o\'z tilining har bir tartibida bor va ekrandagi klaviaturada ko\'rinadi', () => {
+    const files = import.meta.glob<{ default: { alphabet?: LanguageId; labs: { letters?: string; steps: { items: string[]; caps?: boolean }[] }[] } }>('../../../../content/klaviatura-*.json', { eager: true })
+    expect(Object.keys(files)).toHaveLength(3)
+    for (const [file, { default: course }] of Object.entries(files)) {
+      const lang = course.alphabet!
+      for (const layout of layoutsFor(lang)) {
+        for (const step of course.labs.flatMap((l) => l.steps)) {
+          const need = new Set([...step.items.join('').toLowerCase()].filter((c) => c !== ' '))
+          const shown = new Map(desktopRows(layout, need, step.caps).flatMap((r) => r.caps.map((c) => [c.id, c])))
+          for (const c of need) {
+            const code = codeOf(layout, c) ?? shiftedCodeOf(layout, c)
+            expect(code, `${file} ${layout.id}: ${c}`).toBeTruthy()
+            expect(shown.get(code!), `${file} ${layout.id}: ${c}`).toMatchObject({ muted: false })
+          }
+          if (step.caps) expect(shown.has('ShiftLeft') && shown.has('ShiftRight')).toBe(true)
+        }
+      }
+    }
   })
 
   it('bosh harf: Shift qarama-qarshi qo\'lda, Caps Lock ham hisobga olinadi', () => {
