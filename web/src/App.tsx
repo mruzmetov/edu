@@ -39,6 +39,10 @@ const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'Calen
 const ReviewPage = lazyPage(() => import('./pages/panel/ReviewPage'), 'ReviewPage')
 const LeaderboardPage = lazyPage(() => import('./pages/panel/LeaderboardPage'), 'LeaderboardPage')
 // Sertifikat sahifasi (QR kod kutubxonasi bilan) ham alohida yuklanadi
+// Huquqiy matnlar (ikki tilda) kam ochiladi: alohida yuklanadi
+const loadLegal = () => import('./pages/public/LegalPage')
+const TermsPage = lazyPage(loadLegal, 'TermsPage')
+const PrivacyPage = lazyPage(loadLegal, 'PrivacyPage')
 const CertificatePage = lazyPage(() => import('./pages/public/CertificatePage'), 'CertificatePage')
 
 /** Umumiy sayt maketi: header, asosiy kontent va (ommaviy sahifalarda) footer */
@@ -74,6 +78,8 @@ export function App() {
           <Route path="oqituvchilar" element={<TeachersPage />} />
           <Route path="yordam" element={<HelpPage />} />
           <Route path="kirish" element={<LoginPage />} />
+          <Route path="shartlar" element={<Suspense fallback={<Container className="py-12"><PageFallback /></Container>}><TermsPage /></Suspense>} />
+          <Route path="maxfiylik" element={<Suspense fallback={<Container className="py-12"><PageFallback /></Container>}><PrivacyPage /></Suspense>} />
           <Route
             path="sertifikat/:code"
             element={

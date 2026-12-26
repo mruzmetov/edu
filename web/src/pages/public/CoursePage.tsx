@@ -8,9 +8,10 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { LabStepList, labParts, type LabItem } from '../../components/public/LabStepList'
 import { Button, ButtonLink, Card, Container, EmptyState, ProgressBar, Skeleton } from '../../components/ui'
 import { formatSum } from '../../../../shared/money'
-import { apiPost } from '../../lib/api'
+import { ApiError, apiPost } from '../../lib/api'
 import { openChat } from '../../lib/chatBus'
 import { useAuth } from '../../lib/auth'
+import { loginState } from '../../lib/returnTo'
 import { useApi } from '../../lib/useApi'
 
 interface CourseDetail {
@@ -29,6 +30,7 @@ export function CoursePage() {
   const { user } = useAuth()
   const { data, error, reload } = useApi<CourseDetail>(`/courses/${slug}?lang=${i18n.language}`)
   const [busy, setBusy] = useState(false)
+  const [enrollErr, setEnrollErr] = useState<string | null>(null)
   const cat = useCatalog()
 
   if (error)
@@ -65,7 +67,13 @@ export function CoursePage() {
   const place = cat.locate(course.category)
   const enroll = async () => {
     setBusy(true)
-    await apiPost(`/courses/${course.id}/enroll`).catch(() => {})
+    setEnrollErr(null)
+    try {
+      await apiPost(`/courses/${course.id}/enroll`)
+    } catch (e) {
+      // Sessiya tugagan bo'lsa sahifa o'zi «Kirish» tugmasini ko'rsatadi; bu yerda sababi aytiladi
+      setEnrollErr(t(e instanceof ApiError && e.status === 401 ? 'auth.sessionExpired' : 'courses.enrollFailed'))
+    }
     setBusy(false)
     reload()
   }
@@ -87,7 +95,7 @@ export function CoursePage() {
         {priceText}
       </Button>
       {previewLab && (
-        <ButtonLink to={user ? `/lab/${previewLab.id}` : '/kirish'} size="lg" variant="outline">
+        <ButtonLink to={user ? `/lab/${previewLab.id}` : '/kirish'} state={user ? undefined : loginState(`/lab/${previewLab.id}`)} size="lg" variant="outline">
           <Icon name="play" className="size-4" />
           {t('courses.tryFirst')}
         </ButtonLink>
@@ -95,7 +103,7 @@ export function CoursePage() {
       <p className="w-full text-sm text-ink-500">{t(previewLab ? 'courses.payNote' : 'courses.payNoteNoPreview')}</p>
     </>
   ) : !user ? (
-    <ButtonLink to="/kirish" size="lg">
+    <ButtonLink to="/kirish" state={loginState(`/kurslar/${course.slug}`)} size="lg">
       {t('courses.loginToEnroll')}
       <Icon name="arrowRight" className="size-4" />
     </ButtonLink>
@@ -118,6 +126,11 @@ export function CoursePage() {
       <Icon name="arrowRight" className="size-4" />
     </Button>
   )
+  const actionNote = enrollErr && (
+    <p role="alert" className="w-full text-sm font-medium text-red-700">
+      {enrollErr}
+    </p>
+  )
 
   return (
     <>
@@ -131,7 +144,12 @@ export function CoursePage() {
         eyebrow={cat.labelOf(course.category)}
         title={course.title}
         lead={course.description ?? undefined}
-        actions={action}
+        actions={
+          <>
+            {action}
+            {actionNote}
+          </>
+        }
       />
 
       <Container className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_340px]">

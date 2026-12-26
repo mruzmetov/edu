@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ButtonLink, cx } from '../ui'
+import { loginState } from '../../lib/returnTo'
 import { Icon, type IconName } from '../icons/Icon'
 
 export interface LabItem {
@@ -101,7 +102,7 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
                 <span className="sr-only">: {t('courses.lockedHint')}</span>
               </span>
             ) : (
-              <ButtonLink to={signedIn ? `/lab/${l.id}` : '/kirish'} variant={complete ? 'outline' : 'soft'} size="sm" className="sm:self-center">
+              <ButtonLink to={signedIn ? `/lab/${l.id}` : '/kirish'} state={signedIn ? undefined : loginState(`/lab/${l.id}`)} variant={complete ? 'outline' : 'soft'} size="sm" className="sm:self-center">
                 {t('courses.open')}
                 <Icon name="arrowRight" className="size-4" />
               </ButtonLink>
