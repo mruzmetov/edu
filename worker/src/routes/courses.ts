@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
-import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
+import { hasCourseAccess, isEnrolled, isStaffOf, priceOf } from '../lib/access'
 
 export const courses = new Hono<AppEnv>()
 
@@ -32,26 +32,26 @@ courses.get('/', async (c) => {
 courses.get('/:slug', async (c) => {
   const locale = pickLocale(c.req.query('lang'))
   const user = c.get('user')
-  const course = await c.env.DB.prepare(`SELECT * FROM courses WHERE slug = ?1 AND is_published = 1`)
+  const course = await c.env.DB.prepare(`SELECT * FROM courses WHERE slug = ?1`)
     .bind(c.req.param('slug'))
     .first<Record<string, unknown>>()
   if (!course) return c.json({ error: 'not_found' }, 404)
+  const enrolled = await isEnrolled(c.env.DB, user?.id, course.id)
+  const staff = isStaffOf(user, course)
+  // E'lon qilinmagan kurs: admin va muallifga oldindan ko'rish; saytdan olingan kurs yozilgan o'quvchiga arxiv sifatida ochiq.
+  // Boshqalarga kurs yo'q.
+  const published = !!course.is_published
+  if (!published && !staff && !enrolled) return c.json({ error: 'not_found' }, 404)
 
   const { results: labs } = await c.env.DB.prepare(
-    `SELECT l.id, l.title_uz, l.title_ru, l.summary_uz, l.summary_ru, l.youtube_id, l.presentation_url,
+    `SELECT l.id, l.title_uz, l.title_ru, l.summary_uz, l.summary_ru, l.youtube_id, l.presentation_url, l.is_free_preview, l.is_published,
             (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count,
             p.video_done_at, p.slides_done_at, p.test_passed_at, p.best_score
      FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?2
-     WHERE l.course_id = ?1 AND l.is_published = 1 ORDER BY l.sort_order, l.id`,
+     WHERE l.course_id = ?1 AND (l.is_published = 1 OR ?3 = 1) ORDER BY l.sort_order, l.id`,
   )
-    .bind(course.id, user?.id ?? 0)
+    .bind(course.id, user?.id ?? 0, !published && staff ? 1 : 0)
     .all<Record<string, unknown>>()
-
-  const enrolled = user
-    ? !!(await c.env.DB.prepare(`SELECT 1 FROM enrollments WHERE user_id = ?1 AND course_id = ?2`)
-        .bind(user.id, course.id)
-        .first())
-    : false
 
   const price = priceOf(course)
   const access = await hasCourseAccess(c.env.DB, user, course)
@@ -67,11 +67,15 @@ courses.get('/:slug', async (c) => {
       price,
     },
     enrolled,
-    // Pullik kursda: to'lov qilinmaguncha faqat birinchi dars ochiq
+    // Pullik kursda: to'lov qilinmaguncha faqat "bepul tanishuv" deb belgilangan dars ochiq
     access,
-    labs: labs.map((l, i) => ({
+    // 'draft': hali e'lon qilinmagan (admin va muallif ko'radi); 'archived': saytdan olingan, yozilganlarga ochiq
+    state: published ? 'published' : staff ? 'draft' : 'archived',
+    labs: labs.map((l) => ({
       id: l.id,
-      locked: !access && i > 0,
+      locked: !access && !l.is_free_preview,
+      preview: price > 0 && !!l.is_free_preview,
+      draft: !l.is_published,
       title: localized(l, 'title', locale),
       summary: localized(l, 'summary', locale),
       hasVideo: !!l.youtube_id,

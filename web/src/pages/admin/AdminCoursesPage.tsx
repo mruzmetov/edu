@@ -25,6 +25,7 @@ import {
   Textarea,
   Toggle,
   Toolbar,
+  errorField,
   errorMessage,
   norm,
   tdCls,
@@ -44,6 +45,7 @@ interface Course {
   title_uz: string
   title_ru: string | null
   description_uz: string | null
+  description_ru: string | null
   category: string
   cover_url: string | null
   teacher_id: number | null
@@ -55,7 +57,7 @@ interface Course {
 
 type Status = 'all' | 'published' | 'draft'
 
-const blank = { title_uz: '', title_ru: '', description_uz: '', category: '', slug: '', cover_url: '', teacher_id: '', price: '', is_published: false }
+const blank = { title_uz: '', title_ru: '', description_uz: '', description_ru: '', category: '', slug: '', cover_url: '', teacher_id: '', price: '', is_published: false }
 
 export function AdminCoursesPage() {
   const { t } = useTranslation()
@@ -67,6 +69,7 @@ export function AdminCoursesPage() {
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState<string | null>(null)
+  const [badField, setBadField] = useState<string | null>(null)
   const [listErr, setListErr] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<Status>('all')
@@ -90,10 +93,11 @@ export function AdminCoursesPage() {
 
   const open = (c?: Course) => {
     setErr(null)
+    setBadField(null)
     setEditing(c ? c.id : 'new')
     setForm(
       c
-        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', price: c.price ? String(c.price) : '', is_published: !!c.is_published }
+        ? { title_uz: c.title_uz, title_ru: c.title_ru ?? '', description_uz: c.description_uz ?? '', description_ru: c.description_ru ?? '', category: c.category, slug: c.slug, cover_url: c.cover_url ?? '', teacher_id: c.teacher_id ? String(c.teacher_id) : '', price: c.price ? String(c.price) : '', is_published: !!c.is_published }
         : blank,
     )
   }
@@ -107,6 +111,7 @@ export function AdminCoursesPage() {
       reload()
     } catch (x) {
       setErr(errorMessage(x))
+      setBadField(errorField(x))
     }
   }
 
@@ -293,6 +298,9 @@ export function AdminCoursesPage() {
             <Field label={t('admin.fields.descriptionUz')}>
               <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
             </Field>
+            <Field label={t('admin.fields.descriptionRu')}>
+              <Textarea rows={3} value={form.description_ru} onChange={(e) => setForm({ ...form, description_ru: e.target.value })} />
+            </Field>
           </FieldGroup>
           <FieldGroup title={scope.teacher ? t('adminUi.teach.sectionPlacement') : t('adminUi.courses.sections.placement')}>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -340,7 +348,7 @@ export function AdminCoursesPage() {
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <Field label={t('admin.fields.coverUrl')}>
-                  <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
+                  <Input value={form.cover_url} aria-invalid={badField === 'cover_url' || undefined} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." />
                 </Field>
               </div>
               {form.cover_url && <img src={form.cover_url} alt={t('adminUi.courses.coverPreview')} className="mt-6 size-[46px] shrink-0 rounded-xl bg-ink-800 object-cover" />}

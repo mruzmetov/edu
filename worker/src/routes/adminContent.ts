@@ -28,6 +28,21 @@ export function safeUrl(v: unknown): string | null {
   }
 }
 
+/**
+ * Kiritilgan, lekin qabul qilinmaydigan havola (masalan http://) bor maydon nomi.
+ * Avval bunday havola jimgina bo'sh yozilardi va forma "Saqlandi" deb ko'rsatardi.
+ */
+export function badUrlField(b: Record<string, unknown>, ...keys: string[]): string | null {
+  return keys.find((k) => str(b[k], 2000) !== null && safeUrl(b[k]) === null) ?? null
+}
+
+/**
+ * Tahrirda yuborilmagan maydon o'zgarmaydi: forma biror maydonni (masalan ruscha matnni) bilmasa,
+ * saqlash uni o'chirib yubormaydi. Maydon yuborilgan bo'lsa (bo'sh bo'lsa ham) yangi qiymat yoziladi.
+ */
+export const keep = (b: Record<string, unknown>, key: string, current: unknown, max = 5000): string | null =>
+  key in b ? str(b[key], max) : typeof current === 'string' ? current : null
+
 export function slugify(s: string) {
   return s
     .toLowerCase()
@@ -54,6 +69,8 @@ adminContent.post('/courses', async (c) => {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
+  const bad = badUrlField(b, 'cover_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   const r = await c.env.DB.prepare(
     `INSERT INTO courses (slug, title_uz, title_ru, description_uz, description_ru, category, cover_url, is_published, teacher_id, published_at, price)
@@ -70,6 +87,10 @@ adminContent.put('/courses/:id', async (c) => {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
+  const bad = badUrlField(b, 'cover_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
+  const cur = await c.env.DB.prepare(`SELECT title_ru, description_uz, description_ru FROM courses WHERE id = ?1`).bind(int(c.req.param('id'))).first<Record<string, unknown>>()
+  if (!cur) return c.json({ error: 'not_found' }, 404)
   const res = await c.env.DB.prepare(
     `UPDATE courses SET title_uz = ?2, title_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, cover_url = ?7, teacher_id = ?9,
        -- qoralamadan e'longa o'tgan payt yoziladi: o'qituvchiga "tasdiqlandi" bildirishnomasi shu vaqtga qaraydi
@@ -77,7 +98,7 @@ adminContent.put('/courses/:id', async (c) => {
        is_published = ?8, price = ?11
      WHERE id = ?1`,
   )
-    .bind(int(c.req.param('id')), title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString(), price(b.price))
+    .bind(int(c.req.param('id')), title, keep(b, 'title_ru', cur.title_ru, 200), keep(b, 'description_uz', cur.description_uz), keep(b, 'description_ru', cur.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url), bool(b.is_published), b.teacher_id ? int(b.teacher_id) : null, new Date().toISOString(), price(b.price))
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })
@@ -157,6 +178,8 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   }
   const qv = validateQuestions(b.questions)
   if (!qv.ok) return c.json({ error: qv.error }, 400)
+  const bad = badUrlField(b, 'presentation_url', 'simulation_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
 
   const courseId = b.course_id ? int(b.course_id) : null
   if (scope) {
@@ -171,12 +194,26 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
       if (!mine) return c.json({ error: 'not_found' }, 404)
     }
   }
+  const cur =
+    id === null
+      ? null
+      : await c.env.DB.prepare(`SELECT course_id, title_ru, summary_uz, summary_ru, is_free_preview FROM labs WHERE id = ?1`).bind(id).first<Record<string, unknown>>()
+  if (id !== null && !cur) return c.json({ error: 'not_found' }, 404)
+
+  // Bepul tanishuv darsi (pullik kursda to'lovsiz ochiq dars) tartib raqami bilan emas, alohida belgi bilan aniqlanadi.
+  // Belgini faqat admin o'zgartiradi: o'qituvchi darslar tartibini almashtirib pullik darsni bepul qilib qo'ya olmaydi.
+  // Kursning birinchi yaratilgan darsi o'zi tanishuv darsi bo'ladi; dars boshqa kursga ko'chsa belgi olinadi.
+  let freePreview: number
+  if (!scope && 'is_free_preview' in b) freePreview = bool(b.is_free_preview)
+  else if (cur) freePreview = cur.course_id === courseId ? Number(cur.is_free_preview) || 0 : 0
+  else freePreview = courseId && !(await c.env.DB.prepare(`SELECT 1 FROM labs WHERE course_id = ?1 LIMIT 1`).bind(courseId).first()) ? 1 : 0
+
   const params = [
     courseId,
     title,
-    str(b.title_ru, 200),
-    str(b.summary_uz),
-    str(b.summary_ru),
+    keep(b, 'title_ru', cur?.title_ru, 200),
+    keep(b, 'summary_uz', cur?.summary_uz),
+    keep(b, 'summary_ru', cur?.summary_ru),
     yt,
     transcript,
     safeUrl(b.presentation_url),
@@ -186,13 +223,14 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
     bool(b.is_published),
     typeof b.due_at === 'string' && b.due_at && !Number.isNaN(Date.parse(b.due_at)) ? new Date(b.due_at).toISOString() : null,
     !scope && b.subject_id ? int(b.subject_id) : null,
+    freePreview,
   ]
 
   let labId = id
   if (labId === null) {
     const r = await c.env.DB.prepare(
-      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, subject_id, created_by)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) RETURNING id`,
+      `INSERT INTO labs (course_id, title_uz, title_ru, summary_uz, summary_ru, youtube_id, transcript_json, presentation_url, simulation_url, pass_percent, sort_order, is_published, due_at, subject_id, is_free_preview, created_by)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16) RETURNING id`,
     )
       .bind(...params, c.get('user')!.id)
       .first<{ id: number }>()
@@ -201,7 +239,7 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
     const r = await c.env.DB.prepare(
       `UPDATE labs SET course_id = ?2, title_uz = ?3, title_ru = ?4, summary_uz = ?5, summary_ru = ?6, youtube_id = ?7,
          transcript_json = COALESCE(?8, transcript_json), presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
-         sort_order = ?12, is_published = ?13, due_at = ?14, subject_id = ?15, updated_at = datetime('now') WHERE id = ?1`,
+         sort_order = ?12, is_published = ?13, due_at = ?14, subject_id = ?15, is_free_preview = ?16, updated_at = datetime('now') WHERE id = ?1`,
     )
       .bind(labId, ...params)
       .run()
@@ -209,12 +247,15 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   }
 
   if (b.questions !== undefined) {
+    const { results: old } = await c.env.DB.prepare(`SELECT prompt_uz, prompt_ru FROM lab_questions WHERE lab_id = ?1`).bind(labId).all<{ prompt_uz: string; prompt_ru: string | null }>()
+    const oldRu = new Map(old.map((q) => [q.prompt_uz, q.prompt_ru]))
+    const promptRu = (q: QuestionInput) => ('prompt_ru' in q ? str(q.prompt_ru) : (oldRu.get(str(q.prompt_uz)!) ?? null))
     const stmts = [c.env.DB.prepare(`DELETE FROM lab_questions WHERE lab_id = ?1`).bind(labId)]
     qv.data.forEach((q, i) =>
       stmts.push(
         c.env.DB.prepare(
           `INSERT INTO lab_questions (lab_id, prompt_uz, prompt_ru, options_json, correct_index, explanation, sort_order) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
-        ).bind(labId, str(q.prompt_uz), str(q.prompt_ru), JSON.stringify((q.options as string[]).map((o) => String(o).trim())), int(q.correct_index), str(q.explanation), i),
+        ).bind(labId, str(q.prompt_uz), promptRu(q), JSON.stringify((q.options as string[]).map((o) => String(o).trim())), int(q.correct_index), str(q.explanation), i),
       ),
     )
     await c.env.DB.batch(stmts)
@@ -239,6 +280,8 @@ adminContent.post('/banners', async (c) => {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 300)
   if (!title) return c.json({ error: 'title_required' }, 400)
+  const bad = badUrlField(b, 'link_url', 'image_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
   const r = await c.env.DB.prepare(
     `INSERT INTO banners (placement, badge_uz, badge_ru, title_uz, title_ru, subtitle_uz, subtitle_ru, cta_uz, cta_ru, link_url, image_url, sort_order, is_active)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) RETURNING id`,
@@ -252,6 +295,8 @@ adminContent.put('/banners/:id', async (c) => {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 300)
   if (!title) return c.json({ error: 'title_required' }, 400)
+  const bad = badUrlField(b, 'link_url', 'image_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
   const r = await c.env.DB.prepare(
     `UPDATE banners SET placement = ?2, badge_uz = ?3, badge_ru = ?4, title_uz = ?5, title_ru = ?6, subtitle_uz = ?7, subtitle_ru = ?8,
        cta_uz = ?9, cta_ru = ?10, link_url = ?11, image_url = ?12, sort_order = ?13, is_active = ?14 WHERE id = ?1`,
@@ -274,12 +319,12 @@ adminContent.get('/subjects', async (c) => {
   return c.json({ data: results })
 })
 
-function subjectValues(b: Record<string, unknown>) {
+function subjectValues(b: Record<string, unknown>, cur: Record<string, unknown> = {}) {
   return [
     str(b.name_uz, 120),
-    str(b.name_ru, 120),
-    str(b.description_uz),
-    str(b.description_ru),
+    keep(b, 'name_ru', cur.name_ru, 120),
+    keep(b, 'description_uz', cur.description_uz),
+    keep(b, 'description_ru', cur.description_ru),
     str(b.category, 60) ?? 'boshqa',
     str(b.icon, 8),
     int(b.sort_order),
@@ -304,7 +349,9 @@ adminContent.post('/subjects', async (c) => {
 })
 
 adminContent.put('/subjects/:id', async (c) => {
-  const v = subjectValues(await c.req.json<Record<string, unknown>>())
+  const cur = await c.env.DB.prepare(`SELECT name_ru, description_uz, description_ru FROM attestation_subjects WHERE id = ?1`).bind(int(c.req.param('id'))).first<Record<string, unknown>>()
+  if (!cur) return c.json({ error: 'not_found' }, 404)
+  const v = subjectValues(await c.req.json<Record<string, unknown>>(), cur)
   if (!v[0]) return c.json({ error: 'title_required' }, 400)
   const r = await c.env.DB.prepare(
     `UPDATE attestation_subjects SET name_uz = ?2, name_ru = ?3, description_uz = ?4, description_ru = ?5, category = ?6, icon = ?7, sort_order = ?8, is_active = ?9 WHERE id = ?1`,
