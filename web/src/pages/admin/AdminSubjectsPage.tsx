@@ -36,6 +36,7 @@ interface SubjectRow {
   name_uz: string
   name_ru: string | null
   description_uz: string | null
+  description_ru: string | null
   category: string
   icon: string | null
   sort_order: number
@@ -45,7 +46,7 @@ interface SubjectRow {
 
 type Status = 'all' | 'active' | 'inactive'
 
-const blank = { name_uz: '', name_ru: '', description_uz: '', category: '', icon: '', slug: '', sort_order: 0, is_active: true }
+const blank = { name_uz: '', name_ru: '', description_uz: '', description_ru: '', category: '', icon: '', slug: '', sort_order: 0, is_active: true }
 
 export function AdminSubjectsPage() {
   const { t } = useTranslation()
@@ -75,7 +76,7 @@ export function AdminSubjectsPage() {
     setEditing(s ? s.id : 'new')
     setForm(
       s
-        ? { name_uz: s.name_uz, name_ru: s.name_ru ?? '', description_uz: s.description_uz ?? '', category: s.category, icon: s.icon ?? '', slug: s.slug, sort_order: s.sort_order, is_active: !!s.is_active }
+        ? { name_uz: s.name_uz, name_ru: s.name_ru ?? '', description_uz: s.description_uz ?? '', description_ru: s.description_ru ?? '', category: s.category, icon: s.icon ?? '', slug: s.slug, sort_order: s.sort_order, is_active: !!s.is_active }
         : blank,
     )
   }
@@ -248,6 +249,9 @@ export function AdminSubjectsPage() {
             </Field>
             <Field label={t('admin.fields.descriptionUz')}>
               <Textarea rows={3} value={form.description_uz} onChange={(e) => setForm({ ...form, description_uz: e.target.value })} />
+            </Field>
+            <Field label={t('admin.fields.descriptionRu')}>
+              <Textarea rows={3} value={form.description_ru} onChange={(e) => setForm({ ...form, description_ru: e.target.value })} />
             </Field>
           </FieldGroup>
           <FieldGroup title={t('adminUi.subjects.sections.settings')}>

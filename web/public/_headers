@@ -1,0 +1,16 @@
+# Statik sahifalar uchun xavfsizlik sarlavhalari (Cloudflare Workers static assets).
+# /api javoblariga Worker o'zi qo'yadi (hono secureHeaders); bu fayl HTML, JS, CSS va rasmlarga tegishli.
+#
+# CSP izohi:
+#   script-src  : faqat sayt fayllari, YouTube pleyeri (darsdagi video) va Cloudflare statistikasi; ichki (inline) skript yo'q
+#   style-src   : React elementlarining style atributi uchun 'unsafe-inline' kerak; shriftlar Google Fonts'dan
+#   img-src     : banner va muqova rasmlari tashqi https manzilda bo'lishi mumkin
+#   frame-src   : dars materiallari (YouTube, taqdimot, simulyatsiya) tashqi https sahifalar
+#   frame-ancestors 'none' + X-Frame-Options: saytni boshqa sayt ichiga joylab bo'lmaydi (clickjacking)
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://cloudflareinsights.com; frame-src https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'

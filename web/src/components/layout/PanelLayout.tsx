@@ -41,6 +41,7 @@ export function PanelLayout() {
     { to: '/kalendar', label: t('nav.calendar'), icon: 'calendar' },
     { to: '/kurslar', label: t('nav.courses'), icon: 'book' },
     { to: '/attestatsiya', label: t('nav.attestation'), icon: 'award' },
+    { to: '/profil', label: t('user.profile'), icon: 'user' },
   ]
   const manage: Item[] =
     user.role === 'admin'
@@ -52,6 +53,7 @@ export function PanelLayout() {
           { to: '/admin/foydalanuvchilar', label: t('admin.nav.users'), icon: 'users' },
           { to: '/admin/chatlar', label: t('admin.nav.chats'), icon: 'chat' },
           { to: '/admin/elonlar', label: t('admin.nav.announcements'), icon: 'megaphone' },
+          { to: '/admin/sertifikatlar', label: t('admin.nav.certificates'), icon: 'award' },
         ]
       : user.role === 'teacher'
         ? [

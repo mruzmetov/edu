@@ -18,7 +18,9 @@
       "xpNote": "Har bir bosqich uchun XP beriladi",
       "backToCourses": "Kurslarga qaytish",
       "notFoundText": "Havola eskirgan yoki laboratoriya o'chirilgan bo'lishi mumkin.",
-      "toastTitle": "Yangi ball!"
+      "toastTitle": "Yangi ball!",
+      "trialTitle": "Sinov rejimi",
+      "trialText": "Bu dars hali o'quvchilarga ko'rinmaydi. Uni o'quvchi ko'zi bilan sinab ko'rishingiz mumkin: test tekshiriladi va to'g'ri javoblar ko'rsatiladi, lekin natija, urinishlar va XP saqlanmaydi."
     },
     "dashboard": {
       "heroEyebrow": "O'quv jarayoni",
@@ -40,10 +42,16 @@
       "recentHint": "Oxirgi faoliyatingiz uchun berilgan ballar",
       "openCourse": "Kursni ochish",
       "course": "Kurs",
-      "pendingTitle": "Tasdiq kutayotgan kurslar",
-      "pendingHint": "O'qituvchilar yaratgan, hali saytga chiqmagan kurslar",
-      "pendingNone": "Tasdiq kutayotgan kurs yo'q.",
-      "pendingReview": "Ko'rib chiqish"
+      "pendingTitle": "Tasdiq kutayotgan kurs va darslar",
+      "pendingHint": "O'qituvchilar tekshiruvga yuborgan, hali saytga chiqmagan kurslar va darslar",
+      "pendingNone": "Tasdiq kutayotgan kurs yoki dars yo'q.",
+      "pendingReview": "Ko'rib chiqish",
+      "pendingLab": "Yangi dars",
+      "attestation": "Attestatsiya natijalari",
+      "attestationHint": "Fanlar bo'yicha topshirilgan sinov testlari",
+      "attestationAvg": "o'rtacha {{avg}}%",
+      "attestationAll": "Barcha fanlar",
+      "noTests": "Bu kursda testli dars hali yo'q"
     },
     "calendar": {
       "subtitle": "Jonli darslar, muddatlar va tadbirlar bir joyda",
@@ -53,6 +61,44 @@
       "close": "Yopish",
       "more": "yana {{n}} ta",
       "events": "Tadbirlar va muddatlar"
+    },
+    "profile": {
+      "title": "Profil",
+      "subtitle": "Ism, til, eslatmalar va hisob xavfsizligi",
+      "since": "ro'yxatdan o'tgan: {{date}}",
+      "firstName": "Ism",
+      "lastName": "Familiya",
+      "nameHint": "Ism saytda, reytingda va operator bilan chatda ko'rinadi. O'zgartirganingizdan keyin Telegramdagi ism uni qayta yozmaydi. Sertifikatdagi ism alohida kiritiladi.",
+      "save": "Saqlash",
+      "saved": "Saqlandi",
+      "nameInvalid": "Ism faqat harflardan iborat bo'lsin (2–60 belgi).",
+      "language": "Sayt tili",
+      "languageHint": "Sayt, bot xabarlari va eslatmalar shu tilda bo'ladi.",
+      "languages": {
+        "uz": "O'zbekcha",
+        "ru": "Русский"
+      },
+      "reminders": "Telegram eslatmalari",
+      "remindersHint": "Jonli dars, muddat va tadbirlar haqida {{bot}} orqali eslatma keladi.",
+      "remindersToggle": "Eslatmalarni olish",
+      "remindersOnNote": "Eslatmalar yoqildi",
+      "remindersOffNote": "Eslatmalar o'chirildi. Operator javobi haqidagi xabar kelaveradi.",
+      "sessions": "Qurilmalar",
+      "sessionsHint": "Hisobingizga kirilgan brauzer va qurilmalar.",
+      "sessionsCount": "Ochiq sessiyalar: {{count}} ta (shu qurilma bilan birga)",
+      "sessionsClose": "Boshqa qurilmalardan chiqish",
+      "sessionsClosed": "Yopildi: {{count}} ta sessiya",
+      "delete": "Hisobni o'chirish",
+      "deleteHint": "Hisob va undagi ma'lumotlar butunlay o'chiriladi. Bu amalni qaytarib bo'lmaydi.",
+      "deleteStaff": "O'qituvchi va administrator hisobi saytdan o'chirilmaydi: unga kurslar bog'langan. Operatorga yozing.",
+      "deleteStart": "Hisobni o'chirish…",
+      "deleteLoss1": "Kurslardagi natijalar, ballar (XP) va reytingdagi o'rningiz o'chadi.",
+      "deleteLoss2": "Sertifikatlaringiz bekor bo'ladi: QR kod bo'yicha tekshiruv ularni topmaydi.",
+      "deleteLoss3": "Pullik kurslarga kirish ham yopiladi. To'lov masalasi bo'lsa, avval operatorga yozing.",
+      "deleteType": "Tasdiqlash uchun {{word}} so'zini yozing",
+      "deleteWord": "TASDIQLAYMAN",
+      "deleteConfirm": "Butunlay o'chirish",
+      "cancel": "Bekor qilish"
     }
   },
   "cert": {

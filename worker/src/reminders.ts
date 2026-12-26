@@ -9,6 +9,8 @@ import { escapeHtml, type BotLocale } from './lib/telegram'
  *   10 daqiqalik cron bilan 3 soatlik oynada ~720 ta, 24 soatlikda ~5 700 ta xabar sig'adi.
  * - «Hamma uchun» tadbirlar TELEGRAM_CHANNEL_ID berilgan bo'lsa kanalga bitta post bo'lib chiqadi.
  * - Xabar foydalanuvchi tilida (users.locale); /stop yozganlar (reminders_off = 1) xabar olmaydi.
+ * - Eslatma yuborilgandan keyin tadbir vaqti o'zgarsa (markEventMoved), eslatma olganlarga «vaqti o'zgardi» xabari boradi
+ *   va yangi vaqt yaqinlashganda odatdagi eslatma qayta yuboriladi.
  */
 export const BUDGET = 40
 const TIMED_WINDOW_H = 3 // vaqtli tadbirlar: 3 soat oldin
@@ -39,8 +41,13 @@ const FOOTER: Record<BotLocale, string> = {
   ru: '\n\n<i>Отключить напоминания: /stop</i>',
 }
 
-export function formatWhen(iso: string, locale: BotLocale): string {
-  return new Date(iso).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uz-UZ', {
+const ALL_DAY: Record<BotLocale, string> = { uz: "kun bo'yi", ru: 'весь день' }
+
+/** Kun bo'yi davom etadigan tadbirda soat ko'rsatilmaydi: u saqlangan vaqtning tasodifiy qismi, tadbir vaqti emas */
+export function formatWhen(iso: string, locale: BotLocale, allDay = false): string {
+  const tag = locale === 'ru' ? 'ru-RU' : 'uz-UZ'
+  if (allDay) return `${new Date(iso).toLocaleDateString(tag, { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit' })}, ${ALL_DAY[locale]}`
+  return new Date(iso).toLocaleString(tag, {
     timeZone: 'Asia/Tashkent',
     day: '2-digit',
     month: '2-digit',
@@ -54,6 +61,8 @@ export interface EventRow {
   title: string
   kind: string
   starts_at: string
+  /** 1 bo'lsa tadbir kun bo'yi davom etadi */
+  all_day?: number | boolean | null
   location_url: string | null
   audience: string
   course_id: number | null
@@ -73,10 +82,37 @@ export interface LabRow {
 export function eventMessage(e: EventRow, locale: BotLocale, personal = true): string {
   const label = KIND_LABEL[locale][e.kind] ?? KIND_LABEL[locale].event
   return (
-    `${label}: <b>${escapeHtml(e.title)}</b>\n🕒 ${formatWhen(e.starts_at, locale)}` +
+    `${label}: <b>${escapeHtml(e.title)}</b>\n🕒 ${formatWhen(e.starts_at, locale, !!e.all_day)}` +
     (e.location_url ? `\n🔗 ${escapeHtml(e.location_url)}` : '') +
     (personal ? FOOTER[locale] : '')
   )
+}
+
+/** Eslatma yuborilgan tadbirning vaqti o'zgargani haqida xabar */
+export function movedMessage(e: EventRow, locale: BotLocale, personal = true): string {
+  const label = KIND_LABEL[locale][e.kind] ?? KIND_LABEL[locale].event
+  const head = locale === 'ru' ? '🔄 Время изменилось' : "🔄 Vaqti o'zgardi"
+  const when = locale === 'ru' ? 'Новое время' : 'Yangi vaqt'
+  return (
+    `${head}\n${label}: <b>${escapeHtml(e.title)}</b>\n🕒 ${when}: ${formatWhen(e.starts_at, locale, !!e.all_day)}` +
+    (e.location_url ? `\n🔗 ${escapeHtml(e.location_url)}` : '') +
+    (personal ? FOOTER[locale] : '')
+  )
+}
+
+const eventRef = (id: number) => `event:${id}`
+/** reminder_log da "vaqti o'zgardi" xabarini kutayotganlar shu ref bilan turadi; xabar yuborilgach yozuv o'chiriladi */
+const movedRef = (id: number) => `moved:${id}`
+
+/**
+ * Tadbir vaqti o'zgarganda chaqiriladi. Eski vaqt haqida eslatma olganlarning yozuvi "kutilmoqda" holatiga o'tadi:
+ * keyingi cron ularga «vaqti o'zgardi» deb yozadi, odatdagi eslatma esa yangi vaqt yaqinlashganda qayta yuboriladi.
+ * Hali hech kim eslatma olmagan bo'lsa hech narsa o'zgarmaydi.
+ */
+export async function markEventMoved(db: D1Database, eventId: number): Promise<void> {
+  // Avvalgi ko'chirishdan kutayotgan yozuvi bor foydalanuvchida UPDATE to'qnashadi: uning eski yozuvi shunchaki o'chiriladi
+  await db.prepare(`UPDATE OR IGNORE reminder_log SET ref = ?2, sent_at = datetime('now') WHERE ref = ?1`).bind(eventRef(eventId), movedRef(eventId)).run()
+  await db.prepare(`DELETE FROM reminder_log WHERE ref = ?1`).bind(eventRef(eventId)).run()
 }
 
 export function labMessage(l: LabRow, locale: BotLocale): string {
@@ -145,10 +181,48 @@ export async function sendReminders(env: Env, send?: Sender, now = new Date()): 
     if (r === 'limit') stopped = true
   }
 
+  // 0. Vaqti o'zgargan tadbirlar: eski vaqt haqida eslatma olganlarga yangi vaqt aytiladi
+  const { results: movedRows } = await db
+    .prepare(
+      `SELECT r.user_id, r.ref, u.telegram_id, u.locale, u.is_blocked, u.reminders_off
+       FROM reminder_log r LEFT JOIN users u ON u.id = r.user_id
+       WHERE r.ref LIKE 'moved:%' ORDER BY r.sent_at, r.user_id LIMIT ?1`,
+    )
+    .bind(BUDGET)
+    .all<{ user_id: number; ref: string; telegram_id: number | null; locale: string | null; is_blocked: number | null; reminders_off: number | null }>()
+  const movedEvents = new Map<number, EventRow | null>()
+  const forget = (userId: number, ref: string) => db.prepare(`DELETE FROM reminder_log WHERE user_id = ?1 AND ref = ?2`).bind(userId, ref).run()
+  for (const m of movedRows) {
+    if (sent >= BUDGET || stopped) break
+    const eventId = Number(m.ref.slice('moved:'.length))
+    if (!movedEvents.has(eventId)) {
+      movedEvents.set(eventId, await db.prepare(`SELECT id, title, kind, starts_at, all_day, location_url, audience, course_id FROM events WHERE id = ?1`).bind(eventId).first<EventRow>())
+    }
+    const e = movedEvents.get(eventId)
+    // Tadbir o'chirilgan yoki o'tib ketgan vaqtga ko'chirilgan: xabar kerak emas
+    if (!e || e.starts_at < nowIso) {
+      await forget(m.user_id, m.ref)
+      continue
+    }
+    const channel = m.user_id === CHANNEL_USER_ID ? channelFor(e.audience, env.TELEGRAM_CHANNEL_ID) : null
+    const personal = m.user_id !== CHANNEL_USER_ID && m.telegram_id != null && !m.is_blocked && !m.reminders_off
+    if (!channel && !personal) {
+      await forget(m.user_id, m.ref)
+      continue
+    }
+    const r = await deliver(channel ?? m.telegram_id!, movedMessage(e, asLocale(m.locale ?? 'uz'), !channel))
+    sent++
+    if (r === 'limit') stopped = true
+    if (r !== 'ok' && r !== 'gone') continue
+    await forget(m.user_id, m.ref)
+    // Yangi vaqt allaqachon eslatma oynasida bo'lsa, shu xabar eslatma o'rnini bosadi (ketma-ket ikki xabar bormaydi)
+    if (e.starts_at < at(e.all_day ? ALLDAY_WINDOW_H : TIMED_WINDOW_H)) await logSent(m.user_id, eventRef(e.id))
+  }
+
   // 1. Tadbirlar
   const { results: events } = await db
     .prepare(
-      `SELECT id, title, kind, starts_at, location_url, audience, course_id FROM events
+      `SELECT id, title, kind, starts_at, all_day, location_url, audience, course_id FROM events
        WHERE starts_at >= ?1 AND ((all_day = 0 AND starts_at < ?2) OR (all_day = 1 AND starts_at < ?3))
        ORDER BY starts_at LIMIT 20`,
     )

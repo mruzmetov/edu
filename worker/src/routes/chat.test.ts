@@ -148,12 +148,12 @@ describe.skipIf(!probe)('Chat', () => {
       expect((await call('POST', '/chat/messages', { text: 'Salom' })).json).toEqual({ reply: { sender: 'system', body: 'ai_unavailable' } })
     })
 
-    it("kunlik limit IP bo'yicha; bo'sh xabar rad etiladi; operatorga faqat kirgan yozadi", async () => {
+    it("kunlik limit; bo'sh xabar rad etiladi; operatorga faqat kirgan yozadi", async () => {
       expect((await call('POST', '/chat/messages', { text: '   ' })).status).toBe(400)
       for (let i = 0; i < GUEST_DAILY; i++) expect((await call('POST', '/chat/messages', { text: 'Savol' })).status).toBe(200)
       const over = await call('POST', '/chat/messages', { text: 'Savol' })
       expect(over.status).toBe(429)
-      expect(over.json).toEqual({ error: 'chat_limit' })
+      expect(over.json).toEqual({ error: 'chat_daily_limit' })
       expect((await call('POST', '/chat/messages', { text: 'Savol' }, '2.2.2.2')).status).toBe(200)
       expect((await call('POST', '/chat/operator', {})).status).toBe(401)
       expect((await call<View>('GET', '/chat')).json).toMatchObject({ mode: 'ai', messages: [], operator: { online: false } })
@@ -231,7 +231,7 @@ describe.skipIf(!probe)('Chat', () => {
       current = ADMIN
       const list = await call<{ operator: Record<string, boolean>; threads: Record<string, unknown>[] }>('GET', '/admin/chat/threads')
       // panel ochilishi operatorni onlayn qiladi
-      expect(list.json.operator).toEqual({ online: true, panel: true, manual: false })
+      expect(list.json.operator).toEqual({ online: true, panel: true, manual: false, manualUntil: null })
       expect(list.json.threads).toHaveLength(1)
       expect(list.json.threads[0]).toMatchObject({
         id: threadId,
@@ -266,13 +266,15 @@ describe.skipIf(!probe)('Chat', () => {
       await call('POST', '/chat/operator', { courseId: 10 })
       const threadId = await threadIdOf(1)
       current = ADMIN
-      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`)).json).toEqual({ ok: true, granted: true })
-      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`)).json).toEqual({ ok: true, granted: false })
+      // Kurs aniq ko'rsatilmasa kirish ochilmaydi (suhbatdagi "oxirgi so'ralgan kurs"ga ishonilmaydi)
+      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`)).json).toEqual({ error: 'course_required' })
+      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`, { courseId: 10 })).json).toEqual({ ok: true, granted: true })
+      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`, { courseId: 10 })).json).toEqual({ ok: true, granted: false })
       expect(await one(`SELECT COUNT(*) AS n FROM enrollments WHERE user_id = 1 AND course_id = 10`)).toEqual({ n: 1 })
       await call('POST', `/admin/chat/threads/${threadId}/close`)
       const bodies = (await db.prepare(`SELECT sender, body FROM chat_messages WHERE thread_id = ?1 ORDER BY id`).bind(threadId).all<{ sender: string; body: string }>()).results
       expect(bodies.slice(-2)).toEqual([
-        { sender: 'system', body: 'access_granted' },
+        { sender: 'system', body: `access_granted:${(await one<{ title_uz: string }>(`SELECT title_uz FROM courses WHERE id = 10`))!.title_uz}` },
         { sender: 'system', body: 'operator_closed' },
       ])
       expect(await one(`SELECT mode FROM chat_threads WHERE id = ?1`, threadId)).toEqual({ mode: 'ai' })
@@ -285,15 +287,15 @@ describe.skipIf(!probe)('Chat', () => {
     })
 
     it("holat: qo'lda yoqilgan yoki panel yaqinda ochilgan bo'lsa onlayn", async () => {
-      expect(await operatorStatus(db)).toEqual({ online: false, manual: false, panel: false })
+      expect(await operatorStatus(db)).toEqual({ online: false, manual: false, manualUntil: null, panel: false })
       current = ADMIN
       await call('GET', '/admin/chat/threads')
       expect((await operatorStatus(db)).online).toBe(true)
       // panel yopilgach bir ozdan keyin oflayn
       const later = new Date(Date.now() + OPERATOR_FRESH_MS + 1000)
-      expect(await operatorStatus(db, later)).toEqual({ online: false, manual: false, panel: false })
+      expect(await operatorStatus(db, later)).toEqual({ online: false, manual: false, manualUntil: null, panel: false })
       await call('POST', '/admin/chat/status', { online: true })
-      expect(await operatorStatus(db, later)).toEqual({ online: true, manual: true, panel: false })
+      expect(await operatorStatus(db, later)).toMatchObject({ online: true, manual: true, panel: false })
     })
 
     it("adminning qo'ng'iroqchasida javob kutayotgan suhbatlar soni chiqadi", async () => {

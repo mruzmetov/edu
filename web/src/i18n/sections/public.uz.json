@@ -17,8 +17,8 @@
       "howTitle": "Har bir laboratoriya — to'rt qadam",
       "howLead": "Mavzuni ko'rasiz, takrorlaysiz, tekshirasiz va amalda sinab ko'rasiz. Har bir qadam uchun XP ball beriladi.",
       "howMore": "Batafsil: qanday ishlaydi",
-      "certTitle": "QR kodli sertifikat (tez orada)",
-      "certText": "QR kod orqali tekshiriladigan sertifikat tez orada ishga tushadi. Hozircha natijalaringiz shaxsiy kabinetda saqlanadi.",
+      "certTitle": "QR kodli sertifikat",
+      "certText": "Kursdagi barcha testlarni topshirgach sertifikat olasiz. Undagi QR kod orqali istalgan kishi haqiqiyligini saytda tekshira oladi.",
       "steps": [
         {
           "title": "Video dars",
@@ -135,7 +135,7 @@
         },
         {
           "title": "Natija",
-          "text": "XP va daraja; QR kodli sertifikat tez orada."
+          "text": "XP va daraja; kurs yakunida QR kodli sertifikat."
         }
       ],
       "pathTitle": "Bosqichma-bosqich",
@@ -170,8 +170,8 @@
           "text": "Darslar, konsultatsiyalar va muddatlar kalendarda ko'rinadi. Telegram eslatmasi vaqtli tadbirdan 3 soat, muddat yoki kunlik tadbirdan 24 soat oldin keladi."
         },
         {
-          "title": "Sertifikat (tez orada)",
-          "text": "Kurs yakunida QR kod orqali tekshiriladigan sertifikat berish rejalashtirilgan. Bu imkoniyat tez orada ishga tushadi."
+          "title": "Sertifikat",
+          "text": "Kursdagi barcha testlar topshirilgach, kurs sahifasida sertifikat olasiz. U QR kod va raqam orqali saytda tekshiriladi."
         }
       ],
       "xpTitle": "XP jadvali",
@@ -250,7 +250,7 @@
       ],
       "attBadge": "Oliy toifa",
       "attTitle": "Oliy toifa sertifikati va 70% ustama",
-      "attText": "Attestatsiya fanlari bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni dashboardda kuzating.",
+      "attText": "Attestatsiya fanlari bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni shaxsiy kabinetda kuzating.",
       "attButton": "Attestatsiya bo'limi",
       "login": "Kabinetga kirish",
       "ctaTitle": "Savollaringiz bormi?",
@@ -259,7 +259,7 @@
     "help": {
       "eyebrow": "Yordam markazi",
       "title": "Ko'p beriladigan savollar",
-      "lead": "Javob topilmasa, Telegram orqali bizga yozing.",
+      "lead": "Javob topilmasa, operatorga yozing yoki qo'ng'iroq qiling.",
       "faq": [
         {
           "q": "Platformaga qanday kiraman?",
@@ -283,7 +283,7 @@
         },
         {
           "q": "Sertifikat haqiqiyligini qanday tekshirish mumkin?",
-          "a": "Sertifikatlar bo'limi tez orada ishga tushadi: har bir sertifikatda QR kod bo'ladi va uni skanerlagan kishi haqiqiyligini platformada ko'radi."
+          "a": "Har bir sertifikatda QR kod va raqam bor. QR kodni skanerlang yoki sertifikatdagi havolani oching: sahifada sertifikat egasi, kurs nomi va berilgan sana ko'rinadi."
         },
         {
           "q": "Muddatlar haqida qanday bilib turaman?",
@@ -295,11 +295,14 @@
         }
       ],
       "contactTitle": "Bog'lanish",
-      "contactText": "Savol, taklif yoki texnik muammo bo'yicha Telegram orqali yozing.",
-      "contactButton": "Telegram kanalga o'tish",
+      "contactText": "Savol, taklif yoki texnik muammo bo'lsa, saytdagi chat orqali operatorga yozing yoki qo'ng'iroq qiling.",
+      "contactButton": "Chatni ochish",
       "howTitle": "Platforma qanday ishlaydi",
       "howText": "Kirish, kursga yozilish va XP haqida bosqichma-bosqich.",
-      "howButton": "Batafsil o'qish"
+      "howButton": "Batafsil o'qish",
+      "contactPhone": "Telefon",
+      "contactBot": "Bot (kirish kodi va eslatmalar)",
+      "contactChannel": "Telegram kanal (yangiliklar)"
     },
     "notFound": {
       "text": "Siz qidirgan sahifa o'chirilgan yoki manzil noto'g'ri kiritilgan.",

@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Trans, useTranslation } from 'react-i18next'
+import { chosenLocale } from '../../i18n'
 import type { PublicUser } from '../../../../shared/types'
 import { ApiError, apiPost } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { useBanners } from '../../lib/useBanners'
+import { DEFAULT_AFTER_LOGIN, clearReturn, clearSessionExpired, peekReturn, rememberReturn, safePath, wasSessionExpired } from '../../lib/returnTo'
 import { BannerCarousel } from '../../components/home/BannerCarousel'
 import { Logo } from '../../components/brand/Logo'
 import { QrCode } from '../../components/learn/QrCode'
@@ -24,6 +26,11 @@ export function LoginPage() {
   const { t } = useTranslation()
   const { user, setUser } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Qayerdan kelgan bo'lsa, kirgach o'sha sahifaga qaytadi (dars yoki kurs havolasi)
+  const from = safePath((location.state as { from?: unknown } | null)?.from)
+  const [target] = useState(() => from ?? peekReturn() ?? DEFAULT_AFTER_LOGIN)
+  const [expired] = useState(wasSessionExpired)
   const banners = useBanners('login')
   const [request, setRequest] = useState<StartResponse | null>(null)
   const [code, setCode] = useState('')
@@ -37,7 +44,11 @@ export function LoginPage() {
     return () => window.clearTimeout(id)
   }, [cooldown])
 
-  if (user) return <Navigate to="/panel" replace />
+  useEffect(() => {
+    if (from) rememberReturn(from)
+  }, [from])
+
+  if (user) return <Navigate to={target} replace />
 
   const errorText = (e: unknown) => {
     if (e instanceof ApiError) {
@@ -55,7 +66,8 @@ export function LoginPage() {
     // Oyna sinxron ochiladi, aks holda brauzer popup ni bloklaydi
     const win = window.open('about:blank', '_blank')
     try {
-      const r = await apiPost<StartResponse>('/auth/telegram/start')
+      // Til faqat foydalanuvchi uni o'zi tanlagan bo'lsa yuboriladi: bot kodni shu tilda yozadi
+      const r = await apiPost<StartResponse>('/auth/telegram/start', { lang: chosenLocale() ?? undefined })
       setRequest(r)
       setCode('')
       setCooldown(RESEND_SECONDS)
@@ -76,8 +88,10 @@ export function LoginPage() {
     setBusy(true)
     try {
       const r = await apiPost<{ user: PublicUser }>('/auth/telegram/verify', { requestId: request.requestId, code })
+      clearReturn()
+      clearSessionExpired()
       setUser(r.user)
-      navigate('/panel', { replace: true })
+      navigate(target, { replace: true })
     } catch (err) {
       setError(errorText(err))
       if (err instanceof ApiError && ['expired', 'too_many_attempts'].includes(err.code)) setRequest(null)
@@ -111,9 +125,11 @@ export function LoginPage() {
             ))}
           </ul>
         )}
-        <div className="relative mt-auto pt-8">
-          <BannerCarousel banners={banners} className="min-h-[240px]" />
-        </div>
+        {banners && banners.length > 0 && (
+          <div className="relative mt-auto pt-8">
+            <BannerCarousel banners={banners} className="min-h-[240px]" />
+          </div>
+        )}
       </aside>
 
       <section className="flex items-center justify-center">
@@ -179,7 +195,20 @@ export function LoginPage() {
           )}
 
           {error && <ErrorNote className="mt-5">{error}</ErrorNote>}
-          <p className="mt-8 text-xs text-ink-500">{t('auth.terms')}</p>
+          {expired && !error && !request && (
+            <p role="status" className="mt-5 rounded-2xl border border-brand-500/20 bg-brand-50 px-4 py-3 text-sm text-ink-300">
+              {t('auth.sessionExpired')}
+            </p>
+          )}
+          <p className="mt-8 text-xs leading-relaxed text-ink-500">
+            <Trans
+              i18nKey="auth.termsRich"
+              components={{
+                terms: <Link to="/shartlar" className="font-semibold text-brand-700 hover:underline" />,
+                privacy: <Link to="/maxfiylik" className="font-semibold text-brand-700 hover:underline" />,
+              }}
+            />
+          </p>
           <Link to="/qanday-ishlaydi" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline">
             {t('pub.login.howLink')}
             <Icon name="arrowRight" className="size-3.5" />

@@ -175,6 +175,7 @@ function UserMenu() {
           </div>
           <Link to="/panel" className={item}><Icon name="grid" />{t('user.dashboard')}</Link>
           <Link to="/kalendar" className={item}><Icon name="calendar" />{t('nav.calendar')}</Link>
+          <Link to="/profil" className={item}><Icon name="user" />{t('user.profile')}</Link>
           {user.role === 'admin' && <Link to="/admin" className={item}><Icon name="shield" />{t('layout.adminPanel')}</Link>}
           <div className="my-1 border-t border-ink-100/8" />
           <button type="button" onClick={logout} className={cx(item, 'w-full hover:bg-rose-300/25 hover:text-ink-100')}>
@@ -293,6 +294,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
             <>
               <Link to="/panel" onClick={onClose} className={row}><Icon name="grid" />{t('user.dashboard')}</Link>
               <Link to="/kalendar" onClick={onClose} className={row}><Icon name="calendar" />{t('nav.calendar')}</Link>
+              <Link to="/profil" onClick={onClose} className={row}><Icon name="user" />{t('user.profile')}</Link>
               {user.role === 'admin' && <Link to="/admin" onClick={onClose} className={row}><Icon name="shield" />{t('layout.adminPanel')}</Link>}
               <button type="button" onClick={() => { onClose(); void logout() }} className={cx(row, 'w-full text-ink-300')}>
                 <Icon name="logout" />

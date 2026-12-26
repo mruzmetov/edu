@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from '../../../../shared/contact'
 import { ApiError, apiGet, apiPost } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
+import { systemText } from '../../lib/chatSystem'
+import { loginState, rememberBuy, takeBuy } from '../../lib/returnTo'
 import { onChatOpen } from '../../lib/chatBus'
 import { Icon } from '../icons/Icon'
 import { cx } from '../ui'
@@ -39,7 +41,27 @@ const POLL_IDLE_MS = 20_000
 const POLL_CLOSED_MS = 60_000
 
 /** Tizim xabarlari kod sifatida keladi; shu kodlarda telefon raqami ham ko'rsatiladi */
-const WITH_PHONE = new Set(['ai_unavailable', 'login_required', 'chat_limit'])
+const WITH_PHONE = new Set(['ai_unavailable', 'login_required', 'chat_limit', 'chat_daily_limit'])
+/** Server xatosi → chatda ko'rsatiladigan tizim xabari */
+const LIMIT_CODES = new Set(['chat_limit', 'chat_daily_limit'])
+
+/**
+ * Mehmon brauzerining tasodifiy belgisi: AI savollar limiti butun IP bo'yicha emas, brauzer bo'yicha hisoblanadi
+ * (bitta Wi-Fi ortidagi sinfda limit hammaga umumiy bo'lib qolmasin). Shaxsga bog'lanmagan, faqat shu maqsadda ishlatiladi.
+ */
+function guestClientId(): string | undefined {
+  try {
+    const KEY = 'edu.chatClient'
+    let id = localStorage.getItem(KEY)
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
+      localStorage.setItem(KEY, id)
+    }
+    return id
+  } catch {
+    return undefined
+  }
+}
 
 function Dots() {
   return (
@@ -60,7 +82,8 @@ export function ChatWidget() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const [open, setOpen] = useState(false)
+  // Botdagi "operator javob berdi" xabari saytni ?chat=1 bilan ochadi: chat oynasi darhol ko'rinadi
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('chat') === '1')
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [mode, setMode] = useState<Mode>('ai')
   const [online, setOnline] = useState(false)
@@ -107,7 +130,11 @@ export function ChatWidget() {
 
   const askOperator = useCallback(
     async (courseId?: number) => {
-      if (!userId) return pushLocal({ sender: 'system', body: 'login_required' })
+      if (!userId) {
+        // Mehmon: kirgach shu sahifaga qaytadi va (kurs so'ralgan bo'lsa) murojaat o'zi yuboriladi
+        if (courseId) rememberBuy(courseId)
+        return pushLocal({ sender: 'system', body: 'login_required' })
+      }
       try {
         apply(await apiPost<View>('/chat/operator', { courseId, lang }))
       } catch {
@@ -156,6 +183,15 @@ export function ChatWidget() {
     return () => clearInterval(timer)
   }, [open, userId])
 
+  // Mehmon narx tugmasini bosib, keyin kirgan: chat ochiladi va o'sha kurs bo'yicha murojaat yuboriladi
+  useEffect(() => {
+    if (!userId) return
+    const courseId = takeBuy()
+    if (!courseId) return
+    setOpen(true)
+    void askOperator(courseId)
+  }, [userId, askOperator])
+
   // Boshqa joydan ochish: masalan, pullik kurs narxi tugmasi
   useEffect(
     () =>
@@ -184,7 +220,8 @@ export function ChatWidget() {
   }, [open, msgs, pending, typing, waiting])
 
   // Adminning o'z "Chatlar" sahifasida oyna ortiqcha
-  if (pathname.startsWith('/admin/chatlar')) return null
+  // Boshqaruv sahifalarida (admin paneli, o'qituvchi studiyasi) tugma jadvaldagi amallarni to'sib qo'yardi: u yerda ko'rsatilmaydi
+  if (/^\/(admin|oqituvchi)(\/|$)/.test(pathname)) return null
 
   const send = async (e: FormEvent) => {
     e.preventDefault()
@@ -201,12 +238,12 @@ export function ChatWidget() {
           .filter((m) => m.sender === 'user' || m.sender === 'ai')
           .slice(-10)
           .map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.body }))
-        const r = await apiPost<{ reply: { sender: Sender; body: string } }>('/chat/messages', { text: value, history, lang })
+        const r = await apiPost<{ reply: { sender: Sender; body: string } }>('/chat/messages', { text: value, history, lang, client: guestClientId() })
         pushLocal({ sender: 'user', body: value }, r.reply)
       }
     } catch (err) {
       setText(value)
-      pushLocal({ sender: 'system', body: err instanceof ApiError && err.code === 'chat_limit' ? 'chat_limit' : 'send_failed' })
+      pushLocal({ sender: 'system', body: err instanceof ApiError && LIMIT_CODES.has(err.code) ? err.code : 'send_failed' })
     } finally {
       setPending(null)
       input.current?.focus()
@@ -232,10 +269,10 @@ export function ChatWidget() {
     if (m.sender === 'system')
       return (
         <li key={m.id} className="mx-auto max-w-[92%] rounded-2xl bg-sand-300/30 px-3 py-2 text-center text-xs leading-relaxed text-ink-300">
-          {t(`chat.system.${m.body}`, { defaultValue: m.body })}
+          {systemText(t, m.body)}
           {WITH_PHONE.has(m.body) && <span className="mt-1 block">{phoneLink}</span>}
           {m.body === 'login_required' && (
-            <Link to="/kirish" onClick={() => setOpen(false)} className="mt-1.5 inline-flex h-7 items-center rounded-full bg-brand-500 px-3 text-[11px] font-semibold text-white hover:bg-brand-strong">
+            <Link to="/kirish" state={loginState(pathname)} onClick={() => setOpen(false)} className="mt-1.5 inline-flex h-7 items-center rounded-full bg-brand-500 px-3 text-[11px] font-semibold text-white hover:bg-brand-strong">
               {t('chat.login')}
             </Link>
           )}
@@ -258,7 +295,9 @@ export function ChatWidget() {
     )
   }
 
-  const operatorWriting = mode === 'operator' && (typing || (waiting && online))
+  // "Yozmoqda" faqat operator haqiqatan yozayotganda chiqadi; onlayn bo'lib, hali yozmayotgan bo'lsa "javobini kuting"
+  const operatorWriting = mode === 'operator' && typing
+  const operatorPending = mode === 'operator' && waiting && online && !typing
   const operatorAway = mode === 'operator' && waiting && !online && !typing
   const launcherLabel = open ? t('chat.close') : unread > 0 ? t('chat.openUnread', { count: unread }) : t('chat.open')
 
@@ -302,6 +341,11 @@ export function ChatWidget() {
             {pending === null && operatorWriting && (
               <p className="mt-2.5 flex items-center gap-2 px-1 text-xs font-semibold text-brand-700" role="status">
                 {t('chat.operatorTyping')} <Dots />
+              </p>
+            )}
+            {pending === null && operatorPending && (
+              <p className="mt-2.5 px-1 text-xs leading-relaxed text-ink-500" role="status">
+                {t('chat.operatorPending')}
               </p>
             )}
             {pending === null && operatorAway && (
