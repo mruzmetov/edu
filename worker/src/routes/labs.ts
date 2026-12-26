@@ -20,17 +20,30 @@ type Viewer = { id: number; role: 'student' | 'teacher' | 'admin' }
 async function loadLab(db: D1Database, id: number, user: Viewer, opts: { preview?: boolean } = {}) {
   const lab = await db
     .prepare(
-      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price
-       FROM labs l LEFT JOIN courses k ON k.id = l.course_id WHERE l.id = ?1`,
+      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price, s.is_active AS subject_active
+       FROM labs l LEFT JOIN courses k ON k.id = l.course_id LEFT JOIN attestation_subjects s ON s.id = l.subject_id WHERE l.id = ?1`,
     )
     .bind(id)
     .first<Record<string, unknown>>()
   if (!lab) return null
   if (opts.preview && (user.role === 'admin' || (user.role === 'teacher' && lab.course_teacher_id === user.id))) return lab
   if (!lab.is_published) return null
-  if (lab.course_id == null || lab.course_published) return lab
+  // Kursga ham, faol fanga ham biriktirilmagan dars hech qayerda ko'rinmaydi: havola orqali ham ochilmaydi
+  if (lab.course_id == null) return lab.subject_active ? lab : null
+  if (lab.course_published) return lab
   const enrolled = await db.prepare(`SELECT 1 FROM enrollments WHERE user_id = ?1 AND course_id = ?2`).bind(user.id, lab.course_id).first()
   return enrolled ? lab : null
+}
+
+/**
+ * Amal (bosqichni yakunlash, test topshirish) uchun dars. O'quvchiga ko'rinmaydigan darsni admin yoki kurs muallifi
+ * sinov rejimida ochadi (trial): hammasi ishlaydi, lekin natija, urinish va XP yozilmaydi.
+ */
+async function loadForAction(db: D1Database, id: number, user: Viewer) {
+  const lab = await loadLab(db, id, user)
+  if (lab) return { lab, trial: false }
+  const draft = await loadLab(db, id, user, { preview: true })
+  return draft ? { lab: draft, trial: true } : null
 }
 
 const courseOf = (lab: Record<string, unknown>) => ({ id: lab.course_id, price: lab.course_price, teacher_id: lab.course_teacher_id })
@@ -71,13 +84,14 @@ async function totalXp(db: D1Database, userId: number) {
 labs.get('/:id', async (c) => {
   const user = c.get('user')!
   const locale = pickLocale(c.req.query('lang'))
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user, { preview: true })
-  if (!lab) return c.json({ error: 'not_found' }, 404)
+  const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
+  if (!found) return c.json({ error: 'not_found' }, 404)
+  const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id }, 402)
-  await autoEnroll(c.env.DB, lab, user)
+  if (!trial) await autoEnroll(c.env.DB, lab, user)
 
   const [{ results: qs }, progress, course, subject] = await Promise.all([
-    c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
+    c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json, options_ru_json FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
       .bind(lab.id)
       .all<Record<string, unknown>>(),
     c.env.DB.prepare(`SELECT * FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`).bind(user.id, lab.id).first<Record<string, unknown>>(),
@@ -93,7 +107,10 @@ labs.get('/:id', async (c) => {
   // Belgisiz so'rov (eski mijoz) avvalgi tartibni oladi, chunki u javobni tartib bo'yicha yuboradi.
   const mix = c.req.query('shuffle') === '1'
   const questions = qs.map((q) => {
-    const options = JSON.parse(q.options_json as string) as string[]
+    const base = JSON.parse(q.options_json as string) as string[]
+    // Ruscha variantlar bo'lsa va soni mos kelsa ishlatiladi; bo'sh qolgan variant o'zbekchasi bilan to'ldiriladi
+    const ru = locale === 'ru' && typeof q.options_ru_json === 'string' ? (JSON.parse(q.options_ru_json) as unknown) : null
+    const options = Array.isArray(ru) && ru.length === base.length ? base.map((o, i) => (typeof ru[i] === 'string' && ru[i] ? (ru[i] as string) : o)) : base
     const optionIds = options.map((_, i) => i)
     if (mix) shuffle(optionIds)
     return { id: q.id, prompt: localized(q, 'prompt', locale), options: optionIds.map((i) => options[i]), optionIds }
@@ -115,6 +132,8 @@ labs.get('/:id', async (c) => {
     },
     // To'g'ri javoblar mijozga yuborilmaydi
     questions,
+    // Sinov rejimi: dars hali o'quvchilarga ko'rinmaydi, natija va XP yozilmaydi
+    trial,
     progress: {
       video: !!progress?.video_done_at,
       slides: !!progress?.slides_done_at,
@@ -130,10 +149,15 @@ labs.get('/:id', async (c) => {
 labs.post('/:id/complete', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ part?: string }>().catch(() => ({}) as { part?: string })
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user)
-  if (!lab) return c.json({ error: 'not_found' }, 404)
+  const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
+  if (!found) return c.json({ error: 'not_found' }, 404)
+  const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
   const labId = lab.id as number
+  if (trial) {
+    const ok = (body.part === 'video' && lab.youtube_id) || (body.part === 'slides' && lab.presentation_url) || (body.part === 'sim' && lab.simulation_url)
+    return ok ? c.json({ gained: 0, xp: await totalXp(c.env.DB, user.id), trial: true }) : c.json({ error: 'invalid_part' }, 400)
+  }
 
   let gained = 0
   if (body.part === 'video' && lab.youtube_id) {
@@ -154,8 +178,9 @@ labs.post('/:id/complete', async (c) => {
 labs.post('/:id/test', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ answers?: unknown }>().catch(() => ({}) as { answers?: unknown })
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user)
-  if (!lab) return c.json({ error: 'not_found' }, 404)
+  const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
+  if (!found) return c.json({ error: 'not_found' }, 404)
+  const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
   const labId = lab.id as number
 
@@ -165,6 +190,21 @@ labs.post('/:id/test', async (c) => {
     .bind(labId)
     .all<{ id: number; correct_index: number; explanation: string | null }>()
   if (results.length === 0) return c.json({ error: 'no_questions' }, 400)
+
+  if (trial) {
+    // Sinov: baholanadi va to'g'ri javoblar ko'rsatiladi, lekin hech narsa yozilmaydi (urinish, natija, XP, kutish vaqti)
+    const given = answersInOrder(results.map((r) => r.id), body.answers)
+    const score = scoreTest(results.map((r) => r.correct_index), given)
+    return c.json({
+      ...score,
+      passed: score.percent >= (lab.pass_percent as number),
+      gained: 0,
+      review: results.map((r, i) => ({ id: r.id, ok: given[i] === r.correct_index, correct: r.correct_index, explanation: r.explanation })),
+      retryAt: null,
+      xp: await totalXp(c.env.DB, user.id),
+      trial: true,
+    })
+  }
 
   // Javobni urinib topishdan himoya: muvaffaqiyatsiz urinishdan keyin kutish kerak
   const before = await c.env.DB.prepare(`SELECT test_passed_at, test_fail_streak, test_failed_at FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`)

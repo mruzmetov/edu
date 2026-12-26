@@ -52,6 +52,7 @@ export function PanelLayout() {
           { to: '/admin/foydalanuvchilar', label: t('admin.nav.users'), icon: 'users' },
           { to: '/admin/chatlar', label: t('admin.nav.chats'), icon: 'chat' },
           { to: '/admin/elonlar', label: t('admin.nav.announcements'), icon: 'megaphone' },
+          { to: '/admin/sertifikatlar', label: t('admin.nav.certificates'), icon: 'award' },
         ]
       : user.role === 'teacher'
         ? [

@@ -423,13 +423,18 @@
       "announcement": "Объявление",
       "continue": "Продолжите",
       "certificate_ready": "Сертификат готов",
-      "chat_waiting": "Чат"
+      "chat_waiting": "Чат",
+      "labs_pending": "Уроки ждут подтверждения",
+      "course_returned": "Курс возвращён",
+      "lab_returned": "Урок возвращён",
+      "lab_approved": "Ваш урок подтверждён"
     },
     "text": {
       "new_students": "За неделю записалось учеников: {{count}}",
       "courses_pending": "Курсов ждёт вашего подтверждения: {{count}}",
       "certificate_ready": "Курс пройден: получите сертификат",
-      "chat_waiting": "Ждут ответа: {{count}}"
+      "chat_waiting": "Ждут ответа: {{count}}",
+      "labs_pending": "Уроков ждёт вашего подтверждения: {{count}}"
     }
   },
   "chat": {

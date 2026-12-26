@@ -208,11 +208,20 @@ describe.skipIf(!probe)("O'qituvchi studiyasi", () => {
       expect((await call('GET', '/labs/111')).status).toBe(200)
     })
 
-    it("kurssiz (attestatsiya) darsi avvalgidek faqat o'z belgisiga qaraydi", async () => {
-      await run(`INSERT INTO labs (id, course_id, title_uz, is_published) VALUES (301, NULL, 'Fan darsi', 1), (302, NULL, 'Yashirin', 0)`)
+    it("kurssiz (attestatsiya) darsi o'z belgisiga qaraydi; hech narsaga biriktirilmagan dars ochilmaydi", async () => {
+      await run(
+        `INSERT INTO labs (id, course_id, subject_id, title_uz, is_published)
+         SELECT 301, NULL, id, 'Fan darsi', 1 FROM attestation_subjects WHERE is_active = 1 LIMIT 1`,
+      )
+      await run(`INSERT INTO labs (id, course_id, title_uz, is_published) VALUES (302, NULL, 'Yashirin', 0), (303, NULL, 'Egasiz', 1)`)
       current = as(1, 'student')
       expect((await call('GET', '/labs/301')).status).toBe(200)
       expect((await call('GET', '/labs/302')).status).toBe(404)
+      // Kursga ham, fanga ham biriktirilmagan dars e'lon qilingan bo'lsa ham havola orqali ochilmaydi
+      expect((await call('GET', '/labs/303')).status).toBe(404)
+      // Fan o'chirib qo'yilsa, darsi ham yopiladi
+      await run(`UPDATE attestation_subjects SET is_active = 0 WHERE id = (SELECT subject_id FROM labs WHERE id = 301)`)
+      expect((await call('GET', '/labs/301')).status).toBe(404)
     })
   })
 })

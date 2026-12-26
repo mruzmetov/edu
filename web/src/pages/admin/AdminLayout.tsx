@@ -14,6 +14,7 @@ const SECTIONS: Record<string, string> = {
   foydalanuvchilar: 'admin.nav.users',
   chatlar: 'admin.nav.chats',
   elonlar: 'admin.nav.announcements',
+  sertifikatlar: 'admin.nav.certificates',
 }
 /** O'qituvchi studiyasidagi bo'limlar */
 const TEACHER_SECTIONS: Record<string, string> = {
@@ -25,7 +26,7 @@ const TEACHER_SECTIONS: Record<string, string> = {
 export function AdminLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const [, , section, sub] = pathname.split('/')
+  const [, , section, sub, leaf] = pathname.split('/')
   const scope = useScope()
   const sectionKey = section ? (scope.teacher ? TEACHER_SECTIONS : SECTIONS)[section] : undefined
 
@@ -57,7 +58,7 @@ export function AdminLayout() {
             <li className="flex items-center gap-1.5">
               <Icon name="chevronRight" className="size-3.5 text-ink-500" />
               <span aria-current="page" className="text-ink-100">
-                {sub === 'yangi' ? t('adminUi.crumbs.new') : t('adminUi.crumbs.edit')}
+                {leaf === 'oquvchilar' ? t('adminUi.students.title') : sub === 'yangi' ? t('adminUi.crumbs.new') : t('adminUi.crumbs.edit')}
               </span>
             </li>
           )}

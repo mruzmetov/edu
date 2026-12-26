@@ -142,6 +142,8 @@ describe.skipIf(!probe)('Bildirishnomalar', () => {
   describe("o'qituvchi va admin", () => {
     it("admin kursni tasdiqlasa o'qituvchiga xabar chiqadi; qayta saqlash vaqtni yangilamaydi", async () => {
       await run(`INSERT INTO courses (id, slug, title_uz, is_published, teacher_id) VALUES (11, 'excel', 'Excel', 0, 9)`)
+      // Darssiz kurs e'lon qilinmaydi: tayyor darsi bo'lishi kerak
+      await run(`INSERT INTO labs (id, course_id, title_uz, youtube_id, is_published) VALUES (311, 11, 'Dars', 'dQw4w9WgXcQ', 1)`)
       expect(await kinds(TEACHER)).toEqual([])
       current = ADMIN
       const body = { title_uz: 'Excel', teacher_id: 9, is_published: true }
@@ -166,13 +168,15 @@ describe.skipIf(!probe)('Bildirishnomalar', () => {
       const items = (await load(TEACHER)).items
       // 1-foydalanuvchi 20 kun oldin yozilgan: hisobga kirmaydi
       expect(items).toHaveLength(1)
-      expect(items[0]).toMatchObject({ id: 'new_students:10', kind: 'new_students', title: 'Python', count: 1, at: iso(-1), href: '/panel' })
+      expect(items[0]).toMatchObject({ id: 'new_students:10', kind: 'new_students', title: 'Python', count: 1, at: iso(-1), href: '/oqituvchi/kurslar/10/oquvchilar' })
       expect(await kinds(STUDENT)).toEqual([])
     })
 
-    it("admin: darsi bor qoralama kurslar bitta 'tasdiq kutmoqda' yozuvida; bo'sh qoralama hisobga kirmaydi", async () => {
+    it("admin: tekshiruvga yuborilgan kurslar bitta 'tasdiq kutmoqda' yozuvida; yuborilmagan qoralama hisobga kirmaydi", async () => {
       await run(`INSERT INTO courses (id, slug, title_uz, is_published, teacher_id, created_at) VALUES (11, 'excel', 'Excel', 0, 9, ?1), (12, 'bosh', 'Bosh qoralama', 0, 9, ?1), (13, 'egasiz', 'Egasiz', 0, NULL, ?1)`, sql(-5))
-      await run(`INSERT INTO labs (id, course_id, title_uz, updated_at) VALUES (301, 11, 'Dars', ?1), (302, 13, 'Dars', ?1)`, sql(-1))
+      await run(`INSERT INTO labs (id, course_id, title_uz, is_published, updated_at) VALUES (301, 11, 'Dars', 1, ?1), (302, 13, 'Dars', 1, ?1), (303, 12, 'Dars', 1, ?1)`, sql(-1))
+      // Faqat 11-kurs tekshiruvga yuborilgan; 12-kursning darsi bor, lekin o'qituvchi hali yubormagan
+      await run(`UPDATE courses SET review_status = 'review', review_at = ?1 WHERE id = 11`, iso(-1))
       const items = (await load(ADMIN)).items
       expect(items).toHaveLength(1)
       expect(items[0]).toMatchObject({ id: 'courses_pending', kind: 'courses_pending', title: 'Excel', count: 1, at: iso(-1), href: '/admin/kurslar' })
