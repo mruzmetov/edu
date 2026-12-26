@@ -1,6 +1,7 @@
 import type { SessionUser } from './session'
 import type { Locale } from '../../../shared/types'
 import { localized } from './locale'
+import { doneSql, isFinished, nextLabSql, totalSql } from './progress'
 
 /**
  * Bildirishnomalar alohida jadvalda saqlanmaydi: har so'rovda mavjud ma'lumotdan yig'iladi.
@@ -186,12 +187,9 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
   // 2b) Tavsiyalar: to'xtab qolgan kursni davom ettirish va tugatilgan kurs uchun sertifikat olish
   const mine = await all(
     `SELECT c.id, c.slug, c.title_uz, c.title_ru, en.created_at AS enrolled_at,
-            (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id AND l.is_published = 1) AS total,
-            (SELECT COUNT(*) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
-               WHERE l.course_id = c.id AND l.is_published = 1 AND p.test_passed_at IS NOT NULL) AS done,
+            ${totalSql('c.id')} AS total, ${doneSql('c.id', '?1')} AS done,
             (SELECT MAX(p.updated_at) FROM lab_progress p JOIN labs l ON l.id = p.lab_id WHERE p.user_id = ?1 AND l.course_id = c.id) AS last_at,
-            (SELECT l.id FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
-               WHERE l.course_id = c.id AND l.is_published = 1 AND p.test_passed_at IS NULL ORDER BY l.sort_order, l.id LIMIT 1) AS next_lab,
+            ${nextLabSql('c.id', '?1')} AS next_lab,
             (SELECT 1 FROM certificates x WHERE x.user_id = ?1 AND x.course_id = c.id AND x.revoked_at IS NULL) AS has_cert
      FROM enrollments en JOIN courses c ON c.id = en.course_id
      WHERE en.user_id = ?1 AND c.is_published = 1 ORDER BY en.created_at DESC LIMIT 20`,
@@ -212,7 +210,7 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
     }
   }
   for (const c of mine) {
-    if (Number(c.total) === 0 || Number(c.done) < Number(c.total) || c.has_cert) continue
+    if (!isFinished(c.total, c.done) || c.has_cert) continue
     const at = toIso(c.last_at)
     if (!at || at < recentIso) continue
     drafts.push({ id: `certificate_ready:${c.id}`, kind: 'certificate_ready', title: name(c), at, href: `/kurslar/${c.slug}` })

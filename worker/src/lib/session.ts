@@ -47,6 +47,20 @@ export async function destroySession(c: Context<AppEnv>) {
   deleteCookie(c, SESSION_COOKIE, { path: '/' })
 }
 
+/** Joriy sessiyadan boshqa hammasini yopadi (boshqa qurilmalardan chiqish). Yopilgan sessiyalar sonini qaytaradi */
+export async function destroyOtherSessions(c: Context<AppEnv>, userId: number): Promise<number> {
+  const token = getCookie(c, SESSION_COOKIE)
+  const current = token ? await sha256(token) : ''
+  const r = await c.env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?1 AND token_hash <> ?2`).bind(userId, current).run()
+  return r.meta.changes ?? 0
+}
+
+/** Muddati o'tgan sessiyalarni o'chiradi (cron chaqiradi) */
+export async function purgeExpiredSessions(db: D1Database, now = new Date()): Promise<number> {
+  const r = await db.prepare(`DELETE FROM sessions WHERE expires_at <= ?1`).bind(now.toISOString()).run()
+  return r.meta.changes ?? 0
+}
+
 /** Har bir so'rovda cookie bo'yicha foydalanuvchini aniqlaydi (bitta D1 o'qish) */
 export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   c.set('user', null)

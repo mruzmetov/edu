@@ -34,7 +34,7 @@ Tekshiruvlar: `npm run typecheck`, `npm test`.
 
 ```bash
 npx wrangler login
-npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.jsonc ga qo'ying
+npx wrangler d1 create ixtidor-db           # chiqqan database_id ni wrangler.jsonc ga qo'ying (baza nomi loyihaning eski nomidan qolgan: Cloudflare'da bazani qayta nomlab bo'lmaydi)
 npm run db:migrate:remote
 npx wrangler secret put TELEGRAM_BOT_TOKEN       # tokenni faqat shu yerda kiriting
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # o'zingiz o'ylab topgan uzun tasodifiy satr
@@ -74,7 +74,16 @@ Avvalgi `/admin <maxfiy so'z>` buyrug'i xavfsizlik uchun olib tashlandi. `ADMIN_
 
 Eslatmalar cron orqali har 10 daqiqada yuboriladi: vaqtli tadbirlar 3 soat oldin, butun kunlik tadbirlar va laboratoriya
 muddatlari 24 soat oldin. Laboratoriya eslatmasi faqat kursga yozilgan va testni hali topshirmaganlarga boradi.
-Xabar foydalanuvchi tanlagan tilda (uz/ru) bo'ladi. «Hamma uchun» tadbirlarni har kimga alohida emas, kanalga bitta
+Kun bo'yi davom etadigan tadbirda soat ko'rsatilmaydi («24/12, kun bo'yi»).
+
+**Vaqti o'zgargan tadbir:** eslatma yuborilgandan keyin tadbir vaqti tahrirlansa, eslatma olganlarga keyingi cron'da
+«Vaqti o'zgardi» xabari boradi, yangi vaqt yaqinlashganda esa odatdagi eslatma qayta yuboriladi (`markEventMoved`,
+`reminder_log` dagi `moved:<id>` yozuvlari xabarni kutayotganlar ro'yxati).
+
+**Til:** bot xabarlari (kirish kodi, eslatmalar, buyruq javoblari) foydalanuvchi tilida (`users.locale`). Til saytdan olinadi:
+kirish paytida saytda tanlangan til kirish so'roviga yoziladi (`login_requests.locale`) va hisobga saqlanadi; kirgan
+foydalanuvchi tilni almashtirsa `POST /api/auth/locale` chaqiriladi. Saytda til tanlanmagan bo'lsa hisobdagi til, yangi
+foydalanuvchida esa Telegram ilovasi tili ishlatiladi. «Hamma uchun» tadbirlarni har kimga alohida emas, kanalga bitta
 post qilib chiqarish uchun botni kanalga administrator qilib qo'shing va `wrangler.jsonc` da `TELEGRAM_CHANNEL_ID` ni yoqing.
 
 > Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
@@ -118,7 +127,7 @@ O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'li
 
 ## Sertifikatlar
 
-- **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak).
+- **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak). Shaxsiy kabinetdagi «bajarildi» hisobi, «Sertifikat tayyor» bildirishnomasi va attestatsiya fanlaridagi o'zlashtirish ham aynan shu qoida bilan hisoblanadi (`worker/src/lib/progress.ts`).
 - **Olish:** o'quvchi kurs sahifasida ism-familiyasini tasdiqlab "Sertifikatni olish"ni bosadi. Ism keyin o'zgarmaydi; bir kursga bitta sertifikat.
 - **Tekshirish:** har sertifikatning raqami bor (`ZE-XXXXX-XXXXX`). `/sertifikat/<raqam>` sahifasi kirishsiz ochiladi, QR kod shu sahifaga olib boradi.
 - **Chop etish:** sertifikat sahifasidagi tugma A4 albom varaq chiqaradi (brauzerda "PDF sifatida saqlash").
@@ -162,9 +171,9 @@ Kursga narx admin panelidagi kurs shaklida qo'yiladi (`courses.price`, so'mda; b
 Saytning o'ng past burchagida doimiy chat turadi (`web/src/components/chat/ChatWidget.tsx`, `/api/chat`).
 
 - **AI yordamchi:** Cloudflare Workers AI (`wrangler.jsonc` dagi `ai` binding, model `worker/src/lib/assistant.ts` da). Unga platforma qoidalari va bazadagi e'lon qilingan kurslar (narxi bilan) beriladi, shuning uchun narxni o'ylab topmaydi. Bepul tarifda kuniga 10 000 neyron bor (bitta javob taxminan 10 neyron); limit tugasa yoki xato bo'lsa chat operator va telefon raqamini taklif qiladi.
-- **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol (IP bo'yicha). **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi.
-- **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi.
-- **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi). Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
+- **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol. Hisob brauzer bo'yicha (bitta Wi-Fi'dagi sinfda limit umumiy bo'lib qolmasin), bitta IP dan jami 150 ta. **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi; AI dan kuniga 60 ta javob oladi (`USER_DAILY`), operator bilan yozishma cheklanmaydi. Kun Toshkent vaqti bo'yicha yangilanadi.
+- **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi. Foydalanuvchi chat oynasini yopgan bo'lsa, operator javobi haqida unga bot orqali qisqa xabar va saytga havola (`/?chat=1`) boradi: bitta yo'qlik davrida bir marta (`notifyUserOfReply`). «AI yordamchiga qaytish» bosilsa suhbat adminda javob kutayotgan bo'lib qolmaydi.
+- **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi); qo'lda yoqilgan holat 12 soatdan keyin o'zi o'chadi (`MANUAL_TTL_MS`). Operator onlayn bo'lib, hali yozmayotgan bo'lsa chatda «javobini kuting», faqat haqiqatan yozayotganda «Operator yozmoqda» chiqadi. Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
 - Tizim xabarlari bazada kod sifatida saqlanadi (`operator_waiting`, `operator_offline`, `access_granted:<kurs nomi>` va h.k.) va ikki tilda ko'rsatiladi.
 
 ## Telegram profil rasmi
@@ -181,5 +190,29 @@ Kirishda bot foydalanuvchining Telegram profil rasmini oladi (`getUserProfilePho
 | O'qituvchi | o'z kurslari tadbirlari, qaysi kuni kim qaysi kursga qo'shilgani; o'z kursi uchun jonli dars/konsultatsiya yaratadi | kursga yozilganlar |
 | Admin | barcha tadbirlar; kunlik ro'yxatdan o'tish, faol foydalanuvchi, yozilish, topshirilgan lab | tanlanadigan ko'rsatkich |
 
-Telegram eslatmalari: soatlik Cron (`5 * * * *`) vaqtli tadbirlardan 3 soat, butun kunlik tadbirlardan 24 soat oldin xabar yuboradi.
-Bepul tarifda bitta ishga tushishda 50 ta tashqi so'rov mumkinligi sababli har soatda 40 tagacha xabar yuboriladi (Workers Paid da oshirish mumkin).
+Telegram eslatmalari: Cron har 10 daqiqada ishlaydi (`*/10 * * * *`, `wrangler.jsonc`) va vaqtli tadbirlardan 3 soat, butun kunlik tadbirlardan 24 soat oldin xabar yuboradi.
+Bepul tarifda bitta ishga tushishda 50 ta tashqi so'rov mumkinligi sababli har ishga tushishda 40 tagacha xabar yuboriladi (Workers Paid da oshirish mumkin).
+Shu cron soatiga bir marta eskirgan yozuvlarni ham tozalaydi: muddati o'tgan sessiyalar, bir kundan eski kirish so'rovlari va bir haftadan eski mehmon chat hisoblagichlari (`worker/src/cleanup.ts`).
+
+Tadbir yaratishda boshlanish vaqti o'tib ketgan bo'lsa, forma ogohlantiradi va tasdiq so'raydi (o'tgan tadbirga eslatma yuborilmaydi). Kalendardagi dars va kurs nomlari sayt tilida chiqadi.
+
+## Dars bosqichlari va XP tekshiruvi
+
+- Video, prezentatsiya va simulyatsiya uchun XP faqat dars ochilgandan keyin eng kam ko'rish vaqti o'tgach beriladi (video 30, prezentatsiya va simulyatsiya 15 soniya; `worker/src/lib/testGuard.ts`, `MIN_VIEW_MS`). Ertaroq kelgan so'rov `429 too_early` oladi; sahifa kutib, o'zi qayta yuboradi.
+- Simulyatsiya bajarilgani eslab qolinadi (`lab_progress.sim_done_at`).
+- Test javoblari savol `id` si bilan yuboriladi. O'quvchi testni ochgandan keyin savollar tahrirlansa, javob baholanmaydi va urinish hisoblanmaydi: sahifa testni yangidan yuklaydi (`409 test_changed`).
+- Taqdimot va simulyatsiya `sandbox` cheklovli iframe ichida ochiladi.
+
+## Profil
+
+`/profil`: ism va familiyani o'zgartirish (shundan keyin Telegramdagi ism uni qayta yozmaydi), sayt tili, Telegram eslatmalarini o'chirish yoki yoqish (botdagi `/stop` va `/resume` bilan bir xil), boshqa qurilmalardan chiqish va hisobni o'chirish.
+
+Hisobni saytdan faqat o'quvchi o'chiradi. To'lov yozuvi bo'lmasa hisob butunlay o'chadi; to'lov yozuvi bo'lsa qator saqlanadi (to'lov jurnali uchun), shaxsiy ma'lumotlar va o'qish natijalari o'chiriladi (`worker/src/lib/account.ts`). O'chirilgandan keyin shu Telegram hisobi bilan kirilsa, yangi bo'sh hisob ochiladi.
+
+## Qidiruv tizimlari va xavfsizlik sarlavhalari
+
+- `web/public/robots.txt`: kabinet, admin va API yopiq; `/sitemap.xml` ni Worker bazadan yig'adi (doimiy sahifalar, e'lon qilingan kurslar, faol attestatsiya fanlari).
+- Har bir sahifaning o'z sarlavhasi va `canonical` havolasi bor (`web/src/components/layout/Seo.tsx`). Sayt bitta sahifali ilova bo'lgani uchun noma'lum manzil ham 200 qaytaradi; bunday sahifa va kirish talab qiladigan sahifalarga `noindex` qo'yiladi.
+- `web/public/_headers`: HTML va statik fayllar uchun `Content-Security-Policy`, `X-Frame-Options`, `Referrer-Policy` va boshqalar. Yangi tashqi skript yoki shrift manbasi qo'shilsa, CSP ro'yxatiga ham yoziladi.
+- Eski `edu.ruzmetov.workers.dev` manzilida ochilgan sahifa asosiy domenga yo'naltiriladi (`shared/contact.ts`, `LEGACY_HOSTS`); API o'sha manzilda ishlayveradi (Telegram webhook shu manzilga ulangan bo'lishi mumkin).
+- Asosiy manzil, operator telefoni va bot nomi bitta faylda: `shared/contact.ts`.

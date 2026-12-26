@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { timeHM } from '../../lib/dates'
 import { formatSum } from '../../../../shared/money'
 import { apiGet, apiPost } from '../../lib/api'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
@@ -23,6 +24,7 @@ interface Thread {
 interface Operator {
   online: boolean
   manual: boolean
+  manualUntil?: string | null
   panel: boolean
 }
 interface Message {
@@ -39,9 +41,24 @@ const THREAD_MS = 4000
 const TYPING_MS = 4000
 
 /** Admin: saytdagi chatdan kelgan murojaatlar va ularga javob */
+/** Suhbatlar ro'yxati: bir martada ko'rsatiladigan son (server: PAGE_THREADS) */
+const PAGE = 100
+
 export function AdminChatsPage() {
   const { t, i18n } = useTranslation()
   const [threads, setThreads] = useState<Thread[] | null>(null)
+  // Qidiruv (yozish to'xtagach yuboriladi) va ro'yxat uzunligi
+  const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
+  const [limit, setLimit] = useState(PAGE)
+  const [hasMore, setHasMore] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQuery(search.trim())
+      setLimit(PAGE)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [search])
   const [operator, setOperator] = useState<Operator | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [activeId, setActiveId] = useState<number | null>(null)
@@ -55,14 +72,15 @@ export function AdminChatsPage() {
 
   const loadThreads = useCallback(
     () =>
-      apiGet<{ operator: Operator; threads: Thread[] }>('/admin/chat/threads')
+      apiGet<{ operator: Operator; threads: Thread[]; hasMore?: boolean }>(`/admin/chat/threads?limit=${limit}${query ? `&q=${encodeURIComponent(query)}` : ''}`)
         .then((r) => {
           setThreads(r.threads)
+          setHasMore(!!r.hasMore)
           setOperator(r.operator)
           setError(null)
         })
         .catch(setError),
-    [],
+    [limit, query],
   )
 
   const loadMessages = useCallback((id: number) => {
@@ -165,7 +183,10 @@ export function AdminChatsPage() {
       {operator && (
         <div className="rounded-3xl border border-ink-100/8 bg-ink-900 px-5 py-3.5 shadow-card">
           <Toggle checked={operator.manual} onChange={(v) => void setManual(v)} label={t('adminUi.chat.stayOnline')} />
-          <p className="mt-1 pl-[26px] text-xs leading-relaxed text-ink-500">{t('adminUi.chat.stayOnlineHint')}</p>
+          <p className="mt-1 pl-[26px] text-xs leading-relaxed text-ink-500">
+            {t('adminUi.chat.stayOnlineHint')}
+            {operator.manual && operator.manualUntil && <span className="font-semibold text-ink-300"> {t('adminUi.chat.stayOnlineUntil', { time: timeHM(operator.manualUntil) })}</span>}
+          </p>
         </div>
       )}
 
@@ -173,7 +194,7 @@ export function AdminChatsPage() {
 
       {!threads ? (
         <ListSkeleton rows={4} />
-      ) : threads.length === 0 ? (
+      ) : threads.length === 0 && !query ? (
         <EmptyState icon="chat" title={t('adminUi.chat.empty')} text={t('adminUi.chat.emptyText')} />
       ) : (
         <div className="grid gap-4 lg:h-[calc(100dvh-21rem)] lg:min-h-[26rem] lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -183,7 +204,19 @@ export function AdminChatsPage() {
               {t('adminUi.common.total', { count: threads.length })}
               {waitingCount > 0 && <span className="text-rose-700"> · {t('adminUi.chat.waitingCount', { count: waitingCount })}</span>}
             </p>
+            <div className="relative border-b border-ink-100/8 p-2">
+              <Icon name="search" className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-ink-500" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('adminUi.chat.search')}
+                aria-label={t('adminUi.chat.search')}
+                className="h-10 w-full rounded-2xl border border-ink-100/10 bg-ink-950 pr-3 pl-9 text-sm text-ink-100 outline-none placeholder:text-ink-500 focus:border-brand-400"
+              />
+            </div>
             <ul className="flex-1 overflow-y-auto p-2">
+              {threads.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-500">{t('adminUi.chat.noMatch')}</li>}
               {threads.map((th) => (
                 <li key={th.id}>
                   <button
@@ -207,6 +240,13 @@ export function AdminChatsPage() {
                   </button>
                 </li>
               ))}
+              {hasMore && (
+                <li className="p-2">
+                  <UiButton size="sm" variant="soft" block onClick={() => setLimit((n) => n + PAGE)}>
+                    {t('adminUi.chat.more')}
+                  </UiButton>
+                </li>
+              )}
             </ul>
           </div>
 
