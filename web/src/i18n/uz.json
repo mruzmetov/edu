@@ -161,11 +161,15 @@
     "free": "Bepul",
     "price": "Narxi",
     "buy": "Sotib olish: {{price}}",
-    "payNote": "To'lov operator orqali amalga oshiriladi. Birinchi dars bepul.",
-    "tryFirst": "Birinchi darsni ko'rish",
+    "payNote": "To'lov operator orqali amalga oshiriladi. Tanishuv darsi bepul.",
+    "tryFirst": "Bepul darsni ko'rish",
     "freeLesson": "Bepul dars",
     "locked": "Pullik",
-    "lockedHint": "Kurs sotib olingach ochiladi"
+    "lockedHint": "Kurs sotib olingach ochiladi",
+    "payNoteNoPreview": "To'lov operator orqali amalga oshiriladi.",
+    "draftLesson": "Qoralama",
+    "archivedNote": "Bu kurs katalogdan olingan. Siz kursga yozilgansiz, shuning uchun darslar sizga ochiq qoladi.",
+    "draftNote": "Kurs hali e'lon qilinmagan: uni faqat admin va kurs o'qituvchisi ko'radi."
   },
   "lab": {
     "tabs": {
@@ -187,7 +191,7 @@
     "retry": "Qayta urinish",
     "result": "Natija: {{correct}} / {{total}} ({{percent}}%)",
     "passed": "Tabriklaymiz! Test topshirildi.",
-    "failed": "O'tish bali {{pass}}%. Xato javoblarni qayta ko'rib chiqing.",
+    "failed": "O'tish bali {{pass}}%. Darsni qayta ko'rib chiqib, yana urinib ko'ring.",
     "answerAll": "Barcha savollarga javob bering",
     "xpGained": "+{{n}} XP",
     "level": "{{level}}-daraja",
@@ -198,7 +202,10 @@
     "back": "Kursga qaytish",
     "paidTitle": "Bu dars pullik kurs tarkibida",
     "paidText": "Kursni sotib olganingizdan keyin dars ochiladi. To'lov uchun operatorga yozing.",
-    "paidAction": "Operatorga yozish"
+    "paidAction": "Operatorga yozish",
+    "cooldown": "Keyingi urinish {{time}} dan keyin mumkin.",
+    "submitFailed": "Javoblar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
+    "sessionExpired": "Sessiya tugagan. Sahifani yangilab, qayta kiring."
   },
   "admin": {
     "title": "Admin paneli",
@@ -254,7 +261,9 @@
       "noSubject": "Fanga bog'lanmagan",
       "icon": "Belgi (emoji)",
       "nameUz": "Fan nomi (o'zbekcha)",
-      "nameRu": "Fan nomi (ruscha)"
+      "nameRu": "Fan nomi (ruscha)",
+      "descriptionRu": "Tavsif (ruscha)",
+      "summaryRu": "Qisqacha tavsif (ruscha)"
     },
     "questions": "Test savollari",
     "addQuestion": "Savol qo'shish",
@@ -270,7 +279,8 @@
     "lastLogin": "Oxirgi kirish",
     "search": "Ism yoki username bo'yicha qidirish",
     "placementHero": "Bosh sahifa",
-    "placementLogin": "Kirish sahifasi"
+    "placementLogin": "Kirish sahifasi",
+    "promptRu": "Savol matni (ruscha, ixtiyoriy)"
   },
   "errors": {
     "title_required": "Nomini kiriting.",
@@ -546,7 +556,8 @@
       "ai_unavailable": "AI yordamchi hozir javob bera olmayapti. Operatorga yozing yoki qo'ng'iroq qiling:",
       "login_required": "Operator bilan yozishish uchun saytga kiring yoki qo'ng'iroq qiling:",
       "chat_limit": "Juda ko'p xabar yuborildi. Birozdan keyin urinib ko'ring yoki qo'ng'iroq qiling:",
-      "send_failed": "Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring."
+      "send_failed": "Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
+      "access_granted_course": "To'lov tasdiqlandi: «{{course}}» kursiga kirish ochildi. O'qishni boshlashingiz mumkin!"
     }
   }
 }

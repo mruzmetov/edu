@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
-import { int, safeUrl, saveLab, slugify, str } from './adminContent'
+import { badUrlField, int, keep, safeUrl, saveLab, slugify, str } from './adminContent'
 
 /**
  * O'qituvchi studiyasi: faqat o'ziga biriktirilgan kurslar va ularning darslari.
@@ -33,6 +33,8 @@ teach.post('/courses', async (c) => {
   if (!title) return c.json({ error: 'title_required' }, 400)
   const n = await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM courses WHERE teacher_id = ?1`).bind(me).first<{ n: number }>()
   if ((n?.n ?? 0) >= MAX_COURSES) return c.json({ error: 'too_many_courses' }, 409)
+  const bad = badUrlField(b, 'cover_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
   const slug = slugify(str(b.slug, 60) ?? title) || `kurs-${Date.now()}`
   // is_published har doim 0: kursni faqat admin e'lon qiladi
   const r = await c.env.DB.prepare(
@@ -50,12 +52,18 @@ teach.put('/courses/:id', async (c) => {
   const b = await c.req.json<Record<string, unknown>>()
   const title = str(b.title_uz, 200)
   if (!title) return c.json({ error: 'title_required' }, 400)
-  // is_published va teacher_id ga tegilmaydi
+  const bad = badUrlField(b, 'cover_url')
+  if (bad) return c.json({ error: 'invalid_url', field: bad }, 400)
+  const cur = await c.env.DB.prepare(`SELECT title_ru, description_uz, description_ru FROM courses WHERE id = ?1 AND teacher_id = ?2`)
+    .bind(int(c.req.param('id')), c.get('user')!.id)
+    .first<Record<string, unknown>>()
+  if (!cur) return c.json({ error: 'not_found' }, 404)
+  // is_published va teacher_id ga tegilmaydi; yuborilmagan matn (masalan ruscha tavsif) o'zgarmaydi
   const res = await c.env.DB.prepare(
     `UPDATE courses SET title_uz = ?3, title_ru = ?4, description_uz = ?5, description_ru = ?6, category = ?7, cover_url = ?8
      WHERE id = ?1 AND teacher_id = ?2`,
   )
-    .bind(int(c.req.param('id')), c.get('user')!.id, title, str(b.title_ru, 200), str(b.description_uz), str(b.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url))
+    .bind(int(c.req.param('id')), c.get('user')!.id, title, keep(b, 'title_ru', cur.title_ru, 200), keep(b, 'description_uz', cur.description_uz), keep(b, 'description_ru', cur.description_ru), str(b.category, 40) ?? 'boshqa', safeUrl(b.cover_url))
     .run()
   return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })

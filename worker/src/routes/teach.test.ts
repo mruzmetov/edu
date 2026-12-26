@@ -72,7 +72,12 @@ describe.skipIf(!probe)("O'qituvchi studiyasi", () => {
     })
 
     it("yangi kurs qoralama bo'lib, o'ziga biriktirilib yaratiladi (so'rovda boshqacha yozilsa ham)", async () => {
-      const res = await call('POST', '/teach/courses', { title_uz: 'Yangi kurs', is_published: true, teacher_id: OTHER, cover_url: 'http://xavfli.example/a.png' })
+      // Xavfsiz bo'lmagan havola jimgina tashlab yuborilmaydi: xato qaytadi va kurs yaratilmaydi
+      const bad = await call('POST', '/teach/courses', { title_uz: 'Yangi kurs', cover_url: 'http://xavfli.example/a.png' })
+      expect([bad.status, await json(bad)]).toEqual([400, { error: 'invalid_url', field: 'cover_url' }])
+      expect(await one(`SELECT COUNT(*) AS n FROM courses WHERE title_uz = 'Yangi kurs'`)).toEqual({ n: 0 })
+
+      const res = await call('POST', '/teach/courses', { title_uz: 'Yangi kurs', is_published: true, teacher_id: OTHER })
       expect(res.status).toBe(201)
       const { data } = await json<{ data: { id: number; slug: string } }>(res)
       expect(data.slug).toBe('yangi-kurs')

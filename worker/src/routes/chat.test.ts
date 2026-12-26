@@ -266,13 +266,15 @@ describe.skipIf(!probe)('Chat', () => {
       await call('POST', '/chat/operator', { courseId: 10 })
       const threadId = await threadIdOf(1)
       current = ADMIN
-      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`)).json).toEqual({ ok: true, granted: true })
-      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`)).json).toEqual({ ok: true, granted: false })
+      // Kurs aniq ko'rsatilmasa kirish ochilmaydi (suhbatdagi "oxirgi so'ralgan kurs"ga ishonilmaydi)
+      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`)).json).toEqual({ error: 'course_required' })
+      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`, { courseId: 10 })).json).toEqual({ ok: true, granted: true })
+      expect((await call('POST', `/admin/chat/threads/${threadId}/grant`, { courseId: 10 })).json).toEqual({ ok: true, granted: false })
       expect(await one(`SELECT COUNT(*) AS n FROM enrollments WHERE user_id = 1 AND course_id = 10`)).toEqual({ n: 1 })
       await call('POST', `/admin/chat/threads/${threadId}/close`)
       const bodies = (await db.prepare(`SELECT sender, body FROM chat_messages WHERE thread_id = ?1 ORDER BY id`).bind(threadId).all<{ sender: string; body: string }>()).results
       expect(bodies.slice(-2)).toEqual([
-        { sender: 'system', body: 'access_granted' },
+        { sender: 'system', body: `access_granted:${(await one<{ title_uz: string }>(`SELECT title_uz FROM courses WHERE id = 10`))!.title_uz}` },
         { sender: 'system', body: 'operator_closed' },
       ])
       expect(await one(`SELECT mode FROM chat_threads WHERE id = ?1`, threadId)).toEqual({ mode: 'ai' })

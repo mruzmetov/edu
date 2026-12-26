@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
+import { grantAccess, revokeAccess, userAccess } from '../lib/payments'
 
 export const admin = new Hono<AppEnv>()
 admin.use('*', requireRole('admin'))
@@ -34,25 +35,22 @@ admin.get('/users', async (c) => {
 /** Kursga kirishni qo'lda ochish yoki yopish (pullik kurs to'lovi chatdan tashqarida kelishilganda) */
 admin.post('/users/:id/enroll', async (c) => {
   const userId = Number(c.req.param('id'))
-  const body = await c.req.json<{ courseId?: unknown }>().catch(() => ({}) as { courseId?: unknown })
-  const courseId = Number(body.courseId)
-  const [u, k] = await Promise.all([
-    c.env.DB.prepare(`SELECT 1 FROM users WHERE id = ?1`).bind(userId).first(),
-    c.env.DB.prepare(`SELECT 1 FROM courses WHERE id = ?1`).bind(courseId).first(),
-  ])
-  if (!u || !k) return c.json({ error: 'not_found' }, 404)
-  await c.env.DB.prepare(`INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?1, ?2)`).bind(userId, courseId).run()
-  return c.json({ ok: true })
+  const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
+  const r = await grantAccess(c.env.DB, { userId, courseId: Number(body.courseId), amount: body.amount, method: body.method, note: body.note, by: c.get('user')!.id })
+  if (!r) return c.json({ error: 'not_found' }, 404)
+  return c.json({ ok: true, granted: r.granted })
 })
 
 admin.delete('/users/:id/enroll/:courseId', async (c) => {
-  const res = await c.env.DB.prepare(`DELETE FROM enrollments WHERE user_id = ?1 AND course_id = ?2`).bind(Number(c.req.param('id')), Number(c.req.param('courseId'))).run()
-  return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
+  const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
+  const ok = await revokeAccess(c.env.DB, { userId: Number(c.req.param('id')), courseId: Number(c.req.param('courseId')), note: body.note, by: c.get('user')!.id })
+  return ok ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
 })
 
 admin.get('/users/:id/enrollments', async (c) => {
   const { results } = await c.env.DB.prepare(`SELECT course_id FROM enrollments WHERE user_id = ?1`).bind(Number(c.req.param('id'))).all<{ course_id: number }>()
-  return c.json({ data: results.map((r) => r.course_id) })
+  // data: avvalgi ko'rinish (kurs id lari); courses va history: admin kartasidagi "Kurslari" bo'limi uchun
+  return c.json({ data: results.map((r) => r.course_id), ...(await userAccess(c.env.DB, Number(c.req.param('id')))) })
 })
 
 admin.patch('/users/:id', async (c) => {
