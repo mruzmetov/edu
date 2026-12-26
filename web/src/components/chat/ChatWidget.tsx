@@ -5,6 +5,7 @@ import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from '../../../../shared/contact
 import { ApiError, apiGet, apiPost } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { systemText } from '../../lib/chatSystem'
+import { loginState, rememberBuy, takeBuy } from '../../lib/returnTo'
 import { onChatOpen } from '../../lib/chatBus'
 import { Icon } from '../icons/Icon'
 import { cx } from '../ui'
@@ -108,7 +109,11 @@ export function ChatWidget() {
 
   const askOperator = useCallback(
     async (courseId?: number) => {
-      if (!userId) return pushLocal({ sender: 'system', body: 'login_required' })
+      if (!userId) {
+        // Mehmon: kirgach shu sahifaga qaytadi va (kurs so'ralgan bo'lsa) murojaat o'zi yuboriladi
+        if (courseId) rememberBuy(courseId)
+        return pushLocal({ sender: 'system', body: 'login_required' })
+      }
       try {
         apply(await apiPost<View>('/chat/operator', { courseId, lang }))
       } catch {
@@ -156,6 +161,15 @@ export function ChatWidget() {
     const timer = setInterval(check, POLL_CLOSED_MS)
     return () => clearInterval(timer)
   }, [open, userId])
+
+  // Mehmon narx tugmasini bosib, keyin kirgan: chat ochiladi va o'sha kurs bo'yicha murojaat yuboriladi
+  useEffect(() => {
+    if (!userId) return
+    const courseId = takeBuy()
+    if (!courseId) return
+    setOpen(true)
+    void askOperator(courseId)
+  }, [userId, askOperator])
 
   // Boshqa joydan ochish: masalan, pullik kurs narxi tugmasi
   useEffect(
@@ -236,7 +250,7 @@ export function ChatWidget() {
           {systemText(t, m.body)}
           {WITH_PHONE.has(m.body) && <span className="mt-1 block">{phoneLink}</span>}
           {m.body === 'login_required' && (
-            <Link to="/kirish" onClick={() => setOpen(false)} className="mt-1.5 inline-flex h-7 items-center rounded-full bg-brand-500 px-3 text-[11px] font-semibold text-white hover:bg-brand-strong">
+            <Link to="/kirish" state={loginState(pathname)} onClick={() => setOpen(false)} className="mt-1.5 inline-flex h-7 items-center rounded-full bg-brand-500 px-3 text-[11px] font-semibold text-white hover:bg-brand-strong">
               {t('chat.login')}
             </Link>
           )}

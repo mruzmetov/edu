@@ -49,6 +49,14 @@ npm run deploy
 2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
 3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
 
+Qo'shimcha qoidalar:
+
+- **Kirgach qaytish:** yopiq sahifa (masalan dars havolasi) yoki kurs sahifasidan kirishga o'tgan foydalanuvchi kirgach o'sha sahifaga qaytadi (`web/src/lib/returnTo.ts`; faqat saytning ichki manzili qabul qilinadi). Mehmon pullik kurs narxini bosgan bo'lsa, kirgach chat ochilib, shu kurs bo'yicha murojaat o'zi yuboriladi.
+- **Sessiya tugashi:** har qanday so'rov `401` qaytarsa, foydalanuvchi chiqariladi, yopiq sahifadan kirish sahifasiga o'tkaziladi va sababi yoziladi. Tugmalar xatoda jim qolmaydi: yozilish, dars bosqichini yakunlash va test topshirishda xabar chiqadi.
+- **Kirish limiti:** bitta IP dan 10 daqiqada 60 ta kirish so'rovi (`MAX_REQUESTS_PER_IP`), bitta Wi-Fi'dagi sinf to'liq kira olishi uchun. Kodni topishga urinish alohida cheklangan (5 ta).
+- **Shartlar va maxfiylik:** `/shartlar` va `/maxfiylik` sahifalari, matni ikki tilda `web/src/content/legal.ts` da. Yangi turdagi ma'lumot saqlana boshlasa yoki to'lov tartibi o'zgarsa, shu fayl ham yangilanadi.
+- **Bosh sahifadagi ko'rsatkichlar** qo'lda yozilmaydi: kurslar soni bazadan olinadi, e'lon qilingan kurs bo'lmasa ko'rsatilmaydi.
+
 ### Adminni tayinlash
 
 1. Botga `/id` yozing: u Telegram ID raqamingizni aytadi.

@@ -40,10 +40,11 @@
     "browse": "Kurslarni ko'rish"
   },
   "stats": {
-    "rating": "o'rtacha baho",
-    "courses": "kurs, 8 yo'nalish",
-    "students": "faol o'quvchi",
-    "qr": "tekshiriladigan sertifikat"
+    "courses": "e'lon qilingan kurs",
+    "qr": "tekshiriladigan sertifikat",
+    "langs": "tilda: o'zbek va rus",
+    "assistant": "chat yordamchisi",
+    "xp": "har bir dars uchun ball"
   },
   "banner": {
     "region": "Reklama bannerlari",
@@ -73,7 +74,6 @@
     "submit": "Kirish",
     "checking": "Tekshirilmoqda...",
     "newLink": "Yangi havola olish",
-    "terms": "Kirish orqali siz foydalanish shartlariga rozilik bildirasiz.",
     "errors": {
       "invalid_input": "Kod 6 ta raqamdan iborat bo'lishi kerak.",
       "expired": "Havola yoki kod muddati tugagan. Yangi havola oling.",
@@ -87,7 +87,9 @@
     },
     "qr": "Telefoningizda skanerlang",
     "qrAlt": "Telegram bot havolasining QR kodi",
-    "resendIn": "Yangi havola: {{s}} s"
+    "resendIn": "Yangi havola: {{s}} s",
+    "termsRich": "Kirish orqali siz <terms>foydalanish shartlari</terms> va <privacy>maxfiylik siyosati</privacy>ga rozilik bildirasiz.",
+    "sessionExpired": "Sessiya muddati tugagan. Davom etish uchun qayta kiring."
   },
   "user": {
     "logout": "Chiqish",
@@ -169,7 +171,8 @@
     "payNoteNoPreview": "To'lov operator orqali amalga oshiriladi.",
     "draftLesson": "Qoralama",
     "archivedNote": "Bu kurs katalogdan olingan. Siz kursga yozilgansiz, shuning uchun darslar sizga ochiq qoladi.",
-    "draftNote": "Kurs hali e'lon qilinmagan: uni faqat admin va kurs o'qituvchisi ko'radi."
+    "draftNote": "Kurs hali e'lon qilinmagan: uni faqat admin va kurs o'qituvchisi ko'radi.",
+    "enrollFailed": "Kursga yozib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."
   },
   "lab": {
     "tabs": {
@@ -205,7 +208,8 @@
     "paidAction": "Operatorga yozish",
     "cooldown": "Keyingi urinish {{time}} dan keyin mumkin.",
     "submitFailed": "Javoblar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
-    "sessionExpired": "Sessiya tugagan. Sahifani yangilab, qayta kiring."
+    "sessionExpired": "Sessiya tugagan. Sahifani yangilab, qayta kiring.",
+    "saveFailed": "Natija saqlanmadi. Internetni tekshirib, qayta urinib ko'ring."
   },
   "admin": {
     "title": "Admin paneli",
@@ -559,5 +563,12 @@
       "send_failed": "Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
       "access_granted_course": "To'lov tasdiqlandi: «{{course}}» kursiga kirish ochildi. O'qishni boshlashingiz mumkin!"
     }
+  },
+  "legal": {
+    "eyebrow": "Hujjatlar",
+    "updated": "Oxirgi yangilanish: {{date}}",
+    "seeAlso": "Shuningdek o'qing:",
+    "terms": "Foydalanish shartlari",
+    "privacy": "Maxfiylik siyosati"
   }
 }

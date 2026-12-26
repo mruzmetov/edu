@@ -74,6 +74,7 @@ export function LabPage() {
   const [toast, setToast] = useState<{ gained: number; xp: XpInfo } | null>(null)
   const [busy, setBusy] = useState(false)
   const [testErr, setTestErr] = useState<string | null>(null)
+  const [actionErr, setActionErr] = useState<string | null>(null)
   // Keyingi urinishgacha kutish: server aytgan vaqt, ekranda soniyama-soniya sanaladi
   const [retryAt, setRetryAt] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -172,9 +173,11 @@ export function LabPage() {
     try {
       const r = await apiPost<{ gained: number; xp: XpInfo }>(`/labs/${lab.id}/complete`, { part })
       if (part !== 'sim') setData({ ...data, progress: { ...progress, [part]: true } })
+      setActionErr(null)
       showToast(r.gained, r.xp)
-    } catch {
-      /* tarmoq xatosi: keyingi urinishda qayta yuboriladi */
+    } catch (e) {
+      // Sessiya tugagan bo'lsa (401) sahifa kirishga o'tkazadi; boshqa xatoda tugma jim qolmaydi
+      if (!(e instanceof ApiError && e.status === 401)) setActionErr(t('lab.saveFailed'))
     }
   }
 
@@ -277,6 +280,11 @@ export function LabPage() {
               id={tabs.length > 0 ? panelId(current) : undefined}
               aria-labelledby={tabs.length > 0 ? tabId(current) : undefined}
             >
+              {actionErr && (
+                <p role="alert" className="mb-4 rounded-2xl border border-red-500/25 bg-red-500/5 px-4 py-3 text-sm text-red-700">
+                  {actionErr}
+                </p>
+              )}
               {current === 'video' && lab.youtubeId && (
                 <VideoWithTranscript videoId={lab.youtubeId} cues={lab.transcript} onWatched={() => !progress.video && complete('video')} />
               )}

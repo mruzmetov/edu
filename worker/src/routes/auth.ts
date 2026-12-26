@@ -7,8 +7,12 @@ import { avatarUrl, PHOTO_TTL_MS, refreshPhoto } from '../lib/avatar'
 
 /** Kirish so'rovi (deep link) amal qilish muddati */
 const REQUEST_TTL_MS = 10 * 60_000
-/** Bir IP dan 10 daqiqada ruxsat etilgan kirish so'rovlari */
-const MAX_REQUESTS_PER_IP = 8
+/**
+ * Bir IP dan 10 daqiqada ruxsat etilgan kirish so'rovlari. Bitta Wi-Fi ortidagi butun sinf (30 o'quvchi, ba'zilari
+ * havolani qayta so'raydi) bir vaqtda kira olishi kerak; chegara faqat jadvalni to'ldirib tashlashdan himoya qiladi.
+ * Kodni topishga urinish alohida cheklangan (MAX_ATTEMPTS).
+ */
+export const MAX_REQUESTS_PER_IP = 60
 /** Kodni kiritishga urinishlar soni */
 export const MAX_ATTEMPTS = 5
 
