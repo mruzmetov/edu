@@ -91,7 +91,9 @@
         "look": "Ko'rinish va nashr"
       },
       "categoryPick": "Yo'nalishni tanlang",
-      "categoryLegacy": "{{name}} (eski nom, yangisini tanlang)"
+      "categoryLegacy": "{{name}} (eski nom, yangisini tanlang)",
+      "price": "Narxi (so'm)",
+      "priceHint": "Bo'sh yoki 0 bo'lsa kurs bepul. Pullik kursda birinchi dars hammaga ochiq, qolganlari kirish ochilgach ko'rinadi."
     },
     "subjects": {
       "subtitle": "Attestatsiyaga tayyorlov fanlari",
@@ -156,6 +158,47 @@
       "addLab": "«{{name}}» kursiga dars qo'shish",
       "sectionPlacement": "Yo'nalish va manzil",
       "sectionLook": "Ko'rinish va holat"
+    },
+    "chat": {
+      "subtitle": "Saytdagi chatdan kelgan murojaatlar. Javobni shu yerda yoki Telegram botida (bot xabariga «Reply» qilib) yozing.",
+      "statusOn": "Siz onlaynsiz",
+      "statusOff": "Siz oflaynsiz",
+      "stayOnline": "Sahifa yopiq bo'lsa ham onlayn ko'rinish",
+      "stayOnlineHint": "Shu sahifa ochiq turganda avtomatik onlayn bo'lasiz. Telegramdan javob berayotgan bo'lsangiz, shu belgini yoqing (botda: /online va /offline).",
+      "empty": "Hozircha murojaat yo'q",
+      "emptyText": "Foydalanuvchi operatorga yozsa yoki pullik kurs narxi tugmasini bossa, suhbat shu yerda paydo bo'ladi.",
+      "pick": "Suhbatni tanlang",
+      "waiting": "Operator bilan suhbatda",
+      "waitingCount": "{{count}} tasi javob kutmoqda",
+      "withAi": "AI yordamchi bilan",
+      "enrolled": "Kirish ochilgan",
+      "grant": "Kirishni ochish",
+      "grantHint": "To'lovni olganingizdan keyin tasdiqlang:",
+      "grantYes": "Ha, ochish",
+      "close": "Yakunlash",
+      "reply": "Javob yozing…",
+      "back": "Suhbatlar ro'yxati"
+    },
+    "announce": {
+      "subtitle": "E'lon tanlangan foydalanuvchilarning qo'ng'iroqchasida 30 kun ko'rinadi.",
+      "new": "Yangi e'lon",
+      "fieldTitle": "Sarlavha",
+      "fieldBody": "Matn",
+      "bodyHint": "Ixtiyoriy, 600 belgigacha.",
+      "audience": "Kimlarga",
+      "audiences": {
+        "all": "Hammaga",
+        "students": "O'quvchilarga",
+        "teachers": "O'qituvchilarga"
+      },
+      "publish": "E'lon qilish",
+      "published": "E'lon yuborildi.",
+      "listTitle": "Yuborilgan e'lonlar",
+      "empty": "Hali e'lon yo'q",
+      "emptyText": "Birinchi e'lonni chapdagi shakl orqali yuboring.",
+      "deleteConfirm": "E'lon o'chirilsinmi?",
+      "active": "Ko'rinmoqda",
+      "expired": "Muddati o'tgan"
     }
   }
 }

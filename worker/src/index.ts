@@ -10,6 +10,10 @@ import { admin } from './routes/admin'
 import { adminContent } from './routes/adminContent'
 import { teach } from './routes/teach'
 import { notifications } from './routes/notifications'
+import { avatar } from './routes/avatar'
+import { chat } from './routes/chat'
+import { adminChat } from './routes/adminChat'
+import { announcements } from './routes/announcements'
 import { courses } from './routes/courses'
 import { labs } from './routes/labs'
 import { dashboard } from './routes/dashboard'
@@ -41,6 +45,10 @@ app.route('/review', review)
 app.route('/leaderboard', leaderboard)
 app.route('/certificates', certificates)
 app.route('/notifications', notifications)
+app.route('/avatar', avatar)
+app.route('/chat', chat)
+app.route('/admin/chat', adminChat)
+app.route('/admin/announcements', announcements)
 app.route('/admin', admin)
 app.route('/admin', adminContent)
 app.route('/teach', teach)

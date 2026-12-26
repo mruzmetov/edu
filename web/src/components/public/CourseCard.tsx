@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, buttonClass, cx } from '../ui'
 import { Icon } from '../icons/Icon'
 import { useCatalog } from '../../lib/catalog'
+import { formatSum } from '../../../../shared/money'
 
 export interface CourseCardData {
   id: number
@@ -13,6 +14,8 @@ export interface CourseCardData {
   coverUrl: string | null
   labCount: number
   studentCount: number
+  /** So'mda; 0 bo'lsa bepul. Berilmasa narx belgisi ko'rsatilmaydi */
+  price?: number
 }
 
 /**
@@ -20,7 +23,7 @@ export interface CourseCardData {
  * sarlavha, 2 qatorli tavsif, meta va to'liq kenglikdagi tugma. Butun kartochka bitta havola.
  */
 export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCardData; as?: 'h2' | 'h3' }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const cat = useCatalog()
   return (
     <Link
@@ -36,6 +39,11 @@ export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCa
           </span>
         )}
         <Badge className="absolute top-3 left-3 shadow-sm">{cat.labelOf(c.category)}</Badge>
+        {c.price !== undefined && (
+          <span className={cx('absolute top-3 right-3 rounded-full bg-ink-900 px-2.5 py-1 text-[11px] leading-none font-bold shadow-sm', c.price > 0 ? 'text-brand-700' : 'text-emerald-800')}>
+            {c.price > 0 ? formatSum(c.price, i18n.language) : t('courses.free')}
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-5">
         <Heading className="text-lg leading-snug font-bold text-ink-100 group-hover:text-brand-700">{c.title}</Heading>
