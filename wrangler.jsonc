@@ -3,6 +3,15 @@
   "name": "edu",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Sayt manzili. Domen Cloudflare'da faol (Active) bo'lishi kerak; DNS yozuvi va sertifikatni Cloudflare o'zi yaratadi.
+  "routes": [
+    { "pattern": "zinnuraxon.uz", "custom_domain": true },
+    { "pattern": "www.zinnuraxon.uz", "custom_domain": true }
+  ],
+  // Eski manzil (edu.ruzmetov.workers.dev) ham ishlayversin: routes berilganda u sukut bo'yicha o'chadi
+  "workers_dev": true,
+  // Cloudflare panelida qo'lda kiritilgan oddiy o'zgaruvchilar har deployda o'chib ketmasin
+  "keep_vars": true,
   // Bitta Worker: SPA statik fayllarini (bepul) va /api/* ni xizmat qiladi
   "assets": {
     "directory": "./dist",
@@ -19,6 +28,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Workers AI: saytdagi AI yordamchi (kuniga 10 000 neyron bepul; tugasa chat operatorga yo'naltiradi)
+  "ai": { "binding": "AI" },
   // Har 10 daqiqada: Telegram eslatmalari (bepul tarifda Cron Triggers mavjud; bir martada 40 ta xabar)
   "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {

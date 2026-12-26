@@ -5,6 +5,12 @@ import type { IconName } from '../components/icons/Icon'
  * Havola yoki band qo'shish/o'zgartirish faqat shu faylda qilinadi (Header va Footer shu yerdan o'qiydi).
  */
 
+/**
+ * Sayt test (sinov) rejimida: bosh sahifa tepasida belgi ko'rsatiladi (components/home/TestModeNotice.tsx).
+ * To'liq ishga tushganda false qiling.
+ */
+export const TEST_MODE = true
+
 export const TELEGRAM_CHANNEL_URL = 'https://t.me/+mZuxhi2pV8FkM2Qy'
 /** Platformani ishlab chiqqan firma: footerda logo va nomi bilan ko'rsatiladi. Sayti bo'lsa, url ga yozing */
 export const DEVELOPER = {

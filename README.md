@@ -83,6 +83,64 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
+## O'qituvchi studiyasi
+
+O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'limlarida (`/oqituvchi/...`) o'z kurslarini o'zi yuritadi. API: `/api/teach/*`.
+
+- **Kurs yaratish:** yangi kurs har doim qoralama bo'lib, o'qituvchining o'ziga biriktirilib saqlanadi.
+- **Tasdiqlash:** kursni saytga chiqarish adminda qoladi (admin panel > Kurslar > "E'lon qilingan"). O'qituvchi bu belgini ham, kurs o'qituvchisini ham o'zgartira olmaydi.
+- **Darslar:** o'qituvchi faqat o'z kurslariga dars qo'shadi va tahrirlaydi; talablar admin bilan bir xil (YouTube video, https havolalar, 100 tagacha savol). Attestatsiya faniga biriktira olmaydi.
+- **Ko'rinish:** tasdiqlanmagan kursning darsi "e'lon qilingan" bo'lsa ham o'quvchiga ochilmaydi. O'qituvchi o'z darsini oldindan ko'ra oladi.
+- **O'chirish:** o'qituvchi faqat tasdiqlanmagan va o'quvchisi yo'q kursni, hamda o'quvchilar natijasi yo'q darsni o'chiradi. Qolganini admin o'chiradi.
+- Admin panel va uning imkoniyatlari o'zgarmagan.
+
+## Sertifikatlar
+
+- **Shart:** kursdagi e'lon qilingan, testi bor har bir laboratoriyaning testi topshirilgan bo'lsin (testi yo'q laboratoriya hisobga kirmaydi; kamida bitta testli laboratoriya kerak).
+- **Olish:** o'quvchi kurs sahifasida ism-familiyasini tasdiqlab "Sertifikatni olish"ni bosadi. Ism keyin o'zgarmaydi; bir kursga bitta sertifikat.
+- **Tekshirish:** har sertifikatning raqami bor (`ZE-XXXXX-XXXXX`). `/sertifikat/<raqam>` sahifasi kirishsiz ochiladi, QR kod shu sahifaga olib boradi.
+- **Chop etish:** sertifikat sahifasidagi tugma A4 albom varaq chiqaradi (brauzerda "PDF sifatida saqlash").
+- **Bekor qilish:** hozircha faqat bazada (`certificates.revoked_at`), admin panelda tugma yo'q.
+- Ism va kurs nomi berilgan paytdagi holatida saqlanadi: kurs keyin o'zgarsa yoki o'chirilsa ham sertifikat o'zgarmaydi.
+
+## Bildirishnomalar va bosh panel
+
+Header'dagi qo'ng'iroqcha (rejim tugmasi yonida) kirgan foydalanuvchiga yangiliklarni ko'rsatadi. Ro'yxat har so'rovda mavjud ma'lumotdan yig'iladi (`GET /api/notifications`); qo'lda yoziladigani faqat admin e'lonlari.
+
+- **Hammaga:** yaqin 7 kundagi kalendar tadbirlari (kalendardagi ko'rish qoidasi bilan).
+- **O'quvchiga:** yozilgan kursidagi topshirilmagan darsning yaqin muddati, yozilgandan keyin qo'shilgan yangi dars (14 kun), berilgan sertifikat (30 kun).
+- **O'qituvchiga:** kursi tasdiqlangani (`courses.published_at`), kurslariga shu haftada yozilganlar soni.
+- **Adminga:** tasdiq kutayotgan kurslar soni (o'qituvchisi va kamida bitta darsi bor qoralamalar), chatda operator javobini kutayotgan suhbatlar soni.
+- **Tavsiyalar (o'quvchiga):** boshlangan kursda 3 kundan beri dars o'tilmagan bo'lsa keyingi dars («Davom eting», 30 kungacha); kurs testlari tugab, sertifikat olinmagan bo'lsa «Sertifikat tayyor».
+- **E'lonlar:** admin `/admin/elonlar` sahifasida yozadi (sarlavha, matn, kimlarga: hammaga, o'quvchilarga yoki o'qituvchilarga). E'lon qo'ng'iroqchada 30 kun ko'rinadi; Telegramga yuborilmaydi.
+
+Ro'yxat ochilganda `POST /api/notifications/seen` `users.notifications_seen_at` ni yangilaydi; undan keyin paydo bo'lganlar o'qilmagan hisoblanadi. Ko'pi bilan 20 ta yozuv qaytadi.
+
+Bosh panel (`/panel`) rolga qarab farq qiladi: o'quv bloklari (XP, seriya, nishonlar, kurslarim, sertifikatlar) o'quvchiga doim, admin va o'qituvchiga esa faqat o'zi ham kursga yozilgan yoki ball to'plagan bo'lsa ko'rinadi. Admin platforma statistikasi va tasdiq kutayotgan kurslarni, o'qituvchi o'zi o'qitayotgan kurslarni ko'radi.
+
+## Pullik kurslar
+
+Kursga narx admin panelidagi kurs shaklida qo'yiladi (`courses.price`, so'mda; bo'sh yoki 0 bo'lsa bepul). Onlayn to'lov yo'q: to'lov operator bilan kelishiladi.
+
+- Pullik kursda birinchi dars hammaga ochiq (tanishuv), qolganlari qulflangan: `GET /api/labs/:id`, bajarish va test `402 payment_required` qaytaradi. O'quvchi o'zi yozila olmaydi, sertifikat ham kirish ochilgandan keyingina beriladi.
+- Kurs sahifasidagi narx tugmasi (masalan «2 400 000 so'm») chatni ochadi va operatorga «shu kursni sotib olmoqchiman» degan murojaat yuboradi.
+- To'lovni olgach admin `/admin/chatlar` dagi suhbatda **Kirishni ochish** ni bosadi (yoki `POST /api/admin/users/:id/enroll`). Shundan keyin kurs to'liq ochiladi.
+- Admin va kursning o'z o'qituvchisi to'lovsiz ko'radi. Kurs pullik qilinishidan oldin yozilgan o'quvchilarning kirishi saqlanadi.
+
+## Chat: AI yordamchi va operator
+
+Saytning o'ng past burchagida doimiy chat turadi (`web/src/components/chat/ChatWidget.tsx`, `/api/chat`).
+
+- **AI yordamchi:** Cloudflare Workers AI (`wrangler.jsonc` dagi `ai` binding, model `worker/src/lib/assistant.ts` da). Unga platforma qoidalari va bazadagi e'lon qilingan kurslar (narxi bilan) beriladi, shuning uchun narxni o'ylab topmaydi. Bepul tarifda kuniga 10 000 neyron bor (bitta javob taxminan 10 neyron); limit tugasa yoki xato bo'lsa chat operator va telefon raqamini taklif qiladi.
+- **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol (IP bo'yicha). **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi.
+- **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi.
+- **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi). Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
+- Tizim xabarlari bazada kod sifatida saqlanadi (`operator_waiting`, `operator_offline`, `access_granted` va h.k.) va ikki tilda ko'rsatiladi.
+
+## Telegram profil rasmi
+
+Kirishda bot foydalanuvchining Telegram profil rasmini oladi (`getUserProfilePhotos`), kichik nusxasini bazaga saqlaydi (`user_photos`) va sayt uni `/api/avatar/:id` orqali ko'rsatadi (faqat kirganlarga). Rasm 7 kunda bir marta yangilanadi. Foydalanuvchi maxfiylik sozlamasida rasmni yashirgan bo'lsa yoki rasm qo'ymagan bo'lsa, ismining bosh harfi ko'rinadi. Bot tokeni sozlanmagan muhitda (masalan lokalda) bu qadam o'tkazib yuboriladi.
+
 ## Kalendar
 
 `/kalendar` (mehmondan tashqari barcha rollar). Oy, hafta va ro'yxat ko'rinishlari, tanlangan kun paneli, `.ics` eksport.

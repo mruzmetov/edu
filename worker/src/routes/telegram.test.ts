@@ -91,4 +91,28 @@ describe('/setup', () => {
     const res = await telegram.request('/setup', { method: 'POST', body: new URLSearchParams({ key: 'wrong-key-wrong-key' }) }, env)
     expect(res.status).toBe(403)
   })
+
+  it("GET yetishmayotgan secretlarni ko'rsatadi, qiymatlarni esa oshkor qilmaydi", async () => {
+    const html = await (await telegram.request('/setup', {}, { TELEGRAM_BOT_TOKEN: 'secret-token-value' } as unknown as Env)).text()
+    expect(html).toContain('❌ <code>TELEGRAM_WEBHOOK_SECRET</code>')
+    expect(html).toContain('✅ <code>TELEGRAM_BOT_TOKEN</code>')
+    expect(html).not.toContain('secret-token-value')
+  })
+
+  it("POST bot nomi tokenga mos kelmasa, buni aniq aytadi", async () => {
+    const real = globalThis.fetch
+    globalThis.fetch = (async (url: string) =>
+      Response.json(String(url).endsWith('/getMe') ? { ok: true, result: { username: 'real_bot' } } : { ok: true, result: {} })) as typeof fetch
+    try {
+      const res = await telegram.request(
+        'https://edu.example/setup',
+        { method: 'POST', body: new URLSearchParams({ key: SECRET }) },
+        { ...env, TELEGRAM_BOT_USERNAME: 'other_bot' },
+      )
+      expect(res.status).toBe(502)
+      expect(await res.text()).toContain('"real_bot"')
+    } finally {
+      globalThis.fetch = real
+    }
+  })
 })

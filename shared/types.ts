@@ -18,4 +18,6 @@ export interface PublicUser {
   username: string | null
   role: Exclude<Role, 'guest'>
   locale: Locale
+  /** Telegram profil rasmi; yo'q bo'lsa null */
+  avatarUrl?: string | null
 }

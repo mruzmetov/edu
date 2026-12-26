@@ -158,11 +158,29 @@
 }
 .animate-pop { animation: pop-in 0.14s ease-out; }
 
+/* Test rejimi belgisi ustidan sirpanib o'tadigan yorug'lik (TestModeNotice) */
+@keyframes test-shine {
+  0% { transform: translateX(-180px) skewX(-18deg); }
+  60%, 100% { transform: translateX(100vw) skewX(-18deg); }
+}
+.animate-test-shine { animation: test-shine 5s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee, .animate-pop { animation: none; }
+  .animate-test-shine { animation: none; display: none; }
 }
 
 @keyframes banner-progress {
   from { width: 0%; }
   to { width: 100%; }
+}
+
+/* Chop etish: faqat sertifikat varag'i, butun A4 albom sahifaga (CertificatePage @page o'lchamini qo'yadi) */
+.cert-sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+@media print {
+  header, footer { display: none !important; }
+  html, body { background: #fff !important; }
+  .cert-page { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .cert-frame { margin: 0 !important; }
+  .cert-sheet { position: fixed; top: 0; left: 0; width: 297mm !important; height: 210mm !important; border-radius: 0 !important; box-shadow: none !important; }
 }

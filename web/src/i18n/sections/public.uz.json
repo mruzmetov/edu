@@ -47,7 +47,13 @@
       "ctaTitle": "O'qishni bugun boshlang",
       "ctaText": "Parol kerak emas: Telegram orqali bir daqiqada kirasiz, natijalaringiz shaxsiy kabinetda saqlanadi.",
       "ctaRegister": "Ro'yxatdan o'tish",
-      "ctaBrowse": "Kurslarni ko'rish"
+      "ctaBrowse": "Kurslarni ko'rish",
+      "testMode": {
+        "badge": "Test rejimi",
+        "text": "Sayt sinov rejimida ishlamoqda.",
+        "link": "Xato haqida yozish",
+        "close": "Belgini yopish"
+      }
     },
     "directions": {
       "eyebrow": "Katalog",

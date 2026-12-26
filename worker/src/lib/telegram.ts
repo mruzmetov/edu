@@ -4,6 +4,8 @@ export interface TgUpdate {
   message?: {
     message_id: number
     text?: string
+    /** Admin bot xabariga "reply" qilganda: javob saytdagi chatga yo'naltiriladi */
+    reply_to_message?: { message_id: number }
     chat: { id: number; type: string }
     from?: { id: number; is_bot: boolean; first_name: string; last_name?: string; username?: string; language_code?: string }
   }
@@ -28,11 +30,11 @@ export function escapeHtml(s: string): string {
 }
 
 /** Parametrsiz bot buyruqlari. /admin ataylab yo'q: adminlar faqat ADMIN_TELEGRAM_IDS yoki admin paneli orqali tayinlanadi */
-export type BotCommand = 'id' | 'stop' | 'resume' | 'help'
+export type BotCommand = 'id' | 'stop' | 'resume' | 'help' | 'online' | 'offline'
 
 export function parseCommand(text: string | undefined): BotCommand | null {
   if (!text) return null
-  const m = /^\/(id|myid|stop|resume|help)(?:@\w+)?\s*$/.exec(text.trim())
+  const m = /^\/(id|myid|stop|resume|help|online|offline)(?:@\w+)?\s*$/.exec(text.trim())
   if (!m) return null
   return m[1] === 'myid' ? 'id' : (m[1] as BotCommand)
 }

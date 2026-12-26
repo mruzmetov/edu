@@ -3,15 +3,36 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
+import { firstLabId, hasCourseAccess } from '../lib/access'
 
 export const labs = new Hono<AppEnv>()
 labs.use('*', requireRole())
 
-async function loadLab(db: D1Database, id: number, isAdmin: boolean) {
-  return db
-    .prepare(`SELECT * FROM labs WHERE id = ?1 ${isAdmin ? '' : 'AND is_published = 1'}`)
+/**
+ * O'quvchiga dars faqat e'lon qilingan bo'lsa va (kursga tegishli bo'lsa) kursi ham e'lon qilingan bo'lsa ko'rinadi:
+ * admin tasdiqlamagan kursning darsi to'g'ridan-to'g'ri havola bilan ham ochilmaydi.
+ * preview berilsa: admin hammasini, o'qituvchi o'z kursining darslarini e'lon qilinmagan holida ham ko'ra oladi.
+ */
+async function loadLab(db: D1Database, id: number, preview?: { id: number; role: string }) {
+  const lab = await db
+    .prepare(
+      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price
+       FROM labs l LEFT JOIN courses k ON k.id = l.course_id WHERE l.id = ?1`,
+    )
     .bind(id)
     .first<Record<string, unknown>>()
+  if (!lab) return null
+  const open = !!lab.is_published && (lab.course_id == null || !!lab.course_published)
+  const canPreview = !!preview && (preview.role === 'admin' || (preview.role === 'teacher' && lab.course_teacher_id === preview.id))
+  return open || canPreview ? lab : null
+}
+
+/** Pullik kurs darsi: kirish ochilmagan bo'lsa faqat birinchi (tanishuv) darsi ochiq */
+async function paidLocked(db: D1Database, lab: Record<string, unknown>, user: { id: number; role: 'student' | 'teacher' | 'admin' }): Promise<boolean> {
+  if (lab.course_id == null) return false
+  const course = { id: lab.course_id, price: lab.course_price, teacher_id: lab.course_teacher_id }
+  if (await hasCourseAccess(db, user, course)) return false
+  return (await firstLabId(db, lab.course_id)) !== lab.id
 }
 
 async function touchProgress(db: D1Database, userId: number, labId: number, column: 'video_done_at' | 'slides_done_at') {
@@ -32,8 +53,9 @@ async function totalXp(db: D1Database, userId: number) {
 labs.get('/:id', async (c) => {
   const user = c.get('user')!
   const locale = pickLocale(c.req.query('lang'))
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user.role === 'admin')
+  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), user)
   if (!lab) return c.json({ error: 'not_found' }, 404)
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id }, 402)
 
   const [{ results: qs }, progress, course, subject] = await Promise.all([
     c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
@@ -75,8 +97,9 @@ labs.get('/:id', async (c) => {
 labs.post('/:id/complete', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ part?: string }>().catch(() => ({}) as { part?: string })
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), false)
+  const lab = await loadLab(c.env.DB, Number(c.req.param('id')))
   if (!lab) return c.json({ error: 'not_found' }, 404)
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
   const labId = lab.id as number
 
   let gained = 0
@@ -97,8 +120,9 @@ labs.post('/:id/complete', async (c) => {
 labs.post('/:id/test', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ answers?: unknown }>().catch(() => ({}) as { answers?: unknown })
-  const lab = await loadLab(c.env.DB, Number(c.req.param('id')), false)
+  const lab = await loadLab(c.env.DB, Number(c.req.param('id')))
   if (!lab) return c.json({ error: 'not_found' }, 404)
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
   const labId = lab.id as number
 
   const { results } = await c.env.DB.prepare(

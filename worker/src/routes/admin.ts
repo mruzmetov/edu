@@ -22,13 +22,37 @@ admin.get('/users', async (c) => {
   }
   params.push(limit, (page - 1) * limit)
   const { results } = await c.env.DB.prepare(
-    `SELECT id, first_name, last_name, username, role, is_blocked, created_at, last_login_at FROM users
+    `SELECT id, first_name, last_name, username, role, is_blocked, created_at, last_login_at, photo_v FROM users
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY created_at DESC LIMIT ?${params.length - 1} OFFSET ?${params.length}`,
   )
     .bind(...params)
     .all()
   return c.json({ data: results, page })
+})
+
+/** Kursga kirishni qo'lda ochish yoki yopish (pullik kurs to'lovi chatdan tashqarida kelishilganda) */
+admin.post('/users/:id/enroll', async (c) => {
+  const userId = Number(c.req.param('id'))
+  const body = await c.req.json<{ courseId?: unknown }>().catch(() => ({}) as { courseId?: unknown })
+  const courseId = Number(body.courseId)
+  const [u, k] = await Promise.all([
+    c.env.DB.prepare(`SELECT 1 FROM users WHERE id = ?1`).bind(userId).first(),
+    c.env.DB.prepare(`SELECT 1 FROM courses WHERE id = ?1`).bind(courseId).first(),
+  ])
+  if (!u || !k) return c.json({ error: 'not_found' }, 404)
+  await c.env.DB.prepare(`INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?1, ?2)`).bind(userId, courseId).run()
+  return c.json({ ok: true })
+})
+
+admin.delete('/users/:id/enroll/:courseId', async (c) => {
+  const res = await c.env.DB.prepare(`DELETE FROM enrollments WHERE user_id = ?1 AND course_id = ?2`).bind(Number(c.req.param('id')), Number(c.req.param('courseId'))).run()
+  return res.meta.changes ? c.json({ ok: true }) : c.json({ error: 'not_found' }, 404)
+})
+
+admin.get('/users/:id/enrollments', async (c) => {
+  const { results } = await c.env.DB.prepare(`SELECT course_id FROM enrollments WHERE user_id = ?1`).bind(Number(c.req.param('id'))).all<{ course_id: number }>()
+  return c.json({ data: results.map((r) => r.course_id) })
 })
 
 admin.patch('/users/:id', async (c) => {
