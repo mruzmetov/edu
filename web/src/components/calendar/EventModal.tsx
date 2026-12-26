@@ -34,6 +34,8 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
   })
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Boshlanish vaqti o'tib ketgan: birinchi bosishda ogohlantiriladi, ikkinchisida saqlanadi
+  const [pastAsk, setPastAsk] = useState(false)
 
   const titleId = useId()
 
@@ -52,13 +54,22 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
 
   async function save(e: FormEvent) {
     e.preventDefault()
-    setBusy(true)
     setErr(null)
+    const startIso = localInputToIso(form.start)
+    // Kun bo'yi tadbir bugungi kun bo'lsa o'tgan hisoblanmaydi
+    const pastLimit = form.allDay ? Date.now() - 86_400_000 : Date.now()
+    // Mavjud tadbirning vaqti o'zgarmagan bo'lsa (masalan, nomi tuzatilyapti) so'ralmaydi
+    const sameStart = !!event && !!startIso && Date.parse(startIso) === Date.parse(event.startsAt)
+    if (!pastAsk && !sameStart && startIso && Date.parse(startIso) < pastLimit) {
+      setPastAsk(true)
+      return
+    }
+    setBusy(true)
     const body = {
       title: form.title,
       description: form.description,
       kind: form.kind,
-      startsAt: localInputToIso(form.start),
+      startsAt: startIso,
       endsAt: form.allDay ? null : localInputToIso(form.end),
       allDay: form.allDay,
       locationUrl: form.locationUrl,
@@ -139,7 +150,11 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('calendar.fields.start')}>
-              <Input type="datetime-local" required value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
+              <Input type="datetime-local" required value={form.start} onChange={(e) => {
+                  setForm({ ...form, start: e.target.value })
+                  setPastAsk(false)
+                }}
+              />
             </Field>
             {!form.allDay && (
               <Field label={t('calendar.fields.end')}>
@@ -157,13 +172,19 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
             <Icon name="bell" className="size-4 shrink-0" />
             {t('calendar.reminderNote')}
           </p>
+          {pastAsk && (
+            <p role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-500/30 bg-rose-300/20 px-4 py-3 text-sm text-ink-100">
+              <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-rose-700" />
+              {t('calendar.pastWarning')}
+            </p>
+          )}
           {err && <ErrorNote>{err}</ErrorNote>}
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-ink-100/8 px-6 py-4">
           <Button type="submit" disabled={busy}>
             <Icon name="check" className="size-4" />
-            {t('admin.save')}
+            {pastAsk ? t('calendar.pastConfirm') : t('admin.save')}
           </Button>
           <Button variant="outline" onClick={onClose}>
             {t('admin.cancel')}

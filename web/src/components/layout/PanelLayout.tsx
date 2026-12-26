@@ -41,6 +41,7 @@ export function PanelLayout() {
     { to: '/kalendar', label: t('nav.calendar'), icon: 'calendar' },
     { to: '/kurslar', label: t('nav.courses'), icon: 'book' },
     { to: '/attestatsiya', label: t('nav.attestation'), icon: 'award' },
+    { to: '/profil', label: t('user.profile'), icon: 'user' },
   ]
   const manage: Item[] =
     user.role === 'admin'

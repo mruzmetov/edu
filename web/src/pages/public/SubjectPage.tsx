@@ -7,6 +7,7 @@ import { ButtonLink, Container, EmptyState, Skeleton } from '../../components/ui
 import { useAuth } from '../../lib/auth'
 import { loginState } from '../../lib/returnTo'
 import { useApi } from '../../lib/useApi'
+import { usePageTitle } from '../../components/layout/Seo'
 
 interface SubjectDetail {
   subject: { id: number; slug: string; name: string; description: string | null; category: string; icon: string | null }
@@ -18,6 +19,7 @@ export function SubjectPage() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { data, error } = useApi<SubjectDetail>(`/attestation/subjects/${slug}?lang=${i18n.language}`)
+  usePageTitle(data?.subject.name)
 
   if (error)
     return (

@@ -45,9 +45,17 @@ export function badUrlField(b: Record<string, unknown>, ...keys: string[]): stri
 export const keep = (b: Record<string, unknown>, key: string, current: unknown, max = 5000): string | null =>
   key in b ? str(b[key], max) : typeof current === 'string' ? current : null
 
+/** Kirill harflari (rus va o'zbek kirill alifbosi) lotinga: ruscha nom ham o'qiladigan manzil beradi */
+const CYRILLIC: Record<string, string> = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p',
+  р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya',
+  ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h',
+}
+
 export function slugify(s: string) {
   return s
     .toLowerCase()
+    .replace(/[\u0400-\u04ff]/g, (ch) => CYRILLIC[ch] ?? '')
     .replace(/[ʻʼ'`]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
@@ -256,6 +264,8 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   } else if (Array.isArray(b.transcript)) {
     transcript = JSON.stringify(b.transcript)
   }
+  // Yuklangan transkripsiyani o'chirish: yangi matn berilmagan va belgi qo'yilgan bo'lsa
+  const clearTranscript = transcript === null && b.transcript_clear === true
   const qv = validateQuestions(b.questions)
   if (!qv.ok) return c.json({ error: qv.error }, 400)
   const bad = badUrlField(b, 'presentation_url', 'simulation_url')
@@ -361,11 +371,11 @@ export async function saveLab(c: Context<AppEnv>, id: number | null, scope?: { t
   } else {
     const r = await c.env.DB.prepare(
       `UPDATE labs SET course_id = ?2, title_uz = ?3, title_ru = ?4, summary_uz = ?5, summary_ru = ?6, youtube_id = ?7,
-         transcript_json = COALESCE(?8, transcript_json), presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
+         transcript_json = CASE WHEN ?21 = 1 THEN NULL ELSE COALESCE(?8, transcript_json) END, presentation_url = ?9, simulation_url = ?10, pass_percent = ?11,
          sort_order = ?12, is_published = ?13, due_at = ?14, subject_id = ?15, is_free_preview = ?16,
          review_status = ?17, review_note = ?18, review_at = ?19, approved_at = ?20, updated_at = datetime('now') WHERE id = ?1`,
     )
-      .bind(labId, ...params)
+      .bind(labId, ...params, clearTranscript ? 1 : 0)
       .run()
     if (!r.meta.changes) return c.json({ error: 'not_found' }, 404)
   }

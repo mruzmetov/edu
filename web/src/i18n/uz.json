@@ -50,7 +50,21 @@
     "region": "Reklama bannerlari",
     "goTo": "{{n}}-bannerga o'tish",
     "pause": "To'xtatish",
-    "play": "Davom ettirish"
+    "play": "Davom ettirish",
+    "fallback": {
+      "att": {
+        "badge": "Attestatsiya",
+        "title": "Oliy toifa o'qituvchi sertifikatini oling va 70% ustamaga ega bo'ling",
+        "subtitle": "Attestatsiya fanlari bo'yicha video darslar, prezentatsiyalar va sinov testlari",
+        "cta": "Batafsil"
+      },
+      "courses": {
+        "badge": "Kurslar",
+        "title": "O'zbek tilidagi video darslar, amaliy laboratoriyalar va testlar",
+        "subtitle": "Yo'nalishni tanlang va birinchi darsni bugun boshlang",
+        "cta": "Kurslarni ko'rish"
+      }
+    }
   },
   "lang": {
     "uz": "O'zbekcha",
@@ -98,7 +112,8 @@
       "student": "O'quvchi",
       "teacher": "O'qituvchi",
       "admin": "Administrator"
-    }
+    },
+    "profile": "Profil"
   },
   "dashboard": {
     "greeting": "Xush kelibsiz, {{name}}!",
@@ -209,7 +224,10 @@
     "cooldown": "Keyingi urinish {{time}} dan keyin mumkin.",
     "submitFailed": "Javoblar yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",
     "sessionExpired": "Sessiya tugagan. Sahifani yangilab, qayta kiring.",
-    "saveFailed": "Natija saqlanmadi. Internetni tekshirib, qayta urinib ko'ring."
+    "saveFailed": "Natija saqlanmadi. Internetni tekshirib, qayta urinib ko'ring.",
+    "tooEarly": "Materialni ko'rib chiqing: bosqich {{count}} soniyadan keyin o'zi belgilanadi.",
+    "testChanged": "Test savollari yangilandi. Javoblarni qaytadan belgilang.",
+    "simDoneShort": "Simulyatsiya bajarildi"
   },
   "admin": {
     "title": "Admin paneli",
@@ -397,14 +415,16 @@
     },
     "reminderNote": "Telegram orqali eslatma tadbirdan oldin avtomatik yuboriladi.",
     "xpEarned": "+{{n}} XP",
-    "wasActive": "Faol kun"
+    "wasActive": "Faol kun",
+    "pastWarning": "Boshlanish vaqti o'tib ketgan: bu tadbir uchun eslatma yuborilmaydi. Shunday saqlansinmi?",
+    "pastConfirm": "Baribir saqlash"
   },
   "attestation": {
     "title": "Attestatsiya",
     "lead": "Pedagog kadrlar attestatsiyasiga tayyorgarlik: har bir fan bo'yicha video darslar, prezentatsiyalar va sinov testlari.",
     "bannerBadge": "Oliy toifa",
     "bannerTitle": "Oliy toifa o'qituvchi sertifikatini oling va 70% ustamaga ega bo'ling",
-    "bannerText": "Fanlar bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni dashboardda kuzating.",
+    "bannerText": "Fanlar bo'yicha materiallarni o'rganing, sinov testlarini topshiring va natijangizni shaxsiy kabinetda kuzating.",
     "start": "Tayyorlanishni boshlash",
     "all": "Barchasi",
     "search": "Fan nomi bo'yicha qidirish",
@@ -443,12 +463,14 @@
     "telegramTitle": "Telegram kanalimiz",
     "telegramText": "Yangi kurslar, eslatmalar va e'lonlar birinchi bo'lib kanalda chiqadi.",
     "subscribe": "Obuna bo'lish",
-    "writeUs": "Savollaringizni Telegram orqali yozing",
+    "writeUs": "Savol bo'lsa, operatorga yozing yoki qo'ng'iroq qiling:",
     "social": "Ijtimoiy tarmoqlar",
     "rights": "Barcha huquqlar himoyalangan.",
     "qrNote": "Kirish faqat Telegram orqali, parolsiz.",
     "dashboard": "Shaxsiy kabinet",
-    "developedBy": "Ishlab chiquvchi"
+    "developedBy": "Ishlab chiquvchi",
+    "chat": "Chatni ochish",
+    "bot": "Bot"
   },
   "catalog": {
     "groups": {
@@ -588,5 +610,28 @@
     "seeAlso": "Shuningdek o'qing:",
     "terms": "Foydalanish shartlari",
     "privacy": "Maxfiylik siyosati"
+  },
+  "seo": {
+    "suffix": "Zinnuraxon Education",
+    "titles": {
+      "home": "Zinnuraxon Education: o'zbek tilidagi onlayn ta'lim platformasi",
+      "courses": "Kurslar",
+      "directions": "Yo'nalishlar",
+      "attestation": "Attestatsiya",
+      "how": "Qanday ishlaydi",
+      "teachers": "O'qituvchilar uchun",
+      "help": "Yordam",
+      "login": "Kirish",
+      "terms": "Foydalanish shartlari",
+      "privacy": "Maxfiylik siyosati",
+      "certificate": "Sertifikatni tekshirish",
+      "lab": "Dars",
+      "dashboard": "Shaxsiy kabinet",
+      "calendar": "Kalendar",
+      "profile": "Profil",
+      "admin": "Boshqaruv",
+      "teach": "O'qituvchi studiyasi",
+      "notFound": "Sahifa topilmadi"
+    }
   }
 }

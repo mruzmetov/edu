@@ -19,6 +19,8 @@ interface Dash {
   achievements: { id: string; icon: string; earned: boolean }[]
   courses: { id: number; slug: string; title: string; category: string; total: number; done: number }[]
   recent: { source: string; points: number; created_at: string }[]
+  /** Attestatsiya: boshlangan fanlar bo'yicha topshirilgan sinov testlari */
+  subjects?: { id: number; slug: string; name: string; total: number; done: number; avg: number | null }[]
   teaching?: { id: number; slug: string; title: string; students: number; newWeek: number; published: boolean; review: string | null }[]
   platform?: Record<string, number>
   /** Faqat admin: o'qituvchilar yaratgan, tasdiq kutayotgan kurslar */
@@ -297,7 +299,7 @@ export function DashboardPage() {
                           </Link>
                           <ProgressBar value={pct} label={c.title} className="mt-2.5" />
                           <p className="mt-1 text-xs text-ink-500">
-                            {t('dashboard.progress', { done: c.done, total: c.total })}
+                            {c.total > 0 ? t('dashboard.progress', { done: c.done, total: c.total }) : t('learnUi.dashboard.noTests')}
                             {finished && <span className="ml-2 font-semibold text-emerald-700">· {t('learnUi.dashboard.completed')}</span>}
                           </p>
                         </div>
@@ -314,6 +316,33 @@ export function DashboardPage() {
 
             <div className="space-y-6">
               <MyCertificates />
+              {data.subjects && data.subjects.length > 0 && (
+                <Card>
+                  <CardHeader
+                    title={t('learnUi.dashboard.attestation')}
+                    subtitle={t('learnUi.dashboard.attestationHint')}
+                    action={
+                      <Link to="/attestatsiya" className="shrink-0 text-xs font-semibold whitespace-nowrap text-brand-700 hover:underline">
+                        {t('learnUi.dashboard.attestationAll')}
+                      </Link>
+                    }
+                  />
+                  <ul className="space-y-4">
+                    {data.subjects.map((s) => (
+                      <li key={s.id}>
+                        <Link to={`/attestatsiya/${s.slug}`} className="block text-sm font-bold text-ink-100 hover:text-brand-700">
+                          {s.name}
+                        </Link>
+                        <ProgressBar value={s.total ? Math.round((s.done / s.total) * 100) : 0} label={s.name} className="mt-2" />
+                        <p className="mt-1 text-xs text-ink-500 tabular-nums">
+                          {t('dashboard.progress', { done: s.done, total: s.total })}
+                          {s.avg != null && <> · {t('learnUi.dashboard.attestationAvg', { avg: s.avg })}</>}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
               <Card>
                 <CardHeader title={t('dashboard.recent')} subtitle={t('learnUi.dashboard.recentHint')} />
                 {data.recent.length === 0 ? (

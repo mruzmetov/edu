@@ -1,41 +1,45 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import type { Banner } from '../../../shared/types'
 import { apiGet } from './api'
 
-/** API ishlamasa ham sahifa bo'sh qolmasligi uchun zaxira bannerlar */
-const FALLBACK: Banner[] = [
-  {
-    id: -1,
-    badge: 'Attestatsiya',
-    title: "Oliy toifa o'qituvchi sertifikatini oling va 70% ustamaga ega bo'ling",
-    subtitle: "Attestatsiya fanlari bo'yicha video darslar, testlar va sinov imtihonlari",
-    cta: 'Batafsil',
-    linkUrl: '/attestatsiya',
+/**
+ * Zaxira bannerlar: faqat API javob bermaganda (tarmoq xatosi) ko'rsatiladi, matni tanlangan tilda.
+ * Admin bannerlarni o'chirgan yoki nofaol qilgan bo'lsa zaxira chiqmaydi: ro'yxat bo'sh qaytadi va karusel ko'rsatilmaydi.
+ */
+function fallbackBanners(t: TFunction): Banner[] {
+  const one = (id: number, key: string, linkUrl: string): Banner => ({
+    id,
+    badge: t(`banner.fallback.${key}.badge`),
+    title: t(`banner.fallback.${key}.title`),
+    subtitle: t(`banner.fallback.${key}.subtitle`),
+    cta: t(`banner.fallback.${key}.cta`),
+    linkUrl,
     imageUrl: null,
-  },
-  {
-    id: -2,
-    badge: "Yangi yo'nalish",
-    title: "Kiberxavfsizlik sohasi mutaxassisi bo'lishni istaysizmi?",
-    subtitle: "Virtual laboratoriyalarda amaliy mashg'ulotlar bilan noldan boshlang",
-    cta: "Kursni ko'rish",
-    linkUrl: '/kurslar',
-    imageUrl: null,
-  },
-]
+  })
+  return [one(-1, 'courses', '/kurslar'), one(-2, 'att', '/attestatsiya')]
+}
 
-export function useBanners(placement: 'hero' | 'login') {
-  const { i18n } = useTranslation()
-  const [banners, setBanners] = useState<Banner[]>(FALLBACK)
+/** Bannerlar ro'yxati. null: hali yuklanmoqda; bo'sh massiv: faol banner yo'q */
+export function useBanners(placement: 'hero' | 'login'): Banner[] | null {
+  const { t, i18n } = useTranslation()
+  const [state, setState] = useState<{ key: string; data: Banner[] | 'failed' } | null>(null)
+  const key = `${placement}:${i18n.language}`
 
   useEffect(() => {
     const ctrl = new AbortController()
     apiGet<{ data: Banner[] }>(`/banners?placement=${placement}&lang=${i18n.language}`, { signal: ctrl.signal })
-      .then((r) => r.data.length > 0 && setBanners(r.data))
-      .catch(() => {})
+      .then((r) => setState({ key, data: r.data }))
+      .catch(() => {
+        if (!ctrl.signal.aborted) setState({ key, data: 'failed' })
+      })
     return () => ctrl.abort()
-  }, [placement, i18n.language])
+  }, [placement, i18n.language, key])
 
-  return banners
+  return useMemo(() => {
+    if (!state) return null
+    // Til almashganda yangi javob kelguncha avvalgi bannerlar turadi (sahifa sakramaydi)
+    return state.data === 'failed' ? fallbackBanners(t) : state.data
+  }, [state, t])
 }

@@ -7,7 +7,7 @@ import { Icon, type IconName } from '../../components/icons/Icon'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
 import { CtaBand, ctaGhostClass } from '../../components/public/CtaBand'
 import { DirectionCard, useDirections } from '../../components/public/DirectionCard'
-import { Badge, ButtonLink, Container, SectionHeading } from '../../components/ui'
+import { Badge, ButtonLink, Container, SectionHeading, Skeleton } from '../../components/ui'
 import { useApi } from '../../lib/useApi'
 import { useBanners } from '../../lib/useBanners'
 
@@ -84,7 +84,12 @@ export function HomePage() {
             </dl>
           </div>
 
-          <BannerCarousel banners={banners} className="min-h-[380px] lg:min-h-[460px]" />
+          {/* Yuklanayotganda joy band qilinadi; faol banner bo'lmasa karusel ko'rsatilmaydi */}
+          {banners === null ? (
+            <Skeleton className="min-h-[380px] rounded-[2rem] lg:min-h-[460px]" />
+          ) : (
+            banners.length > 0 && <BannerCarousel banners={banners} className="min-h-[380px] lg:min-h-[460px]" />
+          )}
         </Container>
       </section>
 

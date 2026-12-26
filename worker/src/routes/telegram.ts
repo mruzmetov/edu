@@ -157,7 +157,9 @@ telegram.post('/webhook', async (c) => {
     `INSERT INTO users (telegram_id, first_name, last_name, username, locale)
      VALUES (?1, ?2, ?3, ?4, ?5)
      ON CONFLICT (telegram_id) DO UPDATE SET
-       first_name = excluded.first_name, last_name = excluded.last_name, username = excluded.username,
+       first_name = CASE WHEN users.name_edited = 1 THEN users.first_name ELSE excluded.first_name END,
+       last_name = CASE WHEN users.name_edited = 1 THEN users.last_name ELSE excluded.last_name END,
+       username = excluded.username,
        locale = COALESCE(?6, users.locale)`,
   )
     .bind(from.id, from.first_name.slice(0, 100), from.last_name?.slice(0, 100) ?? null, from.username ?? null, locale, siteLocale)

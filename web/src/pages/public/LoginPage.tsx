@@ -125,9 +125,11 @@ export function LoginPage() {
             ))}
           </ul>
         )}
-        <div className="relative mt-auto pt-8">
-          <BannerCarousel banners={banners} className="min-h-[240px]" />
-        </div>
+        {banners && banners.length > 0 && (
+          <div className="relative mt-auto pt-8">
+            <BannerCarousel banners={banners} className="min-h-[240px]" />
+          </div>
+        )}
       </aside>
 
       <section className="flex items-center justify-center">

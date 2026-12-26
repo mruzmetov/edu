@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
-import { createSession, destroySession, requireRole } from '../lib/session'
+import { createSession, destroyOtherSessions, destroySession, requireRole } from '../lib/session'
+import { cleanFullName } from '../lib/certificates'
+import { deleteAccount } from '../lib/account'
 import { randomToken, safeEqual, sha256 } from '../lib/crypto'
 import { recordActivity } from './dashboard'
 import { avatarUrl, PHOTO_TTL_MS, refreshPhoto } from '../lib/avatar'
@@ -159,6 +161,75 @@ auth.post('/locale', requireRole(), async (c) => {
   if (body.locale !== 'uz' && body.locale !== 'ru') return c.json({ error: 'invalid_input' }, 400)
   await c.env.DB.prepare(`UPDATE users SET locale = ?2 WHERE id = ?1`).bind(c.get('user')!.id, body.locale).run()
   return c.json({ locale: body.locale })
+})
+
+// ---------- Profil ----------
+
+/** Profil sahifasi uchun: ism, til, eslatmalar holati va ochiq sessiyalar soni */
+auth.get('/profile', requireRole(), async (c) => {
+  const u = c.get('user')!
+  c.header('Cache-Control', 'no-store')
+  const row = await c.env.DB.prepare(
+    `SELECT first_name, last_name, username, locale, reminders_off, created_at,
+            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = users.id AND s.expires_at > ?2) AS sessions
+     FROM users WHERE id = ?1`,
+  )
+    .bind(u.id, new Date().toISOString())
+    .first<Record<string, unknown>>()
+  if (!row) return c.json({ error: 'not_found' }, 404)
+  return c.json({
+    profile: {
+      firstName: row.first_name,
+      lastName: row.last_name ?? null,
+      username: row.username ?? null,
+      locale: row.locale,
+      role: u.role,
+      remindersOff: !!row.reminders_off,
+      sessions: Number(row.sessions) || 1,
+      createdAt: row.created_at,
+      // Hisobni saytdan faqat o'quvchi o'chira oladi: o'qituvchi va admin hisobiga kurslar bog'langan
+      canDelete: u.role === 'student',
+    },
+  })
+})
+
+/** Ismni o'zgartirish. Shundan keyin Telegramdagi ism kirishda uni qayta yozmaydi */
+auth.put('/profile', requireRole(), async (c) => {
+  const body = await c.req.json<{ firstName?: unknown; lastName?: unknown }>().catch(() => ({}) as { firstName?: unknown; lastName?: unknown })
+  const first = cleanFullName(body.firstName)
+  const lastRaw = typeof body.lastName === 'string' ? body.lastName.trim() : ''
+  const last = lastRaw ? cleanFullName(lastRaw) : null
+  if (!first || first.length > 60 || (lastRaw && (!last || last.length > 60))) return c.json({ error: 'invalid_name' }, 400)
+  await c.env.DB.prepare(`UPDATE users SET first_name = ?2, last_name = ?3, name_edited = 1 WHERE id = ?1`).bind(c.get('user')!.id, first, last).run()
+  return c.json({ firstName: first, lastName: last })
+})
+
+/** Telegram eslatmalarini o'chirish yoki yoqish (botdagi /stop va /resume bilan bir xil belgi) */
+auth.post('/reminders', requireRole(), async (c) => {
+  const body = await c.req.json<{ off?: unknown }>().catch(() => ({}) as { off?: unknown })
+  if (typeof body.off !== 'boolean') return c.json({ error: 'invalid_input' }, 400)
+  await c.env.DB.prepare(`UPDATE users SET reminders_off = ?2 WHERE id = ?1`).bind(c.get('user')!.id, body.off ? 1 : 0).run()
+  return c.json({ remindersOff: body.off })
+})
+
+/** Boshqa qurilmalardan chiqish: joriy sessiya qoladi */
+auth.post('/sessions/revoke-others', requireRole(), async (c) => {
+  const closed = await destroyOtherSessions(c, c.get('user')!.id)
+  return c.json({ closed })
+})
+
+/**
+ * Hisobni o'chirish. Tasdiq sifatida { confirm: "DELETE" } yuboriladi (tasodifiy so'rov o'chirib yubormasin).
+ * Faqat o'quvchi uchun; to'lov yozuvi bo'lsa hisob o'chirilmaydi, shaxsiy ma'lumotlardan tozalanadi (lib/account.ts).
+ */
+auth.delete('/account', requireRole(), async (c) => {
+  const u = c.get('user')!
+  const body = await c.req.json<{ confirm?: unknown }>().catch(() => ({}) as { confirm?: unknown })
+  if (body.confirm !== 'DELETE') return c.json({ error: 'confirm_required' }, 400)
+  if (u.role !== 'student') return c.json({ error: 'staff_account' }, 403)
+  const result = await deleteAccount(c.env.DB, u.id)
+  await destroySession(c)
+  return c.json({ ok: true, result })
 })
 
 auth.post('/logout', async (c) => {

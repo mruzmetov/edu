@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
 import { SkipLink } from './components/layout/SkipLink'
+import { Seo } from './components/layout/Seo'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { PanelLayout } from './components/layout/PanelLayout'
 import { PageFallback } from './components/layout/PageFallback'
@@ -21,6 +22,7 @@ import { TeachersPage } from './pages/public/TeachersPage'
 import { HelpPage } from './pages/public/HelpPage'
 import { LabPage } from './pages/learn/LabPage'
 import { DashboardPage } from './pages/panel/DashboardPage'
+import { ProfilePage } from './pages/panel/ProfilePage'
 import { lazyPage } from './lib/lazyPage'
 
 // Kam ishlatiladigan og'ir bo'limlar alohida yuklanadi: admin panel (faqat adminlar) va kalendar
@@ -65,6 +67,8 @@ export function App() {
   return (
     <>
       <SkipLink />
+      {/* Sarlavha va canonical: marshrutlardan oldin turadi (sahifaning o'z sarlavhasi undan keyin qo'yiladi) */}
+      <Seo />
       <Routes>
         <Route element={<SiteLayout footer />}>
           <Route index element={<HomePage />} />
@@ -94,6 +98,7 @@ export function App() {
           <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
             <Route path="panel" element={<DashboardPage />} />
             <Route path="kalendar" element={<CalendarPage />} />
+            <Route path="profil" element={<ProfilePage />} />
             <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
               <Route index element={<Navigate to="laboratoriyalar" replace />} />
               <Route path="laboratoriyalar" element={<AdminLabsPage />} />

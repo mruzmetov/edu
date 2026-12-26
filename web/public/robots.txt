@@ -1,0 +1,13 @@
+# Zinnuraxon Education
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /panel
+Disallow: /kalendar
+Disallow: /profil
+Disallow: /admin
+Disallow: /oqituvchi/
+Disallow: /lab/
+Disallow: /kirish
+
+Sitemap: https://zinnuraxon.uz/sitemap.xml

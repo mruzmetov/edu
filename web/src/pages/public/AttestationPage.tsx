@@ -14,6 +14,8 @@ interface Subject {
   category: string
   icon: string | null
   labCount: number
+  /** Testi bor darslar soni: o'zlashtirish shu bo'yicha hisoblanadi */
+  testCount?: number
   done: number
 }
 
@@ -103,7 +105,8 @@ export function AttestationPage() {
           ) : (
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {shown.map((s) => {
-                const pct = s.labCount ? Math.round((s.done / s.labCount) * 100) : 0
+                const tests = s.testCount ?? s.labCount
+                const pct = tests ? Math.round((s.done / tests) * 100) : 0
                 return (
                   <li key={s.id}>
                     <Link
@@ -122,7 +125,7 @@ export function AttestationPage() {
                           <>
                             <ProgressBar value={pct} label={s.name} />
                             <p className="mt-2 text-xs text-ink-500">
-                              {t('attestation.materials', { count: s.labCount })} · {t('attestation.progress', { done: s.done, total: s.labCount })}
+                              {t('attestation.materials', { count: s.labCount })} · {t('attestation.progress', { done: s.done, total: tests })}
                             </p>
                           </>
                         ) : (

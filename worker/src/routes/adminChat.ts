@@ -10,6 +10,10 @@ import { addMessage, cleanText, loadMessages, notifyUserOfReply, operatorStatus,
 export const adminChat = new Hono<AppEnv>()
 adminChat.use('*', requireRole('admin'))
 
+/** Suhbatlar ro'yxati: bir martada ko'rsatiladigan va eng ko'p ko'rsatiladigan son */
+export const PAGE_THREADS = 100
+export const MAX_THREADS = 500
+
 const threadOf = (db: D1Database, id: number) => db.prepare(`SELECT * FROM chat_threads WHERE id = ?1`).bind(id).first<Record<string, unknown>>()
 
 /** Suhbatlar ro'yxati. Sahifa ochiq turganda har necha soniyada chaqiriladi va operatorni "onlayn" qilib turadi */
@@ -17,6 +21,10 @@ adminChat.get('/threads', async (c) => {
   c.header('Cache-Control', 'no-store')
   const db = c.env.DB
   await touchOperatorSeen(db)
+  // Qidiruv (ism, familiya yoki username bo'yicha) va ro'yxat uzunligi: sukut bo'yicha 100 ta, "yana" bilan 500 tagacha
+  const q = (c.req.query('q') ?? '').trim().replace(/^@/, '').slice(0, 60)
+  const limit = Math.min(MAX_THREADS, Math.max(1, Number(c.req.query('limit')) || PAGE_THREADS))
+  const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`
   const { results } = await db
     .prepare(
       `SELECT t.id, t.mode, t.unread_admin, t.updated_at, t.course_id,
@@ -26,11 +34,17 @@ adminChat.get('/threads', async (c) => {
               (SELECT m.body FROM chat_messages m WHERE m.thread_id = t.id ORDER BY m.id DESC LIMIT 1) AS last_body,
               (SELECT m.sender FROM chat_messages m WHERE m.thread_id = t.id ORDER BY m.id DESC LIMIT 1) AS last_sender
        FROM chat_threads t JOIN users u ON u.id = t.user_id LEFT JOIN courses k ON k.id = t.course_id
-       ORDER BY (t.unread_admin > 0) DESC, t.updated_at DESC LIMIT 100`,
+       WHERE ?1 = '' OR (u.first_name || ' ' || COALESCE(u.last_name, '')) LIKE ?2 ESCAPE '\\' OR COALESCE(u.username, '') LIKE ?2 ESCAPE '\\'
+       ORDER BY (t.unread_admin > 0) DESC, t.updated_at DESC LIMIT ?3`,
     )
+    .bind(q, like, limit + 1)
     .all<Record<string, unknown>>()
+  const hasMore = results.length > limit
+  if (hasMore) results.length = limit
   return c.json({
     operator: await operatorStatus(db),
+    // Ko'rsatilganidan ko'p suhbat bor: sahifada "Yana ko'rsatish" chiqadi
+    hasMore,
     threads: results.map((r) => ({
       id: r.id,
       mode: r.mode,

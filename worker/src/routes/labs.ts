@@ -4,7 +4,7 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
 import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
-import { answersInOrder, retryAt, shuffle } from '../lib/testGuard'
+import { answersInOrder, retryAt, shuffle, testRevision, viewWaitSec, type ViewPart } from '../lib/testGuard'
 
 export const labs = new Hono<AppEnv>()
 labs.use('*', requireRole())
@@ -66,7 +66,23 @@ async function autoEnroll(db: D1Database, lab: Record<string, unknown>, user: Vi
   await db.prepare(`INSERT OR IGNORE INTO enrollments (user_id, course_id) VALUES (?1, ?2)`).bind(user.id, lab.course_id).run()
 }
 
-async function touchProgress(db: D1Database, userId: number, labId: number, column: 'video_done_at' | 'slides_done_at') {
+const PART_COLUMN = { video: 'video_done_at', slides: 'slides_done_at', sim: 'sim_done_at' } as const
+const PART_SOURCE = { video: 'lab_video', slides: 'lab_slides', sim: 'lab_sim' } as const
+const PART_FIELD = { video: 'youtube_id', slides: 'presentation_url', sim: 'simulation_url' } as const
+const isViewPart = (v: unknown): v is ViewPart => v === 'video' || v === 'slides' || v === 'sim'
+
+/** Darsni ochgan vaqtni bir marta yozadi (keyingi ochishlar uni o'zgartirmaydi) */
+async function markOpened(db: D1Database, userId: number, labId: number, now = new Date()) {
+  await db
+    .prepare(
+      `INSERT INTO lab_progress (user_id, lab_id, opened_at) VALUES (?1, ?2, ?3)
+       ON CONFLICT (user_id, lab_id) DO UPDATE SET opened_at = COALESCE(lab_progress.opened_at, excluded.opened_at)`,
+    )
+    .bind(userId, labId, now.toISOString())
+    .run()
+}
+
+async function touchProgress(db: D1Database, userId: number, labId: number, column: (typeof PART_COLUMN)[ViewPart]) {
   await db
     .prepare(
       `INSERT INTO lab_progress (user_id, lab_id, ${column}) VALUES (?1, ?2, datetime('now'))
@@ -91,7 +107,7 @@ labs.get('/:id', async (c) => {
   if (!trial) await autoEnroll(c.env.DB, lab, user)
 
   const [{ results: qs }, progress, course, subject] = await Promise.all([
-    c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json, options_ru_json FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
+    c.env.DB.prepare(`SELECT id, prompt_uz, prompt_ru, options_json, options_ru_json, correct_index FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`)
       .bind(lab.id)
       .all<Record<string, unknown>>(),
     c.env.DB.prepare(`SELECT * FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`).bind(user.id, lab.id).first<Record<string, unknown>>(),
@@ -102,6 +118,11 @@ labs.get('/:id', async (c) => {
       ? c.env.DB.prepare(`SELECT slug, name_uz, name_ru FROM attestation_subjects WHERE id = ?1`).bind(lab.subject_id).first<Record<string, unknown>>()
       : Promise.resolve(null),
   ])
+
+  // XP tekshiruvi uchun: dars birinchi marta ochilgan vaqt (sinov rejimida yozilmaydi)
+  if (!trial && !progress?.opened_at) await markOpened(c.env.DB, user.id, lab.id as number)
+  // Test tarkibi belgisi: aralashtirishdan oldin, bazadagi tartibda hisoblanadi
+  const testRev = testRevision(qs as unknown as { id: number; correct_index: number; options_json: unknown }[])
 
   // shuffle=1: savollar va variantlar har ochilishda aralashadi; javob savol id si va variantning asl indeksi bilan yuboriladi.
   // Belgisiz so'rov (eski mijoz) avvalgi tartibni oladi, chunki u javobni tartib bo'yicha yuboradi.
@@ -132,11 +153,14 @@ labs.get('/:id', async (c) => {
     },
     // To'g'ri javoblar mijozga yuborilmaydi
     questions,
+    // Javob bilan birga qaytariladi: savollar shu orada tahrirlangan bo'lsa test qayta yuklanadi
+    testRev,
     // Sinov rejimi: dars hali o'quvchilarga ko'rinmaydi, natija va XP yozilmaydi
     trial,
     progress: {
       video: !!progress?.video_done_at,
       slides: !!progress?.slides_done_at,
+      sim: !!progress?.sim_done_at,
       test: !!progress?.test_passed_at,
       bestScore: (progress?.best_score as number | null) ?? null,
       attempts: (progress?.test_attempts as number | undefined) ?? 0,
@@ -154,30 +178,31 @@ labs.post('/:id/complete', async (c) => {
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
   const labId = lab.id as number
-  if (trial) {
-    const ok = (body.part === 'video' && lab.youtube_id) || (body.part === 'slides' && lab.presentation_url) || (body.part === 'sim' && lab.simulation_url)
-    return ok ? c.json({ gained: 0, xp: await totalXp(c.env.DB, user.id), trial: true }) : c.json({ error: 'invalid_part' }, 400)
+  const part = body.part
+  if (!isViewPart(part) || !lab[PART_FIELD[part]]) return c.json({ error: 'invalid_part' }, 400)
+  if (trial) return c.json({ gained: 0, xp: await totalXp(c.env.DB, user.id), trial: true })
+
+  // Ko'rish vaqti tekshiruvi: bosqich hali yakunlanmagan bo'lsa, dars ochilganidan beri eng kam vaqt o'tgan bo'lishi kerak.
+  // Dars umuman ochilmagan bo'lsa (to'g'ridan-to'g'ri so'rov), hisob shu paytdan boshlanadi.
+  const column = PART_COLUMN[part]
+  const seen = await c.env.DB.prepare(`SELECT opened_at, ${column} AS done_at FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`)
+    .bind(user.id, labId)
+    .first<{ opened_at: string | null; done_at: string | null }>()
+  if (!seen?.done_at) {
+    if (!seen?.opened_at) await markOpened(c.env.DB, user.id, labId)
+    const waitSec = viewWaitSec(part, seen?.opened_at)
+    if (waitSec > 0) return c.json({ error: 'too_early', waitSec }, 429)
   }
 
-  let gained = 0
-  if (body.part === 'video' && lab.youtube_id) {
-    await touchProgress(c.env.DB, user.id, labId, 'video_done_at')
-    gained = await award(c.env.DB, user.id, 'lab_video', labId)
-  } else if (body.part === 'slides' && lab.presentation_url) {
-    await touchProgress(c.env.DB, user.id, labId, 'slides_done_at')
-    gained = await award(c.env.DB, user.id, 'lab_slides', labId)
-  } else if (body.part === 'sim' && lab.simulation_url) {
-    gained = await award(c.env.DB, user.id, 'lab_sim', labId)
-  } else {
-    return c.json({ error: 'invalid_part' }, 400)
-  }
+  await touchProgress(c.env.DB, user.id, labId, column)
+  const gained = await award(c.env.DB, user.id, PART_SOURCE[part], labId)
   await autoEnroll(c.env.DB, lab, user)
   return c.json({ gained, xp: await totalXp(c.env.DB, user.id) })
 })
 
 labs.post('/:id/test', async (c) => {
   const user = c.get('user')!
-  const body = await c.req.json<{ answers?: unknown }>().catch(() => ({}) as { answers?: unknown })
+  const body = await c.req.json<{ answers?: unknown; rev?: unknown }>().catch(() => ({}) as { answers?: unknown; rev?: unknown })
   const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
@@ -185,11 +210,14 @@ labs.post('/:id/test', async (c) => {
   const labId = lab.id as number
 
   const { results } = await c.env.DB.prepare(
-    `SELECT id, correct_index, explanation FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`,
+    `SELECT id, correct_index, explanation, options_json FROM lab_questions WHERE lab_id = ?1 ORDER BY sort_order, id`,
   )
     .bind(labId)
-    .all<{ id: number; correct_index: number; explanation: string | null }>()
+    .all<{ id: number; correct_index: number; explanation: string | null; options_json: string }>()
   if (results.length === 0) return c.json({ error: 'no_questions' }, 400)
+  // O'quvchi testni ochgandan keyin savollar tahrirlangan: eski javoblar baholanmaydi, urinish ham hisoblanmaydi
+  const testRev = testRevision(results)
+  if (typeof body.rev === 'string' && body.rev !== testRev) return c.json({ error: 'test_changed', testRev }, 409)
 
   if (trial) {
     // Sinov: baholanadi va to'g'ri javoblar ko'rsatiladi, lekin hech narsa yozilmaydi (urinish, natija, XP, kutish vaqti)
