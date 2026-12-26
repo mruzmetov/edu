@@ -7,7 +7,7 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 import { NotificationBell } from './NotificationBell'
 import { Icon } from '../icons/Icon'
-import { ButtonLink, cx } from '../ui'
+import { Avatar, ButtonLink, cx } from '../ui'
 import { TEACH_LINK } from '../../config/site'
 import { useAuth } from '../../lib/auth'
 import { useDismiss } from './useDismiss'
@@ -161,11 +161,11 @@ function UserMenu() {
         aria-controls="user-menu"
         aria-label={t('layout.userMenu')}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full border border-ink-100/10 bg-ink-900 py-1 pr-3 pl-1 text-sm font-semibold text-ink-100 transition hover:border-brand-300"
+        className="flex items-center gap-2 rounded-full border border-ink-100/10 bg-ink-900 p-1 text-sm font-semibold text-ink-100 transition hover:border-brand-300 sm:pr-3"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white">{user.firstName.slice(0, 1).toUpperCase()}</span>
+        <Avatar name={user.firstName} src={user.avatarUrl} className="size-8 text-xs" />
         <span className="hidden max-w-28 truncate sm:block">{user.firstName}</span>
-        <Icon name="chevronDown" className="size-4 text-ink-500" />
+        <Icon name="chevronDown" className="hidden size-4 text-ink-500 sm:block" />
       </button>
       {open && (
         <div id="user-menu" className="animate-pop absolute top-full right-0 mt-2 w-64 rounded-3xl border border-ink-100/8 bg-ink-900 p-2 shadow-pop">
@@ -323,7 +323,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-100/6 bg-ink-950/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-5 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-5 sm:gap-6 lg:px-8">
         <Logo />
         <nav className="hidden flex-1 items-center gap-0.5 lg:flex" aria-label={t('nav.menu')}>
           <CoursesMenu />
@@ -337,7 +337,10 @@ export function Header() {
           <NavLink to={TEACH_LINK.to} className={({ isActive }) => cx('hidden rounded-full px-3 py-2 text-sm font-medium xl:block', isActive ? 'text-brand-700' : 'text-ink-500 hover:text-ink-100')}>
             {t(TEACH_LINK.key)}
           </NavLink>
-          <ThemeToggle />
+          {/* Telefonda kirgan foydalanuvchi uchun joy tor: mavzu tugmasi mobil menyuda turadi */}
+          <span className={cx(user && 'hidden sm:block')}>
+            <ThemeToggle />
+          </span>
           <NotificationBell />
           <span className="hidden sm:block"><LanguageSwitcher /></span>
           {user ? (

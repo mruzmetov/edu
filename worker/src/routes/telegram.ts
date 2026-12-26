@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { randomCode, safeEqual, sha256 } from '../lib/crypto'
 import { botLocale, escapeHtml, parseCommand, parseStartParam, type BotLocale, type TgUpdate } from '../lib/telegram'
 import BOT_COMMANDS from '../../../shared/bot-commands.json'
+import { addMessage, cleanText, setOperatorManual } from '../lib/chat'
 
 /** Kod amal qilish muddati */
 const CODE_TTL_MS = 5 * 60_000
@@ -63,6 +64,27 @@ telegram.post('/webhook', async (c) => {
   const from = msg.from
   const tr = TEXT[botLocale(from.language_code)]
   const command = parseCommand(msg.text)
+
+  // Operator (admin): chat xabariga "reply" qilib javob beradi va /online, /offline bilan holatini almashtiradi
+  if (msg.reply_to_message || command === 'online' || command === 'offline') {
+    const isAdmin = !!(await c.env.DB.prepare(`SELECT 1 FROM users WHERE telegram_id = ?1 AND role = 'admin' AND is_blocked = 0`).bind(from.id).first())
+    if (isAdmin && (command === 'online' || command === 'offline')) {
+      await setOperatorManual(c.env.DB, command === 'online')
+      return reply(command === 'online' ? '🟢 Siz onlaynsiz: saytdagi chatda «Operator onlayn» ko‘rinadi.\n\nO‘chirish: /offline' : '⚪ Siz oflaynsiz: chatda telefon raqami taklif qilinadi.\n\nYoqish: /online')
+    }
+    if (isAdmin && msg.reply_to_message) {
+      const link = await c.env.DB.prepare(`SELECT thread_id FROM chat_tg_links WHERE tg_chat_id = ?1 AND tg_message_id = ?2`)
+        .bind(msg.chat.id, msg.reply_to_message.message_id)
+        .first<{ thread_id: number }>()
+      if (link) {
+        const text = cleanText(msg.text)
+        if (!text) return reply('Faqat matnli javob yuborish mumkin.')
+        await addMessage(c.env.DB, link.thread_id, 'operator', text)
+        return reply('✅ Javob saytdagi chatga yuborildi.')
+      }
+    }
+    if (command === 'online' || command === 'offline') return reply(tr.help)
+  }
   if (command === 'id') return reply(`Sizning Telegram ID raqamingiz: <code>${from.id}</code>`)
   if (command === 'help') return reply(tr.help)
   if (command === 'stop' || command === 'resume') {

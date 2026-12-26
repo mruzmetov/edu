@@ -28,6 +28,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Workers AI: saytdagi AI yordamchi (kuniga 10 000 neyron bepul; tugasa chat operatorga yo'naltiradi)
+  "ai": { "binding": "AI" },
   // Har 10 daqiqada: Telegram eslatmalari (bepul tarifda Cron Triggers mavjud; bir martada 40 ta xabar)
   "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {

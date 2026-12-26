@@ -13,7 +13,7 @@ export function XpToast({ gained, xp }: { gained: number; xp: XpInfo }) {
   const { t } = useTranslation()
   const pct = xp.next > 0 ? Math.min(100, Math.round((xp.into / xp.next) * 100)) : 0
   return (
-    <div role="status" className="bg-brand-gradient fixed right-5 bottom-5 z-50 w-72 rounded-3xl p-5 text-white shadow-pop">
+    <div role="status" className="bg-brand-gradient fixed right-5 bottom-24 z-50 w-72 rounded-3xl p-5 text-white shadow-pop">
       <div className="flex items-center gap-3">
         <span className="grid size-11 place-items-center rounded-2xl bg-white/15">
           <Icon name="sparkle" className="size-6 text-sand-300" />
