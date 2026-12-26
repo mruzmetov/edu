@@ -1,0 +1,72 @@
+/* Bosh sahifa shiori animatsiyasi: harfma-harf "niqob" ortidan chiqish
+   (split text reveal) va uchinchi qatordagi iboralar almashinuvi. */
+
+.hs-word {
+  display: inline-block;
+  overflow: hidden;
+  white-space: pre;
+  vertical-align: top;
+  /* y, g kabi harflarning dumi kesilmasligi uchun */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.hs-char {
+  display: inline-block;
+  will-change: transform;
+}
+
+.hs-in .hs-char {
+  animation: hs-char-in 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+
+.hs-out .hs-char {
+  animation: hs-char-out 0.45s cubic-bezier(0.6, 0, 0.8, 0.2) both;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+
+/* Almashadigan iboralar bitta katakda ustma-ust turadi: qator balandligi eng
+   uzun iboraga moslanadi, sahifa "sakramaydi". */
+.hs-rotator {
+  display: inline-grid;
+  vertical-align: top;
+}
+.hs-rotator > .hs-line {
+  grid-area: 1 / 1;
+}
+.hs-idle {
+  visibility: hidden;
+}
+
+@keyframes hs-char-in {
+  from {
+    transform: translateY(110%) rotate(8deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes hs-char-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-in .hs-char,
+  .hs-out .hs-char {
+    animation: none;
+  }
+  .hs-out {
+    visibility: hidden;
+  }
+}

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BannerCarousel } from '../../components/home/BannerCarousel'
 import { CategoryMarquee } from '../../components/home/CategoryMarquee'
+import { HeroSlogan } from '../../components/home/HeroSlogan'
 import { TestModeNotice } from '../../components/home/TestModeNotice'
 import { Icon, type IconName } from '../../components/icons/Icon'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
@@ -50,11 +51,7 @@ export function HomePage() {
               {t('hero.eyebrow')}
             </p>
             <h1 className="mt-6 text-5xl leading-[1.02] font-extrabold tracking-tight text-ink-100 sm:text-6xl xl:text-7xl">
-              {t('hero.line1')}
-              <br />
-              <span className="text-brand-600">{t('hero.line2')}</span>
-              <br />
-              {t('hero.line3')}
+              <HeroSlogan />
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-300 sm:text-lg">{t('hero.lead')}</p>
             <div className="mt-8 flex flex-wrap gap-3">
