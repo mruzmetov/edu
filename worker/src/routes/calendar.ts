@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv, SessionUser } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { buildIcs } from '../lib/ics'
+import { markEventMoved } from '../reminders'
 
 export const calendar = new Hono<AppEnv>()
 calendar.use('*', requireRole())
@@ -214,12 +215,16 @@ calendar.put('/events/:id', requireRole('admin', 'teacher'), async (c) => {
   if (can !== 'ok') return c.json({ error: can }, can === 'not_found' ? 404 : 403)
   const v = await validateEvent(c.env.DB, user, await c.req.json<EventInput>().catch(() => ({})))
   if ('error' in v) return c.json({ error: v.error }, v.error === 'forbidden' ? 403 : 400)
+  const before = await c.env.DB.prepare(`SELECT starts_at, all_day FROM events WHERE id = ?1`).bind(id).first<{ starts_at: string; all_day: number }>()
   await c.env.DB.prepare(
     `UPDATE events SET title = ?2, description = ?3, kind = ?4, starts_at = ?5, ends_at = ?6, all_day = ?7, location_url = ?8, audience = ?9, course_id = ?10 WHERE id = ?1`,
   )
     .bind(id, ...v.values)
     .run()
-  return c.json({ ok: true })
+  // Vaqt o'zgardi: eslatma olganlar yangi vaqtni bilishi kerak (aks holda eski vaqtda kelishadi)
+  const moved = !!before && (Date.parse(before.starts_at) !== Date.parse(v.values[3]) || !!before.all_day !== !!v.values[5])
+  if (moved) await markEventMoved(c.env.DB, id)
+  return c.json({ ok: true, moved })
 })
 
 calendar.delete('/events/:id', requireRole('admin', 'teacher'), async (c) => {

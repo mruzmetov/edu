@@ -74,7 +74,16 @@ Avvalgi `/admin <maxfiy so'z>` buyrug'i xavfsizlik uchun olib tashlandi. `ADMIN_
 
 Eslatmalar cron orqali har 10 daqiqada yuboriladi: vaqtli tadbirlar 3 soat oldin, butun kunlik tadbirlar va laboratoriya
 muddatlari 24 soat oldin. Laboratoriya eslatmasi faqat kursga yozilgan va testni hali topshirmaganlarga boradi.
-Xabar foydalanuvchi tanlagan tilda (uz/ru) bo'ladi. «Hamma uchun» tadbirlarni har kimga alohida emas, kanalga bitta
+Kun bo'yi davom etadigan tadbirda soat ko'rsatilmaydi («24/12, kun bo'yi»).
+
+**Vaqti o'zgargan tadbir:** eslatma yuborilgandan keyin tadbir vaqti tahrirlansa, eslatma olganlarga keyingi cron'da
+«Vaqti o'zgardi» xabari boradi, yangi vaqt yaqinlashganda esa odatdagi eslatma qayta yuboriladi (`markEventMoved`,
+`reminder_log` dagi `moved:<id>` yozuvlari xabarni kutayotganlar ro'yxati).
+
+**Til:** bot xabarlari (kirish kodi, eslatmalar, buyruq javoblari) foydalanuvchi tilida (`users.locale`). Til saytdan olinadi:
+kirish paytida saytda tanlangan til kirish so'roviga yoziladi (`login_requests.locale`) va hisobga saqlanadi; kirgan
+foydalanuvchi tilni almashtirsa `POST /api/auth/locale` chaqiriladi. Saytda til tanlanmagan bo'lsa hisobdagi til, yangi
+foydalanuvchida esa Telegram ilovasi tili ishlatiladi. «Hamma uchun» tadbirlarni har kimga alohida emas, kanalga bitta
 post qilib chiqarish uchun botni kanalga administrator qilib qo'shing va `wrangler.jsonc` da `TELEGRAM_CHANNEL_ID` ni yoqing.
 
 > Bot tokeni, API kalitlari va boshqa maxfiy qiymatlar hech qachon repozitoriyga yozilmaydi.
@@ -162,9 +171,9 @@ Kursga narx admin panelidagi kurs shaklida qo'yiladi (`courses.price`, so'mda; b
 Saytning o'ng past burchagida doimiy chat turadi (`web/src/components/chat/ChatWidget.tsx`, `/api/chat`).
 
 - **AI yordamchi:** Cloudflare Workers AI (`wrangler.jsonc` dagi `ai` binding, model `worker/src/lib/assistant.ts` da). Unga platforma qoidalari va bazadagi e'lon qilingan kurslar (narxi bilan) beriladi, shuning uchun narxni o'ylab topmaydi. Bepul tarifda kuniga 10 000 neyron bor (bitta javob taxminan 10 neyron); limit tugasa yoki xato bo'lsa chat operator va telefon raqamini taklif qiladi.
-- **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol (IP bo'yicha). **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi.
-- **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi.
-- **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi). Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
+- **Mehmon** (kirmagan): faqat AI bilan gaplashadi, suhbat saqlanmaydi, kuniga 15 ta savol. Hisob brauzer bo'yicha (bitta Wi-Fi'dagi sinfda limit umumiy bo'lib qolmasin), bitta IP dan jami 150 ta. **Kirgan foydalanuvchi:** suhbati saqlanadi, operatorga yoza oladi; AI dan kuniga 60 ta javob oladi (`USER_DAILY`), operator bilan yozishma cheklanmaydi. Kun Toshkent vaqti bo'yicha yangilanadi.
+- **Operator:** admin. Javobni `/admin/chatlar` sahifasida yoki Telegram botida yozadi: bot har murojaatni adminlarga yuboradi, admin o'sha xabarga «Reply» qilsa javob saytdagi chatga tushadi. Foydalanuvchi chat oynasini yopgan bo'lsa, operator javobi haqida unga bot orqali qisqa xabar va saytga havola (`/?chat=1`) boradi: bitta yo'qlik davrida bir marta (`notifyUserOfReply`). «AI yordamchiga qaytish» bosilsa suhbat adminda javob kutayotgan bo'lib qolmaydi.
+- **Onlayn/oflayn:** `/admin/chatlar` ochiq turganda operator avtomatik onlayn (oxirgi 90 soniya). Telegramdan ishlaganda botga `/online` va `/offline` yuboriladi (yoki sahifadagi belgi); qo'lda yoqilgan holat 12 soatdan keyin o'zi o'chadi (`MANUAL_TTL_MS`). Operator onlayn bo'lib, hali yozmayotgan bo'lsa chatda «javobini kuting», faqat haqiqatan yozayotganda «Operator yozmoqda» chiqadi. Holat chat oynasining yuqori o'ng burchagida ko'rinadi; oflaynda telefon raqami (`shared/contact.ts`) taklif qilinadi.
 - Tizim xabarlari bazada kod sifatida saqlanadi (`operator_waiting`, `operator_offline`, `access_granted:<kurs nomi>` va h.k.) va ikki tilda ko'rsatiladi.
 
 ## Telegram profil rasmi

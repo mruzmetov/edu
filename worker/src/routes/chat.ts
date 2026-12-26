@@ -5,15 +5,37 @@ import { sha256 } from '../lib/crypto'
 import { localized, pickLocale } from '../lib/locale'
 import { priceOf } from '../lib/access'
 import { askAssistant, formatSum, type Turn } from '../lib/assistant'
-import { addMessage, cleanText, ensureThread, findThread, isTyping, loadMessages, notifyOperators, operatorStatus, type ChatMessage, type ThreadRow } from '../lib/chat'
+import { addMessage, cleanText, ensureThread, findThread, isTyping, loadMessages, markUserSeen, notifyOperators, operatorStatus, type ChatMessage, type ThreadRow } from '../lib/chat'
 
 /** Saytning o'ng past burchagidagi chat: AI yordamchi va operator bilan suhbat */
 export const chat = new Hono<AppEnv>()
 
-/** Kirmagan mehmon kuniga shuncha AI javob oladi (IP bo'yicha) */
+/**
+ * Kirmagan mehmon kuniga shuncha AI javob oladi. Hisob brauzer bo'yicha yuritiladi: bitta Wi-Fi ortidagi sinfda
+ * bir o'quvchi limitni hammaning nomidan tugatib qo'ymasin.
+ */
 export const GUEST_DAILY = 15
+/** Bitta IP dan kuniga jami shuncha mehmon savoli: brauzer belgisini almashtirib limitni chetlab o'tishdan himoya */
+export const GUEST_IP_DAILY = 150
 /** Kirgan foydalanuvchi 10 daqiqada shuncha xabar yoza oladi */
 export const USER_BURST = 30
+/** Kirgan foydalanuvchi kuniga shuncha AI javob oladi (operator bilan yozishma cheklanmaydi) */
+export const USER_DAILY = 60
+
+/** Kunlik limitlar Toshkent vaqti bo'yicha yarim tunda yangilanadi */
+export function tashkentDay(now = new Date()): { day: string; startIso: string } {
+  const day = new Date(now.getTime() + 5 * 3_600_000).toISOString().slice(0, 10)
+  return { day, startIso: new Date(`${day}T00:00:00+05:00`).toISOString() }
+}
+
+/** Mehmon hisoblagichi: kalit bo'yicha bittaga oshiradi va yangi qiymatni qaytaradi */
+async function bumpGuest(db: D1Database, key: string, day: string): Promise<number> {
+  const row = await db
+    .prepare(`INSERT INTO chat_guest_usage (ip_hash, day, count) VALUES (?1, ?2, 1) ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1 RETURNING count`)
+    .bind(await sha256(key), day)
+    .first<{ count: number }>()
+  return row?.count ?? 0
+}
 
 const fullName = (u: { firstName: string; lastName: string | null }) => `${u.firstName} ${u.lastName ?? ''}`.trim()
 
@@ -45,8 +67,8 @@ chat.get('/', async (c) => {
   if (!thread) return c.json(await view(c.env.DB, null, [], online))
   const after = Math.max(0, Number(c.req.query('after')) || 0)
   const messages = await loadMessages(c.env.DB, thread.id, after)
-  // Oyna ochiq: operator xabarlari o'qilgan hisoblanadi
-  if (thread.unread_user > 0) await c.env.DB.prepare(`UPDATE chat_threads SET unread_user = 0 WHERE id = ?1`).bind(thread.id).run()
+  // Oyna ochiq: operator xabarlari o'qilgan hisoblanadi va foydalanuvchi "shu yerda" deb belgilanadi
+  await markUserSeen(c.env.DB, thread)
   return c.json(await view(c.env.DB, thread, messages, online))
 })
 
@@ -60,7 +82,7 @@ chat.get('/unread', async (c) => {
 })
 
 chat.post('/messages', async (c) => {
-  const body = await c.req.json<{ text?: unknown; history?: unknown; lang?: unknown }>().catch(() => ({}) as Record<string, unknown>)
+  const body = await c.req.json<{ text?: unknown; history?: unknown; lang?: unknown; client?: unknown }>().catch(() => ({}) as Record<string, unknown>)
   const text = cleanText(body.text)
   if (!text) return c.json({ error: 'empty_message' }, 400)
   const locale = pickLocale(typeof body.lang === 'string' ? body.lang : undefined)
@@ -70,12 +92,11 @@ chat.post('/messages', async (c) => {
   // Mehmon: suhbat saqlanmaydi, tarixni brauzer yuboradi; faqat AI javob beradi
   if (!user) {
     const ip = c.req.header('cf-connecting-ip') ?? 'local'
-    const day = new Date().toISOString().slice(0, 10)
-    const used = await db
-      .prepare(`INSERT INTO chat_guest_usage (ip_hash, day, count) VALUES (?1, ?2, 1) ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1 RETURNING count`)
-      .bind(await sha256(`chat:${ip}`), day)
-      .first<{ count: number }>()
-    if ((used?.count ?? 0) > GUEST_DAILY) return c.json({ error: 'chat_limit' }, 429)
+    const { day } = tashkentDay()
+    // Brauzer belgisi (mijoz o'zi yaratgan tasodifiy qator); bo'lmasa brauzer turi. IP ham, belgi ham xesh holida saqlanadi
+    const client = typeof body.client === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.client) ? body.client : `ua:${(c.req.header('user-agent') ?? '').slice(0, 200)}`
+    if ((await bumpGuest(db, `chat:${ip}`, day)) > GUEST_IP_DAILY) return c.json({ error: 'chat_daily_limit' }, 429)
+    if ((await bumpGuest(db, `chat:${ip}:${client}`, day)) > GUEST_DAILY) return c.json({ error: 'chat_daily_limit' }, 429)
     if (Math.random() < 0.02) c.executionCtx.waitUntil(db.prepare(`DELETE FROM chat_guest_usage WHERE day < ?1`).bind(day).run())
     const history: Turn[] = Array.isArray(body.history)
       ? body.history.slice(-10).flatMap((h) => {
@@ -91,6 +112,11 @@ chat.post('/messages', async (c) => {
   const since = new Date(Date.now() - 10 * 60_000).toISOString()
   const recent = await db.prepare(`SELECT COUNT(*) AS n FROM chat_messages WHERE thread_id = ?1 AND sender = 'user' AND created_at > ?2`).bind(thread.id, since).first<{ n: number }>()
   if ((recent?.n ?? 0) >= USER_BURST) return c.json({ error: 'chat_limit' }, 429)
+  // AI rejimida kunlik chegara: bitta foydalanuvchi umumiy AI limitini tugatib qo'ymasin. Operator bilan yozishma cheklanmaydi
+  if (thread.mode !== 'operator') {
+    const today = await db.prepare(`SELECT COUNT(*) AS n FROM chat_messages WHERE thread_id = ?1 AND sender = 'ai' AND created_at >= ?2`).bind(thread.id, tashkentDay().startIso).first<{ n: number }>()
+    if ((today?.n ?? 0) >= USER_DAILY) return c.json({ error: 'chat_daily_limit' }, 429)
+  }
 
   const mine = await addMessage(db, thread.id, 'user', text)
   const { online } = await operatorStatus(db)
@@ -153,10 +179,10 @@ chat.post('/operator', requireRole(), async (c) => {
   return c.json(await view(db, { ...thread, mode: 'operator' }, added, online))
 })
 
-/** AI yordamchiga qaytish */
+/** AI yordamchiga qaytish. Suhbat endi operator javobini kutmaydi: adminda "o'qilmagan" bo'lib qolmasin */
 chat.post('/ai', requireRole(), async (c) => {
   const thread = await findThread(c.env.DB, c.get('user')!.id)
-  if (thread) await c.env.DB.prepare(`UPDATE chat_threads SET mode = 'ai' WHERE id = ?1`).bind(thread.id).run()
+  if (thread) await c.env.DB.prepare(`UPDATE chat_threads SET mode = 'ai', unread_admin = 0, typing_at = NULL WHERE id = ?1`).bind(thread.id).run()
   const { online } = await operatorStatus(c.env.DB)
   return c.json(await view(c.env.DB, thread ? { ...thread, mode: 'ai' } : null, [], online))
 })

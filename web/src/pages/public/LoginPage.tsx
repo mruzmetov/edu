@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
+import { chosenLocale } from '../../i18n'
 import type { PublicUser } from '../../../../shared/types'
 import { ApiError, apiPost } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
@@ -65,7 +66,8 @@ export function LoginPage() {
     // Oyna sinxron ochiladi, aks holda brauzer popup ni bloklaydi
     const win = window.open('about:blank', '_blank')
     try {
-      const r = await apiPost<StartResponse>('/auth/telegram/start')
+      // Til faqat foydalanuvchi uni o'zi tanlagan bo'lsa yuboriladi: bot kodni shu tilda yozadi
+      const r = await apiPost<StartResponse>('/auth/telegram/start', { lang: chosenLocale() ?? undefined })
       setRequest(r)
       setCode('')
       setCooldown(RESEND_SECONDS)

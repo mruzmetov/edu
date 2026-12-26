@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { timeHM } from '../../lib/dates'
 import { formatSum } from '../../../../shared/money'
 import { apiGet, apiPost } from '../../lib/api'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
@@ -23,6 +24,7 @@ interface Thread {
 interface Operator {
   online: boolean
   manual: boolean
+  manualUntil?: string | null
   panel: boolean
 }
 interface Message {
@@ -165,7 +167,10 @@ export function AdminChatsPage() {
       {operator && (
         <div className="rounded-3xl border border-ink-100/8 bg-ink-900 px-5 py-3.5 shadow-card">
           <Toggle checked={operator.manual} onChange={(v) => void setManual(v)} label={t('adminUi.chat.stayOnline')} />
-          <p className="mt-1 pl-[26px] text-xs leading-relaxed text-ink-500">{t('adminUi.chat.stayOnlineHint')}</p>
+          <p className="mt-1 pl-[26px] text-xs leading-relaxed text-ink-500">
+            {t('adminUi.chat.stayOnlineHint')}
+            {operator.manual && operator.manualUntil && <span className="font-semibold text-ink-300"> {t('adminUi.chat.stayOnlineUntil', { time: timeHM(operator.manualUntil) })}</span>}
+          </p>
         </div>
       )}
 
