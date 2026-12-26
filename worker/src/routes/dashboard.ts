@@ -5,7 +5,7 @@ import { localized, pickLocale } from '../lib/locale'
 import { levelFor } from '../lib/points'
 import { achievements, currentStreak, longestStreak, tashkentDay } from '../lib/gamification'
 import { DAILY_GOAL_XP, tashkentDayStartUtc } from '../lib/learning'
-import { pendingCourses } from '../lib/notifications'
+import { pendingCourses, pendingLabs } from '../lib/notifications'
 
 export const dashboard = new Hono<AppEnv>()
 dashboard.use('*', requireRole())
@@ -125,6 +125,7 @@ dashboard.get('/', async (c) => {
     const { results: teaching } = await db
       .prepare(
         `SELECT c.id, c.slug, c.title_uz, c.title_ru,
+                c.is_published, c.review_status, c.review_note,
                 (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) AS students,
                 (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id AND e.created_at >= datetime('now', '-7 days')) AS new_week
          FROM courses c WHERE c.teacher_id = ?1 ORDER BY c.created_at DESC`,
@@ -134,7 +135,7 @@ dashboard.get('/', async (c) => {
     return c.json({
       role: 'teacher',
       ...base,
-      teaching: teaching.map((r) => ({ id: r.id, slug: r.slug, title: localized(r, 'title', locale), students: r.students, newWeek: r.new_week })),
+      teaching: teaching.map((r) => ({ id: r.id, slug: r.slug, title: localized(r, 'title', locale), students: r.students, newWeek: r.new_week, published: !!r.is_published, review: r.review_status, reviewNote: r.review_note ?? null })),
     })
   }
 
@@ -150,12 +151,14 @@ dashboard.get('/', async (c) => {
     db.prepare(`SELECT COUNT(*) AS n FROM certificates WHERE issued_at >= datetime('now', '-30 days')`),
   ])
   const n = (r: D1Result<{ n: number }>) => r.results[0]?.n ?? 0
-  const pending = await pendingCourses(db, locale)
+  const [pending, pendingLabList] = await Promise.all([pendingCourses(db, locale), pendingLabs(db, locale)])
   return c.json({
     role: 'admin',
     ...base,
     // O'qituvchilar yaratgan, tasdiq kutayotgan kurslar
     pending: pending.map((p) => ({ id: p.id, title: p.title, teacher: p.teacher, labs: p.labs })),
+    // E'lon qilingan kurslarga qo'shilgan, tasdiq kutayotgan darslar
+    pendingLabs: pendingLabList.map((l) => ({ id: l.id, title: l.title, course: l.course, teacher: l.teacher })),
     platform: {
       users: n(users),
       activeToday: n(activeToday),

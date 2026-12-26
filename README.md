@@ -89,9 +89,17 @@ Admin paneli: `/admin`. Laboratoriya 4 qismdan iborat bo'lishi mumkin:
 3. **Test:** savollar va variantlar, to'g'ri javob belgilanadi. Baholash serverda. Savollar va variantlar har ochilganda aralashtiriladi (`?shuffle=1`, javob savol id si bilan yuboriladi). Yiqilganda faqat umumiy foiz ko'rsatiladi; to'g'ri javoblar va izohlar faqat test topshirilgach ochiladi. Ketma-ket yiqilgandan keyin kutish: 1, 5, so'ng 15 daqiqa (`worker/src/lib/testGuard.ts`).
 4. **Simulyatsiya (ixtiyoriy):** brauzerda ishlaydigan simulyatsiya havolasi (masalan, PhET), sandbox iframe ichida.
 
-Formada har bir matnning ruscha varianti bor (nom, qisqacha tavsif, savol matni). Saqlashda yuborilmagan maydon o'zgarmaydi. Havola `https://` bilan boshlanmasa server `400 invalid_url` va maydon nomini qaytaradi, forma o'sha maydonni belgilaydi (jimgina o'chirib yuborilmaydi).
+Formada har bir matnning ruscha varianti bor (nom, qisqacha tavsif, savol matni, test variantlari: «Variantlarning ruscha matni»). Ruscha matn kiritilmasa rus tilidagi o'quvchi o'zbekchasini ko'radi. Saqlashda yuborilmagan maydon o'zgarmaydi. Havola `https://` bilan boshlanmasa server `400 invalid_url` va maydon nomini qaytaradi, forma o'sha maydonni belgilaydi (jimgina o'chirib yuborilmaydi).
 
 E'lon qilinmagan kursni admin va kurs o'qituvchisi sayt sahifasida qoralama sifatida ko'ra oladi. E'lon qilingan kurs keyin saytdan olinsa, u yozilgan o'quvchilar uchun **arxiv** bo'lib qoladi: darslari ochiq, sertifikat olish mumkin, yangi o'quvchi esa uni ko'rmaydi va yozila olmaydi. Bepul kursning darsini ochgan o'quvchi kursga o'zi yoziladi.
+
+**E'lon qilish shartlari:** bo'sh darsni (video, prezentatsiya, test va simulyatsiyaning hech biri yo'q) e'lon qilib bo'lmaydi (`400 lab_empty`); dars kursga yoki attestatsiya faniga biriktirilgan bo'lishi kerak (`lab_unattached`); kursni saytga chiqarish uchun unda kamida bitta tayyor dars bo'lishi kerak (`course_no_labs`).
+
+**Sinov rejimi:** hali o'quvchilarga ko'rinmaydigan darsni admin va kurs o'qituvchisi «Ochish» orqali o'quvchi ko'zi bilan sinab ko'radi. Test tekshiriladi va to'g'ri javoblar ko'rsatiladi, lekin natija, urinishlar va XP saqlanmaydi.
+
+**Kursni o'chirish:** o'quvchisi bor kursni o'chirishdan oldin oynada darslar va o'quvchilar soni ko'rsatiladi. To'langan (pullik, yozilgan o'quvchisi bor) kurs o'chirilmaydi (`409 paid_course_in_use`): uni saytdan olib, arxivga o'tkazing.
+
+**Saqlanmagan o'zgarishlar:** dars formasida o'zgarish bo'lsa, sahifadan chiqishda ogohlantirish chiqadi (brauzerning «Orqaga» tugmasi bundan mustasno).
 
 XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simulyatsiya +20. Har bir mukofot bir marta beriladi; daraja = har 500 XP.
 
@@ -100,7 +108,9 @@ XP: video 90% ko'rilganda +30, prezentatsiya +30, test ≥ o'tish bali +40, simu
 O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'limlarida (`/oqituvchi/...`) o'z kurslarini o'zi yuritadi. API: `/api/teach/*`.
 
 - **Kurs yaratish:** yangi kurs har doim qoralama bo'lib, o'qituvchining o'ziga biriktirilib saqlanadi.
-- **Tasdiqlash:** kursni saytga chiqarish adminda qoladi (admin panel > Kurslar > "E'lon qilingan"). O'qituvchi bu belgini ham, kurs o'qituvchisini ham o'zgartira olmaydi.
+- **Tasdiqlash:** kursni saytga chiqarish adminda qoladi. O'qituvchi darslarni qo'shib «Tekshiruvga yuborish»ni bosadi; admin «Tasdiqlash» (kurs va uning tayyor darslari saytga chiqadi) yoki izoh yozib «Qaytarish»ni tanlaydi. Holatlar: **Qoralama → Tekshiruvda → Qaytarildi (izoh bilan) → Nashr qilingan**. Har o'tishda tegishli tomonga bildirishnoma boradi.
+- **E'lon qilingan kursga yangi dars:** u ham admin tasdig'idan o'tadi. O'qituvchi «Nashr qilish»ni belgilab saqlasa, dars «Tekshiruvda» bo'ladi va admin tasdiqlamaguncha o'quvchilarga ko'rinmaydi. Avval tasdiqlangan darsni tahrirlash qayta tasdiq talab qilmaydi.
+- **O'quvchilar faolligi:** kurslar ro'yxatidagi o'quvchilar soni bosilsa (`/oqituvchi/kurslar/<id>/oquvchilar`), har bir o'quvchi nechta darsni boshlagani, nechta testni topshirgani, o'rtacha bali va so'nggi faolligi ko'rinadi. API: `GET /api/teach/courses/:id/students`.
 - **Darslar:** o'qituvchi faqat o'z kurslariga dars qo'shadi va tahrirlaydi; talablar admin bilan bir xil (YouTube video, https havolalar, 100 tagacha savol). Attestatsiya faniga biriktira olmaydi.
 - **Ko'rinish:** tasdiqlanmagan kursning darsi "e'lon qilingan" bo'lsa ham o'quvchiga ochilmaydi. O'qituvchi o'z darsini oldindan ko'ra oladi.
 - **O'chirish:** o'qituvchi faqat tasdiqlanmagan va o'quvchisi yo'q kursni, hamda o'quvchilar natijasi yo'q darsni o'chiradi. Qolganini admin o'chiradi.
@@ -112,8 +122,15 @@ O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'li
 - **Olish:** o'quvchi kurs sahifasida ism-familiyasini tasdiqlab "Sertifikatni olish"ni bosadi. Ism keyin o'zgarmaydi; bir kursga bitta sertifikat.
 - **Tekshirish:** har sertifikatning raqami bor (`ZE-XXXXX-XXXXX`). `/sertifikat/<raqam>` sahifasi kirishsiz ochiladi, QR kod shu sahifaga olib boradi.
 - **Chop etish:** sertifikat sahifasidagi tugma A4 albom varaq chiqaradi (brauzerda "PDF sifatida saqlash").
-- **Bekor qilish:** hozircha faqat bazada (`certificates.revoked_at`), admin panelda tugma yo'q.
+- **Admin bo'limi:** `/admin/sertifikatlar`: berilgan sertifikatlar ro'yxati, ism, kurs yoki raqam bo'yicha qidiruv, «Bekor qilish» (ixtiyoriy izoh bilan) va «Tiklash». Bekor qilingan sertifikatning tekshirish sahifasi uni haqiqiy emas deb ko'rsatadi.
 - Ism va kurs nomi berilgan paytdagi holatida saqlanadi: kurs keyin o'zgarsa yoki o'chirilsa ham sertifikat o'zgarmaydi.
+
+## Foydalanuvchilar, bannerlar va e'lonlar (admin)
+
+- **Foydalanuvchilar:** ro'yxat sahifalab beriladi (50 tadan), jami va bloklanganlar soni haqiqiy. Qidiruv: to'liq ism-familiya (ikkala tartibda), kirill harflarda katta-kichikligidan qat'i nazar, `@username` va Telegram ID. Rolni o'zgartirish va bloklash oldidan oqibati yozilgan tasdiq oynasi chiqadi.
+- **Bannerlar:** belgi, izoh va tugma matnining ruscha varianti hamda ko'rsatish muddati (boshlanish va tugash, Toshkent vaqti) formada.
+- **E'lonlar:** sarlavha va matnning ruscha varianti; rus tilidagi foydalanuvchi shuni ko'radi.
+- Boshqaruv sahifalarida (`/admin`, `/oqituvchi`) chat tugmasi yashiriladi.
 
 ## Bildirishnomalar va bosh panel
 

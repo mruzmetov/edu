@@ -35,6 +35,8 @@ const AdminBannersPage = lazyPage(loadAdmin, 'AdminBannersPage')
 const AdminUsersPage = lazyPage(loadAdmin, 'AdminUsersPage')
 const AdminChatsPage = lazyPage(loadAdmin, 'AdminChatsPage')
 const AdminAnnouncementsPage = lazyPage(loadAdmin, 'AdminAnnouncementsPage')
+const AdminCertificatesPage = lazyPage(loadAdmin, 'AdminCertificatesPage')
+const CourseStudentsPage = lazyPage(loadAdmin, 'CourseStudentsPage')
 const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
 const ReviewPage = lazyPage(() => import('./pages/panel/ReviewPage'), 'ReviewPage')
 const LeaderboardPage = lazyPage(() => import('./pages/panel/LeaderboardPage'), 'LeaderboardPage')
@@ -101,16 +103,19 @@ export function App() {
               <Route path="laboratoriyalar" element={<AdminLabsPage />} />
               <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
               <Route path="kurslar" element={<AdminCoursesPage />} />
+              <Route path="kurslar/:id/oquvchilar" element={<CourseStudentsPage />} />
               <Route path="fanlar" element={<AdminSubjectsPage />} />
               <Route path="bannerlar" element={<AdminBannersPage />} />
               <Route path="foydalanuvchilar" element={<AdminUsersPage />} />
               <Route path="chatlar" element={<AdminChatsPage />} />
               <Route path="elonlar" element={<AdminAnnouncementsPage />} />
+              <Route path="sertifikatlar" element={<AdminCertificatesPage />} />
             </Route>
             {/* O'qituvchi studiyasi: o'sha kontent sahifalari, faqat o'z kurslari doirasida */}
             <Route path="oqituvchi" element={<RequireAuth roles={['teacher', 'admin']}><TeacherLayout /></RequireAuth>}>
               <Route index element={<Navigate to="kurslar" replace />} />
               <Route path="kurslar" element={<AdminCoursesPage />} />
+              <Route path="kurslar/:id/oquvchilar" element={<CourseStudentsPage />} />
               <Route path="laboratoriyalar" element={<AdminLabsPage />} />
               <Route path="laboratoriyalar/:id" element={<AdminLabEditPage />} />
             </Route>

@@ -202,7 +202,7 @@ export const LEGAL: Record<LegalDoc, Record<LegalLang, LegalText>> = {
           title: "3. Boshqalarga nima ko'rinadi",
           items: [
             "Sertifikat tekshirilganda (QR kod yoki raqam orqali) sertifikatdagi ism-familiya, kurs nomi va sana ko'rinadi.",
-            "Kurs o'qituvchisi o'z kursiga yozilgan o'quvchilar ismini ko'radi.",
+            "Kurs o'qituvchisi o'z kursiga yozilgan o'quvchilarning ismini, Telegram foydalanuvchi nomini va shu kursdagi natijalarini ko'radi: nechta darsni boshlagani, qaysi testlardan o'tgani, o'rtacha bali va oxirgi faollik vaqti. Boshqa kurslardagi natijalar unga ko'rinmaydi.",
             "Ma'muriyat hisobingiz, natijalaringiz va chatdagi murojaatlaringizni ko'ra oladi.",
           ],
         },
@@ -269,7 +269,7 @@ export const LEGAL: Record<LegalDoc, Record<LegalLang, LegalText>> = {
           title: '3. Что видно другим',
           items: [
             'При проверке сертификата (по QR-коду или номеру) видны имя и фамилия из сертификата, название курса и дата.',
-            'Преподаватель курса видит имена учеников, записанных на его курс.',
+            'Преподаватель курса видит имена учеников, записанных на его курс, их имя пользователя в Telegram и результаты в этом курсе: сколько уроков начато, какие тесты пройдены, средний балл и время последней активности. Результаты в других курсах ему не видны.',
             'Администрация может видеть ваш аккаунт, результаты и обращения в чате.',
           ],
         },

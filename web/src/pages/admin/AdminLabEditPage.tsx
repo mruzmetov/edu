@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { apiGet, apiPost, apiPut, apiDelete } from '../../lib/api'
@@ -7,18 +7,21 @@ import { isoToLocalInput, localInputToIso } from '../../lib/dates'
 import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { Badge, ButtonLink, Card, ErrorNote, Skeleton, cx } from '../../components/ui'
 import { Icon } from '../../components/icons/Icon'
-import { Button, Field, FormSection, IconButton, Input, Select, StatusPill, Textarea, Toggle, errorField, errorMessage, useConfirm } from './ui'
+import { Button, Field, FormSection, IconButton, Input, ReviewPill, Select, Textarea, Toggle, errorField, errorMessage, reviewState, useConfirm } from './ui'
+import { useUnsavedGuard } from './useUnsavedGuard'
 import { useScope } from './scope'
 
 interface Question {
   prompt_uz: string
   prompt_ru: string
   options: string[]
+  /** Variantlarning ruscha matni; options bilan bir xil uzunlikda (bo'sh joy = tarjima yo'q) */
+  options_ru: string[]
   correct_index: number
   explanation: string
 }
 
-const emptyQuestion = (): Question => ({ prompt_uz: '', prompt_ru: '', options: ['', ''], correct_index: 0, explanation: '' })
+const emptyQuestion = (): Question => ({ prompt_uz: '', prompt_ru: '', options: ['', ''], options_ru: ['', ''], correct_index: 0, explanation: '' })
 
 /** Tayyorlik ro'yxatidagi bitta qator */
 function Check({ state, label }: { state: 'ok' | 'missing' | 'optional'; label: string }) {
@@ -80,13 +83,22 @@ export function AdminLabEditPage() {
   // Faqat ko'rinish uchun: mavjud laboratoriya yuklanayotganini va yuklash xatosini ko'rsatish
   const [loaded, setLoaded] = useState(isNew)
   const [loadErr, setLoadErr] = useState<string | null>(null)
+  /** Serverdagi tekshiruv holati (forma maydoni emas) */
+  const [review, setReview] = useState<{ status: string | null; note: string | null; coursePublished: boolean; wasPublished: boolean }>({ status: null, note: null, coursePublished: false, wasPublished: false })
+  /** Test variantlarining ruscha maydonlari ko'rsatilsinmi */
+  const [showRu, setShowRu] = useState(false)
+  // Oxirgi saqlangan (yoki yuklangan) holat: undan farq bo'lsa sahifadan chiqishda ogohlantiriladi
+  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText]), [form, questions, transcriptText])
+  const saved = useRef<string | null>(isNew ? snapshot : null)
+  const dirty = loaded && !loadErr && saved.current !== null && saved.current !== snapshot
+  const guard = useUnsavedGuard(dirty)
 
   useEffect(() => {
     if (isNew) return
-    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Omit<Question, 'prompt_ru' | 'explanation'> & { prompt_ru: string | null; explanation: string | null })[] }>(`${scope.api}/labs/${id}`)
+    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Omit<Question, 'prompt_ru' | 'explanation' | 'options_ru'> & { prompt_ru: string | null; explanation: string | null; options_ru: string[] | null })[] }>(`${scope.api}/labs/${id}`)
       .then((r) => {
         const l = r.lab
-        setForm({
+        const next = {
           title_uz: String(l.title_uz ?? ''),
           title_ru: String(l.title_ru ?? ''),
           summary_uz: String(l.summary_uz ?? ''),
@@ -99,11 +111,24 @@ export function AdminLabEditPage() {
           pass_percent: Number(l.pass_percent ?? 70),
           sort_order: Number(l.sort_order ?? 0),
           due_at: isoToLocalInput(l.due_at as string | null),
-          is_published: !!l.is_published,
+          // Tekshiruvdagi dars o'qituvchi uchun "e'lon qilishga yuborilgan": belgi yoqilgan holda ko'rinadi
+          is_published: !!l.is_published || l.review_status === 'review',
           is_free_preview: !!l.is_free_preview,
-        })
+        }
+        const qs = r.questions.map((q) => ({
+          prompt_uz: q.prompt_uz,
+          prompt_ru: q.prompt_ru ?? '',
+          options: q.options,
+          options_ru: q.options.map((_, i) => q.options_ru?.[i] ?? ''),
+          correct_index: q.correct_index,
+          explanation: q.explanation ?? '',
+        }))
+        setForm(next)
         setExistingCues(l.transcript.length)
-        setQuestions(r.questions.map((q) => ({ prompt_uz: q.prompt_uz, prompt_ru: q.prompt_ru ?? '', options: q.options, correct_index: q.correct_index, explanation: q.explanation ?? '' })))
+        setQuestions(qs)
+        setShowRu(qs.some((q) => q.options_ru.some((o) => o.trim())))
+        setReview({ status: (l.review_status as string | null) ?? null, note: (l.review_note as string | null) ?? null, coursePublished: !!l.course_published, wasPublished: !!l.is_published })
+        saved.current = JSON.stringify([next, qs, ''])
         setLoaded(true)
       })
       .catch((x) => {
@@ -123,15 +148,21 @@ export function AdminLabEditPage() {
     // Yangi darsda belgi qo'yilmagan bo'lsa yuborilmaydi: kursning birinchi darsini server o'zi tanishuv darsi qiladi
     const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, questions }
     try {
+      let pending = false
       if (isNew) {
-        const r = await apiPost<{ data: { id: number } }>(`${scope.api}/labs`, body)
+        const r = await apiPost<{ data: { id: number; pending?: boolean } }>(`${scope.api}/labs`, body)
+        pending = !!r.data.pending
         navigate(`${scope.base}/laboratoriyalar/${r.data.id}`, { replace: true })
       } else {
-        await apiPut(`${scope.api}/labs/${id}`, body)
+        const r = await apiPut<{ data?: { pending?: boolean } }>(`${scope.api}/labs/${id}`, body)
+        pending = !!r.data?.pending
       }
       if (transcriptText) setExistingCues(-1)
       setTranscriptText('')
-      setMsg({ ok: true, text: t('admin.saved') })
+      saved.current = JSON.stringify([form, questions, ''])
+      if (scope.teacher) setReview((v) => ({ ...v, status: pending ? 'review' : form.is_published ? null : v.status === 'review' ? null : v.status, note: pending || form.is_published ? null : v.note, wasPublished: form.is_published && !pending }))
+      else setReview((v) => ({ ...v, status: form.is_published ? null : v.status, note: form.is_published ? null : v.note, wasPublished: form.is_published }))
+      setMsg({ ok: true, text: pending ? t('adminUi.review.labSubmitted') : t('admin.saved') })
     } catch (err) {
       setMsg({ ok: false, text: errorMessage(err) })
       // Server qaysi maydon noto'g'riligini aytsa, o'sha maydon belgilanadi va ko'rinadigan joyga keltiriladi
@@ -177,7 +208,7 @@ export function AdminLabEditPage() {
         subtitle={isNew ? t('adminUi.labEdit.subtitleNew') : t('adminUi.labEdit.subtitleEdit')}
         actions={
           <>
-            {!isNew && loaded && <StatusPill on={form.is_published} onLabel={t('admin.published')} offLabel={t('admin.draft')} />}
+            {!isNew && loaded && <ReviewPill state={reviewState({ is_published: review.wasPublished, review_status: review.status })} />}
             <ButtonLink to={`${scope.base}/laboratoriyalar`} variant="outline" size="sm">
               <Icon name="chevronLeft" className="size-4" />
               {t('adminUi.labEdit.backToList')}
@@ -187,6 +218,13 @@ export function AdminLabEditPage() {
       />
 
       {loadErr && <ErrorNote>{loadErr}</ErrorNote>}
+      {loaded && !loadErr && review.status === 'returned' && review.note && (
+        <div role="note" className="rounded-2xl border border-rose-500/25 bg-rose-300/20 px-4 py-3 text-sm text-ink-100">
+          <p className="text-xs font-bold text-rose-700 uppercase">{t('adminUi.review.adminNote')}</p>
+          <p className="mt-1 whitespace-pre-line">{review.note}</p>
+          {scope.teacher && <p className="mt-1.5 text-xs text-ink-500">{t('adminUi.review.fixAndResend')}</p>}
+        </div>
+      )}
 
       {!loaded ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -294,6 +332,12 @@ export function AdminLabEditPage() {
                 hint={t('adminUi.labEdit.sections.testHint')}
                 action={<Badge tone={questions.length ? 'brand' : 'neutral'}>{t('adminUi.labEdit.questionCount', { count: questions.length })}</Badge>}
               >
+                {questions.length > 0 && (
+                  <div className="rounded-2xl bg-ink-950/80 px-3.5 py-3">
+                    <Toggle checked={showRu} onChange={setShowRu} label={t('adminUi.labEdit.optionsRu')} />
+                    <p className="mt-2 text-xs text-ink-500">{t('adminUi.labEdit.optionsRuHint')}</p>
+                  </div>
+                )}
                 {questions.length === 0 && (
                   <div className="rounded-2xl border border-dashed border-ink-100/12 bg-ink-950/60 px-5 py-8 text-center">
                     <p className="font-semibold text-ink-100">{t('adminUi.labEdit.noQuestions')}</p>
@@ -316,7 +360,7 @@ export function AdminLabEditPage() {
                       {q.options.map((o, oi) => {
                         const correct = q.correct_index === oi
                         return (
-                          <div key={oi} className={cx('flex items-center gap-2 rounded-2xl border px-2 py-1.5 transition', correct ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent')}>
+                          <div key={oi} className={cx('flex flex-wrap items-center gap-2 rounded-2xl border px-2 py-1.5 transition sm:flex-nowrap', correct ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent')}>
                             <input
                               type="radio"
                               name={`correct-${qi}`}
@@ -331,7 +375,18 @@ export function AdminLabEditPage() {
                               aria-label={t('admin.option', { n: oi + 1 })}
                               placeholder={t('admin.option', { n: oi + 1 })}
                               onChange={(e) => setQ(qi, { options: q.options.map((x, j) => (j === oi ? e.target.value : x)) })}
+                              className="min-w-0 flex-1"
                             />
+                            {showRu && (
+                              <Input
+                                value={q.options_ru[oi] ?? ''}
+                                lang="ru"
+                                aria-label={t('adminUi.labEdit.optionRu', { n: oi + 1 })}
+                                placeholder={t('adminUi.labEdit.optionRu', { n: oi + 1 })}
+                                onChange={(e) => setQ(qi, { options_ru: q.options.map((_, j) => (j === oi ? e.target.value : (q.options_ru[j] ?? ''))) })}
+                                className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1"
+                              />
+                            )}
                             {correct && (
                               <Badge tone="success" className="hidden shrink-0 normal-case tracking-normal sm:inline-flex">
                                 {t('admin.correct')}
@@ -345,6 +400,7 @@ export function AdminLabEditPage() {
                                 onClick={() =>
                                   setQ(qi, {
                                     options: q.options.filter((_, j) => j !== oi),
+                                    options_ru: q.options.map((_, j) => q.options_ru[j] ?? '').filter((_, j) => j !== oi),
                                     correct_index: q.correct_index === oi ? 0 : q.correct_index > oi ? q.correct_index - 1 : q.correct_index,
                                   })
                                 }
@@ -355,7 +411,7 @@ export function AdminLabEditPage() {
                       })}
                     </div>
                     {q.options.length < 8 && (
-                      <button type="button" className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50" onClick={() => setQ(qi, { options: [...q.options, ''] })}>
+                      <button type="button" className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50" onClick={() => setQ(qi, { options: [...q.options, ''], options_ru: [...q.options.map((_, j) => q.options_ru[j] ?? ''), ''] })}>
                         <Icon name="plus" className="size-3.5" />
                         {t('admin.addOption')}
                       </button>
@@ -395,7 +451,15 @@ export function AdminLabEditPage() {
                 </Field>
                 <div className="rounded-2xl bg-ink-950/80 px-3.5 py-3">
                   <Toggle checked={form.is_published} onChange={(v) => set('is_published', v)} label={t('admin.fields.isPublished')} />
-                  {scope.teacher && <p className="mt-2 text-xs text-ink-500">{t('adminUi.teach.labPublishHint')}</p>}
+                  <p className="mt-2 text-xs text-ink-500">
+                    {!scope.teacher
+                      ? t('adminUi.labEdit.publishRule')
+                      : review.status === 'review'
+                        ? t('adminUi.teach.labInReview')
+                        : review.coursePublished && !review.wasPublished
+                          ? t('adminUi.teach.labNeedsApproval')
+                          : t('adminUi.teach.labPublishHint')}
+                  </p>
                 </div>
                 {/* Pullik kursda to'lovsiz ochiq dars. Belgini faqat admin qo'yadi (server ham shuni tekshiradi) */}
                 {scope.teacher ? (
@@ -438,6 +502,12 @@ export function AdminLabEditPage() {
                 {t('courses.open')}
               </a>
             )}
+            {dirty && !msg && (
+              <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-sand-700">
+                <span className="size-2 rounded-full bg-sand-500" aria-hidden="true" />
+                {t('adminUi.labEdit.unsaved')}
+              </p>
+            )}
             {msg && (
               <p role={msg.ok ? 'status' : 'alert'} className={cx('inline-flex items-center gap-1.5 text-sm font-semibold', msg.ok ? 'text-emerald-700' : 'text-red-700')}>
                 <Icon name={msg.ok ? 'checkCircle' : 'help'} className="size-4" />
@@ -454,6 +524,7 @@ export function AdminLabEditPage() {
         </form>
       )}
       {dialog}
+      {guard.dialog}
     </div>
   )
 }
