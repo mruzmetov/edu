@@ -556,11 +556,11 @@ describe.skipIf(!probe)('6-bosqich', () => {
       expect(await cleanup(env, new Date('2026-03-10T08:25:00.000Z'))).toBeNull()
       expect((await one<{ n: number }>(`SELECT COUNT(*) AS n FROM sessions`))!.n).toBe(3)
 
-      expect(await cleanup(env, now)).toEqual({ sessions: 2, logins: 1, guests: 1 })
+      expect(await cleanup(env, now)).toEqual({ sessions: 2, logins: 1, guests: 1, practice: 0 })
       expect(await all(`SELECT token_hash FROM sessions`)).toEqual([{ token_hash: 'yangi' }])
       expect(await all(`SELECT id FROM login_requests`)).toEqual([{ id: 'bugun-1234567890ab' }])
       expect(await all(`SELECT day FROM chat_guest_usage`)).toEqual([{ day: '2026-03-09' }])
-      expect(await cleanup(env, now)).toEqual({ sessions: 0, logins: 0, guests: 0 })
+      expect(await cleanup(env, now)).toEqual({ sessions: 0, logins: 0, guests: 0, practice: 0 })
     })
   })
 

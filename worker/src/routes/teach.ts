@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { badUrlField, int, keep, labDetail, safeUrl, saveLab, slugify, str } from './adminContent'
 import { hasReadyLab } from '../lib/review'
+import { COUNTED_LAB, LAB_DONE } from '../lib/progress'
 
 /**
  * O'qituvchi studiyasi: faqat o'ziga biriktirilgan kurslar va ularning darslari.
@@ -96,7 +97,7 @@ teach.get('/courses/:id/students', async (c) => {
   const course = await c.env.DB.prepare(
     `SELECT c.id, c.slug, c.title_uz, c.title_ru, c.is_published,
             (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id AND l.is_published = 1) AS labs,
-            (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id AND l.is_published = 1 AND EXISTS (SELECT 1 FROM lab_questions q WHERE q.lab_id = l.id)) AS tests
+            (SELECT COUNT(*) FROM labs l WHERE l.course_id = c.id AND ${COUNTED_LAB}) AS tests
      FROM courses c WHERE c.id = ?1 AND (c.teacher_id = ?2 OR ?3 = 1)`,
   )
     .bind(id, me.id, me.role === 'admin' ? 1 : 0)
@@ -105,9 +106,9 @@ teach.get('/courses/:id/students', async (c) => {
   const mine = `FROM lab_progress p JOIN labs l ON l.id = p.lab_id WHERE p.user_id = u.id AND l.course_id = ?1 AND l.is_published = 1`
   const { results } = await c.env.DB.prepare(
     `SELECT u.id, u.first_name, u.last_name, u.username, u.photo_v, en.created_at AS enrolled_at,
-            (SELECT COUNT(*) ${mine} AND (p.video_done_at IS NOT NULL OR p.slides_done_at IS NOT NULL OR p.test_attempts > 0)) AS started,
-            (SELECT COUNT(*) ${mine} AND p.test_passed_at IS NOT NULL) AS passed,
-            (SELECT ROUND(AVG(p.best_score)) ${mine} AND p.best_score IS NOT NULL) AS avg_score,
+            (SELECT COUNT(*) ${mine} AND (p.video_done_at IS NOT NULL OR p.slides_done_at IS NOT NULL OR p.test_attempts > 0 OR p.practice_attempts > 0)) AS started,
+            (SELECT COUNT(*) ${mine} AND ${LAB_DONE}) AS passed,
+            (SELECT ROUND(AVG(COALESCE(p.best_score, p.practice_best))) ${mine} AND COALESCE(p.best_score, p.practice_best) IS NOT NULL) AS avg_score,
             (SELECT MAX(p.updated_at) ${mine}) AS last_at,
             (SELECT 1 FROM certificates x WHERE x.user_id = u.id AND x.course_id = ?1 AND x.revoked_at IS NULL) AS has_cert
      FROM enrollments en JOIN users u ON u.id = en.user_id
@@ -153,7 +154,7 @@ teach.delete('/courses/:id', async (c) => {
 teach.get('/labs', async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT l.id, l.title_uz, l.course_id, l.is_published, l.sort_order, l.youtube_id, l.presentation_url, l.updated_at, l.review_status, l.review_note,
-            c.title_uz AS course_title, c.is_published AS course_published, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count
+            c.title_uz AS course_title, c.is_published AS course_published, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count, l.practice_json IS NOT NULL AS has_practice
      FROM labs l JOIN courses c ON c.id = l.course_id WHERE c.teacher_id = ?1 ORDER BY l.updated_at DESC`,
   )
     .bind(c.get('user')!.id)

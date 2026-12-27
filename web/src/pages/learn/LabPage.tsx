@@ -1,17 +1,23 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type ComponentProps, type ComponentType, type KeyboardEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError, apiPost } from '../../lib/api'
 import { openChat } from '../../lib/chatBus'
 import { useApi } from '../../lib/useApi'
+import { lazyPage } from '../../lib/lazyPage'
 import { usePageTitle } from '../../components/layout/Seo'
 import type { Cue } from '../../lib/transcript'
+import type { Practice, PracticeResult } from '../../../../shared/practice'
+import type { PracticeOutcome, PracticeRunner as Runner } from '../../components/practice/PracticeRunner'
 import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
 import { LabSteps, TAB_ICONS, type LabTab as Tab } from '../../components/learn/LabSteps'
 import { XpToast, type XpInfo } from '../../components/learn/XpToast'
 import { PageHeader, type Crumb } from '../../components/layout/PageHeader'
 import { Icon } from '../../components/icons/Icon'
 import { Button, ButtonAnchor, ButtonLink, Card, Container, EmptyState, Skeleton, cx } from '../../components/ui'
+
+// Mashq faqat mashqli darsda kerak: alohida yuklanadi
+const PracticeRunner = lazyPage(() => import('../../components/practice/PracticeRunner'), 'PracticeRunner') as unknown as ComponentType<ComponentProps<typeof Runner>>
 
 interface LabData {
   lab: {
@@ -25,12 +31,17 @@ interface LabData {
     passPercent: number
     course: { slug: string; title: string } | null
     subject: { slug: string; name: string } | null
+    /** Kursdagi keyingi dars */
+    next?: { id: number; title: string } | null
   }
   /** Savollar va variantlar aralashtirilgan holda keladi; optionIds: ko'rsatilgan variantlarning asl indekslari */
   questions: { id: number; prompt: string; options: string[]; optionIds: number[] }[]
   /** Test tarkibi belgisi: javob bilan birga yuboriladi (savollar shu orada tahrirlansa test qayta yuklanadi) */
   testRev?: string
-  progress: { video: boolean; slides: boolean; sim?: boolean; test: boolean; bestScore: number | null; attempts: number; retryAt: string | null }
+  /** Mashq mazmuni va uning belgisi (natija bilan birga qaytariladi) */
+  practice: Practice | null
+  practiceRev: string | null
+  progress: { video: boolean; slides: boolean; sim?: boolean; test: boolean; bestScore: number | null; attempts: number; retryAt: string | null; practice: boolean; practiceBest: number | null }
   /** Muallif yoki admin hali o'quvchilarga ko'rinmaydigan darsni sinab ko'ryapti: natija va XP saqlanmaydi */
   trial?: boolean
 }
@@ -84,7 +95,20 @@ function Chip({ tone, children }: { tone: keyof typeof CHIP_TONES; children: Rea
 const tabId = (k: Tab) => `lab-tab-${k}`
 const panelId = (k: Tab) => `lab-panel-${k}`
 
+/**
+ * Har dars o'z holati bilan ochiladi: "Keyingi dars" yoki bildirishnomadan boshqa darsga o'tilganda oldingi darsning
+ * tanlangan bo'limi, javoblari va test natijasi yangisiga o'tib qolmaydi.
+ */
 export function LabPage() {
+  const { id } = useParams()
+  useEffect(() => {
+    // Jingalak qavs shart: yangi brauzerlarda scrollTo Promise qaytaradi, React uni tozalash funksiyasi deb chaqirib qulaydi
+    window.scrollTo(0, 0)
+  }, [id])
+  return <LabView key={id} />
+}
+
+function LabView() {
   const { id } = useParams()
   const { t, i18n } = useTranslation()
   const { data, error, setData, reload } = useApi<LabData>(`/labs/${id}?lang=${i18n.language}&shuffle=1`)
@@ -169,15 +193,16 @@ export function LabPage() {
       </Container>
     )
 
-  const { lab, questions, progress } = data
+  const { lab, questions, progress, practice } = data
   const tabs: Tab[] = [
     ...(lab.youtubeId ? (['video'] as const) : []),
     ...(lab.presentationUrl ? (['slides'] as const) : []),
+    ...(practice ? (['practice'] as const) : []),
     ...(questions.length ? (['test'] as const) : []),
     ...(lab.simulationUrl ? (['sim'] as const) : []),
   ]
   const current = tab ?? tabs[0] ?? 'test'
-  const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, test: progress.test, sim: !!progress.sim }
+  const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, practice: progress.practice, test: progress.test, sim: !!progress.sim }
   const idx = tabs.indexOf(current)
   const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
   const waitSec = !progress.test && waitUntil ? Math.max(0, Math.ceil((Date.parse(waitUntil) - now) / 1000)) : 0
@@ -217,6 +242,14 @@ export function LabPage() {
       // Sessiya tugagan bo'lsa (401) sahifa kirishga o'tkazadi; boshqa xatoda tugma jim qolmaydi
       if (!(e instanceof ApiError && e.status === 401)) setActionErr(t('lab.saveFailed'))
     }
+  }
+
+  /** Mashq natijasi: XP ham, xato ham mashq blokining o'zida ko'rsatiladi (suzuvchi oyna telefonda natija tugmalarini yopardi) */
+  const submitPractice = async (body: PracticeResult): Promise<PracticeOutcome> => {
+    const r = await apiPost<PracticeOutcome>(`/labs/${lab.id}/practice`, body)
+    setActionErr(null)
+    setData((d) => (d ? { ...d, progress: { ...d.progress, practice: d.progress.practice || r.passed, practiceBest: Math.max(d.progress.practiceBest ?? 0, r.accuracy) } } : d))
+    return r
   }
 
   const submitTest = async () => {
@@ -369,6 +402,27 @@ export function LabPage() {
                       <Icon name="external" className="size-4" />
                     </ButtonAnchor>
                   </div>
+                </div>
+              )}
+
+              {/* Boshqa bo'limga o'tib qaytganda mashq boshidan boshlanib ketmasin: ko'rinmaydi, lekin holati saqlanadi */}
+              {practice && data.practiceRev && (
+                <div hidden={current !== 'practice'}>
+                  <Suspense fallback={<Skeleton className="h-72 rounded-3xl" />}>
+                    <PracticeRunner
+                      key={`${lab.id}-${data.practiceRev}`}
+                      practice={practice}
+                      rev={data.practiceRev}
+                      passPercent={lab.passPercent}
+                      best={progress.practiceBest}
+                      onSubmit={submitPractice}
+                      onStale={() => {
+                        setActionErr(t('practice.changed'))
+                        reload()
+                      }}
+                      next={lab.next ? { to: `/lab/${lab.next.id}`, title: lab.next.title } : null}
+                    />
+                  </Suspense>
                 </div>
               )}
 
@@ -537,7 +591,7 @@ export function LabPage() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            {tabs.length > 0 && <LabSteps tabs={tabs} current={current} done={done} onSelect={goStep} passPercent={lab.passPercent} bestScore={progress.bestScore} />}
+            {tabs.length > 0 && <LabSteps tabs={tabs} current={current} done={done} onSelect={goStep} passPercent={lab.passPercent} bestScore={progress.bestScore ?? progress.practiceBest} />}
             {lab.course && (
               <Card padded={false} className="p-4">
                 <ButtonLink to={`/kurslar/${lab.course.slug}`} variant="ghost" block className="justify-start">

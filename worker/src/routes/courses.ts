@@ -46,7 +46,8 @@ courses.get('/:slug', async (c) => {
   const { results: labs } = await c.env.DB.prepare(
     `SELECT l.id, l.title_uz, l.title_ru, l.summary_uz, l.summary_ru, l.youtube_id, l.presentation_url, l.is_free_preview, l.is_published,
             (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count,
-            p.video_done_at, p.slides_done_at, p.test_passed_at, p.best_score
+            l.practice_json IS NOT NULL AS has_practice,
+            p.video_done_at, p.slides_done_at, p.test_passed_at, p.best_score, p.practice_done_at, p.practice_best
      FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?2
      WHERE l.course_id = ?1 AND (l.is_published = 1 OR ?3 = 1) ORDER BY l.sort_order, l.id`,
   )
@@ -80,12 +81,15 @@ courses.get('/:slug', async (c) => {
       summary: localized(l, 'summary', locale),
       hasVideo: !!l.youtube_id,
       hasSlides: !!l.presentation_url,
+      hasPractice: !!l.has_practice,
       questionCount: l.question_count,
       progress: {
         video: !!l.video_done_at,
         slides: !!l.slides_done_at,
         test: !!l.test_passed_at,
         bestScore: l.best_score ?? null,
+        practice: !!l.practice_done_at,
+        practiceBest: l.practice_best ?? null,
       },
     })),
   })

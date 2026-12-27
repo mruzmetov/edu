@@ -39,6 +39,7 @@ const AdminChatsPage = lazyPage(loadAdmin, 'AdminChatsPage')
 const AdminAnnouncementsPage = lazyPage(loadAdmin, 'AdminAnnouncementsPage')
 const AdminCertificatesPage = lazyPage(loadAdmin, 'AdminCertificatesPage')
 const CourseStudentsPage = lazyPage(loadAdmin, 'CourseStudentsPage')
+const WeakLettersPage = lazyPage(() => import('./pages/learn/WeakLettersPage'), 'WeakLettersPage')
 const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
 // Sertifikat sahifasi (QR kod kutubxonasi bilan) ham alohida yuklanadi
 // Huquqiy matnlar (ikki tilda) kam ochiladi: alohida yuklanadi
@@ -76,6 +77,16 @@ export function App() {
           <Route path="kurslar" element={<CoursesPage />} />
           <Route path="kurslar/:slug" element={<CoursePage />} />
           <Route path="lab/:id" element={<RequireAuth><LabPage /></RequireAuth>} />
+          <Route
+            path="mashq/zaif-harflar"
+            element={
+              <RequireAuth>
+                <Suspense fallback={<Container className="py-12"><PageFallback /></Container>}>
+                  <WeakLettersPage />
+                </Suspense>
+              </RequireAuth>
+            }
+          />
           <Route path="attestatsiya" element={<AttestationPage />} />
           <Route path="attestatsiya/:slug" element={<SubjectPage />} />
           <Route path="qanday-ishlaydi" element={<HowItWorksPage />} />

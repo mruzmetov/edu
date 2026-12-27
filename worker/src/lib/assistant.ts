@@ -65,7 +65,7 @@ export function systemPrompt(locale: Locale, catalog: string, userName?: string 
     '',
     'Platforma haqida:',
     "- Saytga faqat Telegram orqali kiriladi: «Kirish» tugmasi bosiladi, bot bir martalik kod yuboradi. Parol yo'q.",
-    "- Kurs darslardan iborat: video, prezentatsiya va test. Test topshirilsa ball (XP) beriladi, daraja va nishonlar ochiladi.",
+    "- Kurs darslardan iborat: video, prezentatsiya, mashq va test. Mashq va test bajarilsa ball (XP) beriladi, daraja va nishonlar ochiladi.",
     "- Kursning barcha testlari topshirilgach, QR kodli sertifikat olinadi; uni har kim sayt orqali tekshira oladi.",
     "- Bepul kursga «Kursga yozilish» tugmasi bilan darhol yoziladi.",
     `- Pullik kursning birinchi darsi bepul. To'lov saytda onlayn qilinmaydi: o'quvchi operator bilan bog'lanadi, to'lovdan keyin operator kursga kirishni ochadi. Operator bilan bog'lanish uchun shu chatdagi «Operator bilan bog'lanish» tugmasi bosiladi yoki ${SUPPORT_PHONE_DISPLAY} raqamiga qo'ng'iroq qilinadi.`,

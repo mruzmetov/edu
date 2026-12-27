@@ -88,6 +88,7 @@ export function CoursePage() {
   const nextLab = labs.find((l) => labParts(l, tr).some((p) => !p.done)) ?? labs[0]
   const videoCount = labs.filter((l) => l.hasVideo).length
   const testCount = labs.filter((l) => l.questionCount > 0).length
+  const practiceCount = labs.filter((l) => l.hasPractice).length
 
   // Qoralama kursga yozilib bo'lmaydi: admin va muallif uni faqat ko'rib chiqadi
   const action = data.state === 'draft' ? null : mustPay ? (
@@ -214,6 +215,15 @@ export function CoursePage() {
                 </dt>
                 <dd className="font-semibold text-ink-100 tabular-nums">{testCount}</dd>
               </div>
+              {practiceCount > 0 && (
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="flex items-center gap-2 text-ink-500">
+                    <Icon name="keyboard" className="size-4 text-brand-500" />
+                    {t('lab.tabs.practice')}
+                  </dt>
+                  <dd className="font-semibold text-ink-100 tabular-nums">{practiceCount}</dd>
+                </div>
+              )}
             </dl>
             {user && enrolled && allParts.length > 0 && (
               <div className="mt-4 rounded-2xl bg-ink-800 p-4">
@@ -222,7 +232,7 @@ export function CoursePage() {
               </div>
             )}
           </Card>
-          <CertificateCard courseId={course.id} signedIn={!!user} hasTests={testCount > 0} />
+          <CertificateCard courseId={course.id} signedIn={!!user} hasTests={testCount + practiceCount > 0} />
           <div className="rounded-3xl border border-sand-300 bg-sand-300/25 p-5">
             <p className="flex items-center gap-2 text-sm font-bold text-ink-100">
               <Icon name="bolt" className="size-4 text-sand-700" />

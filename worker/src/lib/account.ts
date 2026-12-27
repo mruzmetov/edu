@@ -25,7 +25,7 @@ export async function deleteAccount(db: D1Database, userId: number): Promise<Del
     await db.batch([...loose, db.prepare(`DELETE FROM users WHERE id = ?1`).bind(userId)])
     return 'deleted'
   }
-  const owned = ['sessions', 'enrollments', 'lab_progress', 'points_ledger', 'user_activity', 'certificates', 'user_photos', 'chat_threads']
+  const owned = ['sessions', 'enrollments', 'lab_progress', 'practice_results', 'points_ledger', 'user_activity', 'certificates', 'user_photos', 'chat_threads']
   await db.batch([
     ...loose,
     ...owned.map((table) => db.prepare(`DELETE FROM ${table} WHERE user_id = ?1`).bind(userId)),
