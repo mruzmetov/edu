@@ -34,6 +34,7 @@ export function DirectionCard({ direction: d, compact = false, showSubs = false 
   const { t } = useTranslation()
   return (
     <Link
+      data-reveal
       to={d.href}
       className={cx(
         'group relative flex h-full flex-col rounded-3xl border transition motion-reduce:transition-none',

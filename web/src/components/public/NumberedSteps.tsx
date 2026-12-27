@@ -13,7 +13,7 @@ export function NumberedSteps({ items }: { items: StepItem[] }) {
   return (
     <ol className="relative space-y-4 before:absolute before:top-6 before:bottom-6 before:left-[1.375rem] before:w-px before:bg-brand-200">
       {items.map((s, i) => (
-        <li key={i} className="relative flex gap-4 sm:gap-5">
+        <li key={i} data-reveal className="relative flex gap-4 sm:gap-5">
           <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-extrabold text-white ring-4 ring-ink-950">
             {i + 1}
           </span>

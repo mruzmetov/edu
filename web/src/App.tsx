@@ -4,6 +4,7 @@ import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
 import { SkipLink } from './components/layout/SkipLink'
 import { Seo } from './components/layout/Seo'
+import { SiteMotion } from './components/layout/SiteMotion'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { PanelLayout } from './components/layout/PanelLayout'
 import { PageFallback } from './components/layout/PageFallback'
@@ -134,6 +135,8 @@ export function App() {
           </Route>
         </Route>
       </Routes>
+      {/* Silliq skroll va paydo bo'lish animatsiyalari (data-reveal belgilari) */}
+      <SiteMotion />
       {/* O'ng past burchakdagi doimiy chat: AI yordamchi va operator */}
       <ChatWidget />
     </>

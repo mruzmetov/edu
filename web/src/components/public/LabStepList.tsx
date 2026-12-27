@@ -64,6 +64,7 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
         return (
           <li
             key={l.id}
+            data-reveal
             className="flex flex-col gap-4 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card transition hover:border-brand-200 sm:flex-row sm:items-center"
           >
             <span

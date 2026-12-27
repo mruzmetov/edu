@@ -8,7 +8,7 @@ O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi,
 
 | Qism | Texnologiya |
 | --- | --- |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, i18next (uz, keyin ru) |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, i18next (uz, keyin ru), Lenis (silliq skroll) va GSAP (`data-reveal` animatsiyalari, `web/src/lib/motion`) |
 | API | Hono, Cloudflare Workers |
 | Ma'lumotlar | Cloudflare D1 (SQLite), fayllar uchun R2 |
 | Kirish | Telegram bot orqali bir martalik kod |

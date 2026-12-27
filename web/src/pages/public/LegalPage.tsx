@@ -28,7 +28,7 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
           <p className="text-sm text-ink-500">{t('legal.updated', { date: longDate(`${LEGAL_UPDATED}T12:00:00Z`, lang) })}</p>
           <div className="mt-8 space-y-9">
             {text.sections.map((s) => (
-              <section key={s.title}>
+              <section key={s.title} data-reveal>
                 <h2 className="text-lg font-bold text-ink-100">{s.title}</h2>
                 {s.items && (
                   <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-300 marker:text-brand-500">

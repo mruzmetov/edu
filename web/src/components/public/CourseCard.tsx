@@ -27,6 +27,7 @@ export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCa
   const cat = useCatalog()
   return (
     <Link
+      data-reveal
       to={`/kurslar/${c.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >

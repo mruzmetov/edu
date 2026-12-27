@@ -138,7 +138,7 @@ export function ProfilePage() {
       <PanelPageHeader eyebrow={t('user.dashboard')} title={t('learnUi.profile.title')} subtitle={t('learnUi.profile.subtitle')} />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
+        <Card data-reveal="soft">
           <div className="flex items-center gap-4">
             <Avatar name={fullName} src={user.avatarUrl} className="size-14 text-lg" />
             <div className="min-w-0">
@@ -169,7 +169,7 @@ export function ProfilePage() {
         </Card>
 
         <div className="space-y-6">
-          <Card>
+          <Card data-reveal="soft">
             <CardHeader title={t('learnUi.profile.language')} subtitle={t('learnUi.profile.languageHint')} />
             <div role="radiogroup" aria-label={t('learnUi.profile.language')} className="flex flex-wrap gap-2">
               {SUPPORTED_LOCALES.map((lng) => {
@@ -194,7 +194,7 @@ export function ProfilePage() {
             </div>
           </Card>
 
-          <Card>
+          <Card data-reveal="soft">
             <CardHeader title={t('learnUi.profile.reminders')} subtitle={t('learnUi.profile.remindersHint', { bot: `@${SUPPORT_BOT}` })} />
             <div className="flex flex-wrap items-center gap-4">
               <Toggle checked={!profile.remindersOff} onChange={(v) => void setReminders(v)} label={t('learnUi.profile.remindersToggle')} />
@@ -211,7 +211,7 @@ export function ProfilePage() {
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
+        <Card data-reveal="soft">
           <CardHeader title={t('learnUi.profile.sessions')} subtitle={t('learnUi.profile.sessionsHint')} />
           <p className="text-sm text-ink-300">{t('learnUi.profile.sessionsCount', { count: profile.sessions })}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -223,7 +223,7 @@ export function ProfilePage() {
           </div>
         </Card>
 
-        <Card className="border-red-500/20">
+        <Card data-reveal="soft" className="border-red-500/20">
           <CardHeader title={t('learnUi.profile.delete')} subtitle={t('learnUi.profile.deleteHint')} />
           {!profile.canDelete ? (
             <p className="rounded-2xl bg-ink-800 px-4 py-3 text-sm text-ink-300">{t('learnUi.profile.deleteStaff')}</p>

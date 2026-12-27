@@ -105,7 +105,7 @@ export function LoginPage() {
   return (
     <Container className="grid min-h-[calc(100dvh-4rem)] gap-8 py-10 lg:grid-cols-2 lg:items-stretch lg:py-14">
       {/* Chap tomon: binafsha gradientli onboarding paneli va login bannerlari (faqat katta ekranda) */}
-      <aside aria-labelledby="login-side-title" className="bg-brand-gradient relative hidden overflow-hidden rounded-[2rem] p-8 text-white shadow-pop lg:flex lg:flex-col xl:p-10">
+      <aside aria-labelledby="login-side-title" data-reveal="scale" className="bg-brand-gradient relative hidden overflow-hidden rounded-[2rem] p-8 text-white shadow-pop lg:flex lg:flex-col xl:p-10">
         <div className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-16 size-80 rounded-full bg-rose-300/25 blur-3xl" />
         <p className="relative text-xs font-bold tracking-[0.18em] text-white/70 uppercase">{t('pub.login.sideEyebrow')}</p>
@@ -133,7 +133,7 @@ export function LoginPage() {
       </aside>
 
       <section className="flex items-center justify-center">
-        <div className="w-full max-w-md rounded-[2rem] border border-ink-100/8 bg-ink-900 p-8 shadow-pop sm:p-10">
+        <div data-reveal className="w-full max-w-md rounded-[2rem] border border-ink-100/8 bg-ink-900 p-8 shadow-pop sm:p-10">
           <Logo />
           <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-ink-100">{t('auth.title')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-300">{t('auth.subtitle')}</p>

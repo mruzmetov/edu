@@ -124,7 +124,7 @@ export function DashboardPage() {
           )}
 
           {data.pending && (
-            <Card>
+            <Card data-reveal="soft">
               <CardHeader
                 title={t('learnUi.dashboard.pendingTitle')}
                 subtitle={t('learnUi.dashboard.pendingHint')}
@@ -176,7 +176,7 @@ export function DashboardPage() {
           )}
 
           {data.teaching && (
-            <Card>
+            <Card data-reveal="soft">
               <CardHeader
                 title={t('dashboard.teaching')}
                 subtitle={t('learnUi.dashboard.teachingHint')}
@@ -273,7 +273,7 @@ export function DashboardPage() {
           </div>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <Card>
+            <Card data-reveal="soft">
               <CardHeader title={t('dashboard.myCourses')} subtitle={t('learnUi.dashboard.coursesHint')} />
               {data.courses.length === 0 ? (
                 <EmptyState
@@ -321,7 +321,7 @@ export function DashboardPage() {
             <div className="space-y-6">
               <MyCertificates />
               {data.practice && (
-                <Card>
+                <Card data-reveal="soft">
                   <CardHeader title={t('practice.card.title')} subtitle={`${data.practice.lang !== 'uz-new' || data.practice.languages.length > 1 ? `${t(`practice.languages.${data.practice.lang}`)} · ` : ''}${t('practice.card.hint', { count: data.practice.results })}`} />
                   <dl className="grid grid-cols-2 gap-2">
                     <div className="rounded-2xl bg-ink-800 p-3">
@@ -348,7 +348,7 @@ export function DashboardPage() {
                 </Card>
               )}
               {data.subjects && data.subjects.length > 0 && (
-                <Card>
+                <Card data-reveal="soft">
                   <CardHeader
                     title={t('learnUi.dashboard.attestation')}
                     subtitle={t('learnUi.dashboard.attestationHint')}
@@ -374,7 +374,7 @@ export function DashboardPage() {
                   </ul>
                 </Card>
               )}
-              <Card>
+              <Card data-reveal="soft">
                 <CardHeader title={t('dashboard.recent')} subtitle={t('learnUi.dashboard.recentHint')} />
                 {data.recent.length === 0 ? (
                   <p className="rounded-2xl bg-ink-800 px-4 py-5 text-center text-sm text-ink-500">{t('learnUi.dashboard.noRecent')}</p>
@@ -393,7 +393,7 @@ export function DashboardPage() {
                 )}
               </Card>
 
-              <Card>
+              <Card data-reveal="soft">
                 <CardHeader
                   title={t('dashboard.badges')}
                   action={
@@ -439,7 +439,7 @@ function Hero({ data }: { data: Dash }) {
   const nextCourse = data.courses.find((c) => c.total > 0 && c.done < c.total)
 
   return (
-    <section aria-labelledby="dash-points" className="bg-brand-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
+    <section aria-labelledby="dash-points" data-reveal="soft" className="bg-brand-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
       <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-rose-300/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-lavender-300/20 blur-3xl" />
 

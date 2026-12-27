@@ -19,6 +19,15 @@ interface HowStep {
   xp: string
 }
 
+/** Bosh sarlavha qatori: matn qator ichidan ko'tarilib chiqadi. Pastki zaxira "y", "g" harflari kesilmasligi uchun. */
+function HeroLine({ children, className = '' }: { children: string; className?: string }) {
+  return (
+    <span className="-mb-[0.18em] block overflow-hidden pb-[0.18em]">
+      <span data-reveal="line" className={`block ${className}`}>{children}</span>
+    </span>
+  )
+}
+
 export function HomePage() {
   const { t, i18n } = useTranslation()
   const banners = useBanners('hero')
@@ -45,23 +54,21 @@ export function HomePage() {
       <TestModeNotice />
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute top-0 left-1/3 h-[480px] w-[640px] rounded-full bg-rose-300/30 blur-[120px]" />
-        <div className="pointer-events-none absolute right-0 bottom-0 h-[360px] w-[520px] rounded-full bg-lavender-300/40 blur-[120px]" />
+        <div data-parallax="0.3" className="pointer-events-none absolute top-0 left-1/3 h-[480px] w-[640px] rounded-full bg-rose-300/30 blur-[120px]" />
+        <div data-parallax="-0.2" className="pointer-events-none absolute right-0 bottom-0 h-[360px] w-[520px] rounded-full bg-lavender-300/40 blur-[120px]" />
         <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-ink-900/70 px-3.5 py-1.5 text-sm font-semibold text-brand-700">
+            <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-ink-900/70 px-3.5 py-1.5 text-sm font-semibold text-brand-700">
               <span className="size-1.5 rounded-full bg-brand-500" />
               {t('hero.eyebrow')}
             </p>
             <h1 className="mt-6 text-5xl leading-[1.02] font-extrabold tracking-tight text-ink-100 sm:text-6xl xl:text-7xl">
-              {t('hero.line1')}
-              <br />
-              <span className="text-brand-600">{t('hero.line2')}</span>
-              <br />
-              {t('hero.line3')}
+              <HeroLine>{t('hero.line1')}</HeroLine>{' '}
+              <HeroLine className="text-brand-600">{t('hero.line2')}</HeroLine>{' '}
+              <HeroLine>{t('hero.line3')}</HeroLine>
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-300 sm:text-lg">{t('hero.lead')}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p data-reveal className="mt-6 max-w-lg text-base leading-relaxed text-ink-300 sm:text-lg">{t('hero.lead')}</p>
+            <div data-reveal className="mt-8 flex flex-wrap gap-3">
               <ButtonLink to="/kirish" size="lg" className="pr-2">
                 {t('hero.start')}
                 <span className="grid size-8 place-items-center rounded-full bg-white/20">
@@ -72,7 +79,7 @@ export function HomePage() {
                 {t('hero.browse')}
               </ButtonLink>
             </div>
-            <dl aria-label={t('pub.home.statsLabel')} className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink-100/8 pt-8 sm:grid-cols-4">
+            <dl data-reveal aria-label={t('pub.home.statsLabel')} className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink-100/8 pt-8 sm:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-xs leading-snug text-ink-500">{s.label}</dt>
@@ -126,7 +133,7 @@ export function HomePage() {
           <SectionHeading id="home-how" center eyebrow={t('pub.home.howEyebrow')} title={t('pub.home.howTitle')} lead={t('pub.home.howLead')} />
           <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {howSteps.map((s, i) => (
-              <li key={i} className="relative flex flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-6 shadow-card">
+              <li key={i} data-reveal className="relative flex flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-6 shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
                     <Icon name={STEP_ICONS[i % STEP_ICONS.length]} className="size-6" />
@@ -143,7 +150,7 @@ export function HomePage() {
               </li>
             ))}
           </ol>
-          <div className="mt-6 flex flex-col items-start gap-5 rounded-3xl border border-brand-100 bg-brand-50/70 p-6 sm:flex-row sm:items-center">
+          <div data-reveal className="mt-6 flex flex-col items-start gap-5 rounded-3xl border border-brand-100 bg-brand-50/70 p-6 sm:flex-row sm:items-center">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-500 text-white">
               <Icon name="qr" className="size-6" />
             </span>

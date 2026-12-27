@@ -42,6 +42,7 @@ export function BannerCarousel({ banners, intervalMs = BANNER_INTERVAL_MS, class
 
   return (
     <section
+      data-reveal="scale"
       aria-roledescription="carousel"
       aria-label={t('banner.region')}
       className={`relative overflow-hidden rounded-[2rem] border border-ink-100/8 bg-gradient-to-br from-lavender-300/70 via-ink-900 to-rose-300/40 shadow-pop ${className}`}

@@ -25,7 +25,7 @@ export function HelpPage() {
       <Container className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-label={t('pub.help.title')} className="space-y-3">
           {faq.map((f, i) => (
-            <details key={i} className="group rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card open:border-brand-200" open={i === 0}>
+            <details key={i} data-reveal className="group rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card open:border-brand-200" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-3xl px-5 py-4 font-bold text-ink-100 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500 [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 transition group-open:rotate-180 motion-reduce:transition-none">
@@ -38,7 +38,7 @@ export function HelpPage() {
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="bg-brand-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-pop">
+          <div data-reveal className="bg-brand-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-pop">
             <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-white/10 blur-2xl" />
             <span className="relative grid size-12 place-items-center rounded-2xl bg-white/15">
               <TelegramIcon className="size-6" />
@@ -77,7 +77,7 @@ export function HelpPage() {
               </div>
             </dl>
           </div>
-          <Card>
+          <Card data-reveal>
             <span className="grid size-11 place-items-center rounded-2xl bg-brand-50 text-brand-600">
               <Icon name="sparkle" className="size-5" />
             </span>

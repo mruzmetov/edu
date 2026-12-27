@@ -173,7 +173,7 @@ export function CoursePage() {
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <Card>
+          <Card data-reveal>
             <h2 className="text-base font-bold text-ink-100">{t('pub.course.aboutTitle')}</h2>
             <dl className="mt-4 divide-y divide-ink-100/6 text-sm">
               <div className="flex items-center justify-between gap-3 py-2.5">
@@ -233,7 +233,7 @@ export function CoursePage() {
             )}
           </Card>
           <CertificateCard courseId={course.id} signedIn={!!user} hasTests={testCount + practiceCount > 0} />
-          <div className="rounded-3xl border border-sand-300 bg-sand-300/25 p-5">
+          <div data-reveal className="rounded-3xl border border-sand-300 bg-sand-300/25 p-5">
             <p className="flex items-center gap-2 text-sm font-bold text-ink-100">
               <Icon name="bolt" className="size-4 text-sand-700" />
               {t('pub.course.xpTitle')}

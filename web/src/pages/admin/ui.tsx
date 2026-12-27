@@ -174,7 +174,7 @@ export function FilterChips<T extends string>({ value, onChange, options, label 
 /** Jadval/ro'yxat kartasi */
 export function TableCard({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <Card padded={false} className="overflow-hidden">
+    <Card padded={false} data-reveal="soft" className="overflow-hidden">
       {/* relative: jadval ichidagi sr-only (absolute) yozuvlar shu qutida qoladi, aks holda telefonda butun sahifani kengaytiradi */}
       <div className="relative overflow-x-auto">{children}</div>
       {footer && <div className="border-t border-ink-100/8 bg-ink-950/60 px-5 py-3 text-xs text-ink-500">{footer}</div>}
@@ -233,7 +233,7 @@ export function ListSkeleton({ rows = 5 }: { rows?: number }) {
 export function FormSection({ id, icon, step, title, hint, action, children, className }: { id?: string; icon: IconName; step?: number; title: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   const headingId = useId()
   return (
-    <section id={id} aria-labelledby={headingId} className={cx('scroll-mt-24 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card sm:p-6', className)}>
+    <section id={id} aria-labelledby={headingId} data-reveal="soft" className={cx('scroll-mt-24 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card sm:p-6', className)}>
       <div className="mb-5 flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
           <Icon name={icon} className="size-5" />

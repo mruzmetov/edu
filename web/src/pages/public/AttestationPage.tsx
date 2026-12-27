@@ -110,6 +110,7 @@ export function AttestationPage() {
                 return (
                   <li key={s.id}>
                     <Link
+                      data-reveal
                       to={`/attestatsiya/${s.slug}`}
                       className="group flex h-full flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
