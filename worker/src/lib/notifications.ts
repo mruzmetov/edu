@@ -1,7 +1,7 @@
 import type { SessionUser } from './session'
 import type { Locale } from '../../../shared/types'
 import { localized } from './locale'
-import { doneSql, isFinished, nextLabSql, totalSql } from './progress'
+import { LAB_DONE, doneSql, isFinished, nextLabSql, totalSql } from './progress'
 
 /**
  * Bildirishnomalar alohida jadvalda saqlanmaydi: har so'rovda mavjud ma'lumotdan yig'iladi.
@@ -127,7 +127,7 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
       `SELECT l.id, l.title_uz, l.title_ru, l.due_at, l.created_at, c.title_uz AS c_title_uz, c.title_ru AS c_title_ru
        FROM labs l JOIN courses c ON c.id = l.course_id JOIN enrollments en ON en.course_id = c.id AND en.user_id = ?3
        LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?3
-       WHERE l.is_published = 1 AND c.is_published = 1 AND l.due_at >= ?1 AND l.due_at < ?2 AND p.test_passed_at IS NULL
+       WHERE l.is_published = 1 AND c.is_published = 1 AND l.due_at >= ?1 AND l.due_at < ?2 AND NOT ${LAB_DONE}
        ORDER BY l.due_at LIMIT 30`,
       nowIso,
       soonIso,
@@ -137,7 +137,7 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
       `SELECT l.id, l.title_uz, l.title_ru, l.created_at, c.title_uz AS c_title_uz, c.title_ru AS c_title_ru
        FROM labs l JOIN courses c ON c.id = l.course_id JOIN enrollments en ON en.course_id = c.id AND en.user_id = ?2
        LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?2
-       WHERE l.is_published = 1 AND c.is_published = 1 AND l.created_at >= ?1 AND l.created_at > en.created_at AND p.test_passed_at IS NULL
+       WHERE l.is_published = 1 AND c.is_published = 1 AND l.created_at >= ?1 AND l.created_at > en.created_at AND NOT ${LAB_DONE}
        ORDER BY l.created_at DESC LIMIT 30`,
       newLabSql,
       user.id,

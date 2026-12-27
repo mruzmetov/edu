@@ -5,6 +5,7 @@ export const XP = {
   lab_test: 40,
   lab_sim: 20,
   review_day: 20, // kuniga bir marta: takrorlash sessiyasi (ref_id = YYYYMMDD)
+  lab_practice: 30,
 } as const
 export const XP_PER_LEVEL = 500
 
