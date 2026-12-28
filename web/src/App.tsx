@@ -53,7 +53,7 @@ const CertificatePage = lazyPage(() => import('./pages/public/CertificatePage'),
 function SiteLayout({ footer }: { footer: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
+      <Header wide={!footer} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
@@ -77,17 +77,6 @@ export function App() {
           <Route path="yonalishlar" element={<DirectionsPage />} />
           <Route path="kurslar" element={<CoursesPage />} />
           <Route path="kurslar/:slug" element={<CoursePage />} />
-          <Route path="lab/:id" element={<RequireAuth><LabPage /></RequireAuth>} />
-          <Route
-            path="mashq/zaif-harflar"
-            element={
-              <RequireAuth>
-                <Suspense fallback={<Container className="py-12"><PageFallback /></Container>}>
-                  <WeakLettersPage />
-                </Suspense>
-              </RequireAuth>
-            }
-          />
           <Route path="attestatsiya" element={<AttestationPage />} />
           <Route path="attestatsiya/:slug" element={<SubjectPage />} />
           <Route path="qanday-ishlaydi" element={<HowItWorksPage />} />
@@ -106,11 +95,14 @@ export function App() {
           />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        {/* Ish joyi: navbar va chapdagi yon panel (kabinetda menyu, darsda kurs tarkibi), footer yo'q */}
         <Route element={<SiteLayout footer={false} />}>
+          <Route path="lab/:id" element={<RequireAuth><LabPage /></RequireAuth>} />
           <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
             <Route path="panel" element={<DashboardPage />} />
             <Route path="kalendar" element={<CalendarPage />} />
             <Route path="profil" element={<ProfilePage />} />
+            <Route path="mashq/zaif-harflar" element={<WeakLettersPage />} />
             <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>
               <Route index element={<Navigate to="laboratoriyalar" replace />} />
               <Route path="laboratoriyalar" element={<AdminLabsPage />} />

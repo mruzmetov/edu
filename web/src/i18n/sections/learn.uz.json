@@ -227,6 +227,8 @@
     "shiftLeft": "chap Shift",
     "shiftRight": "o'ng Shift",
     "space": "bo'sh joy",
+    "erase": "o'chirish",
+    "eraseHint": "Xato harf. Backspace (⌫) bilan o'chirib, to'g'risini yozing.",
     "fingers": {
       "leftPinky": "chap jimjiloq",
       "leftRing": "chap nomsiz barmoq",
@@ -269,8 +271,7 @@
       "none": "Zaif harf topilmadi: yangi harflarni mustahkamlaymiz.",
       "noneOther": "Zaif harf topilmadi: o'tgan so'zlarni takrorlaymiz.",
       "empty": "Hali mashq natijasi yo'q",
-      "emptyText": "Avval bir-ikki mashqli darsni bajaring, shundan keyin shaxsiy mashq tuziladi.",
-      "crumb": "Mashq"
+      "emptyText": "Avval bir-ikki mashqli darsni bajaring, shundan keyin shaxsiy mashq tuziladi."
     },
     "card": {
       "title": "Mashq natijalari",

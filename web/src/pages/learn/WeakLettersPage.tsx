@@ -4,11 +4,11 @@ import { LANGUAGES, type LanguageId } from '../../../../shared/languages'
 import type { Practice, PracticeResult } from '../../../../shared/practice'
 import { apiPost } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
-import { PageHeader } from '../../components/layout/PageHeader'
+import { PanelPageHeader } from '../../components/layout/PanelPageHeader'
 import { PracticeRunner, type PracticeOutcome } from '../../components/practice/PracticeRunner'
 import { WeakLetters } from '../../components/practice/WeakLetters'
 import { Icon } from '../../components/icons/Icon'
-import { ButtonLink, Container, EmptyState, ErrorNote, Skeleton, cx } from '../../components/ui'
+import { ButtonLink, EmptyState, ErrorNote, Skeleton, cx } from '../../components/ui'
 
 interface Weak {
   /** Ko'rsatilayotgan til va o'quvchi mashq qilgan tillar */
@@ -28,9 +28,9 @@ export function WeakLettersPage() {
   const { data, error, loading, reload } = useApi<Weak>(`/practice/weak${lang ? `?alphabet=${lang}` : ''}`)
 
   return (
-    <>
-      <PageHeader crumbs={[{ label: t('sidebar.dashboard'), to: '/panel' }, { label: t('practice.weak.crumb') }]} title={t('practice.weak.title')} lead={t('practice.weak.lead')} />
-      <Container className="py-8 lg:py-10">
+    <div className="px-5 py-6 lg:px-8 lg:py-8">
+      <PanelPageHeader title={t('practice.weak.title')} subtitle={t('practice.weak.lead')} />
+      <div className="mt-6">
         {data && data.languages.length > 1 && (
           <div role="group" aria-label={t('practice.language')} className="mb-6 flex flex-wrap gap-2">
             {data.languages.map((l) => (
@@ -78,7 +78,7 @@ export function WeakLettersPage() {
             </aside>
           </div>
         )}
-      </Container>
-    </>
+      </div>
+    </div>
   )
 }

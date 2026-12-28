@@ -32,9 +32,9 @@ const readRail = () => {
 
 /**
  * Kurs yon paneli: darslar ro'yxati, har birining holati (o'tilgan, ochiq, yopiq) va ichidagi bo'limlar.
- * Kurs va dars sahifasida bir xil turadi. Katta ekranda ikonkali tor ustunga yig'iladi, telefonda ochiladigan ro'yxat bo'ladi.
+ * docked: dars sahifasida kabinet sidebar'i kabi chap chetga yopishib, butun balandlikda turadi; kurs sahifasida kartochka. Katta ekranda ikonkali tor ustunga yig'iladi, telefonda ochiladigan ro'yxat bo'ladi.
  */
-export function CourseOutline({ data, currentId, signedIn }: { data: CourseDetail; currentId?: number; signedIn: boolean }) {
+export function CourseOutline({ data, currentId, signedIn, docked = false }: { data: CourseDetail; currentId?: number; signedIn: boolean; docked?: boolean }) {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const [rail, setRail] = useState(readRail)
@@ -66,7 +66,10 @@ export function CourseOutline({ data, currentId, signedIn }: { data: CourseDetai
     <nav
       aria-label={t('learnUi.outline.label')}
       className={cx(
-        'rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:shrink-0 lg:flex-col',
+        'border-ink-100/8 lg:sticky lg:flex lg:shrink-0 lg:flex-col',
+        docked
+          ? 'border-b bg-ink-900/80 backdrop-blur lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-r lg:border-b-0'
+          : 'rounded-3xl border bg-ink-900 shadow-card lg:top-20 lg:max-h-[calc(100dvh-6rem)]',
         rail ? 'lg:w-[68px]' : 'lg:w-[300px]',
       )}
     >

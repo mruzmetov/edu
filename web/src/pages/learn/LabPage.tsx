@@ -16,7 +16,7 @@ import { QuizRunner, type QuizQuestion, type QuizResult } from '../../components
 import { XpToast, type XpInfo } from '../../components/learn/XpToast'
 import { Breadcrumbs, type Crumb } from '../../components/layout/PageHeader'
 import { Icon } from '../../components/icons/Icon'
-import { Button, ButtonAnchor, ButtonLink, Container, EmptyState, Skeleton, cx } from '../../components/ui'
+import { Button, ButtonAnchor, ButtonLink, EmptyState, Skeleton, cx } from '../../components/ui'
 
 // Mashq faqat mashqli darsda kerak: alohida yuklanadi
 const PracticeRunner = lazyPage(() => import('../../components/practice/PracticeRunner'), 'PracticeRunner') as unknown as ComponentType<ComponentProps<typeof Runner>>
@@ -74,7 +74,7 @@ const tabId = (k: Tab) => `lab-tab-${k}`
 const panelId = (k: Tab) => `lab-panel-${k}`
 
 /**
- * Dars sahifasi: chapda kurs yon paneli (darslar almashganda joyida qoladi), o'ngda darsning o'zi.
+ * Dars sahifasi: kabinet bilan bir xil qobiq. Chapda kurs yon paneli (darslar almashganda joyida qoladi), o'ngda darsning o'zi.
  * Har dars o'z holati bilan ochiladi: "Keyingi dars" yoki bildirishnomadan boshqa darsga o'tilganda oldingi darsning
  * tanlangan bo'limi, javoblari va test natijasi yangisiga o'tib qolmaydi.
  */
@@ -89,12 +89,15 @@ export function LabPage() {
     window.scrollTo(0, 0)
   }, [id])
   return (
-    <Container className="space-y-5 py-6 lg:flex lg:items-start lg:gap-8 lg:space-y-0 lg:py-8">
-      {slug && (course ? <CourseOutline data={course} currentId={Number(id)} signedIn /> : <Skeleton className="h-20 rounded-3xl lg:h-96 lg:w-[300px] lg:shrink-0" />)}
-      <div key="lesson" className="min-w-0 flex-1">
-        <LabView key={id} course={course} onCourse={setSlug} onProgress={reload} />
+    <div className="panel-bg min-h-[calc(100dvh-4rem)]">
+      <div className="mx-auto max-w-[1440px] lg:flex lg:items-start">
+        {slug && (course ? <CourseOutline data={course} currentId={Number(id)} signedIn docked /> : <Skeleton className="h-20 rounded-none lg:h-[calc(100dvh-4rem)] lg:w-[300px] lg:shrink-0" />)}
+        {/* Pastdagi joy: suzuvchi chat tugmasi "Keyingi dars" ustini yopmasin */}
+        <div key="lesson" className="min-w-0 flex-1 px-5 pt-6 pb-28 lg:px-8 lg:pt-8">
+          <LabView key={id} course={course} onCourse={setSlug} onProgress={reload} />
+        </div>
       </div>
-    </Container>
+    </div>
   )
 }
 

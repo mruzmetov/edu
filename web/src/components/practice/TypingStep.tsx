@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import { useTranslation } from 'react-i18next'
 import { toOld } from '../../../../shared/alphabet'
 import { LANGUAGES, isLetterOf, type LanguageId } from '../../../../shared/languages'
-import { casedCharFromKey, charFromKey, liveWpm, newTyping, pressKey, shuffled, toLines, wantedChar } from '../../lib/practice/engine'
+import { casedCharFromKey, charFromKey, eraseKey, hasError, isRetry, liveWpm, newTyping, pressKey, shuffled, toLines, wantedChar } from '../../lib/practice/engine'
 import { PHONE_QUERY, baseChar, codeOf, desktopRows, fingerOf, keyLabel, layoutLabel, layoutsFor, phoneRows, rememberBlind, rememberLayout, savedBlind, savedLayout, shiftFor, shiftedCodeOf } from '../../lib/practice/keyboards'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { Select, Toggle, cx } from '../ui'
@@ -11,7 +11,8 @@ import { ScreenKeyboard } from './ScreenKeyboard'
 
 /**
  * Yozish: tugmalar (keys), matn (text) va eskidan yangiga (convert).
- * Xato bosilsa kursor turadi va kerakli tugma ko'rsatiladi. Bosishlar shu blok fokusda bo'lganda olinadi:
+ * Yozilgan harf ko'rinib turadi: to'g'risi yashil, xatosi qizil, Backspace bilan o'chirib to'g'rilangani sariq. Xato
+ * o'chirilgach kerakli tugma ko'rsatiladi. Bosishlar shu blok fokusda bo'lganda olinadi:
  * chat yoki boshqa maydonga yozilgan matn mashqqa tushmaydi.
  * caps: bosh harf Shift bilan yoziladi (kompyuterda).
  */
@@ -61,10 +62,21 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
     [lines, onDone],
   )
 
+  const erase = useCallback(() => {
+    if (finished.current) return
+    live.current = eraseKey(live.current, performance.now())
+    setState(live.current)
+  }, [])
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // Brauzer va tizim buyruqlari (Ctrl+R va h.k.) ishlayveradi; AltGr bilan yoziladigan harflar olinadi
     if (((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph')) || e.metaKey || e.nativeEvent.isComposing) return
     if ((e.target as HTMLElement).closest('select')) return
+    if (e.key === 'Backspace') {
+      // Bosib turilsa ketma-ket o'chiradi
+      e.preventDefault()
+      return erase()
+    }
     const wanted = wantedChar(lines, live.current)
     const locked = e.getModifierState('CapsLock')
     if (cased) setCapsLock(locked)
@@ -75,8 +87,10 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
   }
 
   const want = wantedChar(lines, state) ?? null
-  const missed = state.misses > 0
-  const hinting = kind === 'keys' || missed
+  // wrong: qatorda xato harf turibdi, avval u o'chiriladi. missed: xato o'chirildi, endi to'g'risi yoziladi
+  const wrong = hasError(state)
+  const missed = isRetry(state)
+  const hinting = kind === 'keys' || missed || wrong
   const chars = useMemo(() => new Set(lines.flat().map((c) => c.toLowerCase())), [lines])
   const rows = useMemo(() => (phone ? phoneRows(lang, chars) : desktopRows(layout, chars, cased)), [phone, lang, layout, chars, cased])
   const extra = useMemo(() => {
@@ -95,16 +109,17 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
   const line = Math.min(state.line, shown.length - 1)
   // Ko'rinishda bosh harf saqlanadi, solishtirishda katta-kichik farq qilmaydi
   const text = [...shown[line]]
+  const at = state.marks.length
   const accuracy = state.typed ? Math.round((state.ok / state.typed) * 100) : null
   const wpm = liveWpm(state)
 
   let hint = ''
   if (want && missed) hint = want === ' ' ? t('practice.needSpace') : t('practice.needLetter', { letter: want })
   // Bosiladigan tugma: kompyuterda jismoniy tugma (bosh harfda Shift bilan), telefonda belgining o'zi
-  let active = want ? [want.toLowerCase()] : []
+  let active = wrong ? ['Backspace'] : want ? [want.toLowerCase()] : []
   // Kompyuterda qaysi barmoq bosishi ham aytiladi: tugma mashqida oldindan, boshqa bosqichlarda xatodan keyin.
   // Klaviaturada o'zi yozilmagan bo'lishi mumkin bo'lgan harfda (yangi harflar, kirill) lotincha tugma nomi ham aytiladi
-  if (want && want !== ' ' && !phone && (missed || (kind === 'keys' && !blind))) {
+  if (want && want !== ' ' && !phone && !wrong && (missed || (kind === 'keys' && !blind))) {
     const letter = want.toLowerCase()
     const plain = codeOf(layout, letter)
     const code = plain ?? shiftedCodeOf(layout, letter)
@@ -120,6 +135,7 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
     }
     if (cased && missed && capsLock) hint = t('practice.capsLockOn')
   }
+  if (wrong) hint = cased && capsLock ? t('practice.capsLockOn') : t('practice.eraseHint')
 
   return (
     <div>
@@ -143,15 +159,24 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
             {/* Ekran o'quvchisi qatorni bo'laklab emas, butun holda o'qiydi */}
             <span className="sr-only">{kind === 'convert' ? toOld(shown[line]) : shown[line]}</span>
             <span aria-hidden="true">
-              <span className="text-emerald-700">{text.slice(0, state.pos).join('')}</span>
-              {!state.done && (
-                <span className={cx('rounded px-0.5', missed ? 'bg-red-500/15 text-red-700' : 'bg-brand-100 text-brand-700')}>
-                  {text[state.pos] === ' ' || (kind === 'convert' && !missed) ? '\u00A0' : text[state.pos]}
+              {state.marks.map((m, i) => (
+                <span
+                  key={i}
+                  data-mark={m.right ? (m.fixed ? 'fixed' : 'right') : 'wrong'}
+                  className={cx(m.right ? (m.fixed ? 'rounded bg-sand-300/50 text-sand-700' : 'text-emerald-700') : 'rounded bg-red-500/15 text-red-700 underline decoration-2 underline-offset-4')}
+                >
+                  {/* Xato bo'sh joy ham ko'rinib tursin */}
+                  {m.right ? text[i] : m.char === ' ' ? '\u00A0' : m.char}
+                </span>
+              ))}
+              {!state.done && at < text.length && (
+                <span className="rounded bg-brand-100 px-0.5 text-brand-700">
+                  {text[at] === ' ' || (kind === 'convert' && !missed) ? '\u00A0' : text[at]}
                 </span>
               )}
               <span className="text-ink-500">
                 {text
-                  .slice(state.pos + 1)
+                  .slice(at + 1)
                   .map((c) => (kind === 'convert' && c !== ' ' ? '·' : c))
                   .join('')}
               </span>
@@ -162,14 +187,14 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
               {shown[line + 1]}
             </p>
           )}
-          <p role="status" className={cx('mt-3 min-h-6 text-sm font-semibold', missed ? 'text-red-700' : 'text-ink-300')}>
+          <p role="status" className={cx('mt-3 min-h-6 text-sm font-semibold', missed || wrong ? 'text-red-700' : 'text-ink-300')}>
             {!focused && !phone ? t('practice.clickToType') : hint}
           </p>
         </div>
 
         {!blind && (
           <div className="mt-4">
-            <ScreenKeyboard rows={rows} extra={extra} active={hinting ? active : []} desktop={!phone} onPress={pressScreen} />
+            <ScreenKeyboard rows={rows} extra={extra} active={hinting ? active : []} desktop={!phone} onPress={pressScreen} onErase={erase} />
           </div>
         )}
       </div>

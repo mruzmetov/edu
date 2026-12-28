@@ -43,7 +43,7 @@ function CoursesMenu() {
   const { pathname, search } = useLocation()
   useEffect(close, [pathname, search, close])
   const goal = useActiveGoal(cat)
-  const current = (pathname.startsWith('/kurslar') && !goal) || pathname.startsWith('/yonalishlar')
+  const current = (pathname.startsWith('/kurslar') && !goal) || pathname.startsWith('/yonalishlar') || pathname.startsWith('/lab/')
   const active = cat.subjects.find((g) => g.id === activeId) ?? cat.subjects[0]
 
   return (
@@ -313,7 +313,8 @@ function MobileNav({ onClose }: { onClose: () => void }) {
   )
 }
 
-export function Header() {
+/** wide: yon panelli sahifalarda navbar ham shu maket eniga teng, logotip panel ustida turadi */
+export function Header({ wide = false }: { wide?: boolean }) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
@@ -325,9 +326,14 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-100/6 bg-ink-950/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-5 sm:gap-6 lg:px-8">
+      <div className={cx('mx-auto flex h-16 w-full items-center gap-3 px-5 sm:gap-6', wide ? 'max-w-[1440px]' : 'max-w-7xl lg:px-8')}>
         <Logo />
         <nav className="hidden flex-1 items-center gap-0.5 lg:flex" aria-label={t('nav.menu')}>
+          {user && (
+            <NavLink to="/panel" className={navCls}>
+              {t('sidebar.dashboard')}
+            </NavLink>
+          )}
           <CoursesMenu />
           {cat.goals.map((g) => (
             <NavLink key={g.id} to={g.href} className={() => navCls({ isActive: g.href === '/attestatsiya' ? pathname.startsWith('/attestatsiya') : activeGoal === g.id })}>

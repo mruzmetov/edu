@@ -10,7 +10,7 @@ import { cx } from '../ui'
  * extra: matnda uchraydigan, qatorlarda yo'q belgilar (telefonda tinish belgilari, o'rni har xil bo'lgan tutuq belgisi).
  * active: hozir bosiladigan tugma(lar); bosh harfda Shift bilan birga ikkita.
  */
-export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active, desktop, onPress }: { rows: KeyRow[]; extra: string[]; active: string[]; desktop: boolean; onPress: (c: string, touch: boolean) => void }) {
+export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active, desktop, onPress, onErase }: { rows: KeyRow[]; extra: string[]; active: string[]; desktop: boolean; onPress: (c: string, touch: boolean) => void; onErase: () => void }) {
   const { t } = useTranslation()
   const key = ({ id, char: c, muted, home, mod }: KeyCap, style?: CSSProperties) => {
     const on = active.includes(id)
@@ -58,6 +58,30 @@ export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active
       </button>
     )
   }
+  const erasing = active.includes('Backspace')
+  const eraseKey = (style?: CSSProperties) => (
+    <button
+      type="button"
+      tabIndex={-1}
+      style={style}
+      aria-label={t('practice.erase')}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return
+        e.preventDefault()
+        onErase()
+      }}
+      onClick={(e) => {
+        if (e.detail === 0) onErase()
+      }}
+      className={cx(
+        'grid h-11 min-w-0 touch-manipulation place-items-center rounded-lg border text-lg font-bold select-none sm:h-12 sm:rounded-xl',
+        !desktop && 'flex-[2]',
+        erasing ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-100/10 bg-ink-900 text-ink-100 active:bg-brand-100',
+      )}
+    >
+      ⌫
+    </button>
+  )
   const extraKeys = extra.map((char) => ({ id: char, char }))
   const space = { id: ' ', char: ' ' }
 
@@ -87,6 +111,7 @@ export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active
         <div className="flex justify-center gap-1.5">
           {extraKeys.map((cap) => key(cap, { width: '3rem' }))}
           {key(space, { width: '50%' })}
+          {eraseKey({ width: '5rem' })}
         </div>
       </div>
     )
@@ -106,6 +131,7 @@ export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active
       <div className={rowClass}>
         {!ownRow && extraKeys.map((cap) => key(cap))}
         {key(space)}
+        {eraseKey()}
       </div>
     </div>
   )
