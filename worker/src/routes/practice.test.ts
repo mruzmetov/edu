@@ -46,6 +46,8 @@ describe.skipIf(!probe)('Mashq darslari', () => {
     .route('/teach', teach)
   const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown) => {
+    // O'quvchi testni avval boshlaydi (vaqt shundan hisoblanadi), keyin javob yuboradi
+    if (method === 'POST' && path.endsWith('/test')) await call('POST', `${path}/start`)
     const res = await app.request(`https://zinnuraxon.uz${path}`, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }, env, ctx)
     return { status: res.status, json: (await res.json()) as T }
   }

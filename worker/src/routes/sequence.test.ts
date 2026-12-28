@@ -22,6 +22,8 @@ describe.skipIf(!probe)("Darslar ketma-ket ochiladi (o'tilmagan dars keyingisini
     .route('/courses', courses)
     .route('/admin', adminContent)
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown) => {
+    // O'quvchi testni avval boshlaydi (vaqt shundan hisoblanadi), keyin javob yuboradi
+    if (method === 'POST' && path.endsWith('/test')) await call('POST', `${path}/start`)
     const res = await app.request(path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }, env)
     return { status: res.status, json: (await res.json()) as T }
   }
@@ -55,7 +57,7 @@ describe.skipIf(!probe)("Darslar ketma-ket ochiladi (o'tilmagan dars keyingisini
   })
 
   it("yopiq darsda hech qanday amal o'tmaydi va iz qolmaydi", async () => {
-    for (const [path, body] of [['complete', { part: 'video' }], ['test', { answers: { 2: 0 } }], ['practice', {}]] as const) {
+    for (const [path, body] of [['complete', { part: 'video' }], ['test/start', {}], ['test', { answers: { 2: 0 } }], ['practice', {}]] as const) {
       expect([path, await call('POST', `/labs/201/${path}`, body)]).toEqual([path, { status: 403, json: { error: 'lesson_locked' } }])
     }
     expect(await status(201)).toBe(403)

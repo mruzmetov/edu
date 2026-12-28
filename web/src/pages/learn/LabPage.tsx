@@ -12,6 +12,7 @@ import type { PracticeOutcome, PracticeRunner as Runner } from '../../components
 import { VideoWithTranscript } from '../../components/learn/VideoWithTranscript'
 import { CourseOutline, PART_PARAM, type CourseDetail } from '../../components/learn/CourseOutline'
 import { LabSteps, TAB_ICONS, type LabTab as Tab } from '../../components/learn/LabSteps'
+import { QuizRunner, type QuizQuestion, type QuizResult } from '../../components/learn/QuizRunner'
 import { XpToast, type XpInfo } from '../../components/learn/XpToast'
 import { Breadcrumbs, type Crumb } from '../../components/layout/PageHeader'
 import { Icon } from '../../components/icons/Icon'
@@ -36,7 +37,7 @@ interface LabData {
     next?: { id: number; title: string } | null
   }
   /** Savollar va variantlar aralashtirilgan holda keladi; optionIds: ko'rsatilgan variantlarning asl indekslari */
-  questions: { id: number; prompt: string; options: string[]; optionIds: number[] }[]
+  questions: QuizQuestion[]
   /** Test tarkibi belgisi: javob bilan birga yuboriladi (savollar shu orada tahrirlansa test qayta yuklanadi) */
   testRev?: string
   /** Mashq mazmuni va uning belgisi (natija bilan birga qaytariladi) */
@@ -45,19 +46,6 @@ interface LabData {
   progress: { video: boolean; slides: boolean; sim?: boolean; test: boolean; bestScore: number | null; attempts: number; retryAt: string | null; practice: boolean; practiceBest: number | null }
   /** Muallif yoki admin hali o'quvchilarga ko'rinmaydigan darsni sinab ko'ryapti: natija va XP saqlanmaydi */
   trial?: boolean
-}
-
-interface TestResult {
-  correct: number
-  total: number
-  percent: number
-  passed: boolean
-  gained: number
-  /** Faqat test topshirilgach keladi: yiqilganda qaysi savol xato ekani ko'rsatilmaydi */
-  review: { id: number; ok: boolean; correct: number; explanation: string | null }[] | null
-  /** Yiqilgandan keyin shu vaqtgacha qayta topshirib bo'lmaydi */
-  retryAt: string | null
-  xp: XpInfo
 }
 
 /**
@@ -80,17 +68,6 @@ function embedUrl(url: string) {
   const m = /docs\.google\.com\/presentation\/d\/([^/]+)/.exec(url)
   if (m && !url.includes('/embed')) return `https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false`
   return url
-}
-
-const CHIP_TONES = {
-  brand: 'bg-brand-50 text-brand-700',
-  amber: 'bg-sand-300/45 text-sand-700',
-  neutral: 'bg-ink-800 text-ink-300',
-} as const
-
-/** Test haqidagi kichik ma'lumot yorlig'i */
-function Chip({ tone, children }: { tone: keyof typeof CHIP_TONES; children: ReactNode }) {
-  return <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold', CHIP_TONES[tone])}>{children}</span>
 }
 
 const tabId = (k: Tab) => `lab-tab-${k}`
@@ -141,11 +118,9 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
   useEffect(() => {
     if (slug !== undefined) onCourse(slug)
   }, [slug, onCourse])
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [result, setResult] = useState<TestResult | null>(null)
+  // Test ketayotganda sahifaning "Oldingi / Keyingi" tugmalari yashiriladi: savollar tugmalari bilan adashmasin
+  const [quizRunning, setQuizRunning] = useState(false)
   const [toast, setToast] = useState<{ gained: number; xp: XpInfo } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [testErr, setTestErr] = useState<string | null>(null)
   const [actionErr, setActionErr] = useState<string | null>(null)
   // Bosqich hali yakunlanmaydi (ko'rish vaqti yetmagan): xabar ko'rsatiladi va vaqt o'tgach o'zi qayta urinadi
   const [actionInfo, setActionInfo] = useState<string | null>(null)
@@ -253,10 +228,8 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
   const prevLab = at > 0 ? course?.labs[at - 1] : undefined
   const nextLab = at >= 0 ? course?.labs[at + 1] : undefined
   const nextOpen = !!nextLab && !nextLab.waiting && !nextLab.locked
-  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
   const waitSec = !progress.test && waitUntil ? Math.max(0, Math.ceil((Date.parse(waitUntil) - now) / 1000)) : 0
   const waitLabel = `${Math.floor(waitSec / 60)}:${String(waitSec % 60).padStart(2, '0')}`
-  const reviewOf = (qid: number) => result?.review?.find((r) => r.id === qid)
 
   const crumbs: Crumb[] = lab.course
     ? [{ label: t('nav.courses'), to: '/kurslar' }, { label: lab.course.title, to: `/kurslar/${lab.course.slug}` }, { label: lab.title }]
@@ -303,29 +276,13 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
     return r
   }
 
-  const submitTest = async () => {
-    setBusy(true)
-    setTestErr(null)
-    try {
-      // Javob savol id si va variantning asl indeksi bilan yuboriladi: aralashtirilgan tartib bahoga ta'sir qilmaydi
-      const r = await apiPost<TestResult>(`/labs/${lab.id}/test`, { answers, rev: data.testRev })
-      setResult(r)
-      setRetryAt(r.retryAt)
-      onProgress()
-      if (r.passed) setData((d) => (d ? { ...d, progress: { ...d.progress, test: true, bestScore: Math.max(d.progress.bestScore ?? 0, r.percent) } } : d))
-      showToast(r.gained, r.xp)
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'test_cooldown' && typeof e.data.retryAt === 'string') setRetryAt(e.data.retryAt)
-      else if (e instanceof ApiError && e.code === 'test_changed') {
-        // Muallif savollarni shu orada tahrirlagan: eski javoblar baholanmaydi, test yangidan yuklanadi
-        setAnswers({})
-        setResult(null)
-        setTestErr(t('lab.testChanged'))
-        reload()
-      } else setTestErr(t(e instanceof ApiError && e.status === 401 ? 'lab.sessionExpired' : 'lab.submitFailed'))
-    } finally {
-      setBusy(false)
-    }
+  const onTestResult = (r: QuizResult) => {
+    setRetryAt(r.retryAt)
+    onProgress()
+    if (r.passed) setData((d) => (d ? { ...d, progress: { ...d.progress, test: true, bestScore: Math.max(d.progress.bestScore ?? 0, r.percent) } } : d))
+    // Keyingi urinishda savollar va variantlar boshqa tartibda keladi
+    reload()
+    showToast(r.gained, r.xp)
   }
 
   /** Tablar: chap/o'ng strelka, Home/End bilan o'tish (roving tabindex, avtomatik faollashtirish) */
@@ -474,122 +431,20 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
                 (questions.length === 0 ? (
                   <EmptyState icon="test" title={t('lab.noQuestions')} />
                 ) : (
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap gap-2">
-                      <Chip tone="brand">
-                        <Icon name="list" className="size-3.5" />
-                        {t('learnUi.lab.questions')}: {questions.length}
-                      </Chip>
-                      <Chip tone="amber">
-                        <Icon name="target" className="size-3.5" />
-                        {t('learnUi.lab.passMark')}: {lab.passPercent}%
-                      </Chip>
-                      <Chip tone="neutral">
-                        <Icon name="checkCircle" className="size-3.5" />
-                        {t('learnUi.lab.answered', { n: answeredCount, total: questions.length })}
-                      </Chip>
-                    </div>
-
-                    {questions.map((q, qi) => {
-                      const rv = reviewOf(q.id)
-                      return (
-                        <fieldset
-                          key={q.id}
-                          className={cx(
-                            'rounded-3xl border bg-ink-900 p-5 shadow-card sm:p-6',
-                            rv ? (rv.ok ? 'border-emerald-500/40' : 'border-red-500/40') : 'border-ink-100/8',
-                          )}
-                        >
-                          <legend className="sr-only">{t('lab.question', { n: qi + 1 })}</legend>
-                          <div className="flex items-start gap-3">
-                            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700" aria-hidden="true">
-                              {qi + 1}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold tracking-wide text-ink-500 uppercase" aria-hidden="true">
-                                {t('lab.question', { n: qi + 1 })}
-                              </p>
-                              <p className="mt-1 font-semibold text-ink-100">{q.prompt}</p>
-                            </div>
-                          </div>
-                          <div className="mt-4 space-y-2">
-                            {q.options.map((o, oi) => {
-                              const isCorrect = rv?.correct === q.optionIds[oi]
-                              const picked = answers[q.id] === q.optionIds[oi]
-                              return (
-                                <label
-                                  key={oi}
-                                  className={cx(
-                                    'flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm text-ink-100 transition',
-                                    isCorrect
-                                      ? 'border-emerald-500/60 bg-emerald-500/10'
-                                      : picked
-                                        ? 'border-brand-400 bg-brand-50'
-                                        : 'border-ink-100/10 hover:border-brand-300 hover:bg-ink-950',
-                                  )}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={`q${q.id}`}
-                                    checked={picked}
-                                    disabled={!!result?.passed}
-                                    onChange={() => {
-                                      setAnswers({ ...answers, [q.id]: q.optionIds[oi] })
-                                      if (result && !result.passed) setResult(null)
-                                    }}
-                                    className="size-4 accent-brand-500"
-                                  />
-                                  <span className="flex-1">{o}</span>
-                                  {isCorrect && <Icon name="checkCircle" className="size-4 text-emerald-700" />}
-                                </label>
-                              )
-                            })}
-                          </div>
-                          {rv?.explanation && <p className="mt-3 rounded-2xl bg-ink-800 px-4 py-3 text-sm text-ink-300">{rv.explanation}</p>}
-                        </fieldset>
-                      )
-                    })}
-
-                    {result && (
-                      <div
-                        role="status"
-                        className={cx(
-                          'flex items-start gap-4 rounded-3xl border p-5',
-                          result.passed ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800' : 'border-red-500/25 bg-red-500/5 text-red-700',
-                        )}
-                      >
-                        <span className={cx('grid size-11 shrink-0 place-items-center rounded-2xl', result.passed ? 'bg-emerald-500/15' : 'bg-red-500/10')}>
-                          <Icon name={result.passed ? 'award' : 'target'} className="size-6" />
-                        </span>
-                        <div>
-                          <p className="font-bold">{t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}</p>
-                          <p className="mt-1 text-sm">{result.passed ? t('lab.passed') : t('lab.failed', { pass: lab.passPercent })}</p>
-                        </div>
-                      </div>
-                    )}
-                    {testErr && (
-                      <p role="alert" className="rounded-2xl border border-red-500/25 bg-red-500/5 px-4 py-3 text-sm text-red-700">
-                        {testErr}
-                      </p>
-                    )}
-                    {!progress.test && !result?.passed && waitSec > 0 && (
-                      <p role="status" className="flex items-center gap-2.5 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3 text-sm text-ink-300">
-                        <Icon name="clock" className="size-4 shrink-0 text-brand-600" />
-                        {t('lab.cooldown', { time: waitLabel })}
-                      </p>
-                    )}
-                    {!result?.passed && (
-                      <Button
-                        size="lg"
-                        disabled={busy || waitSec > 0 || answeredCount < questions.length}
-                        onClick={submitTest}
-                        title={answeredCount < questions.length ? t('lab.answerAll') : undefined}
-                      >
-                        {t('lab.submit')}
-                        <Icon name="arrowRight" className="size-4" />
-                      </Button>
-                    )}
-                  </div>
+                  <QuizRunner
+                    labId={lab.id}
+                    questions={questions}
+                    rev={data.testRev ?? ''}
+                    passPercent={lab.passPercent}
+                    passed={progress.test}
+                    bestScore={progress.bestScore}
+                    waitSec={waitSec}
+                    waitLabel={waitLabel}
+                    onCooldown={setRetryAt}
+                    onResult={onTestResult}
+                    onStale={reload}
+                    onRunning={setQuizRunning}
+                  />
                 ))}
 
               {current === 'sim' && lab.simulationUrl && (
@@ -612,7 +467,7 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
               )}
             </div>
 
-            {(tabs.length > 1 || prevLab || nextLab) && (
+            {!quizRunning && (tabs.length > 1 || prevLab || nextLab) && (
               <nav aria-label={t('learnUi.lab.stepsTitle')} className="mt-8 flex items-center justify-between gap-3 border-t border-ink-100/8 pt-6">
                 {idx > 0 ? (
                   <Button variant="outline" onClick={() => goStep(tabs[idx - 1])}>

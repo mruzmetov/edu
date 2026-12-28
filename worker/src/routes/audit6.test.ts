@@ -85,6 +85,8 @@ describe.skipIf(!probe)('6-bosqich', () => {
   const raw = (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
     app.request(`https://zinnuraxon.uz${path}`, { method, headers: { 'content-type': 'application/json', ...headers }, body: body === undefined || method === 'GET' ? undefined : JSON.stringify(body) }, env, ctx)
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+    // O'quvchi testni avval boshlaydi (vaqt shundan hisoblanadi), keyin javob yuboradi
+    if (method === 'POST' && path.endsWith('/test')) await call('POST', `${path}/start`)
     const res = await raw(method, path, body, headers)
     return { status: res.status, json: (await res.json()) as T }
   }

@@ -158,6 +158,10 @@ Kurslar saytda ko'rinmaydi va narxi yo'q. `/admin/kurslar` da darslarni tekshira
 
 Kurs darslari tartib bilan ochiladi: dars yopiq turadi, toki undan oldingi hamma darslardan o'tilmaguncha. Testi yoki mashqi bor darsdan o'tish uchun test (mashq) topshirilishi, qolganida barcha materiallar ko'rilishi kerak (`LAB_PASSED`, `worker/src/lib/progress.ts`). Qulfni server tekshiradi: yopiq dars havola bilan ham ochilmaydi (403 `lesson_locked`). Admin va kurs muallifiga hamma dars ochiq; pullik kursning bepul tanishuv darsi ham navbatsiz ochiq.
 
+## Test topshirish
+
+Savollar bittadan chiqadi, har biriga 30 soniya (`QUESTION_SEC`, `shared/quiz.ts`). O'quvchi oldingi savolga qaytib, uning qolgan vaqti ichida javobini o'zgartira oladi. Vaqt `POST /api/labs/:id/test/start` dan boshlab serverda hisoblanadi (`lab_progress.test_started_at`, 0017-migratsiya): sahifani yangilash vaqtni qaytarmaydi, muddatidan kech yuborilgan javob baholanmaydi (409 `test_expired`). Har savolning alohida vaqtini brauzer yuritadi, server umumiy muddatni (savollar soni × 30 soniya) tekshiradi.
+
 ## O'qituvchi studiyasi
 
 O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'limlarida (`/oqituvchi/...`) o'z kurslarini o'zi yuritadi. API: `/api/teach/*`.

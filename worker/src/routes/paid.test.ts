@@ -33,6 +33,8 @@ describe.skipIf(!probe)('Pullik kurs, profil rasmi va tavsiyalar', () => {
   const raw = (method: string, path: string, body?: unknown) =>
     app.request(path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }, env, ctx)
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown) => {
+    // O'quvchi testni avval boshlaydi (vaqt shundan hisoblanadi), keyin javob yuboradi
+    if (method === 'POST' && path.endsWith('/test')) await call('POST', `${path}/start`)
     const res = await raw(method, path, body)
     return { status: res.status, json: (await res.json()) as T }
   }
