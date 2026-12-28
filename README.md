@@ -154,6 +154,10 @@ npm run content:remote -- klaviatura-ozbekcha    # faqat bittasini
 
 Kurslar saytda ko'rinmaydi va narxi yo'q. `/admin/kurslar` da darslarni tekshirasiz, **avval narxini qo'yasiz**, keyin e'lon qilasiz: narxsiz e'lon qilingan kurs bepul bo'ladi. Birinchi dars bepul sinov darsi: saytga kirgan har kim ochadi. Buyruqni qayta ishlatish xavfsiz, bor kurs va darslarga tegmaydi. Har dars `letters` maydonida o'zining yangi belgilarini aytadi; test mazmunda hali o'tilmagan harf uchramasligini tekshiradi.
 
+## Darslar ketma-ketligi
+
+Kurs darslari tartib bilan ochiladi: dars yopiq turadi, toki undan oldingi hamma darslardan o'tilmaguncha. Testi yoki mashqi bor darsdan o'tish uchun test (mashq) topshirilishi, qolganida barcha materiallar ko'rilishi kerak (`LAB_PASSED`, `worker/src/lib/progress.ts`). Qulfni server tekshiradi: yopiq dars havola bilan ham ochilmaydi (403 `lesson_locked`). Admin va kurs muallifiga hamma dars ochiq; pullik kursning bepul tanishuv darsi ham navbatsiz ochiq.
+
 ## O'qituvchi studiyasi
 
 O'qituvchi (`teacher` roli) kabinetdagi "Kurslarim" va "Laboratoriyalarim" bo'limlarida (`/oqituvchi/...`) o'z kurslarini o'zi yuritadi. API: `/api/teach/*`.

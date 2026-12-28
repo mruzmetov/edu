@@ -96,7 +96,7 @@ describe.skipIf(!probe)('Pullik kurs, profil rasmi va tavsiyalar', () => {
         const r = await call(method, path, body)
         expect([path, r.status, r.json]).toMatchObject([path, 402, { error: 'payment_required' }])
       }
-      expect((await call('GET', '/labs/102')).json).toEqual({ error: 'payment_required', courseId: 10 })
+      expect((await call('GET', '/labs/102')).json).toEqual({ error: 'payment_required', courseId: 10, courseSlug: 'pullik' })
       expect(await one(`SELECT COUNT(*) AS n FROM lab_progress WHERE lab_id = 102`)).toEqual({ n: 0 })
       expect(await one(`SELECT COUNT(*) AS n FROM points_ledger WHERE ref_id = 102`)).toEqual({ n: 0 })
     })
@@ -107,7 +107,10 @@ describe.skipIf(!probe)('Pullik kurs, profil rasmi va tavsiyalar', () => {
       expect((await call('POST', '/admin/users/1/enroll', { courseId: 999 })).status).toBe(404)
       expect((await call<{ data: number[] }>('GET', '/admin/users/1/enrollments')).json.data).toEqual([10])
       current = STUDENT
-      expect((await call<Detail>('GET', '/courses/pullik')).json).toMatchObject({ enrolled: true, access: true, labs: [{ locked: false }, { locked: false }] })
+      expect((await call<Detail>('GET', '/courses/pullik')).json).toMatchObject({ enrolled: true, access: true, labs: [{ locked: false, waiting: false }, { locked: false, waiting: true }] })
+      // To'lov kirishni ochadi, lekin darslar baribir ketma-ket: avval 1-dars
+      expect((await call('GET', '/labs/102')).status).toBe(403)
+      await run(`INSERT INTO lab_progress (user_id, lab_id, video_done_at) VALUES (1, 101, '2026-12-01')`)
       expect((await call('GET', '/labs/102')).status).toBe(200)
       expect((await call<{ passed: boolean }>('POST', '/labs/102/test', { answers: [0] })).json.passed).toBe(true)
       current = ADMIN
@@ -234,7 +237,7 @@ describe.skipIf(!probe)('Pullik kurs, profil rasmi va tavsiyalar', () => {
       await run(`INSERT INTO enrollments (user_id, course_id, created_at) VALUES (1, 10, ?1)`, sql(-10))
       await run(`UPDATE labs SET created_at = ?1`, sql(-60))
       // 1-dars 5 kun oldin topshirilgan: keyingisi 102
-      await run(`INSERT INTO lab_progress (user_id, lab_id, test_passed_at, updated_at) VALUES (1, 101, ?1, ?1)`, sql(-5))
+      await run(`INSERT INTO lab_progress (user_id, lab_id, video_done_at, updated_at) VALUES (1, 101, ?1, ?1)`, sql(-5))
       const items = (await loadNotifications(db, STUDENT, 'uz', NOW)).items
       expect(items).toHaveLength(1)
       expect(items[0]).toMatchObject({

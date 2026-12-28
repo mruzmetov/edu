@@ -184,7 +184,7 @@ adminContent.delete('/courses/:id', async (c) => {
 adminContent.get('/labs', async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT l.id, l.title_uz, l.course_id, l.is_published, l.sort_order, l.youtube_id, l.presentation_url, l.updated_at, l.review_status, l.review_note,
-            COALESCE(c.title_uz, s.name_uz) AS course_title, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count, l.practice_json IS NOT NULL AS has_practice,
+            COALESCE(c.title_uz, s.name_uz) AS course_title, c.is_published AS course_published, (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count, l.practice_json IS NOT NULL AS has_practice,
             (SELECT COUNT(*) FROM lab_progress p WHERE p.lab_id = l.id) AS progress_count
      FROM labs l LEFT JOIN courses c ON c.id = l.course_id LEFT JOIN attestation_subjects s ON s.id = l.subject_id ORDER BY l.updated_at DESC`,
   ).all()

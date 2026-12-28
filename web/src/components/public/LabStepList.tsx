@@ -10,14 +10,19 @@ export interface LabItem {
   hasVideo: boolean
   hasSlides: boolean
   hasPractice?: boolean
+  hasSim?: boolean
   questionCount: number
   /** Pullik kursda kirish ochilmaguncha yopiq dars */
   locked?: boolean
+  /** Navbati kelmagan: oldingi darsdan o'tilgach ochiladi */
+  waiting?: boolean
+  /** Darsdan o'tilgan (testi yoki mashqi topshirilgan, bo'lmasa materiallari ko'rilgan) */
+  done?: boolean
   /** Pullik kursning bepul tanishuv darsi */
   preview?: boolean
   /** Hali e'lon qilinmagan dars (faqat admin va kurs muallifi ko'radi) */
   draft?: boolean
-  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null; practice?: boolean; practiceBest?: number | null }
+  progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null; practice?: boolean; practiceBest?: number | null; sim?: boolean }
 }
 
 interface Part {
@@ -46,6 +51,7 @@ export function labParts(l: LabItem, t: (k: string) => string): Part[] {
       label: `${t('lab.tabs.test')}${l.progress.bestScore !== null ? ` ${l.progress.bestScore}%` : ''}`,
       done: l.progress.test,
     })
+  if (l.hasSim) parts.push({ key: 'sim', icon: 'monitor', label: t('lab.tabs.sim'), done: !!l.progress.sim })
   return parts
 }
 
@@ -56,11 +62,13 @@ export function labParts(l: LabItem, t: (k: string) => string): Part[] {
  */
 export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem[]; signedIn: boolean; preview?: boolean }) {
   const { t } = useTranslation()
+  const need = labs.find((l) => !l.done)
   return (
     <ol className="space-y-3">
       {labs.map((l, i) => {
         const parts = labParts(l, (k) => t(k))
-        const complete = signedIn && parts.length > 0 && parts.every((p) => p.done)
+        const complete = signedIn && !!l.done
+        const shut = l.locked || l.waiting
         return (
           <li
             key={l.id}
@@ -70,10 +78,10 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
             <span
               className={cx(
                 'grid size-12 shrink-0 place-items-center rounded-2xl text-base font-extrabold',
-                l.locked ? 'bg-ink-800 text-ink-500' : complete ? 'bg-emerald-500/12 text-emerald-800' : 'bg-brand-50 text-brand-600',
+                shut ? 'bg-ink-800 text-ink-500' : complete ? 'bg-emerald-500/12 text-emerald-800' : 'bg-brand-50 text-brand-600',
               )}
             >
-              {l.locked ? <Icon name="lock" className="size-5" /> : i + 1}
+              {shut ? <Icon name="lock" className="size-5" /> : complete ? <Icon name="check" className="size-5" strokeWidth={2.6} /> : i + 1}
             </span>
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand-600 uppercase">
@@ -109,6 +117,11 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
                 <Icon name="lock" className="size-3.5" />
                 {t('courses.locked')}
                 <span className="sr-only">: {t('courses.lockedHint')}</span>
+              </span>
+            ) : l.waiting ? (
+              <span className="flex items-start gap-1.5 text-xs leading-snug text-ink-500 sm:max-w-[11rem] sm:self-center">
+                <Icon name="lock" className="mt-0.5 size-3.5 shrink-0" />
+                {t('learnUi.outline.waitingFor', { name: need?.title ?? '' })}
               </span>
             ) : (
               <ButtonLink to={signedIn ? `/lab/${l.id}` : '/kirish'} state={signedIn ? undefined : loginState(`/lab/${l.id}`)} variant={complete ? 'outline' : 'soft'} size="sm" className="sm:self-center">

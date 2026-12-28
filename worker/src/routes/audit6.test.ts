@@ -243,6 +243,8 @@ describe.skipIf(!probe)('6-bosqich', () => {
 
     it('S7: simulyatsiya bajarilgani saqlanadi va sahifa yangilanganda ham ko\'rinadi', async () => {
       type Lab = { progress: { video: boolean; slides: boolean; sim: boolean; test: boolean } }
+      // Darslar ketma-ket ochiladi: oldingi darslar o'tilgan
+      await run(`INSERT OR REPLACE INTO lab_progress (user_id, lab_id, video_done_at, slides_done_at, test_passed_at) SELECT 1, id, '2026-01-01', '2026-01-01', '2026-01-01' FROM labs WHERE id IN (101, 102)`)
       expect((await call<Lab>('GET', '/labs/103')).json.progress).toMatchObject({ slides: false, sim: false })
       await openedLongAgo(103)
       expect((await call<{ gained: number }>('POST', '/labs/103/complete', { part: 'sim' })).json.gained).toBe(20)

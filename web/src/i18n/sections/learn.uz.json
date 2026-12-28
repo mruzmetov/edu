@@ -99,6 +99,28 @@
       "deleteWord": "TASDIQLAYMAN",
       "deleteConfirm": "Butunlay o'chirish",
       "cancel": "Bekor qilish"
+    },
+    "outline": {
+      "label": "Kurs mazmuni",
+      "done": "{{done}} / {{total}} dars o'tildi",
+      "progress": "Kurs bo'yicha jarayon",
+      "show": "Darslar ro'yxatini ochish",
+      "hide": "Darslar ro'yxatini yopish",
+      "expand": "Yon panelni kengaytirish",
+      "collapse": "Yon panelni yig'ish",
+      "parts": "«{{name}}» bo'limlari",
+      "stateDone": "O'tilgan",
+      "stateOpen": "Ochiq",
+      "stateLocked": "Yopiq",
+      "waitingFor": "Avval «{{name}}» darsidan o'ting",
+      "rule": "Darslar ketma-ket ochiladi: keyingisi oldingi darsdan o'tgach ochiladi.",
+      "staffNote": "Siz uchun hamma darslar ochiq. O'quvchida ular ketma-ket ochiladi.",
+      "lockedTitle": "Bu dars hali yopiq",
+      "lockedText": "Darslar ketma-ket ochiladi. Avval «{{name}}» darsidan o'ting, keyin bu dars o'zi ochiladi.",
+      "goNeeded": "O'sha darsga o'tish",
+      "prevLesson": "Oldingi dars",
+      "nextLesson": "Keyingi dars",
+      "nextLocked": "Keyingi dars shu darsdan o'tganingizdan keyin ochiladi."
     }
   },
   "practice": {

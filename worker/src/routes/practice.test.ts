@@ -57,6 +57,9 @@ describe.skipIf(!probe)('Mashq darslari', () => {
   const TEACHER = as(9, 'teacher')
   const opened = (labId: number, userId = 1) =>
     run(`INSERT INTO lab_progress (user_id, lab_id, opened_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, lab_id) DO UPDATE SET opened_at = excluded.opened_at`, userId, labId, LONG_AGO)
+  /** Darslar ketma-ket ochiladi: keyingi darsni sinash uchun oldingilari o'tilgan deb yoziladi */
+  const passed = (...labIds: number[]) =>
+    Promise.all(labIds.map((id) => run(`INSERT OR REPLACE INTO lab_progress (user_id, lab_id, video_done_at, practice_done_at, test_passed_at) VALUES (1, ?1, '2026-01-01', '2026-01-01', '2026-01-01')`, id)))
   const revOf = async (labId: number) => (await call<{ practiceRev: string }>('GET', `/labs/${labId}`)).json.practiceRev
   const submit = async (labId: number, body: Record<string, unknown> = GOOD) => {
     const rev = await revOf(labId)
@@ -88,6 +91,7 @@ describe.skipIf(!probe)('Mashq darslari', () => {
     expect(r.json.practice.steps).toHaveLength(3)
     expect(r.json.practiceRev).toBeTruthy()
     expect(r.json.progress).toMatchObject({ practice: false, practiceBest: null, practiceAttempts: 0 })
+    await passed(101, 102)
     expect((await call('GET', '/labs/103')).json).toMatchObject({ practice: null, practiceRev: null })
   })
 
@@ -114,6 +118,7 @@ describe.skipIf(!probe)('Mashq darslari', () => {
     expect((await submit(101, { ...GOOD, ok: [9, 8] })).json.error).toBe('practice_result_invalid')
     expect((await submit(101, { ...GOOD, typingSeconds: 0 })).json.error).toBe('practice_result_invalid')
     expect(await call('POST', '/labs/101/practice', { ...GOOD, rev: 'eski' })).toMatchObject({ status: 409, json: { error: 'practice_changed' } })
+    await passed(101, 102)
     expect(await call('POST', '/labs/103/practice', GOOD)).toMatchObject({ status: 400, json: { error: 'no_practice' } })
     expect(await one(`SELECT COUNT(*) AS n FROM practice_results`)).toEqual({ n: 0 })
     expect(await one(`SELECT COUNT(*) AS n FROM points_ledger`)).toEqual({ n: 0 })
@@ -208,6 +213,7 @@ describe.skipIf(!probe)('Mashq darslari', () => {
   it('tillar alohida hisoblanadi: ruscha xato o\'zbekcha zaif harflarga qo\'shilmaydi', async () => {
     await submit(101, { ...GOOD, letters: { ş: [3, 6] } })
     await run(`INSERT INTO labs (id, course_id, title_uz, is_published, sort_order, practice_json) VALUES (105, 10, 'Ruscha', 1, 5, ?1)`, JSON.stringify({ v: 1, alphabet: 'ru', steps: [{ kind: 'text', items: ['жук жил', 'уж жив'] }] }))
+    await passed(102, 103)
     const r = await submit(105, { ok: [10], typingSeconds: 10, seconds: 20, letters: { ж: [1, 5], ş: [0, 9] } })
     expect(r.json).toMatchObject({ passed: true })
     type Weak = { lang: string; languages: string[]; results: number; weak: { letter: string }[]; practice: { alphabet: string } | null }

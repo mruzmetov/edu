@@ -162,10 +162,10 @@ export function AdminCoursesPage() {
   }
   /** O'qituvchi: kursni admin tekshiruviga yuborish */
   const submit = (c: Course) => act(() => apiPost(`/teach/courses/${c.id}/submit`), t('adminUi.review.submitted', { name: c.title_uz }))
-  /** Admin: tasdiqlash (kurs saytga chiqadi) */
+  /** Admin: tasdiqlash yoki qoralamani e'lon qilish (kurs saytga chiqadi). Oynada narx ham aytiladi: narxsiz kurs hammaga bepul ochiladi */
   const approve = async (c: Course) => {
-    if (!(await confirm(t('adminUi.review.approveCourse', { name: c.title_uz }), { detail: t('adminUi.review.approveCourseHint'), confirmLabel: t('adminUi.review.approve'), icon: 'check', tone: 'brand' }))) return
-    await act(() => apiPost(`/admin/courses/${c.id}/review`, { action: 'approve' }), t('adminUi.review.approved', { name: c.title_uz }))
+    if (!(await confirm(t(reviewState(c) === 'review' ? 'adminUi.review.approveCourse' : 'adminUi.review.publishCourse', { name: c.title_uz }), { detail: `${t('adminUi.review.approveCourseHint')}\n${c.price ? t('adminUi.review.priceIs', { price: formatSum(c.price) }) : t('adminUi.review.priceFree')}`, confirmLabel: t(reviewState(c) === 'review' ? 'adminUi.review.approve' : 'adminUi.review.publish'), icon: 'check', tone: 'brand' }))) return
+    await act(() => apiPost(`/admin/courses/${c.id}/review`, { action: 'approve' }), t('adminUi.review.coursePublished', { name: c.title_uz }))
   }
   /** Admin: izoh bilan o'qituvchiga qaytarish */
   const giveBack = async (c: Course) => {
@@ -312,6 +312,12 @@ export function AdminCoursesPage() {
                       <UiButton size="sm" variant="soft" className="mt-1.5 flex whitespace-nowrap" onClick={() => void submit(c)}>
                         <Icon name="send" className="size-3.5" />
                         {t('adminUi.review.submit')}
+                      </UiButton>
+                    )}
+                    {!scope.teacher && !c.is_published && reviewState(c) !== 'review' && (
+                      <UiButton size="sm" variant="soft" className="mt-1.5 flex whitespace-nowrap" onClick={() => void approve(c)}>
+                        <Icon name="globe" className="size-3.5" />
+                        {t('adminUi.review.publish')}
                       </UiButton>
                     )}
                     {!scope.teacher && reviewState(c) === 'review' && (

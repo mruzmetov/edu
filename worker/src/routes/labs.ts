@@ -4,6 +4,7 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
 import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
+import { blockingLab } from '../lib/progress'
 import { practiceRevision, readPractice, scorePractice, type PracticeResult } from '../../../shared/practice'
 import { saveResult } from '../lib/practice'
 import { answersInOrder, retryAt, shuffle, testRevision, viewWaitSec, type ViewPart } from '../lib/testGuard'
@@ -22,7 +23,7 @@ type Viewer = { id: number; role: 'student' | 'teacher' | 'admin' }
 async function loadLab(db: D1Database, id: number, user: Viewer, opts: { preview?: boolean } = {}) {
   const lab = await db
     .prepare(
-      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price, s.is_active AS subject_active
+      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price, k.slug AS course_slug, s.is_active AS subject_active
        FROM labs l LEFT JOIN courses k ON k.id = l.course_id LEFT JOIN attestation_subjects s ON s.id = l.subject_id WHERE l.id = ?1`,
     )
     .bind(id)
@@ -55,6 +56,16 @@ async function paidLocked(db: D1Database, lab: Record<string, unknown>, user: Vi
   if (lab.course_id == null) return false
   if (await hasCourseAccess(db, user, courseOf(lab))) return false
   return !lab.is_free_preview
+}
+
+/**
+ * Kurs darslari ketma-ket ochiladi: oldingi darsdan o'tilmaguncha keyingisi yopiq (o'sha oldingi dars qaytadi).
+ * Admin va kurs muallifiga hammasi ochiq; pullik kursning bepul tanishuv darsi ham doim ochiq.
+ */
+async function sequenceLocked(db: D1Database, lab: Record<string, unknown>, user: Viewer) {
+  const course = courseOf(lab)
+  if (lab.course_id == null || isStaffOf(user, course) || (priceOf(course) > 0 && lab.is_free_preview)) return null
+  return blockingLab(db, user.id, { id: lab.id, course_id: lab.course_id, sort_order: lab.sort_order })
 }
 
 /**
@@ -105,7 +116,9 @@ labs.get('/:id', async (c) => {
   const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
-  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id }, 402)
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id, courseSlug: lab.course_slug }, 402)
+  const need = trial ? null : await sequenceLocked(c.env.DB, lab, user)
+  if (need) return c.json({ error: 'lesson_locked', courseSlug: lab.course_slug, need: { id: need.id, title: localized(need, 'title', locale) } }, 403)
   if (!trial) await autoEnroll(c.env.DB, lab, user)
 
   const [{ results: qs }, progress, course, subject, next] = await Promise.all([
@@ -195,6 +208,7 @@ labs.post('/:id/complete', async (c) => {
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
   const labId = lab.id as number
   const part = body.part
   if (!isViewPart(part) || !lab[PART_FIELD[part]]) return c.json({ error: 'invalid_part' }, 400)
@@ -229,6 +243,7 @@ labs.post('/:id/practice', async (c) => {
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
   const labId = lab.id as number
   const practice = readPractice(lab.practice_json)
   if (!practice) return c.json({ error: 'no_practice' }, 400)
@@ -271,6 +286,7 @@ labs.post('/:id/test', async (c) => {
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
   const labId = lab.id as number
 
   const { results } = await c.env.DB.prepare(
