@@ -131,7 +131,7 @@ export function SearchField({ value, onChange, placeholder, label }: { value: st
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-10 w-full rounded-full border border-ink-100/12 bg-ink-900 pr-4 pl-10 text-sm text-ink-100 shadow-card transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+        className="h-10 w-full rounded-full border border-ink-700 bg-ink-900 pr-4 pl-10 text-sm text-ink-100 shadow-card transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
       />
     </div>
   )
@@ -146,7 +146,7 @@ export interface ChipOption<T extends string> {
 /** Segmentli saralash tugmalari (soni bilan) */
 export function FilterChips<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: ChipOption<T>[]; label: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-ink-100/8 bg-ink-900 p-1 shadow-card">
+    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-ink-700 bg-ink-900 p-1 shadow-card">
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -177,21 +177,21 @@ export function TableCard({ children, footer }: { children: ReactNode; footer?: 
     <Card padded={false} data-reveal="soft" className="overflow-hidden">
       {/* relative: jadval ichidagi sr-only (absolute) yozuvlar shu qutida qoladi, aks holda telefonda butun sahifani kengaytiradi */}
       <div className="relative overflow-x-auto">{children}</div>
-      {footer && <div className="border-t border-ink-100/8 bg-ink-950/60 px-5 py-3 text-xs text-ink-500">{footer}</div>}
+      {footer && <div className="border-t border-ink-700 bg-ink-950/60 px-5 py-3 text-xs text-ink-500">{footer}</div>}
     </Card>
   )
 }
 
 export const thCls = 'px-5 py-3 text-left text-[11px] font-bold tracking-[0.08em] whitespace-nowrap text-ink-500 uppercase'
 export const tdCls = 'px-5 py-3.5 align-middle'
-export const theadCls = 'border-b border-ink-100/8 bg-ink-950/70'
+export const theadCls = 'border-b border-ink-700 bg-ink-950/70'
 export const trCls = 'transition hover:bg-brand-50/50'
 
 /** Bosh harf yoki emoji tushirilgan kvadrat (avatar o'rnida) */
 export function Initials({ text, tone = 'brand', className }: { text: string; tone?: 'brand' | 'lavender' | 'rose' | 'sand'; className?: string }) {
   const tones = {
     brand: 'bg-brand-50 text-brand-700',
-    lavender: 'bg-lavender-300/60 text-brand-800',
+    lavender: 'bg-sky-300/60 text-brand-800',
     rose: 'bg-rose-300/45 text-brand-900',
     sand: 'bg-sand-300/55 text-sand-700',
   }
@@ -214,7 +214,7 @@ export function toneFor(seed: string | number): 'brand' | 'lavender' | 'rose' | 
 /** Ro'yxat yuklanayotgandagi skelet */
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <Card padded={false} className="divide-y divide-ink-100/6 overflow-hidden">
+    <Card padded={false} className="divide-y divide-ink-700 overflow-hidden">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
           <Skeleton className="size-10 rounded-2xl" />
@@ -233,7 +233,7 @@ export function ListSkeleton({ rows = 5 }: { rows?: number }) {
 export function FormSection({ id, icon, step, title, hint, action, children, className }: { id?: string; icon: IconName; step?: number; title: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   const headingId = useId()
   return (
-    <section id={id} aria-labelledby={headingId} data-reveal="soft" className={cx('scroll-mt-24 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card sm:p-6', className)}>
+    <section id={id} aria-labelledby={headingId} data-reveal="soft" className={cx('scroll-mt-24 rounded-3xl border border-ink-700 bg-ink-900 p-5 shadow-card sm:p-6', className)}>
       <div className="mb-5 flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
           <Icon name={icon} className="size-5" />
@@ -255,8 +255,8 @@ export function FormSection({ id, icon, step, title, hint, action, children, cla
 /** Modal ichidagi kichik guruh sarlavhasi */
 export function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-ink-100/8 bg-ink-950/60 p-4">
-      <legend className="px-1 text-[11px] font-bold tracking-[0.12em] text-brand-700 uppercase">{title}</legend>
+    <fieldset className="space-y-4 rounded-2xl border border-ink-700 bg-ink-950/60 p-4">
+      <legend className="px-1 text-[11px] font-bold tracking-[0.12em] text-teal-700 uppercase">{title}</legend>
       {children}
     </fieldset>
   )
@@ -362,7 +362,7 @@ export function Modal({
   const titleId = useId()
   const body = (
     <>
-      <div className="flex items-start gap-3 border-b border-ink-100/8 px-5 py-4 sm:px-6">
+      <div className="flex items-start gap-3 border-b border-ink-700 px-5 py-4 sm:px-6">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
           <Icon name={icon} className="size-5" />
         </span>
@@ -375,7 +375,7 @@ export function Modal({
         <IconButton icon="close" label={t('adminUi.common.close')} onClick={onClose} />
       </div>
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
-      {footer && <div className="flex flex-wrap items-center gap-2 border-t border-ink-100/8 bg-ink-950/80 px-5 py-4 sm:px-6">{footer}</div>}
+      {footer && <div className="flex flex-wrap items-center gap-2 border-t border-ink-700 bg-ink-950/80 px-5 py-4 sm:px-6">{footer}</div>}
     </>
   )
   return (
@@ -499,7 +499,7 @@ function ConfirmDialog({ message, detail, confirmLabel, icon = 'trash', tone = '
           {detail ?? t('adminUi.common.confirmHint')}
         </p>
       </div>
-      <div className="flex flex-wrap justify-end gap-2 border-t border-ink-100/8 bg-ink-950/80 px-6 py-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-ink-700 bg-ink-950/80 px-6 py-4">
         <UiButton variant="outline" data-autofocus onClick={() => onAnswer(false)}>
           {t('admin.cancel')}
         </UiButton>

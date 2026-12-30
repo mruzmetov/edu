@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-/** Daraja halqasi: markazda daraja raqami, aylana bo'ylab keyingi darajagacha jarayon (to'q binafsha fon uchun) */
+/** Daraja halqasi: markazda daraja raqami, aylana bo'ylab keyingi darajagacha jarayon (to'q ko'k fon uchun) */
 export function LevelRing({ value, level, className = 'size-28' }: { value: number; level: number; className?: string }) {
   // url(#...) ichida maxsus belgilar bo'lmasligi uchun tozalanadi
   const gid = `lvl-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -25,7 +25,7 @@ export function LevelRing({ value, level, className = 'size-28' }: { value: numb
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--color-sand-300)" />
-          <stop offset="1" stopColor="var(--color-rose-300)" />
+          <stop offset="1" stopColor="var(--color-teal-200)" />
         </linearGradient>
       </defs>
       <text x="50" y="49" textAnchor="middle" className="fill-white text-[24px] font-extrabold">

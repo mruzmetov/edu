@@ -149,7 +149,7 @@ export function TypingStep({ lang, kind, caps = false, items, onDone }: { lang: 
         onBlur={(e) => setFocused(e.currentTarget.contains(e.relatedTarget as Node | null))}
         className="rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
       >
-        <div className="rounded-3xl border border-ink-100/8 bg-ink-900 px-4 py-6 text-center shadow-card sm:px-6">
+        <div className="rounded-3xl border border-ink-700 bg-ink-900 px-4 py-6 text-center shadow-card sm:px-6">
           {kind === 'convert' && (
             <p className="mb-3 text-sm text-ink-500">
               {t('practice.convert.write')} <b className="ml-1 text-2xl text-ink-100">{toOld(shown[line])}</b>

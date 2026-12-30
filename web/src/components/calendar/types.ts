@@ -29,15 +29,15 @@ export interface CalData {
 }
 
 /**
- * Tur ranglari (oq/lilak fonda o'qiladigan to'q tonlar, ko'k ishlatilmaydi).
- * Har biri alohida rang oilasida: zumrad, atirgul, amber, binafsha, olxo'ri (plum), terrakota.
+ * Tur ranglari (oq fonda o'qiladigan to'q tonlar).
+ * Har biri alohida rang oilasida: yashil, binafsha, amber, ko'k, teal, qizil.
  */
 /** Tadbir turlari ranglari: qiymatlar index.css da (--kind-*), qorong'i rejimda ochroq tuslarga almashadi */
 export const KIND_COLORS: Record<string, string> = {
   live: 'var(--kind-live)', // zumrad
   consultation: 'var(--kind-consultation)', // atirgul
   deadline: 'var(--kind-deadline)', // amber
-  announcement: 'var(--kind-announcement)', // binafsha
+  announcement: 'var(--kind-announcement)', // ko'k
   event: 'var(--kind-event)', // orxideya
   lab: 'var(--kind-lab)', // terrakota (laboratoriya muddati)
 }

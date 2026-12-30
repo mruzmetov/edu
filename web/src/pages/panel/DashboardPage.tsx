@@ -140,7 +140,7 @@ export function DashboardPage() {
               {data.pending.length === 0 && !data.pendingLabs?.length ? (
                 <p className="rounded-2xl bg-ink-800 px-4 py-5 text-center text-sm text-ink-500">{t('learnUi.dashboard.pendingNone')}</p>
               ) : (
-                <ul className="divide-y divide-ink-100/6">
+                <ul className="divide-y divide-ink-700">
                   {data.pending.map((p) => (
                     <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                       <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sand-300/50 text-sand-700">
@@ -196,7 +196,7 @@ export function DashboardPage() {
                 <div className="-mx-5 overflow-x-auto sm:-mx-6">
                   <table className="w-full min-w-[32rem] text-sm">
                     <thead>
-                      <tr className="border-b border-ink-100/8 text-left text-xs font-semibold text-ink-500 uppercase">
+                      <tr className="border-b border-ink-700 text-left text-xs font-semibold text-ink-500 uppercase">
                         <th scope="col" className="px-5 py-3 sm:px-6">
                           {t('learnUi.dashboard.course')}
                         </th>
@@ -213,7 +213,7 @@ export function DashboardPage() {
                     </thead>
                     <tbody>
                       {data.teaching.map((c) => (
-                        <tr key={c.id} className="border-b border-ink-100/6 last:border-0 hover:bg-ink-950">
+                        <tr key={c.id} className="border-b border-ink-700 last:border-0 hover:bg-ink-950">
                           <td className="px-5 py-3.5 sm:px-6">
                             <span className="flex items-center gap-3">
                               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
@@ -287,7 +287,7 @@ export function DashboardPage() {
                   }
                 />
               ) : (
-                <ul className="divide-y divide-ink-100/6">
+                <ul className="divide-y divide-ink-700">
                   {data.courses.map((c) => {
                     const pct = c.total ? Math.round((c.done / c.total) * 100) : 0
                     const finished = c.total > 0 && c.done >= c.total
@@ -297,7 +297,7 @@ export function DashboardPage() {
                           <Icon name={finished ? 'award' : 'book'} className="size-6" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-bold tracking-wide text-brand-600 uppercase">{c.category}</p>
+                          <p className="text-[11px] font-bold tracking-wide text-teal-700 uppercase">{c.category}</p>
                           <Link to={`/kurslar/${c.slug}`} className="mt-0.5 block font-bold text-ink-100 hover:text-brand-700">
                             {c.title}
                           </Link>
@@ -409,7 +409,7 @@ export function DashboardPage() {
                       title={a.earned ? t(`dashboard.ach.${a.id}`) : `${t(`dashboard.ach.${a.id}`)} · ${t('learnUi.dashboard.locked')}`}
                       className={cx(
                         'flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-center',
-                        a.earned ? 'border-brand-200 bg-brand-50' : 'border-dashed border-ink-100/12 bg-ink-950',
+                        a.earned ? 'border-brand-200 bg-brand-50' : 'border-dashed border-ink-700 bg-ink-950',
                       )}
                     >
                       <span aria-hidden="true" className={cx('text-2xl', !a.earned && 'opacity-35 grayscale')}>
@@ -431,7 +431,7 @@ export function DashboardPage() {
   )
 }
 
-/** To'q binafsha "brifing" kartochkasi: daraja halqasi, jami XP, keyingi darajagacha jarayon va davom ettirish taklifi */
+/** To'q ko'k "brifing" kartochkasi: daraja halqasi, jami XP, keyingi darajagacha jarayon va davom ettirish taklifi */
 function Hero({ data }: { data: Dash }) {
   const { t, i18n } = useTranslation()
   const { xp } = data
@@ -440,8 +440,8 @@ function Hero({ data }: { data: Dash }) {
 
   return (
     <section aria-labelledby="dash-points" data-reveal="soft" className="bg-brand-gradient relative overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
-      <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-rose-300/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-lavender-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-teal-200/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-sky-300/20 blur-3xl" />
 
       <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center">
         <div>
@@ -465,7 +465,7 @@ function Hero({ data }: { data: Dash }) {
                 aria-valuemax={xp.next}
                 aria-valuenow={xp.into}
               >
-                <div className="h-full rounded-full bg-gradient-to-r from-sand-300 to-rose-300" style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%` }} />
+                <div className="h-full rounded-full bg-gradient-to-r from-sand-300 to-teal-200" style={{ width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%` }} />
               </div>
               <p className="mt-1.5 text-xs text-white/70 tabular-nums">
                 {xp.into} / {xp.next} XP

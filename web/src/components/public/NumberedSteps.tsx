@@ -17,7 +17,7 @@ export function NumberedSteps({ items }: { items: StepItem[] }) {
           <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-extrabold text-white ring-4 ring-ink-950">
             {i + 1}
           </span>
-          <div className="flex-1 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card">
+          <div className="flex-1 rounded-3xl border border-ink-700 bg-ink-900 p-5 shadow-card">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h3 className="flex items-center gap-2 font-bold text-ink-100">
                 {s.icon && <Icon name={s.icon} className="size-5 text-brand-500" />}

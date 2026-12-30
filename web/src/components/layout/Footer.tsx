@@ -16,7 +16,7 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="mt-16 border-t border-ink-100/8 bg-ink-900">
+    <footer className="mt-16 border-t border-ink-700 bg-ink-900">
       <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div className="max-w-sm">
           <Logo />
@@ -74,7 +74,7 @@ export function Footer() {
         </div>
       </Container>
 
-      <div className="border-t border-ink-100/8">
+      <div className="border-t border-ink-700">
         <Container className="flex flex-col gap-4 py-5 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p>© {year} {t('brand.name')}. {t('footer.rights')}</p>

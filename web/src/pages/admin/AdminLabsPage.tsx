@@ -53,7 +53,7 @@ interface Row {
 
 type Status = 'all' | 'published' | 'review' | 'draft'
 
-/** Tarkib belgisi: bor bo'lsa binafsha, yo'q bo'lsa xira */
+/** Tarkib belgisi: bor bo'lsa ko'k, yo'q bo'lsa xira */
 function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides' | 'keyboard'; label: string }) {
   return (
     <span title={label} className={cx('grid size-8 place-items-center rounded-xl', on ? 'bg-brand-50 text-brand-600' : 'bg-ink-800 text-ink-500/60')}>
@@ -197,7 +197,7 @@ export function AdminLabsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100/6">
+            <tbody className="divide-y divide-ink-700">
               {shown.map((r) => (
                 <tr key={r.id} className={trCls}>
                   <td className={tdCls}>

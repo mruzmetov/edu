@@ -7,6 +7,9 @@ export const QUESTION_SEC = 30
 /** Javob yo'lda kechiksa ham qabul qilinadigan qo'shimcha vaqt */
 export const GRACE_SEC = 15
 
+/** Test oynasidan shuncha marta chiqilsa test o'zi yakunlanadi */
+export const MAX_EXITS = 3
+
 export const testLimitSec = (questions: number) => questions * QUESTION_SEC
 
 /** Boshlangan urinish tugashiga qolgan vaqt (soniya, qo'shimcha vaqtsiz); boshlanmagan bo'lsa null. Manfiy: muddat o'tgan */
@@ -27,6 +30,8 @@ export interface QuizRun {
   left: Record<number, number>
   index: number
   enteredAt: number
+  /** Test oynasidan necha marta chiqilgan (boshqa oyna, butun ekrandan chiqish, sahifani yangilash) */
+  exits?: number
 }
 
 /** leftSec: serverdagi qolgan muddat. Urinish boshqa oynada boshlangan bo'lsa kam bo'ladi va savollarga teng bo'linadi */
@@ -34,6 +39,10 @@ export function newRun(startedAt: string, rev: string, order: number[], leftSec:
   const each = Math.min(QUESTION_SEC, leftSec / order.length) * 1000
   return { startedAt, rev, order, answers: {}, left: Object.fromEntries(order.map((id) => [id, each])), index: 0, enteredAt: now }
 }
+
+/** O'quvchi test oynasidan chiqdi: vaqt to'xtamaydi, chiqishlar sanaladi */
+export const countExit = (run: QuizRun): QuizRun => ({ ...run, exits: (run.exits ?? 0) + 1 })
+export const mustClose = (run: QuizRun) => (run.exits ?? 0) >= MAX_EXITS
 
 /** Savolning hozirgi qolgan vaqti (ms) */
 export function leftOf(run: QuizRun, id: number, now: number): number {

@@ -19,7 +19,7 @@ export interface CourseCardData {
 }
 
 /**
- * Kurs kartochkasi (katalog namunasidagi tuzilma): muqova yoki lilak gradient, yo'nalish belgisi,
+ * Kurs kartochkasi (katalog namunasidagi tuzilma): muqova yoki och ko'k gradient, yo'nalish belgisi,
  * sarlavha, 2 qatorli tavsif, meta va to'liq kenglikdagi tugma. Butun kartochka bitta havola.
  */
 export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCardData; as?: 'h2' | 'h3' }) {
@@ -29,9 +29,9 @@ export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCa
     <Link
       data-reveal
       to={`/kurslar/${c.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-700 bg-ink-900 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-lavender-300 via-brand-100 to-rose-300/70">
+      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-sky-300 via-brand-100 to-teal-200/70">
         {c.coverUrl ? (
           <img src={c.coverUrl} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
         ) : (
@@ -73,7 +73,7 @@ export function CourseCard({ course: c, as: Heading = 'h2' }: { course: CourseCa
 /** Kurs kartochkasi o'rnidagi yuklanish skeleti */
 export function CourseCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card" aria-hidden="true">
+    <div className="overflow-hidden rounded-3xl border border-ink-700 bg-ink-900 shadow-card" aria-hidden="true">
       <div className="aspect-[16/9] animate-pulse bg-ink-800" />
       <div className="space-y-3 p-5">
         <div className="h-5 w-3/4 animate-pulse rounded-full bg-ink-800" />

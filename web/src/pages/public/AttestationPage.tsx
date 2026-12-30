@@ -71,7 +71,7 @@ export function AttestationPage() {
                   onChange={(e) => setQ(e.target.value)}
                   placeholder={t('attestation.search')}
                   aria-label={t('attestation.search')}
-                  className="h-11 w-full rounded-full border border-ink-100/12 bg-ink-900 pr-4 pl-11 text-sm text-ink-100 shadow-card placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+                  className="h-11 w-full rounded-full border border-ink-700 bg-ink-900 pr-4 pl-11 text-sm text-ink-100 shadow-card placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
                 />
               </div>
             }
@@ -86,7 +86,7 @@ export function AttestationPage() {
                 aria-pressed={cat === c}
                 className={cx(
                   'rounded-full px-4 py-2 text-sm font-semibold transition',
-                  cat === c ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:border-brand-300 hover:text-brand-700',
+                  cat === c ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'border border-ink-700 bg-ink-900 text-ink-300 hover:border-brand-300 hover:text-brand-700',
                 )}
               >
                 {c ?? t('attestation.all')}
@@ -112,7 +112,7 @@ export function AttestationPage() {
                     <Link
                       data-reveal
                       to={`/attestatsiya/${s.slug}`}
-                      className="group flex h-full flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      className="group flex h-full flex-col rounded-3xl border border-ink-700 bg-ink-900 p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-2xl" aria-hidden="true">

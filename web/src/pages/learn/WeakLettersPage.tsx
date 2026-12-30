@@ -72,7 +72,7 @@ export function WeakLettersPage() {
               onSubmit={(body: PracticeResult) => apiPost<PracticeOutcome>('/practice/weak', { ...body, practice: data.practice })}
               onAgain={reload}
             />
-            <aside className="rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card">
+            <aside className="rounded-3xl border border-ink-700 bg-ink-900 p-5 shadow-card">
               <h2 className="text-base font-bold text-ink-100">{t('practice.weak.letters')}</h2>
               {data.weak.length > 0 ? <WeakLetters items={data.weak} lang={LANGUAGES[data.lang].tag} className="mt-4" /> : <p className="mt-2 text-sm text-ink-300">{t(data.lang === 'uz-new' ? 'practice.weak.none' : 'practice.weak.noneOther')}</p>}
             </aside>

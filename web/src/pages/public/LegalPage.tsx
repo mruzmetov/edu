@@ -31,7 +31,7 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
               <section key={s.title} data-reveal>
                 <h2 className="text-lg font-bold text-ink-100">{s.title}</h2>
                 {s.items && (
-                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-300 marker:text-brand-500">
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-300 marker:text-emerald-500">
                     {s.items.map((x) => (
                       <li key={x}>{x}</li>
                     ))}
@@ -45,7 +45,7 @@ function LegalPage({ doc }: { doc: LegalDoc }) {
               </section>
             ))}
           </div>
-          <p className="mt-12 border-t border-ink-100/8 pt-6 text-sm text-ink-500">
+          <p className="mt-12 border-t border-ink-700 pt-6 text-sm text-ink-500">
             {t('legal.seeAlso')}{' '}
             <Link to={other.to} className="font-semibold text-brand-700 hover:underline">
               {LEGAL[other.doc][lang].title}

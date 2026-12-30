@@ -20,7 +20,8 @@
       "notFoundText": "Havola eskirgan yoki laboratoriya o'chirilgan bo'lishi mumkin.",
       "toastTitle": "Yangi ball!",
       "trialTitle": "Sinov rejimi",
-      "trialText": "Bu dars hali o'quvchilarga ko'rinmaydi. Uni o'quvchi ko'zi bilan sinab ko'rishingiz mumkin: test tekshiriladi va to'g'ri javoblar ko'rsatiladi, lekin natija, urinishlar va XP saqlanmaydi."
+      "trialText": "Bu dars hali o'quvchilarga ko'rinmaydi. Uni o'quvchi ko'zi bilan sinab ko'rishingiz mumkin: test tekshiriladi va to'g'ri javoblar ko'rsatiladi, lekin natija, urinishlar va XP saqlanmaydi.",
+      "videoFailed": "Video ochilmadi. Internetni tekshirib, sahifani yangilang yoki keyingi bo'limga o'ting."
     },
     "dashboard": {
       "heroEyebrow": "O'quv jarayoni",
@@ -120,15 +121,27 @@
       "goNeeded": "O'sha darsga o'tish",
       "prevLesson": "Oldingi dars",
       "nextLesson": "Keyingi dars",
-      "nextLocked": "Keyingi dars shu darsdan o'tganingizdan keyin ochiladi."
+      "nextLocked": "Keyingi dars shu darsdan o'tganingizdan keyin ochiladi.",
+      "title": "Mundarija",
+      "back": "Qaytish",
+      "stateCurrent": "Jarayonda",
+      "partLocked": "Avval «{{name}}» bo'limini tugating",
+      "questions": "{{count}} savol",
+      "partNames": {
+        "video": "Videodars",
+        "slides": "Taqdimot",
+        "practice": "Mashq",
+        "test": "Nazorat testi",
+        "sim": "Virtual laboratoriya"
+      }
     },
     "quiz": {
-      "introTitle": "Bilimingizni tekshiring",
+      "introTitle": "Nazorat testi",
       "introText": "Savollar bittadan chiqadi va har biriga {{count}} soniya beriladi. Oldingi savolga qaytib, uning qolgan vaqti ichida javobingizni o'zgartirishingiz mumkin. Vaqti tugagan savoldan keyingisiga o'zi o'tadi.",
       "alreadyPassed": "Bu testdan o'tgansiz.",
       "perQuestion": "Har savolga",
       "secValue": "{{count}} soniya",
-      "start": "Testni boshlash",
+      "start": "Boshlash",
       "again": "Qayta ishlash",
       "startFailed": "Testni boshlab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
       "expired": "Test vaqti tugagan. Testni qaytadan boshlang.",
@@ -148,7 +161,21 @@
       "resend": "Qayta yuborish",
       "review": "Javoblarni ko'rish",
       "reviewTitle": "Javoblar tahlili",
-      "closeReview": "Yopish"
+      "closeReview": "Yopish",
+      "duration": "Test davomiyligi",
+      "minutes": "daqiqa",
+      "attemptsLeft": "Urinishlar qoldi",
+      "unlimited": "Cheklanmagan",
+      "questionCount": "Savollar soni",
+      "maxResult": "Maksimal natija",
+      "pickOne": "Bitta to'g'ri javobni tanlang",
+      "lockNote": "Test butun ekranda ochiladi. Boshqa oynaga o'tish, butun ekrandan chiqish yoki sahifani yangilash chiqish deb sanaladi: {{max}}-chiqishda test belgilangan javoblar bilan o'zi yakunlanadi.",
+      "awayTitle": "Testdan chiqdingiz",
+      "resumeTitle": "Testingiz davom etmoqda",
+      "awayText": "Savollar yashirildi, vaqt esa to'xtamaydi. {{max}} marta chiqilsa, test o'zi yakunlanadi.",
+      "exits": "Chiqishlar: {{n}} / {{max}}",
+      "backToTest": "Testga qaytish",
+      "autoClosed": "Testdan {{max}} marta chiqilgani uchun u o'zi yakunlandi."
     }
   },
   "practice": {

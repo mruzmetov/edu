@@ -5,6 +5,7 @@ import { ApiError, apiPost } from '../../lib/api'
 import { openChat } from '../../lib/chatBus'
 import { useApi } from '../../lib/useApi'
 import { lazyPage } from '../../lib/lazyPage'
+import { blockingPart } from '../../lib/lessonParts'
 import { usePageTitle } from '../../components/layout/Seo'
 import type { Cue } from '../../lib/transcript'
 import type { Practice, PracticeResult } from '../../../../shared/practice'
@@ -91,7 +92,7 @@ export function LabPage() {
   return (
     <div className="panel-bg min-h-[calc(100dvh-4rem)]">
       <div className="mx-auto max-w-[1440px] lg:flex lg:items-start">
-        {slug && (course ? <CourseOutline data={course} currentId={Number(id)} signedIn docked /> : <Skeleton className="h-20 rounded-none lg:h-[calc(100dvh-4rem)] lg:w-[300px] lg:shrink-0" />)}
+        {slug && (course ? <CourseOutline data={course} currentId={Number(id)} signedIn docked /> : <Skeleton className="h-20 rounded-none lg:h-[calc(100dvh-4rem)] lg:w-[340px] lg:shrink-0" />)}
         {/* Pastdagi joy: suzuvchi chat tugmasi "Keyingi dars" ustini yopmasin */}
         <div key="lesson" className="min-w-0 flex-1 px-5 pt-6 pb-28 lg:px-8 lg:pt-8">
           <LabView key={id} course={course} onCourse={setSlug} onProgress={reload} />
@@ -123,6 +124,8 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
   }, [slug, onCourse])
   // Test ketayotganda sahifaning "Oldingi / Keyingi" tugmalari yashiriladi: savollar tugmalari bilan adashmasin
   const [quizRunning, setQuizRunning] = useState(false)
+  // Video pleyeri ochilmasa (YouTube yopiq tarmoq) keyingi bo'lim yopiq qolmaydi
+  const [videoFailed, setVideoFailed] = useState(false)
   const [toast, setToast] = useState<{ gained: number; xp: XpInfo } | null>(null)
   const [actionErr, setActionErr] = useState<string | null>(null)
   // Bosqich hali yakunlanmaydi (ko'rish vaqti yetmagan): xabar ko'rsatiladi va vaqt o'tgach o'zi qayta urinadi
@@ -222,10 +225,16 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
     ...(questions.length ? (['test'] as const) : []),
     ...(lab.simulationUrl ? (['sim'] as const) : []),
   ]
-  const wanted = params.get(PART_PARAM)
-  const current = tabs.find((k) => k === wanted) ?? tabs[0] ?? 'test'
   const done: Record<Tab, boolean> = { video: progress.video, slides: progress.slides, practice: progress.practice, test: progress.test, sim: !!progress.sim }
+  // Kurs darsida bo'limlar ketma-ket ochiladi. O'tilgan darsda, admin va kurs muallifiga hammasi ochiq
+  const ordered = !!course && !course.staff && !data.trial && !course.labs.find((l) => l.id === lab.id)?.done
+  const flow = tabs.map((k) => ({ key: k, done: done[k] || (k === 'video' && videoFailed) }))
+  const blockerOf = (i: number): Tab | undefined => (ordered ? tabs[blockingPart(flow, i)] : undefined)
+  const wanted = params.get(PART_PARAM)
+  const wantedAt = tabs.findIndex((k) => k === wanted)
+  const current = wantedAt >= 0 ? (blockerOf(wantedAt) ?? tabs[wantedAt]) : (tabs[0] ?? 'test')
   const idx = tabs.indexOf(current)
+  const nextBlocker = blockerOf(idx + 1)
   // Oldingi va keyingi dars kurs tartibida; keyingisi yopiq bo'lsa tugma o'rniga sababi ko'rsatiladi
   const at = course ? course.labs.findIndex((l) => l.id === lab.id) : -1
   const prevLab = at > 0 ? course?.labs[at - 1] : undefined
@@ -298,6 +307,7 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
     else if (e.key === 'End') next = n - 1
     if (next < 0) return
     e.preventDefault()
+    if (blockerOf(next)) return
     setTab(tabs[next])
     tabRefs.current[tabs[next]]?.focus()
   }
@@ -325,9 +335,10 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
         <div className={cx(!lab.course && 'lg:flex lg:flex-row-reverse lg:items-start lg:gap-8')}>
           <div className="min-w-0 flex-1">
             {tabs.length > 0 && (
-              <div role="tablist" aria-label={t('learnUi.lab.tabsLabel')} className="flex gap-1 overflow-x-auto rounded-2xl border border-ink-100/8 bg-ink-900 p-1.5 shadow-card">
+              <div role="tablist" aria-label={t('learnUi.lab.tabsLabel')} className={cx('flex gap-1 overflow-x-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5 shadow-card', lab.course && 'lg:hidden')}>
                 {tabs.map((k, i) => {
                   const selected = current === k
+                  const shut = !!blockerOf(i)
                   return (
                     <button
                       key={k}
@@ -340,11 +351,12 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
                       aria-selected={selected}
                       aria-controls={panelId(k)}
                       tabIndex={selected ? 0 : -1}
+                      disabled={shut}
                       onClick={() => setTab(k)}
                       onKeyDown={(e) => onTabKey(e, i)}
                       className={cx(
                         'flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition',
-                        selected ? 'bg-brand-500 text-white shadow-md shadow-brand-500/25' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100',
+                        selected ? 'bg-brand-500 text-white' : shut ? 'cursor-not-allowed text-ink-500' : 'text-ink-300 hover:bg-emerald-50 hover:text-ink-100',
                       )}
                     >
                       <span
@@ -353,7 +365,7 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
                           done[k] ? (selected ? 'bg-white text-emerald-700' : 'bg-emerald-500/15 text-emerald-700') : selected ? 'bg-white/20' : 'bg-ink-800',
                         )}
                       >
-                        {done[k] ? <Icon name="check" className="size-3" strokeWidth={3} /> : i + 1}
+                        {done[k] ? <Icon name="check" className="size-3" strokeWidth={3} /> : shut ? <Icon name="lock" className="size-3" /> : i + 1}
                       </span>
                       <Icon name={TAB_ICONS[k]} className="size-4" />
                       {t(`lab.tabs.${k}`)}
@@ -364,7 +376,7 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
             )}
 
             <div
-              className="mt-6 focus:outline-none"
+              className={cx('focus:outline-none', lab.course ? 'mt-6 lg:mt-0' : 'mt-6')}
               role={tabs.length > 0 ? 'tabpanel' : undefined}
               id={tabs.length > 0 ? panelId(current) : undefined}
               aria-labelledby={tabs.length > 0 ? tabId(current) : undefined}
@@ -375,18 +387,23 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
                 </p>
               )}
               {actionInfo && !actionErr && (
-                <p role="status" className="mb-4 flex items-center gap-2.5 rounded-2xl border border-ink-100/10 bg-ink-900 px-4 py-3 text-sm text-ink-300">
+                <p role="status" className="mb-4 flex items-center gap-2.5 rounded-2xl border border-ink-700 bg-ink-900 px-4 py-3 text-sm text-ink-300">
                   <Icon name="clock" className="size-4 shrink-0 text-brand-600" />
                   {actionInfo}
                 </p>
               )}
+              {current === 'video' && videoFailed && !progress.video && (
+                <p role="alert" className="mb-4 rounded-2xl border border-sand-500/40 bg-sand-300/30 px-4 py-3 text-sm text-ink-100">
+                  {t('learnUi.lab.videoFailed')}
+                </p>
+              )}
               {current === 'video' && lab.youtubeId && (
-                <VideoWithTranscript videoId={lab.youtubeId} cues={lab.transcript} onWatched={() => !progress.video && complete('video')} />
+                <VideoWithTranscript videoId={lab.youtubeId} cues={lab.transcript} onWatched={() => !progress.video && complete('video')} onFailed={() => setVideoFailed(true)} />
               )}
 
               {current === 'slides' && lab.presentationUrl && (
                 <div className="space-y-4">
-                  <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-white shadow-card">
+                  <div className="overflow-hidden rounded-3xl border border-ink-700 bg-white shadow-card">
                     <iframe src={embedUrl(lab.presentationUrl)} title={t('lab.tabs.slides')} sandbox={frameSandbox(lab.presentationUrl)} referrerPolicy="strict-origin-when-cross-origin" className="aspect-[16/10] w-full" allowFullScreen />
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
@@ -452,7 +469,7 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
 
               {current === 'sim' && lab.simulationUrl && (
                 <div className="space-y-4">
-                  <div className="overflow-hidden rounded-3xl border border-ink-100/8 bg-white shadow-card">
+                  <div className="overflow-hidden rounded-3xl border border-ink-700 bg-white shadow-card">
                     <iframe src={lab.simulationUrl} title={t('lab.tabs.sim')} sandbox={frameSandbox(lab.simulationUrl)} referrerPolicy="strict-origin-when-cross-origin" className="aspect-video w-full" />
                   </div>
                   {progress.sim ? (
@@ -471,7 +488,7 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
             </div>
 
             {!quizRunning && (tabs.length > 1 || prevLab || nextLab) && (
-              <nav aria-label={t('learnUi.lab.stepsTitle')} className="mt-8 flex items-center justify-between gap-3 border-t border-ink-100/8 pt-6">
+              <nav aria-label={t('learnUi.lab.stepsTitle')} className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-ink-700 bg-ink-900 p-3 shadow-card">
                 {idx > 0 ? (
                   <Button variant="outline" onClick={() => goStep(tabs[idx - 1])}>
                     <Icon name="chevronLeft" className="size-4" />
@@ -487,11 +504,18 @@ function LabView({ course, onCourse, onProgress }: LabViewProps) {
                   <span />
                 )}
                 {idx < tabs.length - 1 ? (
-                  <Button variant="outline" onClick={() => goStep(tabs[idx + 1])}>
-                    {t('learnUi.lab.next')}
-                    <span className="hidden sm:inline">· {t(`lab.tabs.${tabs[idx + 1]}`)}</span>
-                    <Icon name="chevronRight" className="size-4" />
-                  </Button>
+                  <span className="flex items-center gap-3">
+                    {nextBlocker && (
+                      <span id="lab-next-why" className="max-w-[14rem] text-right text-xs leading-snug text-ink-500">
+                        {t('learnUi.outline.partLocked', { name: t(`learnUi.outline.partNames.${nextBlocker}`) })}
+                      </span>
+                    )}
+                    <Button disabled={!!nextBlocker} aria-describedby={nextBlocker ? 'lab-next-why' : undefined} onClick={() => goStep(tabs[idx + 1])}>
+                      {t('learnUi.lab.next')}
+                      <span className="hidden sm:inline">· {t(`lab.tabs.${tabs[idx + 1]}`)}</span>
+                      <Icon name="chevronRight" className="size-4" />
+                    </Button>
+                  </span>
                 ) : nextLab && nextOpen ? (
                   <ButtonLink to={`/lab/${nextLab.id}`} title={nextLab.title}>
                     {t('learnUi.outline.nextLesson')}

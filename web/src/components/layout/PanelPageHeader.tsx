@@ -5,7 +5,7 @@ export function PanelPageHeader({ eyebrow, title, subtitle, actions }: { eyebrow
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div data-reveal="soft" className="min-w-0">
-        {eyebrow && <p className="text-xs font-bold tracking-[0.16em] text-brand-600 uppercase">{eyebrow}</p>}
+        {eyebrow && <p className="text-xs font-bold tracking-[0.16em] text-teal-700 uppercase">{eyebrow}</p>}
         <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-100 sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1.5 text-sm text-ink-500">{subtitle}</p>}
       </div>

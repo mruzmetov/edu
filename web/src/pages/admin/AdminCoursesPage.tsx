@@ -259,7 +259,7 @@ export function AdminCoursesPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100/6">
+            <tbody className="divide-y divide-ink-700">
               {shown.map((c) => (
                 <tr key={c.id} className={trCls}>
                   <td className={tdCls}>

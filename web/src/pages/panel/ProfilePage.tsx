@@ -183,7 +183,7 @@ export function ProfilePage() {
                     onClick={() => void setLocale(lng)}
                     className={cx(
                       'inline-flex h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition',
-                      active ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-100/12 text-ink-300 hover:border-brand-300 hover:text-ink-100',
+                      active ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-700 text-ink-300 hover:border-brand-300 hover:text-ink-100',
                     )}
                   >
                     {active && <Icon name="check" className="size-4" strokeWidth={3} />}
@@ -233,7 +233,7 @@ export function ProfilePage() {
             </Button>
           ) : (
             <div className="space-y-3">
-              <ul className="list-disc space-y-1 pl-5 text-sm text-ink-300">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-ink-300 marker:text-emerald-500">
                 <li>{t('learnUi.profile.deleteLoss1')}</li>
                 <li>{t('learnUi.profile.deleteLoss2')}</li>
                 <li>{t('learnUi.profile.deleteLoss3')}</li>

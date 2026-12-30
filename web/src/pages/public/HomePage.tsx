@@ -54,8 +54,8 @@ export function HomePage() {
       <TestModeNotice />
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div data-parallax="0.3" className="pointer-events-none absolute top-0 left-1/3 h-[480px] w-[640px] rounded-full bg-rose-300/30 blur-[120px]" />
-        <div data-parallax="-0.2" className="pointer-events-none absolute right-0 bottom-0 h-[360px] w-[520px] rounded-full bg-lavender-300/40 blur-[120px]" />
+        <div data-parallax="0.3" className="pointer-events-none absolute top-0 left-1/3 h-[480px] w-[640px] rounded-full bg-teal-200/30 blur-[120px]" />
+        <div data-parallax="-0.2" className="pointer-events-none absolute right-0 bottom-0 h-[360px] w-[520px] rounded-full bg-sky-300/40 blur-[120px]" />
         <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
           <div>
             <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-ink-900/70 px-3.5 py-1.5 text-sm font-semibold text-brand-700">
@@ -79,7 +79,7 @@ export function HomePage() {
                 {t('hero.browse')}
               </ButtonLink>
             </div>
-            <dl data-reveal aria-label={t('pub.home.statsLabel')} className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink-100/8 pt-8 sm:grid-cols-4">
+            <dl data-reveal aria-label={t('pub.home.statsLabel')} className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink-700 pt-8 sm:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-xs leading-snug text-ink-500">{s.label}</dt>
@@ -128,12 +128,12 @@ export function HomePage() {
       </Container>
 
       {/* Qanday ishlaydi: 4 qadam */}
-      <section aria-labelledby="home-how" className="border-y border-ink-100/6 bg-ink-900/70 py-20">
+      <section aria-labelledby="home-how" className="border-y border-ink-700 bg-ink-900/70 py-20">
         <Container>
           <SectionHeading id="home-how" center eyebrow={t('pub.home.howEyebrow')} title={t('pub.home.howTitle')} lead={t('pub.home.howLead')} />
           <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {howSteps.map((s, i) => (
-              <li key={i} data-reveal className="relative flex flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-6 shadow-card">
+              <li key={i} data-reveal className="relative flex flex-col rounded-3xl border border-ink-700 bg-ink-900 p-6 shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
                     <Icon name={STEP_ICONS[i % STEP_ICONS.length]} className="size-6" />

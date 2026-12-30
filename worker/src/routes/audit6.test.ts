@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Hono } from 'hono'
 import type { Env } from '../env'
-import { type AppEnv, type SessionUser, loadUser, SESSION_COOKIE } from '../lib/session'
+import { type AppEnv, type SessionUser, loadUser, SESSION_COOKIE, SESSION_HOURS } from '../lib/session'
 import { sha256 } from '../lib/crypto'
 import { DELETED_NAME } from '../lib/account'
 import { loadNotifications } from '../lib/notifications'
@@ -834,6 +834,41 @@ describe.skipIf(!probe)('X4. Telegram orqali kirish: so\'rov, kod va sessiya', (
     // Admin bloklansa, sessiyasi ham ishlamay qoladi
     await db.prepare(`UPDATE users SET is_blocked = 1 WHERE telegram_id = 778`).run()
     expect((await me(sessionCookie(res))).user).toBeNull()
+  })
+
+  it('kirish muddati rolga bog\'liq: admin 12, o\'qituvchi 6, o\'quvchi 3 soat', async () => {
+    expect(SESSION_HOURS).toEqual({ admin: 12, teacher: 6, student: 3 })
+    const HOUR = 3_600_000
+    const people = [
+      { telegramId: 778, role: 'admin', hours: 12 },
+      { telegramId: 601, role: 'teacher', hours: 6 },
+      { telegramId: 602, role: 'student', hours: 3 },
+    ] as const
+    for (const p of people) {
+      const start = await begin()
+      const code = (await startInBot(start.requestId, p.telegramId, 'Sinov'))!
+      await db.prepare(`UPDATE users SET role = ?2 WHERE telegram_id = ?1`).bind(p.telegramId, p.role).run()
+      const before = Date.now()
+      const res = await post('/auth/telegram/verify', { requestId: start.requestId, code })
+      const cookie = sessionCookie(res)
+      // Brauzerdagi cookie ham, bazadagi yozuv ham shu muddatga beriladi
+      const until = Date.parse(/expires=([^;]+)/i.exec(res.headers.get('set-cookie') ?? '')![1])
+      expect(Math.abs(until - before - p.hours * HOUR), p.role).toBeLessThan(60_000)
+      const setAge = async (minutes: number) => db.prepare(`UPDATE sessions SET created_at = datetime('now', ?2) WHERE token_hash = ?1`).bind(await sha256(cookie.split('=')[1]), `-${minutes} minutes`).run()
+      await setAge(p.hours * 60 - 5)
+      expect((await me(cookie)).user, p.role).toMatchObject({ role: p.role })
+      await setAge(p.hours * 60 + 5)
+      expect((await me(cookie)).user, p.role).toBeNull()
+    }
+  })
+
+  it('30 kunlik qilib ochilgan eski sessiya ham yangi muddatga tushadi, tozalash uni o\'chiradi', async () => {
+    const start = await begin()
+    const cookie = sessionCookie(await post('/auth/telegram/verify', { requestId: start.requestId, code: (await startInBot(start.requestId))! }))
+    await db.prepare(`UPDATE sessions SET created_at = datetime('now', '-3 days'), expires_at = ?1`).bind(new Date(Date.now() + 27 * 86_400_000).toISOString()).run()
+    expect((await me(cookie)).user).toBeNull()
+    expect((await cleanup(env, new Date(), true))!.sessions).toBe(1)
+    expect(await db.prepare(`SELECT COUNT(*) AS n FROM sessions`).first()).toEqual({ n: 0 })
   })
 
   it('muddati o\'tgan sessiya foydalanuvchini tanimaydi', async () => {

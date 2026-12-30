@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUESTION_SEC, afterTimeout, attemptLeftSec, goTo, leftOf, newRun, pick, testLimitSec } from '../../../shared/quiz'
+import { MAX_EXITS, QUESTION_SEC, afterTimeout, attemptLeftSec, countExit, goTo, leftOf, mustClose, newRun, pick, testLimitSec } from '../../../shared/quiz'
 
 const T0 = 1_800_000_000_000
 const sec = (n: number) => T0 + n * 1000
@@ -38,6 +38,14 @@ describe('Test vaqti: har savolga 30 soniya', () => {
     const run = start()
     expect([goTo(run, -1, sec(1)), goTo(run, 3, sec(1)), goTo(run, 0, sec(1))]).toEqual([run, run, run])
     expect(newRun('', 'r1', [1, 2, 3], 45, T0).left).toEqual({ 1: 15_000, 2: 15_000, 3: 15_000 })
+  })
+
+  it('testdan 3-chiqishda yakunlanadi; chiqish vaqt va javoblarni o\'zgartirmaydi, savol almashsa ham sanoq qoladi', () => {
+    expect(MAX_EXITS).toBe(3)
+    let run = countExit(pick(start(), 1, sec(2)))
+    run = goTo(countExit(run), 1, sec(10))
+    expect([run.exits, mustClose(run), run.answers, leftOf(run, 11, sec(12))]).toEqual([2, false, { 11: 1 }, 20_000])
+    expect([mustClose(start()), mustClose(countExit(run))]).toEqual([false, true])
   })
 
   it('urinish muddati boshlangan vaqtdan hisoblanadi', () => {

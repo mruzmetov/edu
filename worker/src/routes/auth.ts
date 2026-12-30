@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/session'
-import { createSession, destroyOtherSessions, destroySession, requireRole } from '../lib/session'
+import { createSession, destroyOtherSessions, destroySession, requireRole, sessionAlive, type SessionUser } from '../lib/session'
 import { cleanFullName } from '../lib/certificates'
 import { deleteAccount } from '../lib/account'
 import { randomToken, safeEqual, sha256 } from '../lib/crypto'
@@ -118,7 +118,7 @@ auth.post('/telegram/verify', async (c) => {
     .first<Record<string, unknown>>()
   if (!user) return c.json({ error: 'blocked' }, 403)
 
-  await createSession(c, user.id as number)
+  await createSession(c, user.id as number, user.role as SessionUser['role'])
   // Telegram profil rasmi: kirishda bir marta olinadi. Xato kirishga xalaqit bermaydi, sekin javob esa
   // kirishni 3 soniyadan ortiq ushlab turmaydi (rasm fonda olinib, keyingi sahifa ochilishida ko'rinadi).
   const photoJob = refreshPhoto(c.env, user.id as number, req.telegram_id)
@@ -171,8 +171,8 @@ auth.get('/profile', requireRole(), async (c) => {
   c.header('Cache-Control', 'no-store')
   const row = await c.env.DB.prepare(
     `SELECT first_name, last_name, username, locale, reminders_off, created_at,
-            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = users.id AND s.expires_at > ?2) AS sessions
-     FROM users WHERE id = ?1`,
+            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND ${sessionAlive('?2')}) AS sessions
+     FROM users u WHERE id = ?1`,
   )
     .bind(u.id, new Date().toISOString())
     .first<Record<string, unknown>>()

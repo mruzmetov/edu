@@ -24,8 +24,8 @@ export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active
         : isNewLetter(c)
           ? 'border-sand-500/50 bg-sand-300/50 text-brand-700 active:bg-brand-100'
           : dim || mod
-            ? 'border-ink-100/6 bg-transparent font-medium text-ink-500/50'
-            : 'border-ink-100/10 bg-ink-900 text-ink-100 active:bg-brand-100',
+            ? 'border-ink-700 bg-transparent font-medium text-ink-500/50'
+            : 'border-ink-700 bg-ink-900 text-ink-100 active:bg-brand-100',
     )
     if (mod)
       return (
@@ -76,7 +76,7 @@ export const ScreenKeyboard = memo(function ScreenKeyboard({ rows, extra, active
       className={cx(
         'grid h-11 min-w-0 touch-manipulation place-items-center rounded-lg border text-lg font-bold select-none sm:h-12 sm:rounded-xl',
         !desktop && 'flex-[2]',
-        erasing ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-100/10 bg-ink-900 text-ink-100 active:bg-brand-100',
+        erasing ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-700 bg-ink-900 text-ink-100 active:bg-brand-100',
       )}
     >
       ⌫

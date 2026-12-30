@@ -3,6 +3,6 @@
 try {
   if (localStorage.getItem('edu.theme') === 'dark') {
     document.documentElement.dataset.theme = 'dark'
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#120d1f')
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0f171d')
   }
 } catch (e) {}

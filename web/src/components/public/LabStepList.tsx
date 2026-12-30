@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ButtonLink, cx } from '../ui'
 import { loginState } from '../../lib/returnTo'
+import { blockingPart, type PartKey } from '../../lib/lessonParts'
 import { Icon, type IconName } from '../icons/Icon'
 
 export interface LabItem {
@@ -25,16 +26,18 @@ export interface LabItem {
   progress: { video: boolean; slides: boolean; test: boolean; bestScore: number | null; practice?: boolean; practiceBest?: number | null; sim?: boolean }
 }
 
-interface Part {
-  key: string
+export interface LessonPart {
+  key: PartKey
   icon: IconName
   label: string
   done: boolean
+  /** Oldingi bo'lim tugamagan (kurs muallifi va admin uchun hisobga olinmaydi) */
+  locked: boolean
 }
 
 /** Laboratoriyaning tarkibiy qismlari (video, prezentatsiya, mashq, test) va ularning holati */
-export function labParts(l: LabItem, t: (k: string) => string): Part[] {
-  const parts: Part[] = []
+export function labParts(l: LabItem, t: (k: string) => string): LessonPart[] {
+  const parts: Omit<LessonPart, 'locked'>[] = []
   if (l.hasVideo) parts.push({ key: 'video', icon: 'play', label: t('lab.tabs.video'), done: l.progress.video })
   if (l.hasSlides) parts.push({ key: 'slides', icon: 'slides', label: t('lab.tabs.slides'), done: l.progress.slides })
   if (l.hasPractice)
@@ -52,7 +55,7 @@ export function labParts(l: LabItem, t: (k: string) => string): Part[] {
       done: l.progress.test,
     })
   if (l.hasSim) parts.push({ key: 'sim', icon: 'monitor', label: t('lab.tabs.sim'), done: !!l.progress.sim })
-  return parts
+  return parts.map((p, i) => ({ ...p, locked: !l.done && blockingPart(parts, i) >= 0 }))
 }
 
 /**
@@ -73,7 +76,7 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
           <li
             key={l.id}
             data-reveal
-            className="flex flex-col gap-4 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card transition hover:border-brand-200 sm:flex-row sm:items-center"
+            className="flex flex-col gap-4 rounded-3xl border border-ink-700 bg-ink-900 p-5 shadow-card transition hover:border-brand-200 sm:flex-row sm:items-center"
           >
             <span
               className={cx(
@@ -84,7 +87,7 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
               {shut ? <Icon name="lock" className="size-5" /> : complete ? <Icon name="check" className="size-5" strokeWidth={2.6} /> : i + 1}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-brand-600 uppercase">
+              <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-teal-700 uppercase">
                 {t('pub.course.step', { n: i + 1 })}
                 {preview && !l.locked && <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] tracking-normal text-emerald-800 normal-case">{t('courses.freeLesson')}</span>}
                 {l.draft && <span className="rounded-full bg-ink-800 px-2 py-0.5 text-[10px] tracking-normal text-ink-500 normal-case">{t('courses.draftLesson')}</span>}

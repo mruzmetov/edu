@@ -181,7 +181,7 @@ export function AdminChatsPage() {
       />
 
       {operator && (
-        <div className="rounded-3xl border border-ink-100/8 bg-ink-900 px-5 py-3.5 shadow-card">
+        <div className="rounded-3xl border border-ink-700 bg-ink-900 px-5 py-3.5 shadow-card">
           <Toggle checked={operator.manual} onChange={(v) => void setManual(v)} label={t('adminUi.chat.stayOnline')} />
           <p className="mt-1 pl-[26px] text-xs leading-relaxed text-ink-500">
             {t('adminUi.chat.stayOnlineHint')}
@@ -199,12 +199,12 @@ export function AdminChatsPage() {
       ) : (
         <div className="grid gap-4 lg:h-[calc(100dvh-21rem)] lg:min-h-[26rem] lg:grid-cols-[320px_minmax(0,1fr)]">
           {/* Suhbatlar ro'yxati (telefonda suhbat ochilganda yashirinadi) */}
-          <div className={cx('flex-col overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card', active ? 'hidden lg:flex' : 'flex')}>
-            <p className="border-b border-ink-100/8 px-4 py-3 text-xs font-bold tracking-wide text-ink-500 uppercase">
+          <div className={cx('flex-col overflow-hidden rounded-3xl border border-ink-700 bg-ink-900 shadow-card', active ? 'hidden lg:flex' : 'flex')}>
+            <p className="border-b border-ink-700 px-4 py-3 text-xs font-bold tracking-wide text-ink-500 uppercase">
               {t('adminUi.common.total', { count: threads.length })}
               {waitingCount > 0 && <span className="text-rose-700"> · {t('adminUi.chat.waitingCount', { count: waitingCount })}</span>}
             </p>
-            <div className="relative border-b border-ink-100/8 p-2">
+            <div className="relative border-b border-ink-700 p-2">
               <Icon name="search" className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-ink-500" />
               <input
                 type="search"
@@ -212,7 +212,7 @@ export function AdminChatsPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('adminUi.chat.search')}
                 aria-label={t('adminUi.chat.search')}
-                className="h-10 w-full rounded-2xl border border-ink-100/10 bg-ink-950 pr-3 pl-9 text-sm text-ink-100 outline-none placeholder:text-ink-500 focus:border-brand-400"
+                className="h-10 w-full rounded-2xl border border-ink-700 bg-ink-950 pr-3 pl-9 text-sm text-ink-100 outline-none placeholder:text-ink-500 focus:border-brand-400"
               />
             </div>
             <ul className="flex-1 overflow-y-auto p-2">
@@ -251,12 +251,12 @@ export function AdminChatsPage() {
           </div>
 
           {/* Tanlangan suhbat */}
-          <div className={cx('min-h-[26rem] flex-col overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card', active ? 'flex' : 'hidden lg:flex')}>
+          <div className={cx('min-h-[26rem] flex-col overflow-hidden rounded-3xl border border-ink-700 bg-ink-900 shadow-card', active ? 'flex' : 'hidden lg:flex')}>
             {!active ? (
               <EmptyState icon="chat" title={t('adminUi.chat.pick')} className="m-auto border-0 shadow-none" />
             ) : (
               <>
-                <div className="flex flex-wrap items-center gap-3 border-b border-ink-100/8 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-3 border-b border-ink-700 px-4 py-3">
                   <button type="button" onClick={() => setActiveId(null)} aria-label={t('adminUi.chat.back')} className="grid size-8 place-items-center rounded-full text-ink-500 hover:bg-ink-800 lg:hidden">
                     <Icon name="chevronLeft" className="size-4" />
                   </button>
@@ -281,7 +281,7 @@ export function AdminChatsPage() {
                 </div>
 
                 {active.course && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-ink-100/8 bg-ink-950/70 px-4 py-2.5 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-ink-700 bg-ink-950/70 px-4 py-2.5 text-sm">
                     <Icon name="book" className="size-4 text-brand-500" />
                     <span className="min-w-0 flex-1 truncate font-semibold text-ink-100">
                       {active.course.title}
@@ -313,7 +313,7 @@ export function AdminChatsPage() {
                           <p
                             className={cx(
                               'max-w-[80%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
-                              m.sender === 'operator' ? 'rounded-br-md bg-brand-500 text-white' : m.sender === 'ai' ? 'rounded-bl-md border border-dashed border-ink-100/15 text-ink-300' : 'rounded-bl-md bg-ink-800 text-ink-100',
+                              m.sender === 'operator' ? 'rounded-br-md bg-brand-500 text-white' : m.sender === 'ai' ? 'rounded-bl-md border border-dashed border-ink-700 text-ink-300' : 'rounded-bl-md bg-ink-800 text-ink-100',
                             )}
                           >
                             {m.body}
@@ -324,14 +324,14 @@ export function AdminChatsPage() {
                   </ul>
                 </div>
 
-                <form onSubmit={send} className="flex items-center gap-2 border-t border-ink-100/8 px-4 py-3">
+                <form onSubmit={send} className="flex items-center gap-2 border-t border-ink-700 px-4 py-3">
                   <input
                     value={text}
                     onChange={(e) => onType(e.target.value)}
                     maxLength={1000}
                     placeholder={t('adminUi.chat.reply')}
                     aria-label={t('adminUi.chat.reply')}
-                    className="h-10 min-w-0 flex-1 rounded-full border border-ink-100/12 bg-ink-950 px-4 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+                    className="h-10 min-w-0 flex-1 rounded-full border border-ink-700 bg-ink-950 px-4 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
                   />
                   <UiButton type="submit" disabled={!text.trim() || sending}>
                     <Icon name="send" className="size-4" />

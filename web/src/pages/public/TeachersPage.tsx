@@ -48,7 +48,7 @@ export function TeachersPage() {
           <SectionHeading id="teachers-features" title={t('pub.teachers.featuresTitle')} />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((f, i) => (
-              <li key={f.title} data-reveal className="flex flex-col rounded-3xl border border-ink-100/8 bg-ink-900 p-6 shadow-card">
+              <li key={f.title} data-reveal className="flex flex-col rounded-3xl border border-ink-700 bg-ink-900 p-6 shadow-card">
                 <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
                   <Icon name={FEATURE_ICONS[i % FEATURE_ICONS.length]} className="size-6" />
                 </span>

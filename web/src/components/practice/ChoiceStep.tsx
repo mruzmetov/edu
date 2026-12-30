@@ -93,7 +93,7 @@ export function ChoiceStep({ kind, items, onDone }: { kind: 'gap' | 'spot'; item
                   ? 'border-emerald-500 bg-emerald-500/12 text-emerald-800'
                   : picked
                     ? 'border-red-500/50 bg-red-500/8 text-red-700'
-                    : 'border-ink-100/12 bg-ink-900 text-ink-100 hover:border-brand-400 hover:bg-brand-50',
+                    : 'border-ink-700 bg-ink-900 text-ink-100 hover:border-brand-400 hover:bg-brand-50',
               )}
             >
               {o.text}

@@ -25,7 +25,7 @@ export function HelpPage() {
       <Container className="grid gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-label={t('pub.help.title')} className="space-y-3">
           {faq.map((f, i) => (
-            <details key={i} data-reveal className="group rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card open:border-brand-200" open={i === 0}>
+            <details key={i} data-reveal className="group rounded-3xl border border-ink-700 bg-ink-900 shadow-card open:border-brand-200" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-3xl px-5 py-4 font-bold text-ink-100 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500 [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 transition group-open:rotate-180 motion-reduce:transition-none">

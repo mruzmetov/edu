@@ -195,9 +195,9 @@ const setupStatus = (env: { TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET
 const setupForm = (status: string) => `<!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Botni ulash</title>
-<style>body{font:16px system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem;color:#241a3a}
-input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem .9rem;border-radius:.6rem;border:1px solid #cdbff0;margin-top:.6rem}
-button{background:#5a2fb0;color:#fff;border:0;font-weight:600;cursor:pointer}</style></head>
+<style>body{font:16px system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem;color:#222222}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem .9rem;border-radius:.6rem;border:1px solid #e0e0e0;margin-top:.6rem}
+button{background:#0b57d0;color:#fff;border:0;font-weight:600;cursor:pointer}</style></head>
 <body><h1>Botni saytga ulash</h1>
 ${status}
 <p>TELEGRAM_WEBHOOK_SECRET qiymatini kiriting. Kalit manzil qatoriga yozilmaydi, shuning uchun brauzer tarixida va jurnallarda qolmaydi.</p>

@@ -164,7 +164,7 @@ export function CoursePage() {
           <div className="mt-8 grid items-start gap-4 md:grid-cols-2">
             <Card data-reveal>
               <h2 className="text-base font-bold text-ink-100">{t('pub.course.aboutTitle')}</h2>
-              <dl className="mt-4 divide-y divide-ink-100/6 text-sm">
+              <dl className="mt-4 divide-y divide-ink-700 text-sm">
                 <div className="flex items-center justify-between gap-3 py-2.5">
                   <dt className="flex items-center gap-2 text-ink-500">
                     <Icon name="grid" className="size-4 text-brand-500" />

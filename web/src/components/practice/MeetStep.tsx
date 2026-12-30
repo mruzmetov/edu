@@ -46,7 +46,7 @@ export function MeetStep({ lang, items, onDone }: { lang: LanguageId; items: str
 
       <ul lang={LANGUAGES[lang].tag} className="mt-4 grid gap-2 sm:grid-cols-2">
         {words.map((w, i) => (
-          <li key={i} className="flex items-center gap-3 rounded-2xl border border-ink-100/8 bg-ink-900 px-4 py-3">
+          <li key={i} className="flex items-center gap-3 rounded-2xl border border-ink-700 bg-ink-900 px-4 py-3">
             {isNew && toOld(w) !== w && (
               <span className="text-ink-500">
                 <span className="sr-only">{t('practice.meet.old')}: </span>
