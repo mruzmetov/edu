@@ -23,6 +23,7 @@ const ROUTES: { test: RegExp; key: string; index: boolean }[] = [
   { test: /^\/kirish$/, key: 'login', index: false },
   { test: /^\/sertifikat\/[^/]+$/, key: 'certificate', index: false },
   { test: /^\/lab\/[^/]+$/, key: 'lab', index: false },
+  { test: /^\/mashq\/zaif-harflar$/, key: 'practice', index: false },
   { test: /^\/panel$/, key: 'dashboard', index: false },
   { test: /^\/kalendar$/, key: 'calendar', index: false },
   { test: /^\/profil$/, key: 'profile', index: false },

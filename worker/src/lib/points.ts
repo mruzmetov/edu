@@ -4,6 +4,7 @@ export const XP = {
   lab_slides: 30,
   lab_test: 40,
   lab_sim: 20,
+  lab_practice: 30,
 } as const
 export const XP_PER_LEVEL = 500
 

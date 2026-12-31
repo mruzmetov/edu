@@ -1,0 +1,650 @@
+{
+  "slug": "klaviatura-ozbekcha",
+  "alphabet": "uz-new",
+  "category": "Raqamli ta'lim",
+  "title_uz": "Klaviaturada qaramasdan yozish: o'zbekcha",
+  "title_ru": "Слепая печать: узбекский язык",
+  "description_uz": "Kompyuterda tugmalarga qaramasdan, o'n barmoq bilan yozishni o'rganasiz. 24 ta qisqa dars: har birida bir-ikki yangi tugma, so'zlar va gaplar. Kompyuter yoki noutbuk kerak, kurs telefon uchun emas. Yangi Ö, Ğ, Ş va Ç tugmalari bu kursda yo'q: ularning rasmiy o'rni hali tasdiqlanmagan.",
+  "description_ru": "Вы научитесь печатать на компьютере десятью пальцами, не глядя на клавиши. 24 коротких урока: в каждом одна-две новые клавиши, слова и предложения. Нужен компьютер или ноутбук, для телефона курс не подходит. Клавиш новых букв Ö, Ğ, Ş и Ç в этом курсе нет: их официальное место ещё не утверждено.",
+  "pass_percent": 85,
+  "labs": [
+    {
+      "title_uz": "F va J: tayanch tugmalar",
+      "title_ru": "F и J: опорные клавиши",
+      "letters": "fj",
+      "summary_uz": "Chap ko'rsatkich barmoq F ustida, o'ng ko'rsatkich barmoq J ustida turadi. Ulardagi bo'rtiqni qaramasdan topasiz. Bo'sh joyni bosh barmoq bosadi.",
+      "summary_ru": "Левый указательный палец стоит на F, правый на J. Выступы на этих клавишах находим не глядя. Пробел нажимает большой палец.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "ffff jjjj ffff jjjj",
+          "ff jj ff jj ff jj",
+          "fj fj fj jf jf jf",
+          "ffj jjf ffj jjf",
+          "fjf jfj fjf jfj",
+          "f j ff jj fj jf",
+          "jjj fff jfj fjf",
+          "ffjj jjff fjfj jfjf",
+          "fjj jff fjj jff",
+          "fj jf ffj jjf fjfj"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "D va K",
+      "title_ru": "D и K",
+      "letters": "dk",
+      "summary_uz": "O'rta barmoqlar: chapda D, o'ngda K. Bosgandan keyin barmoq o'z joyiga qaytadi.",
+      "summary_ru": "Средние пальцы: слева D, справа K. После нажатия палец возвращается на своё место.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "dddd kkkk dddd kkkk",
+          "dd kk dk kd dk kd",
+          "fdf jkj fdf jkj",
+          "dfd kjk dfd kjk",
+          "fd jk df kj fd jk",
+          "dkd kdk fjf jfj",
+          "fdjk jkfd dfkj kjdf",
+          "dk fj kd jf dk fj",
+          "kkd ddk jjf ffj",
+          "dfjk kjfd fkdj jdkf"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "S va L",
+      "title_ru": "S и L",
+      "letters": "sl",
+      "summary_uz": "Nomsiz barmoqlar: chapda S, o'ngda L. Qolgan barmoqlar joyidan qimirlamaydi.",
+      "summary_ru": "Безымянные пальцы: слева S, справа L. Остальные пальцы не двигаются.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "ssss llll ssss llll",
+          "sl ls sl ls sl ls",
+          "sds lkl sds lkl",
+          "sfs ljl sfs ljl",
+          "sd lk sf lj ds kl",
+          "sdf lkj fds jkl",
+          "sl dk fj sl dk fj",
+          "lksd jfls skdl fljs",
+          "ssl lls ddk kkd",
+          "sdfj lkjf slfk dkls"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "A va birinchi so'zlar",
+      "title_ru": "A и первые слова",
+      "letters": "a",
+      "summary_uz": "A ni chap jimjiloq bosadi. O'ng jimjiloq L yonidagi tugmada turadi. Endi barmoqlar joyida: birinchi so'zlarni yozasiz.",
+      "summary_ru": "A нажимает левый мизинец. Правый мизинец стоит на клавише рядом с L. Теперь все пальцы на месте: печатаем первые слова.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "aaaa ssss aaaa ssss",
+          "as sa ad da af fa",
+          "la ka ja al ak aj",
+          "asdf jkl asdf jkl",
+          "fdsa lkj fdsa lkj",
+          "sal las dal kal fal"
+        ] },
+        { "kind": "text", "items": [
+          "aka dada dala alla",
+          "sal lak saf aks asal",
+          "jala kassa salla kaska",
+          "fasl kasal jadal falak",
+          "aka dalada dada kassada",
+          "dala salla asal jala aka"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "G va H",
+      "title_ru": "G и H",
+      "letters": "gh",
+      "summary_uz": "Ko'rsatkich barmoqlar ichkariga bir tugma suriladi: chap G ga, o'ng H ga. Keyin yana F va J ga qaytadi.",
+      "summary_ru": "Указательные пальцы сдвигаются на одну клавишу внутрь: левый на G, правый на H, затем возвращаются на F и J.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "gggg hhhh gggg hhhh",
+          "fgf jhj fgf jhj",
+          "gh hg gh hg gf hj",
+          "ga ha ag ah gal hal",
+          "dgd khk sgs lhl aga",
+          "gala haja saga jaha"
+        ] },
+        { "kind": "text", "items": [
+          "gal gala hal gah haj",
+          "hassa lahja jahl hafsala",
+          "dalaga akaga dadaga safga",
+          "aka dalaga dada kassaga",
+          "kalla asal dalda galaga",
+          "dala gal gala dalaga"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Asosiy qator: takrorlash",
+      "title_ru": "Основной ряд: повторение",
+      "letters": "",
+      "summary_uz": "Endi yordam oldindan ko'rsatilmaydi. Klaviaturaga emas, ekrandagi so'zlarga qarang.",
+      "summary_ru": "Теперь подсказки заранее нет. Смотрите на слова на экране, а не на клавиатуру.",
+      "steps": [
+        { "kind": "text", "items": [
+          "asdfg hjkl gfdsa lkjh",
+          "aka dala gala hassa",
+          "kassa salla kaska jala",
+          "dada dalada aka kassada",
+          "fasl kasal jadal lahja",
+          "dalaga hafsala sal saf",
+          "asal sadaf dalda falak",
+          "kaskad fasad alfa lak",
+          "aka dalaga dada kassaga"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "E va I",
+      "title_ru": "E и I",
+      "letters": "ei",
+      "summary_uz": "O'rta barmoqlar yuqoriga chiqadi: D dan E ga, K dan I ga. Bosib, darhol joyiga qaytaring.",
+      "summary_ru": "Средние пальцы поднимаются: с D на E, с K на I. Нажали и сразу вернулись.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "ded kik ded kik",
+          "eeee iiii ei ie ei ie",
+          "de ki ed ki de ki",
+          "el il es ek ed id ig",
+          "led lid kel fil gil",
+          "ke di le si je hi ge"
+        ] },
+        { "kind": "text", "items": [
+          "ikki eski dil fil gilas",
+          "keldi dedi edi kesdi",
+          "hali asli aslida sahifa",
+          "ilgak elak kesak dalil",
+          "keksa kelasi ikkala silsila",
+          "ikkala aka eski dalada",
+          "eski hassa ilgakda edi",
+          "dada ikkalasi dalaga keldi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "R va U",
+      "title_ru": "R и U",
+      "letters": "ru",
+      "summary_uz": "Ko'rsatkich barmoqlar yuqoriga chiqadi: F dan R ga, J dan U ga.",
+      "summary_ru": "Указательные пальцы поднимаются: с F на R, с J на U.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "frf juj frf juj",
+          "rrrr uuuu ru ur ru ur",
+          "fr ju rf uj fr ju",
+          "ra re ri ru ar er ir ur",
+          "gul uka arra kir ular",
+          "lar lur sar sur dar dur"
+        ] },
+        { "kind": "text", "items": [
+          "uka gul kurs dars usul",
+          "kerak reja fikr guruh",
+          "kirdi kuldi surdi sakradi",
+          "daraja ilgari kelgusi",
+          "uka darsga kirdi",
+          "ular gul ekdi",
+          "kelgusi dars kerakli",
+          "ular dalada gul ekardi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "T va Y",
+      "title_ru": "T и Y",
+      "letters": "ty",
+      "summary_uz": "Yana ko'rsatkich barmoqlar, endi yuqoriga va ichkariga: F dan T ga, J dan Y ga.",
+      "summary_ru": "Снова указательные пальцы, теперь вверх и внутрь: с F на T, с J на Y.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "ftf jyj ftf jyj",
+          "tttt yyyy ty yt ty yt",
+          "ft jy tf yj ft jy",
+          "ta te ti tu ya ye yi yu",
+          "til yil uy sut yer",
+          "yay tik yur tur tut yut"
+        ] },
+        { "kind": "text", "items": [
+          "til yil uy sut tut yer",
+          "katta tulki yigit yurak",
+          "yetti yurt tilla surat",
+          "daftar taklif sifat hujjat",
+          "ertaga ular uyga keladi",
+          "yigit ertaga safarga ketadi",
+          "yetti yil ilgari keldi",
+          "ular uyda sut isitdi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "O va Q",
+      "title_ru": "O и Q",
+      "letters": "oq",
+      "summary_uz": "O ni o'ng nomsiz barmoq, Q ni chap jimjiloq bosadi. Ikkalasi ham yuqori qatorda.",
+      "summary_ru": "O нажимает правый безымянный палец, Q левый мизинец. Обе клавиши в верхнем ряду.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "lol aqa lol aqa",
+          "oooo qqqq oq qo oq qo",
+          "lo ol aq qa lo ol",
+          "qa qi qo qu aq iq oq uq",
+          "oq toq ota oy qor qora",
+          "yoqa soqol doira oltita"
+        ] },
+        { "kind": "text", "items": [
+          "oila daryo soat hayot",
+          "oq qora toq qator quloq",
+          "qildi oldi yoqdi qaytdi",
+          "foydali qoida qulay usul",
+          "loyiha tayyor doktor keldi",
+          "ota uyga soat oltida qaytdi",
+          "qora ot daryoga yugurdi",
+          "foydali qoida esda qoldi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "P harfi",
+      "title_ru": "Буква P",
+      "letters": "p",
+      "summary_uz": "P ni o'ng jimjiloq bosadi. Kaft joyida qoladi, faqat barmoq cho'ziladi.",
+      "summary_ru": "P нажимает правый мизинец. Ладонь остаётся на месте, тянется только палец.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "pppp oooo pppp oooo",
+          "op po ip pi op po",
+          "pa pe pi po pu ap ip op",
+          "qop top ip opa pat",
+          "tepa ipak past pul",
+          "paqir pista piyola"
+        ] },
+        { "kind": "text", "items": [
+          "opa pul ipak tepa parda",
+          "kaptar kapalak yaproq",
+          "paypoq qopqoq supurgi",
+          "sport poyga piyoda paket",
+          "opa ipak parda oldi",
+          "tulki tepaga yugurdi",
+          "poyga ertaga soat yettida",
+          "opa issiq paltoda keldi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Ikki qator: takrorlash",
+      "title_ru": "Два ряда: повторение",
+      "letters": "",
+      "summary_uz": "Pastdagi «Qaramasdan yozish» belgisini yoqib ko'ring: klaviatura rasmi yashirinadi, yordam faqat xatodan keyin chiqadi.",
+      "summary_ru": "Включите внизу «Слепая печать»: рисунок клавиатуры исчезнет, подсказка появится только после ошибки.",
+      "steps": [
+        { "kind": "text", "items": [
+          "hayot daryo oila loyiha",
+          "kayfiyat hujjat taklif sifat",
+          "yugurdi qaytdi topildi yopdi",
+          "ertaga safar soat yettida",
+          "opa ukaga daftar oldi",
+          "laylak tepada turadi",
+          "eski hassa qayerda edi",
+          "ular loyiha haqida aytdi",
+          "kapalak gul ustida turdi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "V va N",
+      "title_ru": "V и N",
+      "letters": "vn",
+      "summary_uz": "Ko'rsatkich barmoqlar pastga tushadi: F dan V ga, J dan N ga.",
+      "summary_ru": "Указательные пальцы опускаются: с F на V, с J на N.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "fvf jnj fvf jnj",
+          "vvvv nnnn vn nv vn nv",
+          "fv jn vf nj fv jn",
+          "va ve vi vo na ne ni no",
+          "suv non ona kun vaqt",
+          "nok nina tovon novda"
+        ] },
+        { "kind": "text", "items": [
+          "suv non ona kun yon tong",
+          "yangi vaqt savol hovli",
+          "quyon tovuq ilon tulki",
+          "vatan dunyo inson qonun",
+          "ona tongda non yopdi",
+          "dehqon yerni haydadi",
+          "quyon hovlida yuguradi",
+          "hovlida ikki tovuq turadi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "B va M",
+      "title_ru": "B и M",
+      "letters": "bm",
+      "summary_uz": "Chap ko'rsatkich barmoq F dan B ga, o'ng ko'rsatkich barmoq J dan M ga tushadi. B uzoqroq, shoshilmang.",
+      "summary_ru": "Левый указательный палец опускается с F на B, правый с J на M. До B дальше, не спешите.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "fbf jmj fbf jmj",
+          "bbbb mmmm bm mb bm mb",
+          "fb jm bf mj fb jm",
+          "ba be bi bo ma me mi mo",
+          "bola olma kitob maktab",
+          "bilim bino mehmon bodom"
+        ] },
+        { "kind": "text", "items": [
+          "bola kitob maktab olma",
+          "bugun bahor baliq bulut",
+          "qalam barmoq muallim salom",
+          "mehmon musiqa matn bilim",
+          "bolalar maktabda kitob oldi",
+          "muallim bolalarga savol berdi",
+          "bahorda bulbul sayraydi",
+          "mehmonlar bodom va olma yedi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Z va X",
+      "title_ru": "Z и X",
+      "letters": "zx",
+      "summary_uz": "Z ni chap jimjiloq, X ni chap nomsiz barmoq bosadi. Shu bilan o'rni o'zgarmaydigan hamma harf o'rganildi.",
+      "summary_ru": "Z нажимает левый мизинец, X левый безымянный палец. Теперь изучены все буквы, место которых не меняется.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "aza sxs aza sxs",
+          "zzzz xxxx zx xz zx xz",
+          "az sx za xs az sx",
+          "za ze zi zo xa xe xi xo",
+          "qiz yoz muz xat xona",
+          "zira xalta uzuk xola"
+        ] },
+        { "kind": "text", "items": [
+          "yoz kuz qiz muz tez uzoq",
+          "xona xabar xato xarita",
+          "qizil uzum toza bozor",
+          "daraxt yulduz dengiz paxta",
+          "qizlar uzun xat yozdi",
+          "biz toza xonada yozamiz",
+          "xolam bozordan uzum oldi",
+          "osmonda yulduzlar yonadi"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Nuqta va vergul",
+      "title_ru": "Точка и запятая",
+      "letters": ".,",
+      "summary_uz": "Vergulni o'ng o'rta barmoq, nuqtani o'ng nomsiz barmoq bosadi. Belgidan keyin bo'sh joy qoldiriladi.",
+      "summary_ru": "Запятую нажимает правый средний палец, точку правый безымянный. После знака ставится пробел.",
+      "steps": [
+        { "kind": "keys", "items": [
+          "k,k l.l k,k l.l",
+          "k, l. k, l. k, l.",
+          "non, suv. uy, yer.",
+          "bir, ikki, olti, yetti.",
+          "oq, qora. kun, tun."
+        ] },
+        { "kind": "text", "items": [
+          "olma, anor, uzum, gilas.",
+          "bahor, yoz, kuz.",
+          "qalam, daftar, kitob, xarita.",
+          "bugun kun iliq, havo toza.",
+          "bola keldi, kitob oldi.",
+          "ona non yopdi, qiz yordam berdi.",
+          "dars tugadi, hamma uyga qaytdi."
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Uch qator: takrorlash",
+      "title_ru": "Три ряда: повторение",
+      "letters": "",
+      "summary_uz": "Uchala qator birga. Har bosishdan keyin barmoqlar asosiy qatorga qaytsin.",
+      "summary_ru": "Все три ряда вместе. После каждого нажатия возвращайте пальцы на основной ряд.",
+      "steps": [
+        { "kind": "text", "items": [
+          "zira zavod zamon zarur ziyo",
+          "xizmat xotira xursand xalq",
+          "vazn novvot vilka velosiped",
+          "barmoq mavsum buloq namuna",
+          "ombor temir beton bino",
+          "bobom bozordan anor oldi.",
+          "mehmonlar yangi binoga kirdi.",
+          "muzeyda qadimiy xarita bor.",
+          "novvoy issiq non yopdi."
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Bosh harf: Shift",
+      "title_ru": "Заглавная буква: Shift",
+      "letters": "",
+      "summary_uz": "Harf chap qo'lda bo'lsa Shiftni o'ng jimjiloq bosadi, o'ng qo'lda bo'lsa chap jimjiloq. Shiftni ushlab turib harfni bosing.",
+      "summary_ru": "Если буква под левой рукой, Shift нажимает правый мизинец, если под правой, то левый. Удерживайте Shift и нажмите букву.",
+      "pass_percent": 80,
+      "steps": [
+        { "kind": "keys", "caps": true, "items": [
+          "fF jJ dD kK sS lL",
+          "aA gG hH eE iI rR uU",
+          "tT yY oO qQ pP vV nN",
+          "bB mM zZ xX aA lL",
+          "Aziz Lola Jasur Dilnoza",
+          "Rustam Nigora Botir Zulfiya"
+        ] },
+        { "kind": "text", "caps": true, "items": [
+          "Samarqand, Buxoro, Xiva.",
+          "Andijon, Navoiy, Nukus, Termiz.",
+          "Anvar va Malika keldi.",
+          "Kamola Namanganga ketdi.",
+          "Ona tili. Tarix. Musiqa.",
+          "Sardor Xivadan qaytdi."
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Eng kerakli so'zlar",
+      "title_ru": "Самые нужные слова",
+      "letters": "",
+      "summary_uz": "Ko'p ishlatiladigan so'zlar. Ularni harfma-harf emas, bitta harakatdek yozishga intiling.",
+      "summary_ru": "Самые частые слова. Старайтесь печатать их не по буквам, а одним движением.",
+      "steps": [
+        { "kind": "text", "items": [
+          "va bu u men sen biz siz ular",
+          "ham lekin ammo agar balki",
+          "bor emas kerak mumkin",
+          "hozir bugun keyin oldin yana",
+          "katta yangi eski juda hamma",
+          "kim nima qani qayer qanday",
+          "inson vaqt kun yil oy hafta",
+          "bir ikki olti yetti sakkiz",
+          "avval hali endi faqat doim",
+          "uzoq yaqin tez sekin baland past",
+          "men bilan, biz bilan, siz bilan"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Uzun so'zlar",
+      "title_ru": "Длинные слова",
+      "letters": "",
+      "summary_uz": "Tezlik emas, bir xil marom muhim. Qiyin joyda sekinlashing, lekin pastga qaramang.",
+      "summary_ru": "Важна не скорость, а ровный ритм. В трудном месте замедлитесь, но не смотрите вниз.",
+      "steps": [
+        { "kind": "text", "items": [
+          "kutubxona mehmonxona",
+          "kompyuter klaviatura",
+          "imkoniyat madaniyat salomatlik",
+          "muvaffaqiyat mustaqillik",
+          "taraqqiyot hamkorlik hisobot",
+          "laboratoriya texnologiya",
+          "universitet musobaqa muhandis",
+          "velosiped televizor samolyot",
+          "munosabat taassurot",
+          "hunarmandlar dehqonlar"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Raqamlar",
+      "title_ru": "Цифры",
+      "letters": "0123456789-",
+      "summary_uz": "1 dan 5 gacha chap qo'l, 6 dan 0 gacha o'ng qo'l bosadi. Tirega o'ng jimjiloq chiqadi.",
+      "summary_ru": "От 1 до 5 работает левая рука, от 6 до 0 правая. До дефиса дотягивается правый мизинец.",
+      "pass_percent": 80,
+      "steps": [
+        { "kind": "keys", "items": [
+          "111 222 333 444 555",
+          "666 777 888 999 000",
+          "12 34 56 78 90",
+          "14 47 25 58 36 69 70",
+          "1990 2027 365 24 60",
+          "1-2 3-4 5-6 7-8 9-0"
+        ] },
+        { "kind": "text", "items": [
+          "24 soat, 7 kun, 12 oy.",
+          "60 daqiqa, 365 kun.",
+          "1-dars, 8-mart, 21-mart.",
+          "2027-yil 22-aprel.",
+          "uzunligi 15 metr, eni 4 metr.",
+          "30 ta kitob, 6 ta xarita.",
+          "jami 120 bet, 48 ta rasm."
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Gaplar, so'roq va undov",
+      "title_ru": "Предложения, вопрос и восклицание",
+      "letters": "?!",
+      "summary_uz": "So'roq belgisi: o'ng jimjiloq / tugmasini bosadi, chap jimjiloq Shiftni ushlaydi. Undov belgisi: o'ng Shift va 1. Gap bosh harf bilan boshlanadi.",
+      "summary_ru": "Вопросительный знак: правый мизинец нажимает /, левый держит Shift. Восклицательный: правый Shift и 1. Предложение начинается с заглавной буквы.",
+      "steps": [
+        { "kind": "keys", "caps": true, "items": [
+          "a? s? d? j? k? l?",
+          "a! s! d! j! k! l!",
+          "kim? nima? qani? qayer?",
+          "kel! yur! ol! ber!",
+          "Kim? Ali! Nima? Ura!"
+        ] },
+        { "kind": "text", "caps": true, "items": [
+          "Kitob qani?",
+          "Bu kimning daftari?",
+          "Marhamat, kiring!",
+          "Bugun havo iliq.",
+          "Onam non yopdi.",
+          "Daraxtda olma bor.",
+          "Mehmonlar soat yettida keldi.",
+          "Bugun darsga borasizmi?"
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Qaramasdan matn yozamiz",
+      "title_ru": "Печатаем текст не глядя",
+      "letters": "",
+      "summary_uz": "«Qaramasdan yozish» belgisini yoqing. Adashsangiz pastga qaramang: F va J dagi bo'rtiqni barmoq bilan toping.",
+      "summary_ru": "Включите «Слепая печать». Если сбились, не смотрите вниз: нащупайте выступы на F и J.",
+      "steps": [
+        { "kind": "text", "caps": true, "items": [
+          "Barmoqlar asosiy qatorda turadi.",
+          "Ekranga qarang, tugmalarga qaramang.",
+          "Avval aniq yozing, tezlik keyin keladi.",
+          "Har kuni yigirma daqiqa yozing.",
+          "Sabr va mehnat natija beradi.",
+          "Yozda kunlar uzun, tunlar qisqa.",
+          "Bobom har kuni erta turadi."
+        ] }
+      ]
+    },
+    {
+      "title_uz": "Yakuniy mashq va test",
+      "title_ru": "Итоговое упражнение и тест",
+      "letters": "",
+      "summary_uz": "Butun klaviatura bo'yicha matn, keyin 8 savollik test.",
+      "summary_ru": "Текст на всю клавиатуру, затем тест из 8 вопросов.",
+      "steps": [
+        { "kind": "text", "caps": true, "items": [
+          "Kutubxonada yangi kitoblar bor.",
+          "Samarqand va Buxoro juda qadimiy.",
+          "Jamoa loyihani vaqtida yakunladi.",
+          "Kuzda barglar sariq rangga kiradi.",
+          "Hunarli inson hamma yerda kerak.",
+          "Dars 45 daqiqa, tanaffus 10 daqiqa.",
+          "Siz buni uddaladingiz!"
+        ] }
+      ],
+      "questions": [
+        {
+          "prompt_uz": "Yozishni boshlashdan oldin ko'rsatkich barmoqlar qaysi tugmalarda turadi?",
+          "prompt_ru": "На каких клавишах стоят указательные пальцы перед началом набора?",
+          "options": ["D va K", "F va J", "G va H", "R va U"],
+          "options_ru": ["D и K", "F и J", "G и H", "R и U"],
+          "correct": 1,
+          "explanation": "F va J: tayanch tugmalar, ularda bo'rtiq bor."
+        },
+        {
+          "prompt_uz": "F va J tugmalarini qaramasdan qanday topasiz?",
+          "prompt_ru": "Как найти клавиши F и J не глядя?",
+          "options": ["Ular boshqa tugmalardan katta", "Ularning rangi boshqacha", "Ulardagi bo'rtiqdan", "Bosilgandagi ovozidan"],
+          "options_ru": ["Они больше других клавиш", "Они другого цвета", "По выступам на них", "По звуку нажатия"],
+          "correct": 2,
+          "explanation": "Barmoq bilan bo'rtiqni sezasiz."
+        },
+        {
+          "prompt_uz": "Bo'sh joy tugmasini qaysi barmoq bosadi?",
+          "prompt_ru": "Каким пальцем нажимают пробел?",
+          "options": ["Bosh barmoq", "Ko'rsatkich barmoq", "O'rta barmoq", "Jimjiloq"],
+          "options_ru": ["Большим", "Указательным", "Средним", "Мизинцем"],
+          "correct": 0,
+          "explanation": "Bosh barmoqlar doim bo'sh joy tugmasi ustida turadi."
+        },
+        {
+          "prompt_uz": "E tugmasini qaysi barmoq bosadi?",
+          "prompt_ru": "Каким пальцем нажимают E?",
+          "options": ["Chap ko'rsatkich barmoq", "Chap nomsiz barmoq", "O'ng o'rta barmoq", "Chap o'rta barmoq"],
+          "options_ru": ["Левым указательным", "Левым безымянным", "Правым средним", "Левым средним"],
+          "correct": 3,
+          "explanation": "D dagi barmoq yuqoriga, E ga chiqadi."
+        },
+        {
+          "prompt_uz": "P tugmasini qaysi barmoq bosadi?",
+          "prompt_ru": "Каким пальцем нажимают P?",
+          "options": ["O'ng nomsiz barmoq", "O'ng jimjiloq", "O'ng o'rta barmoq", "Chap jimjiloq"],
+          "options_ru": ["Правым безымянным", "Правым мизинцем", "Правым средним", "Левым мизинцем"],
+          "correct": 1,
+          "explanation": "P o'ng jimjiloqning yuqori qatordagi tugmasi."
+        },
+        {
+          "prompt_uz": "Bosh A harfini yozishda qaysi Shift bosiladi?",
+          "prompt_ru": "Какой Shift нажимают для заглавной A?",
+          "options": ["Chap Shift", "Ikkalasi birga", "O'ng Shift", "Shift kerak emas"],
+          "options_ru": ["Левый Shift", "Оба сразу", "Правый Shift", "Shift не нужен"],
+          "correct": 2,
+          "explanation": "A chap qo'lda, shuning uchun Shiftni o'ng qo'l bosadi."
+        },
+        {
+          "prompt_uz": "Tugmani bosgandan keyin barmoq nima qiladi?",
+          "prompt_ru": "Что делает палец после нажатия клавиши?",
+          "options": ["Asosiy qatordagi joyiga qaytadi", "Bosgan tugmasida qoladi", "Stol ustiga tushadi", "Keyingi harfgacha havoda turadi"],
+          "options_ru": ["Возвращается на своё место в основном ряду", "Остаётся на нажатой клавише", "Опускается на стол", "Ждёт в воздухе до следующей буквы"],
+          "correct": 0,
+          "explanation": "Barmoq joyiga qaytsa, keyingi tugmani qaramasdan topasiz."
+        },
+        {
+          "prompt_uz": "O'rganishni nimadan boshlash kerak?",
+          "prompt_ru": "С чего начинать обучение?",
+          "options": ["Tez yozishdan", "Klaviaturaga qarab yozishdan", "Bitta barmoq bilan yozishdan", "Xatosiz, sekin yozishdan"],
+          "options_ru": ["С быстрой печати", "С печати, глядя на клавиши", "С печати одним пальцем", "С медленной печати без ошибок"],
+          "correct": 3,
+          "explanation": "Avval aniqlik, tezlik keyin o'zi keladi."
+        }
+      ]
+    }
+  ]
+}

@@ -221,7 +221,7 @@ export function AdminBannersPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100/6">
+            <tbody className="divide-y divide-ink-700">
               {shown.map((b) => (
                 <tr key={b.id} className={trCls}>
                   <td className={tdCls}>

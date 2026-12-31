@@ -11,7 +11,7 @@ import { useCatalog, normCategory } from '../../lib/catalog'
 const norm = (s: string) => s.trim().toLocaleLowerCase()
 const chipCls = 'shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition'
 const chipOn = 'bg-brand-500 text-white shadow-md shadow-brand-500/25'
-const chipOff = 'border border-ink-100/10 bg-ink-900 text-ink-300 hover:border-brand-300 hover:text-brand-700'
+const chipOff = 'border border-ink-700 bg-ink-900 text-ink-300 hover:border-brand-300 hover:text-brand-700'
 
 export function CoursesPage() {
   const { t, i18n } = useTranslation()
@@ -66,7 +66,7 @@ export function CoursesPage() {
               value={query}
               onChange={(e) => setParam('q', e.target.value, true)}
               placeholder={t('pub.courses.searchPlaceholder')}
-              className="h-12 w-full rounded-full border border-ink-100/12 bg-ink-900 pr-5 pl-12 text-sm text-ink-100 shadow-card transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+              className="h-12 w-full rounded-full border border-ink-700 bg-ink-900 pr-5 pl-12 text-sm text-ink-100 shadow-card transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
             />
           </div>
           <div role="group" aria-label={t('pub.courses.filterLabel')} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">

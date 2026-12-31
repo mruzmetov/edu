@@ -16,7 +16,7 @@ export function ThemeToggle({ className, withLabel = false }: { className?: stri
       aria-label={withLabel ? undefined : label}
       title={withLabel ? undefined : label}
       className={cx(
-        'flex items-center gap-3 rounded-full text-ink-300 transition hover:bg-ink-800 hover:text-ink-100',
+        'flex items-center gap-3 rounded-full text-ink-300 transition hover:bg-emerald-50 hover:text-ink-100',
         withLabel ? 'w-full px-3 py-2.5 text-sm font-medium' : 'size-9 justify-center',
         className,
       )}

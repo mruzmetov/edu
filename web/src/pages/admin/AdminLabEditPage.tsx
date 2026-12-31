@@ -10,6 +10,10 @@ import { Icon } from '../../components/icons/Icon'
 import { Button, Field, FormSection, IconButton, Input, ReviewPill, Select, Textarea, Toggle, errorField, errorMessage, reviewState, useConfirm } from './ui'
 import { useUnsavedGuard } from './useUnsavedGuard'
 import { useScope } from './scope'
+import type { Practice } from '../../../../shared/practice'
+import { DEFAULT_LANGUAGE, type LanguageId } from '../../../../shared/languages'
+import { PracticeEditor } from '../../components/practice/PracticeEditor'
+import { checkForm, fromForm, toForm, type StepForm } from '../../components/practice/practiceForm'
 
 interface Question {
   prompt_uz: string
@@ -80,6 +84,8 @@ export function AdminLabEditPage() {
   const [clearTranscript, setClearTranscript] = useState(false)
   const [existingCues, setExistingCues] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
+  const [practice, setPractice] = useState<StepForm[]>([])
+  const [practiceLang, setPracticeLang] = useState<LanguageId>(DEFAULT_LANGUAGE)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   // Faqat ko'rinish uchun: mavjud laboratoriya yuklanayotganini va yuklash xatosini ko'rsatish
@@ -90,14 +96,14 @@ export function AdminLabEditPage() {
   /** Test variantlarining ruscha maydonlari ko'rsatilsinmi */
   const [showRu, setShowRu] = useState(false)
   // Oxirgi saqlangan (yoki yuklangan) holat: undan farq bo'lsa sahifadan chiqishda ogohlantiriladi
-  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText, clearTranscript]), [form, questions, transcriptText, clearTranscript])
+  const snapshot = useMemo(() => JSON.stringify([form, questions, transcriptText, clearTranscript, fromForm(practice, practiceLang)]), [form, questions, transcriptText, clearTranscript, practice, practiceLang])
   const saved = useRef<string | null>(isNew ? snapshot : null)
   const dirty = loaded && !loadErr && saved.current !== null && saved.current !== snapshot
   const guard = useUnsavedGuard(dirty)
 
   useEffect(() => {
     if (isNew) return
-    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[] }; questions: (Omit<Question, 'prompt_ru' | 'explanation' | 'options_ru'> & { prompt_ru: string | null; explanation: string | null; options_ru: string[] | null })[] }>(`${scope.api}/labs/${id}`)
+    apiGet<{ lab: Record<string, unknown> & { transcript: unknown[]; practice?: Practice | null }; questions: (Omit<Question, 'prompt_ru' | 'explanation' | 'options_ru'> & { prompt_ru: string | null; explanation: string | null; options_ru: string[] | null })[] }>(`${scope.api}/labs/${id}`)
       .then((r) => {
         const l = r.lab
         const next = {
@@ -128,9 +134,13 @@ export function AdminLabEditPage() {
         setForm(next)
         setExistingCues(l.transcript.length)
         setQuestions(qs)
+        const steps = toForm(l.practice)
+        const lang = l.practice?.alphabet ?? DEFAULT_LANGUAGE
+        setPractice(steps)
+        setPracticeLang(lang)
         setShowRu(qs.some((q) => q.options_ru.some((o) => o.trim())))
         setReview({ status: (l.review_status as string | null) ?? null, note: (l.review_note as string | null) ?? null, coursePublished: !!l.course_published, wasPublished: !!l.is_published })
-        saved.current = JSON.stringify([next, qs, ''])
+        saved.current = JSON.stringify([next, qs, '', false, fromForm(steps, lang)])
         setLoaded(true)
       })
       .catch((x) => {
@@ -144,11 +154,17 @@ export function AdminLabEditPage() {
 
   async function save(e: FormEvent) {
     e.preventDefault()
+    // Mashqdagi xato shu yerda ushlanadi: qaysi bosqich va qator ekani bo'limning o'zida yozib turiladi
+    if (checkForm(practice, practiceLang)) {
+      setMsg({ ok: false, text: t('errors.practice_invalid') })
+      document.getElementById('practice')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      return
+    }
     setBusy(true)
     setMsg(null)
     setBadField(null)
     // Yangi darsda belgi qo'yilmagan bo'lsa yuborilmaydi: kursning birinchi darsini server o'zi tanishuv darsi qiladi
-    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, transcript_clear: (clearTranscript && !transcriptText.trim()) || undefined, questions }
+    const body = { ...form, is_free_preview: isNew && !form.is_free_preview ? undefined : form.is_free_preview, due_at: localInputToIso(form.due_at), course_id: form.course_id ? Number(form.course_id) : null, subject_id: form.subject_id ? Number(form.subject_id) : null, transcript_text: transcriptText || undefined, transcript_clear: (clearTranscript && !transcriptText.trim()) || undefined, questions, practice: fromForm(practice, practiceLang) }
     try {
       let pending = false
       if (isNew) {
@@ -163,7 +179,7 @@ export function AdminLabEditPage() {
       else if (clearTranscript) setExistingCues(0)
       setTranscriptText('')
       setClearTranscript(false)
-      saved.current = JSON.stringify([form, questions, '', false])
+      saved.current = JSON.stringify([form, questions, '', false, fromForm(practice, practiceLang)])
       if (scope.teacher) setReview((v) => ({ ...v, status: pending ? 'review' : form.is_published ? null : v.status === 'review' ? null : v.status, note: pending || form.is_published ? null : v.note, wasPublished: form.is_published && !pending }))
       else setReview((v) => ({ ...v, status: form.is_published ? null : v.status, note: form.is_published ? null : v.note, wasPublished: form.is_published }))
       setMsg({ ok: true, text: pending ? t('adminUi.review.labSubmitted') : t('admin.saved') })
@@ -191,12 +207,15 @@ export function AdminLabEditPage() {
   // Tayyorlik tekshiruvi (faqat maslahat, saqlashni to'smaydi)
   const hasTranscript = transcriptText.trim().length > 0 || (existingCues !== 0 && !clearTranscript)
   const questionsComplete = questions.length > 0 && questions.every((q) => q.prompt_uz.trim() && q.options.filter((o) => o.trim()).length >= 2 && q.options[q.correct_index]?.trim())
+  // Mashqning o'zi to'liq dars bo'la oladi: video, slayd va test shart emas
+  const practiceOnly = practice.length > 0
   const checks: { state: 'ok' | 'missing' | 'optional'; label: string }[] = [
     { state: form.title_uz.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.title') },
-    { state: form.youtube.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.video') },
+    { state: form.youtube.trim() ? 'ok' : practiceOnly ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.video') },
     { state: hasTranscript ? 'ok' : 'optional', label: t('adminUi.labEdit.checks.transcript') },
-    { state: form.presentation_url.trim() ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.slides') },
-    { state: questions.length > 0 ? 'ok' : 'missing', label: t('adminUi.labEdit.checks.questions') },
+    { state: form.presentation_url.trim() ? 'ok' : practiceOnly ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.slides') },
+    { state: practice.length > 0 ? (checkForm(practice, practiceLang) ? 'missing' : 'ok') : 'optional', label: t('adminUi.labEdit.checks.practice') },
+    { state: questions.length > 0 ? 'ok' : practiceOnly ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.questions') },
     { state: questionsComplete ? 'ok' : questions.length === 0 ? 'optional' : 'missing', label: t('adminUi.labEdit.checks.questionsComplete') },
     { state: form.simulation_url.trim() ? 'ok' : 'optional', label: t('adminUi.labEdit.checks.simulation') },
   ]
@@ -346,9 +365,20 @@ export function AdminLabEditPage() {
               </FormSection>
 
               <FormSection
+                id="practice"
+                icon="keyboard"
+                step={3}
+                title={t('lab.tabs.practice')}
+                hint={t('adminUi.labEdit.sections.practiceHint')}
+                action={<Badge tone={practice.length ? 'brand' : 'neutral'}>{t('adminUi.practiceEdit.count', { count: practice.length })}</Badge>}
+              >
+                <PracticeEditor steps={practice} lang={practiceLang} onChange={setPractice} onLang={setPracticeLang} />
+              </FormSection>
+
+              <FormSection
                 id="test"
                 icon="test"
-                step={3}
+                step={4}
                 title={t('admin.questions')}
                 hint={t('adminUi.labEdit.sections.testHint')}
                 action={<Badge tone={questions.length ? 'brand' : 'neutral'}>{t('adminUi.labEdit.questionCount', { count: questions.length })}</Badge>}
@@ -360,16 +390,16 @@ export function AdminLabEditPage() {
                   </div>
                 )}
                 {questions.length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-ink-100/12 bg-ink-950/60 px-5 py-8 text-center">
+                  <div className="rounded-2xl border border-dashed border-ink-700 bg-ink-950/60 px-5 py-8 text-center">
                     <p className="font-semibold text-ink-100">{t('adminUi.labEdit.noQuestions')}</p>
                     <p className="mt-1 text-sm text-ink-500">{t('adminUi.labEdit.noQuestionsText')}</p>
                   </div>
                 )}
                 {questions.map((q, qi) => (
-                  <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-100/8 bg-ink-950/60 p-4">
+                  <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-700 bg-ink-950/60 p-4">
                     <legend className="sr-only">{t('lab.question', { n: qi + 1 })}</legend>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-brand-700 uppercase" aria-hidden="true">
+                      <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-teal-700 uppercase" aria-hidden="true">
                         <span className="grid size-6 place-items-center rounded-lg bg-brand-500 text-[11px] text-white tabular-nums">{qi + 1}</span>
                         {t('lab.question', { n: qi + 1 })}
                       </p>
@@ -450,7 +480,7 @@ export function AdminLabEditPage() {
                 </button>
               </FormSection>
 
-              <FormSection id="sim" icon="monitor" step={4} title={t('lab.tabs.sim')} hint={t('adminUi.labEdit.sections.simHint')}>
+              <FormSection id="sim" icon="monitor" step={5} title={t('lab.tabs.sim')} hint={t('adminUi.labEdit.sections.simHint')}>
                 <Field label={t('admin.fields.simulation')}>
                   <Input value={form.simulation_url} aria-invalid={badField === 'simulation_url' || undefined} onChange={(e) => set('simulation_url', e.target.value)} placeholder="https://phet.colorado.edu/sims/html/..." />
                 </Field>
@@ -503,7 +533,7 @@ export function AdminLabEditPage() {
                     {ready}/{checks.length}
                   </span>
                 </div>
-                <ul className="mt-3 divide-y divide-ink-100/6">
+                <ul className="mt-3 divide-y divide-ink-700">
                   {checks.map((c) => (
                     <Check key={c.label} state={c.state} label={c.label} />
                   ))}
@@ -512,7 +542,7 @@ export function AdminLabEditPage() {
             </aside>
           </div>
 
-          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-ink-100/8 bg-ink-900/95 p-3 pl-4 shadow-pop backdrop-blur">
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-ink-700 bg-ink-900/95 p-3 pl-4 shadow-pop backdrop-blur">
             <Button type="submit" disabled={busy}>
               <Icon name="check" className="size-4" />
               {busy ? t('adminUi.common.saving') : t('admin.save')}

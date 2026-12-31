@@ -89,8 +89,8 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-scrim/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={onClose}>
-      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-ink-100/8 bg-ink-900 shadow-pop">
-        <div className="flex items-center gap-3 border-b border-ink-100/8 px-6 py-4">
+      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-ink-700 bg-ink-900 shadow-pop">
+        <div className="flex items-center gap-3 border-b border-ink-700 px-6 py-4">
           <span className="grid size-10 place-items-center rounded-2xl bg-brand-50 text-brand-600">
             <Icon name={event ? 'edit' : 'calendar'} className="size-5" />
           </span>
@@ -181,7 +181,7 @@ export function EventModal({ event, defaultDay, isAdmin, onClose, onSaved }: Pro
           {err && <ErrorNote>{err}</ErrorNote>}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-ink-100/8 px-6 py-4">
+        <div className="flex flex-wrap gap-2 border-t border-ink-700 px-6 py-4">
           <Button type="submit" disabled={busy}>
             <Icon name="check" className="size-4" />
             {pastAsk ? t('calendar.pastConfirm') : t('admin.save')}

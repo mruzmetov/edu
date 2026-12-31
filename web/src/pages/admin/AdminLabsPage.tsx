@@ -36,9 +36,13 @@ interface Row {
   title_uz: string
   course_title: string | null
   is_published: number
+  course_id: number | null
+  /** Dars tayyor bo'lsa ham, kursi e'lon qilinmaguncha o'quvchiga ko'rinmaydi */
+  course_published: number | null
   youtube_id: string | null
   presentation_url: string | null
   question_count: number
+  has_practice: number
   updated_at: string
   /** NULL | review | returned */
   review_status: string | null
@@ -49,8 +53,8 @@ interface Row {
 
 type Status = 'all' | 'published' | 'review' | 'draft'
 
-/** Tarkib belgisi: bor bo'lsa binafsha, yo'q bo'lsa xira */
-function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides'; label: string }) {
+/** Tarkib belgisi: bor bo'lsa ko'k, yo'q bo'lsa xira */
+function ContentDot({ on, icon, label }: { on: boolean; icon: 'play' | 'slides' | 'keyboard'; label: string }) {
   return (
     <span title={label} className={cx('grid size-8 place-items-center rounded-xl', on ? 'bg-brand-50 text-brand-600' : 'bg-ink-800 text-ink-500/60')}>
       <Icon name={icon} className="size-4" />
@@ -108,7 +112,7 @@ export function AdminLabsPage() {
     reload()
   }
   /** Admin: e'lon qilingan kursga qo'shilgan darsni tasdiqlash yoki izoh bilan qaytarish */
-  const approve = (r: Row) => act(() => apiPost(`/admin/labs/${r.id}/review`, { action: 'approve' }), t('adminUi.review.approved', { name: r.title_uz }))
+  const approve = (r: Row) => act(() => apiPost(`/admin/labs/${r.id}/review`, { action: 'approve' }), t(r.course_id && !r.course_published ? 'adminUi.review.labReadyOnly' : 'adminUi.review.approved', { name: r.title_uz }))
   const giveBack = async (r: Row) => {
     const note = await ask({ title: t('adminUi.review.returnTitle'), subtitle: r.title_uz, label: t('adminUi.review.noteLabel'), hint: t('adminUi.review.noteHint'), confirmLabel: t('adminUi.review.return'), required: true })
     if (note === null) return
@@ -193,7 +197,7 @@ export function AdminLabsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100/6">
+            <tbody className="divide-y divide-ink-700">
               {shown.map((r) => (
                 <tr key={r.id} className={trCls}>
                   <td className={tdCls}>
@@ -211,7 +215,8 @@ export function AdminLabsPage() {
                     <div className="flex items-center gap-1.5">
                       <ContentDot on={!!r.youtube_id} icon="play" label={r.youtube_id ? t('adminUi.labs.hasVideo') : t('adminUi.labs.noVideo')} />
                       <ContentDot on={!!r.presentation_url} icon="slides" label={r.presentation_url ? t('adminUi.labs.hasSlides') : t('adminUi.labs.noSlides')} />
-                      <Badge tone={r.question_count > 0 ? 'brand' : 'neutral'} className="ml-1 normal-case tracking-normal">
+                      <ContentDot on={!!r.has_practice} icon="keyboard" label={r.has_practice ? t('adminUi.labs.hasPractice') : t('adminUi.labs.noPractice')} />
+                      <Badge tone={r.question_count > 0 ? 'brand' : 'neutral'} className="ml-1 whitespace-nowrap normal-case tracking-normal">
                         <Icon name="test" className="size-3.5" />
                         {t('adminUi.labs.questions', { count: r.question_count })}
                       </Badge>
@@ -219,6 +224,12 @@ export function AdminLabsPage() {
                   </td>
                   <td className={tdCls}>
                     <ReviewPill state={reviewState(r)} note={r.review_note} />
+                    {!!r.is_published && !!r.course_id && !r.course_published && (
+                      <Link to={`${scope.base}/kurslar`} className="mt-1 flex max-w-[11rem] items-start gap-1 text-xs leading-snug text-sand-700 hover:underline">
+                        <Icon name="lock" className="mt-px size-3.5 shrink-0" />
+                        {t('adminUi.review.courseHidden')}
+                      </Link>
+                    )}
                     {!scope.teacher && reviewState(r) === 'review' && (
                       <span className="mt-1.5 flex flex-wrap gap-1">
                         <UiButton size="sm" variant="soft" className="whitespace-nowrap" onClick={() => void approve(r)}>

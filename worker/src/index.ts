@@ -16,6 +16,7 @@ import { adminChat } from './routes/adminChat'
 import { announcements } from './routes/announcements'
 import { courses } from './routes/courses'
 import { labs } from './routes/labs'
+import { practice } from './routes/practice'
 import { dashboard } from './routes/dashboard'
 import { calendar } from './routes/calendar'
 import { attestation } from './routes/attestation'
@@ -39,6 +40,7 @@ app.route('/banners', banners)
 app.route('/auth', auth)
 app.route('/courses', courses)
 app.route('/labs', labs)
+app.route('/practice', practice)
 app.route('/dashboard', dashboard)
 app.route('/calendar', calendar)
 app.route('/attestation', attestation)

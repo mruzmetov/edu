@@ -5,7 +5,7 @@ import { cx } from './cx'
 /** Bo'sh holat: ma'lumot yo'q bo'lganda */
 export function EmptyState({ icon = 'sparkle', title, text, action, className }: { icon?: IconName; title: ReactNode; text?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cx('flex flex-col items-center rounded-3xl border border-dashed border-ink-100/12 bg-ink-900/60 px-6 py-12 text-center', className)}>
+    <div className={cx('flex flex-col items-center rounded-3xl border border-dashed border-ink-700 bg-ink-900/60 px-6 py-12 text-center', className)}>
       <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
         <Icon name={icon} className="size-6" />
       </span>

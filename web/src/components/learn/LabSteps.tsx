@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../icons/Icon'
 import { Card, ProgressBar, cx } from '../ui'
 
-export type LabTab = 'video' | 'slides' | 'test' | 'sim'
+export type LabTab = 'video' | 'slides' | 'practice' | 'test' | 'sim'
 
-export const TAB_ICONS: Record<LabTab, IconName> = { video: 'play', slides: 'slides', test: 'test', sim: 'monitor' }
+export const TAB_ICONS: Record<LabTab, IconName> = { video: 'play', slides: 'slides', practice: 'keyboard', test: 'test', sim: 'monitor' }
 
 /**
  * Yon kartochka: laboratoriya bosqichlari ro'yxati (bajarilganlari belgilangan) va umumiy jarayon.
@@ -63,7 +63,7 @@ export function LabSteps({ tabs, current, done, onSelect, passPercent, bestScore
         })}
       </ol>
 
-      <dl className="mt-5 grid grid-cols-2 gap-2 border-t border-ink-100/8 pt-5">
+      <dl className="mt-5 grid grid-cols-2 gap-2 border-t border-ink-700 pt-5">
         <div className="rounded-2xl bg-ink-800 p-3">
           <dt className="text-[11px] font-semibold text-ink-500 uppercase">{t('learnUi.lab.passMark')}</dt>
           <dd className="mt-1 text-lg font-extrabold text-ink-100 tabular-nums">{passPercent}%</dd>
