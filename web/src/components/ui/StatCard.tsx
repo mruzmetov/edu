@@ -12,7 +12,7 @@ const TONES = {
 /** KPI kartochkasi: ikonka, qiymat, nom va ixtiyoriy izoh */
 export function StatCard({ icon, label, value, hint, tone = 'brand', className }: { icon: IconName; label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: keyof typeof TONES; className?: string }) {
   return (
-    <div className={cx('rounded-3xl border border-ink-100/8 bg-ink-900 p-5 shadow-card', className)}>
+    <div data-reveal="soft" className={cx('rounded-3xl border border-ink-700 bg-ink-900 p-5 shadow-card', className)}>
       <div className="flex items-center gap-3">
         <span className={cx('grid size-10 place-items-center rounded-2xl', TONES[tone])}>
           <Icon name={icon} />

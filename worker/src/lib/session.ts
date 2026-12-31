@@ -6,7 +6,16 @@ import { randomToken, sha256 } from './crypto'
 import { avatarUrl } from './avatar'
 
 export const SESSION_COOKIE = 'ixt_session'
-const SESSION_DAYS = 30
+
+/** Kirish muddati (soat), kirilgan paytdan hisoblanadi: muddat tugagach Telegram orqali qaytadan kiriladi */
+export const SESSION_HOURS = { admin: 12, teacher: 6, student: 3 } as const
+
+/**
+ * Sessiya hali amaldami (SQL sharti; s: sessions, u: users, ?now: ISO vaqt). Yaratilgan vaqt va hozirgi rol bo'yicha:
+ * muddat uzunroq bo'lgan paytda ochilgan eski sessiyalar ham, roli o'zgargan foydalanuvchi ham shu qoidaga tushadi.
+ */
+export const sessionAlive = (now: string) =>
+  `s.expires_at > ${now} AND julianday(s.created_at) > julianday(${now}) - (CASE u.role WHEN 'admin' THEN ${SESSION_HOURS.admin} WHEN 'teacher' THEN ${SESSION_HOURS.teacher} ELSE ${SESSION_HOURS.student} END) / 24.0`
 
 export interface SessionUser {
   id: number
@@ -24,9 +33,9 @@ export interface SessionUser {
 
 export type AppEnv = { Bindings: Env; Variables: { user: SessionUser | null } }
 
-export async function createSession(c: Context<AppEnv>, userId: number) {
+export async function createSession(c: Context<AppEnv>, userId: number, role: SessionUser['role']) {
   const token = randomToken(32)
-  const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000)
+  const expires = new Date(Date.now() + SESSION_HOURS[role] * 3_600_000)
   await c.env.DB.prepare(
     `INSERT INTO sessions (token_hash, user_id, expires_at, user_agent) VALUES (?1, ?2, ?3, ?4)`,
   )
@@ -57,7 +66,9 @@ export async function destroyOtherSessions(c: Context<AppEnv>, userId: number): 
 
 /** Muddati o'tgan sessiyalarni o'chiradi (cron chaqiradi) */
 export async function purgeExpiredSessions(db: D1Database, now = new Date()): Promise<number> {
-  const r = await db.prepare(`DELETE FROM sessions WHERE expires_at <= ?1`).bind(now.toISOString()).run()
+  const r = await db
+    .prepare(`DELETE FROM sessions WHERE token_hash NOT IN (SELECT s.token_hash FROM sessions s JOIN users u ON u.id = s.user_id WHERE ${sessionAlive('?1')})`)
+    .bind(now.toISOString()).run()
   return r.meta.changes ?? 0
 }
 
@@ -69,7 +80,7 @@ export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
     const row = await c.env.DB.prepare(
       `SELECT u.id, u.telegram_id, u.first_name, u.last_name, u.username, u.role, u.locale, u.photo_v, u.photo_checked_at
        FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ?1 AND s.expires_at > ?2 AND u.is_blocked = 0`,
+       WHERE s.token_hash = ?1 AND ${sessionAlive('?2')} AND u.is_blocked = 0`,
     )
       .bind(await sha256(token), new Date().toISOString())
       .first<Record<string, unknown>>()

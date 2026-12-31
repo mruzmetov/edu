@@ -134,7 +134,7 @@ export function AdminCertificatesPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ink-100/6">
+              <tbody className="divide-y divide-ink-700">
                 {rows.map((c) => (
                   <tr key={c.id} className={cx(trCls, c.revoked_at ? 'bg-ink-950/60' : '')}>
                     <td className={tdCls}>

@@ -197,7 +197,7 @@ export async function loadNotifications(db: D1Database, user: SessionUser, local
   )
   const stalled = mine
     .map((c) => ({ c, last: later(toIso(c.enrolled_at), toIso(c.last_at)) }))
-    .filter(({ c, last }) => c.next_lab != null && last && now.getTime() - Date.parse(last) >= IDLE_DAYS * DAY && now.getTime() - Date.parse(last) <= RECENT_DAYS * DAY)
+    .filter(({ c, last }) => c.next_lab != null && Number(c.done) < Number(c.total) && last && now.getTime() - Date.parse(last) >= IDLE_DAYS * DAY && now.getTime() - Date.parse(last) <= RECENT_DAYS * DAY)
     .slice(0, 3)
   if (stalled.length > 0) {
     const ids = stalled.map(({ c }) => Number(c.next_lab))

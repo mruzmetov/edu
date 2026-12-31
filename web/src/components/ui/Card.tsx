@@ -3,7 +3,7 @@ import { cx } from './cx'
 
 /** Asosiy oq kartochka: yumaloq burchak, nozik chegara va soya */
 export function Card({ className, padded = true, ...p }: HTMLAttributes<HTMLDivElement> & { padded?: boolean }) {
-  return <div {...p} className={cx('rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card', padded && 'p-5 sm:p-6', className)} />
+  return <div {...p} className={cx('rounded-3xl border border-ink-700 bg-ink-900 shadow-card', padded && 'p-5 sm:p-6', className)} />
 }
 
 export function CardHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {

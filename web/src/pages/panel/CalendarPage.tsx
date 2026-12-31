@@ -96,7 +96,7 @@ export function CalendarPage() {
     )
   }
 
-  /** Issiqlik xaritasi: tanlangan ko'rsatkich qiymatiga qarab binafsha fon */
+  /** Issiqlik xaritasi: tanlangan ko'rsatkich qiymatiga qarab ko'k fon */
   const heatStyle = (day: string): CSSProperties | undefined => {
     const v = data?.daily[day]?.[activeMetric] ?? 0
     return v ? { background: `color-mix(in srgb, var(--color-brand-400) ${Math.round(8 + 40 * (v / maxMetric))}%, transparent)` } : undefined
@@ -107,7 +107,7 @@ export function CalendarPage() {
   const dayEnrollments = (data?.enrollments ?? []).filter((e) => e.day === selected)
   const listDays = grid.filter((d) => Number(d.slice(5, 7)) === m && (byDay[d]?.length ?? 0) > 0)
 
-  const navBtn = 'grid size-9 place-items-center rounded-full border border-ink-100/12 bg-ink-900 text-ink-300 transition hover:border-brand-400 hover:text-brand-700'
+  const navBtn = 'grid size-9 place-items-center rounded-full border border-ink-700 bg-ink-900 text-ink-300 transition hover:border-brand-400 hover:text-brand-700'
 
   return (
     <section className="space-y-6 px-5 py-8 lg:px-10">
@@ -173,7 +173,7 @@ export function CalendarPage() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink-100/8 pt-3 text-xs text-ink-300">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink-700 pt-3 text-xs text-ink-300">
           <label className="flex items-center gap-2">
             <span className="inline-block size-3 rounded-sm bg-brand-400/50" aria-hidden="true" />
             {t('calendar.heat')}:
@@ -181,7 +181,7 @@ export function CalendarPage() {
               <select
                 value={activeMetric}
                 onChange={(e) => setMetric(e.target.value)}
-                className="rounded-lg border border-ink-100/12 bg-ink-900 px-2 py-1 text-ink-100 focus:border-brand-500 focus:outline-none"
+                className="rounded-lg border border-ink-700 bg-ink-900 px-2 py-1 text-ink-100 focus:border-brand-500 focus:outline-none"
               >
                 {METRICS[role].map((k) => (
                   <option key={k} value={k}>
@@ -209,7 +209,7 @@ export function CalendarPage() {
         <div className={cx('min-w-0', !data && 'animate-pulse opacity-60')} aria-busy={!data}>
           {view === 'month' && (
             <Card padded={false} className="overflow-hidden">
-              <div className="grid grid-cols-7 border-b border-ink-100/8 bg-ink-800/60 text-center text-xs font-semibold text-ink-500">
+              <div className="grid grid-cols-7 border-b border-ink-700 bg-ink-800/60 text-center text-xs font-semibold text-ink-500">
                 {weekdays.map((w) => (
                   <div key={w} className="py-2.5">
                     {w}
@@ -229,7 +229,7 @@ export function CalendarPage() {
                       aria-pressed={selected === d}
                       aria-label={formatDayKey(d, lang)}
                       className={cx(
-                        'flex min-h-20 flex-col gap-1 border-t border-l border-ink-100/6 p-1.5 text-left transition first:border-l-0 hover:bg-ink-800 sm:min-h-28 [&:nth-child(7n+1)]:border-l-0 [&:nth-child(-n+7)]:border-t-0',
+                        'flex min-h-20 flex-col gap-1 border-t border-l border-ink-700 p-1.5 text-left transition first:border-l-0 hover:bg-ink-800 sm:min-h-28 [&:nth-child(7n+1)]:border-l-0 [&:nth-child(-n+7)]:border-t-0',
                         selected === d && 'ring-2 ring-brand-500 ring-inset',
                         !inMonth && 'opacity-40',
                       )}
@@ -267,7 +267,7 @@ export function CalendarPage() {
                   aria-label={formatDayKey(d, lang)}
                   className={cx(
                     'flex min-h-40 flex-col gap-1.5 rounded-2xl border bg-ink-900 p-2.5 text-left shadow-card transition hover:border-brand-300',
-                    selected === d ? 'border-brand-500 ring-1 ring-brand-500' : 'border-ink-100/8',
+                    selected === d ? 'border-brand-500 ring-1 ring-brand-500' : 'border-ink-700',
                   )}
                 >
                   <span className="text-xs font-semibold text-ink-500">{weekdays[i]}</span>
@@ -303,7 +303,7 @@ export function CalendarPage() {
 
         <aside aria-labelledby="cal-day-title" className="xl:sticky xl:top-6 xl:self-start">
           <Card>
-            <p className="text-xs font-bold tracking-[0.14em] text-brand-600 uppercase">{t('learnUi.calendar.selectedDay')}</p>
+            <p className="text-xs font-bold tracking-[0.14em] text-teal-700 uppercase">{t('learnUi.calendar.selectedDay')}</p>
             <h3 id="cal-day-title" className="mt-1 text-lg font-bold text-ink-100 first-letter:uppercase">
               {formatDayKey(selected, lang)}
             </h3>
@@ -334,7 +334,7 @@ export function CalendarPage() {
                 <ul className="mt-2 space-y-3">
                   {dayItems.map((it) =>
                     it.type === 'event' ? (
-                      <li key={it.key} className="rounded-2xl border-l-4 bg-ink-950 p-3.5 ring-1 ring-ink-100/6" style={{ borderLeftColor: KIND_COLORS[it.ev.kind] }}>
+                      <li key={it.key} className="rounded-2xl border-l-4 bg-ink-950 p-3.5 ring-1 ring-ink-700" style={{ borderLeftColor: KIND_COLORS[it.ev.kind] }}>
                         <p className="text-[11px] font-bold uppercase" style={{ color: KIND_COLORS[it.ev.kind] }}>
                           {t(`calendar.kinds.${it.ev.kind}`)} ·{' '}
                           {it.ev.allDay ? t('calendar.fields.allDay') : `${timeHM(it.ev.startsAt)}${it.ev.endsAt ? `–${timeHM(it.ev.endsAt)}` : ''}`}
@@ -360,7 +360,7 @@ export function CalendarPage() {
                         )}
                       </li>
                     ) : (
-                      <li key={it.key} className="rounded-2xl border-l-4 bg-ink-950 p-3.5 ring-1 ring-ink-100/6" style={{ borderLeftColor: KIND_COLORS.lab }}>
+                      <li key={it.key} className="rounded-2xl border-l-4 bg-ink-950 p-3.5 ring-1 ring-ink-700" style={{ borderLeftColor: KIND_COLORS.lab }}>
                         <p className="text-[11px] font-bold uppercase" style={{ color: KIND_COLORS.lab }}>
                           {t('calendar.kinds.lab')} · {timeHM(it.dl.dueAt)}
                         </p>

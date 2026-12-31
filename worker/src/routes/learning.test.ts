@@ -45,6 +45,7 @@ describe.skipIf(!probe)("Takrorlash va reyting (haqiqiy sxemada)", () => {
   const dueNow = () => run(`UPDATE review_items SET due_day = '2000-01-01'`)
 
   it("xato javob takrorlash navbatiga tushadi va test topshirilgach beriladi", async () => {
+    await req('/labs/101/test/start', {})
     const r = await json(await req('/labs/101/test', { answers: { 1: 1, 2: 1 } }))
     expect(r).toMatchObject({ passed: true, reviewQueued: 1 })
 
@@ -70,6 +71,7 @@ describe.skipIf(!probe)("Takrorlash va reyting (haqiqiy sxemada)", () => {
 
   it("test topshirilmagan laboratoriya savollari takrorlashda ko'rinmaydi (javobni ko'chirib bo'lmaydi)", async () => {
     await run(`UPDATE labs SET pass_percent = 100 WHERE id = 101`)
+    await req('/labs/101/test/start', {})
     const r = await json(await req('/labs/101/test', { answers: { 1: 1, 2: 1 } }))
     expect(r).toMatchObject({ passed: false, reviewQueued: 1 })
     await dueNow()

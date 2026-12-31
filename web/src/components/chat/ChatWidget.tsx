@@ -281,11 +281,11 @@ export function ChatWidget() {
     const mine = m.sender === 'user'
     return (
       <li key={m.id} className={cx('flex flex-col', mine ? 'items-end' : 'items-start')}>
-        {!mine && <span className="mb-0.5 px-1 text-[10px] font-bold tracking-wide text-brand-700 uppercase">{t(`chat.senders.${m.sender}`)}</span>}
+        {!mine && <span className="mb-0.5 px-1 text-[10px] font-bold tracking-wide text-teal-700 uppercase">{t(`chat.senders.${m.sender}`)}</span>}
         <p
           className={cx(
             'max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
-            mine ? 'rounded-br-md bg-brand-500 text-white' : m.sender === 'operator' ? 'rounded-bl-md bg-lavender-300/60 text-ink-100' : 'rounded-bl-md bg-ink-800 text-ink-100',
+            mine ? 'rounded-br-md bg-brand-500 text-white' : m.sender === 'operator' ? 'rounded-bl-md bg-sky-300/60 text-ink-100' : 'rounded-bl-md bg-ink-800 text-ink-100',
             faded && 'opacity-60',
           )}
         >
@@ -308,7 +308,7 @@ export function ChatWidget() {
           id="chat-panel"
           role="dialog"
           aria-label={t('chat.title')}
-          className="animate-pop fixed inset-x-3 bottom-[5.25rem] z-40 flex h-[min(30rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-3xl border border-ink-100/10 bg-ink-900 shadow-pop sm:inset-x-auto sm:right-5 sm:w-[22rem]"
+          className="animate-pop fixed inset-x-3 bottom-[5.25rem] z-40 flex h-[min(30rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-3xl border border-ink-700 bg-ink-900 shadow-pop sm:inset-x-auto sm:right-5 sm:w-[22rem]"
         >
           <header className="bg-brand-gradient flex items-center gap-2.5 px-4 py-3 text-white">
             <span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-white/15">
@@ -355,7 +355,7 @@ export function ChatWidget() {
             )}
           </div>
 
-          <div className="border-t border-ink-100/8 px-3 pt-2.5 pb-2">
+          <div className="border-t border-ink-700 px-3 pt-2.5 pb-2">
             <form onSubmit={send} className="flex items-center gap-2">
               <input
                 ref={input}
@@ -364,7 +364,7 @@ export function ChatWidget() {
                 maxLength={1000}
                 placeholder={t('chat.placeholder')}
                 aria-label={t('chat.placeholder')}
-                className="h-10 min-w-0 flex-1 rounded-full border border-ink-100/12 bg-ink-950 px-4 text-sm text-ink-100 transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+                className="h-10 min-w-0 flex-1 rounded-full border border-ink-700 bg-ink-950 px-4 text-sm text-ink-100 transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
               />
               <button
                 type="submit"

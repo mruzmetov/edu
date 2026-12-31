@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
  */
 export type Theme = 'light' | 'dark'
 export const THEME_KEY = 'edu.theme'
-const THEME_COLOR: Record<Theme, string> = { light: '#faf7fd', dark: '#120d1f' }
+const THEME_COLOR: Record<Theme, string> = { light: '#ffffff', dark: '#0f171d' }
 
 function stored(): Theme | null {
   try {

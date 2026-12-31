@@ -66,12 +66,19 @@ export function spotChoice(sentence: string, random: Random = Math.random): Choi
 /** Uzoq to'xtash tezlikni buzmasin: bosishlar orasidagi vaqt ko'pi bilan shuncha hisoblanadi (ms) */
 export const IDLE_CAP_MS = 5_000
 
+/** Joriy qatorda yozilgan belgi. right: matnga mos; fixed: avval xato bosilib, keyin to'g'rilangan */
+export interface TypedMark {
+  char: string
+  right: boolean
+  fixed: boolean
+}
 export interface TypingState {
   line: number
-  pos: number
-  /** Joriy belgida ketma-ket xato bosishlar */
-  misses: number
-  /** Terilgan belgilar va ulardan birinchi bosishda to'g'risi */
+  /** Joriy qatorda yozilganlar, xatolari bilan. Kursor shularning oxirida turadi */
+  marks: TypedMark[]
+  /** Joriy qator o'rinlari bo'yicha birinchi bosish to'g'ri bo'lganmi: o'chirib qayta yozish buni o'zgartirmaydi */
+  first: boolean[]
+  /** Birinchi bosishi hisobga olingan belgilar va ulardan to'g'risi */
   typed: number
   ok: number
   activeMs: number
@@ -79,31 +86,45 @@ export interface TypingState {
   letters: LetterStats
   done: boolean
 }
-export const newTyping = (): TypingState => ({ line: 0, pos: 0, misses: 0, typed: 0, ok: 0, activeMs: 0, lastAt: null, letters: {}, done: false })
+export const newTyping = (): TypingState => ({ line: 0, marks: [], first: [], typed: 0, ok: 0, activeMs: 0, lastAt: null, letters: {}, done: false })
 
-export const wantedChar = (lines: string[][], s: TypingState): string | undefined => (s.done ? undefined : lines[s.line]?.[s.pos])
+/** Kursor turgan o'rinda kutilayotgan belgi; qator oxirigacha yozilgan (lekin xatosi bor) bo'lsa yo'q */
+export const wantedChar = (lines: string[][], s: TypingState): string | undefined => (s.done ? undefined : lines[s.line]?.[s.marks.length])
+/** Qatorda o'chirilmagan xato bor */
+export const hasError = (s: TypingState): boolean => s.marks.some((m) => !m.right)
+/** Xato o'chirilgan, endi shu o'ringa to'g'risi yoziladi */
+export const isRetry = (s: TypingState): boolean => !s.done && !hasError(s) && s.first[s.marks.length] === false
 /** caps: bosh harf o'z holicha qoladi (Shift bilan yozish), aks holda katta-kichik farqlanmaydi */
 export const toLines = (items: string[], caps = false): string[][] => items.map((i) => (caps ? [...i] : typable(i)))
 
-/** Bitta bosish. Xato bosilsa kursor joyida turadi: haqiqiy aniqlik faqat birinchi bosishdan hisoblanadi */
+const tick = (s: TypingState, now: number): TypingState => ({ ...s, lastAt: now, activeMs: s.activeMs + (s.lastAt === null ? 0 : Math.min(Math.max(0, now - s.lastAt), IDLE_CAP_MS)) })
+
+/**
+ * Bitta bosish. Xato harf ham yoziladi va Backspace bilan o'chiriladi; xatosi bor qator tugamaydi.
+ * Haqiqiy aniqlik faqat birinchi bosishdan hisoblanadi. O'chirilmagan xatodan keyingi bosishlar hisobga kirmaydi:
+ * ular baribir o'chirib qayta yoziladi, bitta tushib qolgan harf esa butun qatorni xatoga aylantirmasin.
+ */
 export function pressKey(lines: string[][], s: TypingState, char: string, now: number): TypingState {
   const want = wantedChar(lines, s)
   if (want === undefined) return s
-  const timed = { ...s, lastAt: now, activeMs: s.activeMs + (s.lastAt === null ? 0 : Math.min(Math.max(0, now - s.lastAt), IDLE_CAP_MS)) }
-  if (char !== want) return { ...timed, misses: s.misses + 1 }
-  const first = s.misses === 0
-  const lastChar = s.pos + 1 >= lines[s.line].length
-  return {
-    ...timed,
-    misses: 0,
-    typed: s.typed + 1,
-    ok: s.ok + (first ? 1 : 0),
+  const at = s.marks.length
+  const right = char === want
+  const next: TypingState = { ...tick(s, now), marks: [...s.marks, { char, right, fixed: right && s.first[at] === false }] }
+  if (hasError(s)) return next
+  if (s.first[at] === undefined) {
+    next.first = [...s.first, right]
+    next.typed = s.typed + 1
+    next.ok = s.ok + (right ? 1 : 0)
     // Harf hisobi kichik harfda: "A" va "a" bitta tugma
-    letters: isLetter(want.toLowerCase()) ? addLetters(structuredClone(s.letters), { [want.toLowerCase()]: [first ? 1 : 0, 1] }) : s.letters,
-    line: lastChar ? s.line + 1 : s.line,
-    pos: lastChar ? 0 : s.pos + 1,
-    done: lastChar && s.line + 1 >= lines.length,
+    if (isLetter(want.toLowerCase())) next.letters = addLetters(structuredClone(s.letters), { [want.toLowerCase()]: [right ? 1 : 0, 1] })
   }
+  if (!right || at + 1 < lines[s.line].length) return next
+  return { ...next, line: s.line + 1, marks: [], first: [], done: s.line + 1 >= lines.length }
+}
+
+/** Backspace: joriy qatordagi oxirgi belgini o'chiradi. Tugagan qatorga qaytilmaydi */
+export function eraseKey(s: TypingState, now: number): TypingState {
+  return s.done || s.marks.length === 0 ? s : { ...tick(s, now), marks: s.marks.slice(0, -1) }
 }
 
 /** So'z/daqiqa (5 belgi = 1 so'z); boshida juda qisqa vaqt bo'yicha yolg'on tezlik ko'rsatilmaydi */

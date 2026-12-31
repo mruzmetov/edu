@@ -115,7 +115,7 @@ export function AdminAnnouncementsPage() {
           ) : (
             <ul className="space-y-3">
               {rows.map((a) => (
-                <li key={a.id} className="flex items-start gap-3 rounded-3xl border border-ink-100/8 bg-ink-900 p-4 shadow-card">
+                <li key={a.id} className="flex items-start gap-3 rounded-3xl border border-ink-700 bg-ink-900 p-4 shadow-card">
                   <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
                     <Icon name="megaphone" className="size-5" />
                   </span>

@@ -9,15 +9,37 @@ interface Props {
   cues: Cue[]
   /** Videoning 90% qismi ko'rilganda bir marta chaqiriladi */
   onWatched?: () => void
+  /** Video pleyeri ochilmadi (YouTube yopiq tarmoq, o'chirilgan video): keyingi bo'lim shu sababli to'silib qolmaydi */
+  onFailed?: () => void
 }
 
 const WATCH_THRESHOLD = 0.9
+
+const watchedKey = (videoId: string) => `edu.watched.${videoId}`
+
+/** Ko'rilgan soniyalar brauzerda saqlanadi: sahifa yangilansa yoki boshqa bo'limga o'tilsa video boshidan ko'rilmaydi */
+function readWatched(videoId: string): Set<number> {
+  try {
+    const list = JSON.parse(localStorage.getItem(watchedKey(videoId)) ?? '[]') as unknown
+    return new Set(Array.isArray(list) ? list.filter((n): n is number => Number.isInteger(n)) : [])
+  } catch {
+    return new Set()
+  }
+}
+
+function saveWatched(videoId: string, seen: Set<number>) {
+  try {
+    if (seen.size > 0) localStorage.setItem(watchedKey(videoId), JSON.stringify([...seen]))
+  } catch {
+    // Xotira yopiq yoki to'la bo'lsa hisob faqat shu ochilishda yuritiladi
+  }
+}
 
 /**
  * YouTube (Unlisted) video va uning ostida jonli belgilanadigan transkripsiya.
  * Joriy qator ajratiladi, o'tganlari ✓ bilan belgilanadi, qatorni bosish videoni shu joyga o'tkazadi.
  */
-export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
+export function VideoWithTranscript({ videoId, cues, onWatched, onFailed }: Props) {
   const { t } = useTranslation()
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<YTPlayer | null>(null)
@@ -28,10 +50,15 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
   const [autoScroll, setAutoScroll] = useState(true)
   const onWatchedRef = useRef(onWatched)
   onWatchedRef.current = onWatched
+  const onFailedRef = useRef(onFailed)
+  onFailedRef.current = onFailed
 
   useEffect(() => {
     let cancelled = false
     let timer: number | undefined
+    let saved = 0
+    watched.current = readWatched(videoId)
+    reported.current = false
     const mount = document.createElement('div')
     host.current?.appendChild(mount)
 
@@ -50,6 +77,10 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
                 const now = p.getCurrentTime()
                 setTime(now)
                 if (p.getPlayerState() === YT.PlayerState.PLAYING) watched.current.add(Math.floor(now))
+                if (watched.current.size >= saved + 5) {
+                  saved = watched.current.size
+                  saveWatched(videoId, watched.current)
+                }
                 const dur = p.getDuration()
                 if (!reported.current && dur > 0 && watched.current.size >= Math.floor(dur * WATCH_THRESHOLD)) {
                   reported.current = true
@@ -57,14 +88,18 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
                 }
               }, 250)
             },
+            onError: () => onFailedRef.current?.(),
           },
         })
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) onFailedRef.current?.()
+      })
 
     return () => {
       cancelled = true
       window.clearInterval(timer)
+      saveWatched(videoId, watched.current)
       player.current?.destroy()
       player.current = null
       mount.remove()
@@ -89,8 +124,8 @@ export function VideoWithTranscript({ videoId, cues, onWatched }: Props) {
         {t('lab.watchHint')}
       </p>
 
-      <section className="overflow-hidden rounded-3xl border border-ink-100/8 bg-ink-900 shadow-card" aria-labelledby="transcript-title">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100/8 px-5 py-3.5">
+      <section className="overflow-hidden rounded-3xl border border-ink-700 bg-ink-900 shadow-card" aria-labelledby="transcript-title">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 px-5 py-3.5">
           <h3 id="transcript-title" className="flex items-center gap-2 text-sm font-bold text-ink-100">
             <span className="grid size-7 place-items-center rounded-lg bg-brand-50 text-brand-600">
               <Icon name="list" className="size-4" />

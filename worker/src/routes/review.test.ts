@@ -35,6 +35,8 @@ describe.skipIf(!probe)('Tekshiruv ro‘yxati, 4-bosqich: boshqaruv', () => {
     .route('/admin', adminContent)
 
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown) => {
+    // O'quvchi testni avval boshlaydi (vaqt shundan hisoblanadi), keyin javob yuboradi
+    if (method === 'POST' && path.endsWith('/test')) await call('POST', `${path}/start`)
     const res = await app.request(path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }, env)
     return { status: res.status, json: (await res.json()) as T }
   }
@@ -82,6 +84,10 @@ describe.skipIf(!probe)('Tekshiruv ro‘yxati, 4-bosqich: boshqaruv', () => {
       const row = await one<{ is_published: number; review_status: string | null; approved_at: string | null }>(`SELECT is_published, review_status, approved_at FROM labs WHERE id = ?1`, id)
       expect([row!.is_published, row!.review_status, !!row!.approved_at]).toEqual([1, null, true])
       current = STUDENT
+      // Darslar ketma-ket: avval 101 o'tiladi, keyin yangi dars ochiladi
+      await run(`UPDATE labs SET sort_order = 1 WHERE id = ?1`, id)
+      expect((await call('GET', `/labs/${id}`)).status).toBe(403)
+      await run(`INSERT INTO lab_progress (user_id, lab_id, video_done_at) VALUES (1, 101, '2026-01-01')`)
       expect((await call('GET', `/labs/${id}`)).status).toBe(200)
       // O'qituvchiga "tasdiqlandi" xabari
       expect((await loadNotifications(db, TEACHER, 'uz')).items.find((i) => i.kind === 'lab_approved')).toMatchObject({ id: `lab_approved:${id}`, title: 'Yangi dars', href: `/lab/${id}` })
@@ -391,6 +397,7 @@ describe.skipIf(!probe)('Tekshiruv ro‘yxati, 4-bosqich: boshqaruv', () => {
       expect(form.json.questions[0]).toMatchObject({ options: ['Toshkent', 'Samarqand'], options_ru: ['Ташкент', ''] })
 
       current = STUDENT
+      await run(`INSERT INTO lab_progress (user_id, lab_id, video_done_at) VALUES (1, 101, '2026-01-01')`)
       type Q = { prompt: string; options: string[] }
       const ru = await call<{ questions: Q[] }>('GET', `/labs/${id}?lang=ru`)
       // Tarjimasi bo'sh variant o'zbekchasi bilan to'ldiriladi

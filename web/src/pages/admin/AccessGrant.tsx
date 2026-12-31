@@ -215,7 +215,7 @@ export function UserCoursesModal({ user, onClose }: { user: { id: number; name: 
         ) : data && data.courses.length === 0 ? (
           <p className="mt-2 rounded-2xl bg-ink-950/80 px-3.5 py-3 text-sm text-ink-500">{t('adminUi.access.none')}</p>
         ) : (
-          <ul className="mt-2 divide-y divide-ink-100/6 rounded-2xl border border-ink-100/8">
+          <ul className="mt-2 divide-y divide-ink-700 rounded-2xl border border-ink-700">
             {data?.courses.map((c) => (
               <li key={c.id} className="px-3.5 py-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -259,7 +259,7 @@ export function UserCoursesModal({ user, onClose }: { user: { id: number; name: 
         )}
       </section>
 
-      <form onSubmit={grant} className="space-y-3 rounded-2xl border border-ink-100/8 p-4">
+      <form onSubmit={grant} className="space-y-3 rounded-2xl border border-ink-700 p-4">
         <h3 className="text-xs font-bold tracking-wide text-ink-300 uppercase">{t('adminUi.access.grantTitle')}</h3>
         <GrantFields courses={options} value={value} onChange={setValue} />
         <div className="flex justify-end">
@@ -273,7 +273,7 @@ export function UserCoursesModal({ user, onClose }: { user: { id: number; name: 
       {data && data.history.length > 0 && (
         <section>
           <h3 className="text-xs font-bold tracking-wide text-ink-300 uppercase">{t('adminUi.access.history')}</h3>
-          <ul className="mt-2 divide-y divide-ink-100/6 rounded-2xl border border-ink-100/8">
+          <ul className="mt-2 divide-y divide-ink-700 rounded-2xl border border-ink-700">
             {data.history.map((h) => (
               <li key={h.id} className="px-3.5 py-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">

@@ -133,7 +133,7 @@ export function AdminUsersPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100/6">
+            <tbody className="divide-y divide-ink-700">
               {data?.data.map((u) => {
                 const name = `${u.first_name} ${u.last_name ?? ''}`.trim()
                 const isMe = u.id === me?.id

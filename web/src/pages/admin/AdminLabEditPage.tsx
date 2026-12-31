@@ -390,16 +390,16 @@ export function AdminLabEditPage() {
                   </div>
                 )}
                 {questions.length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-ink-100/12 bg-ink-950/60 px-5 py-8 text-center">
+                  <div className="rounded-2xl border border-dashed border-ink-700 bg-ink-950/60 px-5 py-8 text-center">
                     <p className="font-semibold text-ink-100">{t('adminUi.labEdit.noQuestions')}</p>
                     <p className="mt-1 text-sm text-ink-500">{t('adminUi.labEdit.noQuestionsText')}</p>
                   </div>
                 )}
                 {questions.map((q, qi) => (
-                  <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-100/8 bg-ink-950/60 p-4">
+                  <fieldset key={qi} className="space-y-3 rounded-2xl border border-ink-700 bg-ink-950/60 p-4">
                     <legend className="sr-only">{t('lab.question', { n: qi + 1 })}</legend>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-brand-700 uppercase" aria-hidden="true">
+                      <p className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-teal-700 uppercase" aria-hidden="true">
                         <span className="grid size-6 place-items-center rounded-lg bg-brand-500 text-[11px] text-white tabular-nums">{qi + 1}</span>
                         {t('lab.question', { n: qi + 1 })}
                       </p>
@@ -533,7 +533,7 @@ export function AdminLabEditPage() {
                     {ready}/{checks.length}
                   </span>
                 </div>
-                <ul className="mt-3 divide-y divide-ink-100/6">
+                <ul className="mt-3 divide-y divide-ink-700">
                   {checks.map((c) => (
                     <Check key={c.label} state={c.state} label={c.label} />
                   ))}
@@ -542,7 +542,7 @@ export function AdminLabEditPage() {
             </aside>
           </div>
 
-          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-ink-100/8 bg-ink-900/95 p-3 pl-4 shadow-pop backdrop-blur">
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-ink-700 bg-ink-900/95 p-3 pl-4 shadow-pop backdrop-blur">
             <Button type="submit" disabled={busy}>
               <Icon name="check" className="size-4" />
               {busy ? t('adminUi.common.saving') : t('admin.save')}

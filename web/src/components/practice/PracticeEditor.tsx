@@ -39,7 +39,7 @@ export function PracticeEditor({ steps, lang, onChange, onLang }: { steps: StepF
       </Field>
 
       {steps.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ink-100/12 bg-ink-950/60 px-5 py-8 text-center">
+        <div className="rounded-2xl border border-dashed border-ink-700 bg-ink-950/60 px-5 py-8 text-center">
           <p className="font-semibold text-ink-100">{t('adminUi.practiceEdit.none')}</p>
           <p className="mt-1 text-sm text-ink-500">{t('adminUi.practiceEdit.noneText')}</p>
         </div>
@@ -52,7 +52,7 @@ export function PracticeEditor({ steps, lang, onChange, onLang }: { steps: StepF
         const old = lang === 'uz-new' && hasOldSpelling(s.text)
         const count = s.text.split('\n').filter((l) => l.trim()).length
         return (
-          <fieldset key={s.key} className="space-y-3 rounded-2xl border border-ink-100/8 bg-ink-950/60 p-4">
+          <fieldset key={s.key} className="space-y-3 rounded-2xl border border-ink-700 bg-ink-950/60 p-4">
             <legend className="sr-only">{t('adminUi.practiceEdit.step', { n: i + 1 })}</legend>
             <div className="flex items-center justify-between gap-2">
               <p className="inline-flex items-center gap-2 text-xs font-bold text-brand-700" aria-hidden="true">

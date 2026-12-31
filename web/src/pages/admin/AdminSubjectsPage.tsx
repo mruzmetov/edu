@@ -175,12 +175,12 @@ export function AdminSubjectsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100/6">
+            <tbody className="divide-y divide-ink-700">
               {shown.map((s) => (
                 <tr key={s.id} className={trCls}>
                   <td className={tdCls}>
                     <div className="flex items-center gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-lavender-300/50 text-xl leading-none" aria-hidden="true">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sky-300/50 text-xl leading-none" aria-hidden="true">
                         {s.icon ?? '📘'}
                       </span>
                       <div className="min-w-0">

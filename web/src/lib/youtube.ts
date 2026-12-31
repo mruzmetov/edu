@@ -15,7 +15,7 @@ interface YTNamespace {
       videoId: string
       host?: string
       playerVars?: Record<string, string | number>
-      events?: { onReady?: () => void; onStateChange?: (e: { data: number }) => void }
+      events?: { onReady?: () => void; onError?: () => void; onStateChange?: (e: { data: number }) => void }
     },
   ) => YTPlayer
   PlayerState: { PLAYING: number; ENDED: number }

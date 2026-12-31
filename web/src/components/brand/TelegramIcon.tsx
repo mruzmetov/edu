@@ -21,7 +21,7 @@ function SocialIcon({ id, className }: { id: SocialLink['id']; className?: strin
   }
 }
 
-/** Ijtimoiy tarmoq ikonkalari qatori (footer). Ranglar loyiha palitrasidan: binafsha, ko'k emas. */
+/** Ijtimoiy tarmoq ikonkalari qatori (footer). Ranglar loyiha palitrasidan. */
 export function SocialLinks({ label, t, onDark = false }: { label: string; t: (k: string) => string; onDark?: boolean }) {
   return (
     <ul className="flex items-center gap-2" aria-label={label}>

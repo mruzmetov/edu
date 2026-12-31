@@ -104,10 +104,10 @@ export function LoginPage() {
 
   return (
     <Container className="grid min-h-[calc(100dvh-4rem)] gap-8 py-10 lg:grid-cols-2 lg:items-stretch lg:py-14">
-      {/* Chap tomon: binafsha gradientli onboarding paneli va login bannerlari (faqat katta ekranda) */}
-      <aside aria-labelledby="login-side-title" className="bg-brand-gradient relative hidden overflow-hidden rounded-[2rem] p-8 text-white shadow-pop lg:flex lg:flex-col xl:p-10">
+      {/* Chap tomon: ko'k gradientli onboarding paneli va login bannerlari (faqat katta ekranda) */}
+      <aside aria-labelledby="login-side-title" data-reveal="scale" className="bg-brand-gradient relative hidden overflow-hidden rounded-[2rem] p-8 text-white shadow-pop lg:flex lg:flex-col xl:p-10">
         <div className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 size-80 rounded-full bg-rose-300/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-16 size-80 rounded-full bg-teal-200/25 blur-3xl" />
         <p className="relative text-xs font-bold tracking-[0.18em] text-white/70 uppercase">{t('pub.login.sideEyebrow')}</p>
         <h2 id="login-side-title" className="relative mt-3 max-w-md text-3xl leading-tight font-extrabold tracking-tight xl:text-4xl">
           {t('pub.login.sideTitle')}
@@ -133,7 +133,7 @@ export function LoginPage() {
       </aside>
 
       <section className="flex items-center justify-center">
-        <div className="w-full max-w-md rounded-[2rem] border border-ink-100/8 bg-ink-900 p-8 shadow-pop sm:p-10">
+        <div data-reveal className="w-full max-w-md rounded-[2rem] border border-ink-700 bg-ink-900 p-8 shadow-pop sm:p-10">
           <Logo />
           <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-ink-100">{t('auth.title')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-300">{t('auth.subtitle')}</p>
@@ -153,7 +153,7 @@ export function LoginPage() {
                   </li>
                 ))}
               </ol>
-              <div className="hidden items-center gap-4 rounded-2xl border border-ink-100/8 bg-ink-950 p-3 sm:flex">
+              <div className="hidden items-center gap-4 rounded-2xl border border-ink-700 bg-ink-950 p-3 sm:flex">
                 <QrCode value={request.botUrl} label={t('auth.qrAlt')} className="size-28 shrink-0" />
                 <p className="text-sm text-ink-300">{t('auth.qr')}</p>
               </div>
@@ -174,7 +174,7 @@ export function LoginPage() {
                   autoFocus
                   placeholder="••••••"
                   aria-describedby="code-hint"
-                  className="mt-2 w-full rounded-2xl border border-ink-100/12 bg-ink-950 px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-ink-100 transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+                  className="mt-2 w-full rounded-2xl border border-ink-700 bg-ink-950 px-4 py-3.5 text-center font-mono text-2xl tracking-[0.5em] text-ink-100 transition placeholder:text-ink-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
                 />
                 <p id="code-hint" className="mt-1.5 text-xs text-ink-500">
                   {t('pub.login.codeHint')}
