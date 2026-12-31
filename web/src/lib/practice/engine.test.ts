@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES, LANGUAGE_IDS, type LanguageId } from '../../../../shared/languages'
 import { stepUnits } from '../../../../shared/practice'
-import { casedCharFromKey, charFromKey, gapChoice, IDLE_CAP_MS, liveWpm, newTyping, pressKey, shuffled, spotChoice, toLines, wantedChar } from './engine'
+import { casedCharFromKey, charFromKey, eraseKey, gapChoice, hasError, IDLE_CAP_MS, isRetry, liveWpm, newTyping, pressKey, shuffled, spotChoice, toLines, wantedChar } from './engine'
 import { LAYOUTS, codeOf, desktopRows, fingerOf, layoutLabel, layoutsFor, phoneRows, shiftFor, shiftedCodeOf, type KeyRow } from './keyboards'
 
+/** '<' Backspace o'rnida */
 const type = (items: string[], keys: string, gap = 100) => {
   const lines = toLines(items)
   let s = newTyping()
-  ;[...keys].forEach((c, i) => (s = pressKey(lines, s, c, i * gap)))
+  ;[...keys].forEach((c, i) => (s = c === '<' ? eraseKey(s, i * gap) : pressKey(lines, s, c, i * gap)))
   return s
 }
 
@@ -15,16 +16,44 @@ describe('Yozish mashqi', () => {
   it('xatosiz yozilganda hamma belgi hisobga kiradi', () => {
     const items = ['Quş uçdi.', 'Çoy']
     const s = type(items, 'quş uçdi.çoy')
-    expect(s).toMatchObject({ done: true, typed: 12, ok: 12, misses: 0 })
+    expect(s).toMatchObject({ done: true, typed: 12, ok: 12 })
     expect(s.typed).toBe(stepUnits({ kind: 'text', items }))
     expect(s.letters).toMatchObject({ ş: [1, 1], ç: [2, 2], u: [2, 2] })
     expect(s.letters[' ']).toBeUndefined()
   })
 
-  it('xato bosilsa kursor turadi va harf bir marta xato hisoblanadi', () => {
-    const s = type(['şu'], 'saşu')
-    expect(s).toMatchObject({ done: true, typed: 2, ok: 1, letters: { ş: [0, 1], u: [1, 1] } })
-    expect(type(['şu'], 'sa')).toMatchObject({ pos: 0, misses: 2, typed: 0, done: false })
+  it('xato harf yoziladi, Backspace bilan o\'chiriladi, to\'g\'rilangani belgilanadi', () => {
+    const wrong = type(['şu'], 's')
+    expect(wrong.marks).toEqual([{ char: 's', right: false, fixed: false }])
+    expect(hasError(wrong)).toBe(true)
+    const erased = type(['şu'], 's<')
+    expect(erased.marks).toEqual([])
+    expect(isRetry(erased)).toBe(true)
+    expect(type(['şu'], 's<ş').marks).toEqual([{ char: 'ş', right: true, fixed: true }])
+    // Bir o'rinda necha marta adashilsa ham bitta xato, to'g'rilangani aniqlikni oshirmaydi
+    expect(type(['şu'], 's<a<şu')).toMatchObject({ done: true, typed: 2, ok: 1, letters: { ş: [0, 1], u: [1, 1] } })
+  })
+
+  it('xatosi bor qator tugamaydi va undan keyingi bosishlar hisobga kirmaydi', () => {
+    // "bola" o'rniga "boola": bitta ortiqcha harf bitta xato bo'ladi
+    const s = type(['bola'], 'boola')
+    expect(s).toMatchObject({ done: false, line: 0, typed: 3, ok: 2 })
+    expect(s.marks.map((m) => m.right)).toEqual([true, true, false, false])
+    expect(type(['bola'], 'boola<<la')).toMatchObject({ done: true, typed: 4, ok: 3 })
+    expect(type(['ab', 'c'], 'ax').line).toBe(0)
+  })
+
+  it('to\'g\'ri harfni o\'chirib qayta yozish hisobni o\'zgartirmaydi', () => {
+    const s = type(['ab'], 'a<')
+    expect(s).toMatchObject({ typed: 1, ok: 1, marks: [] })
+    expect(isRetry(s)).toBe(false)
+    expect(type(['abc'], 'ab<<abc')).toMatchObject({ done: true, typed: 3, ok: 3, letters: { a: [1, 1], b: [1, 1], c: [1, 1] } })
+  })
+
+  it('Backspace tugagan qatorga qaytarmaydi', () => {
+    const s = type(['a', 'b'], 'a')
+    expect(s).toMatchObject({ line: 1, marks: [] })
+    expect(eraseKey(s, 500)).toBe(s)
   })
 
   it('bosh harf farqlanadigan bosqich: kichik harf xato, harf hisobi bitta', () => {
@@ -32,7 +61,8 @@ describe('Yozish mashqi', () => {
     expect(lines).toEqual([['A', 'a']])
     expect(toLines(['Aa'])).toEqual([['a', 'a']])
     let s = newTyping()
-    for (const c of ['a', 'A', 'a']) s = pressKey(lines, s, c, 0)
+    s = eraseKey(pressKey(lines, s, 'a', 0), 0)
+    for (const c of ['A', 'a']) s = pressKey(lines, s, c, 0)
     expect(s).toMatchObject({ done: true, typed: 2, ok: 1, letters: { a: [1, 2] } })
     expect(s.letters.A).toBeUndefined()
   })

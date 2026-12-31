@@ -89,7 +89,7 @@ export function CertificatePage() {
           </div>
         </div>
 
-        <dl className="mt-5 grid gap-x-6 gap-y-4 rounded-3xl border border-ink-100/8 bg-ink-900 p-5 text-sm sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+        <dl className="mt-5 grid gap-x-6 gap-y-4 rounded-3xl border border-ink-700 bg-ink-900 p-5 text-sm sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
           <div>
             <dt className="text-xs font-bold tracking-wide text-ink-500 uppercase">{t('cert.holder')}</dt>
             <dd className="mt-1 font-bold break-words text-ink-100">{data.fullName}</dd>

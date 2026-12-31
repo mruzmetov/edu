@@ -38,7 +38,7 @@ const WEEK = 7 * 86_400_000
 
 function Tile({ icon, label, value }: { icon: IconName; label: string; value: string | number }) {
   return (
-    <div className="flex items-center gap-3 rounded-3xl border border-ink-100/8 bg-ink-900 p-4 shadow-card">
+    <div className="flex items-center gap-3 rounded-3xl border border-ink-700 bg-ink-900 p-4 shadow-card">
       <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
         <Icon name={icon} className="size-5" />
       </span>
@@ -171,7 +171,7 @@ export function CourseStudentsPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink-100/6">
+                <tbody className="divide-y divide-ink-700">
                   {shown.map((r) => {
                     const name = `${r.first_name} ${r.last_name ?? ''}`.trim()
                     return (

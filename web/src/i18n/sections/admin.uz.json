@@ -372,7 +372,14 @@
       "noteHint": "Nimani tuzatish kerakligini yozing. Izoh o'qituvchiga bildirishnomada va kurs yonida ko'rinadi.",
       "adminNote": "Admin izohi",
       "fixAndResend": "Tuzatib, «E'lon qilish» belgisini yoqing va saqlang: dars qayta tekshiruvga yuboriladi.",
-      "labSubmitted": "Saqlandi va tekshiruvga yuborildi: admin tasdiqlagach dars o'quvchilarga ko'rinadi."
+      "labSubmitted": "Saqlandi va tekshiruvga yuborildi: admin tasdiqlagach dars o'quvchilarga ko'rinadi.",
+      "publish": "Saytga chiqarish",
+      "publishCourse": "«{{name}}» kursi saytga chiqarilsinmi?",
+      "priceIs": "Narxi: {{price}}.",
+      "priceFree": "Narx qo'yilmagan: kurs hammaga bepul ochiladi.",
+      "coursePublished": "«{{name}}» saytga chiqdi. O'quvchilar uni bir daqiqa ichida ko'radi.",
+      "courseHidden": "Kursi e'lon qilinmagan: o'quvchi ko'rmaydi",
+      "labReadyOnly": "«{{name}}» tasdiqlandi, lekin kursi hali e'lon qilinmagan. O'quvchilar darsni kurs saytga chiqqach ko'radi."
     },
     "students": {
       "title": "O'quvchilar faolligi",

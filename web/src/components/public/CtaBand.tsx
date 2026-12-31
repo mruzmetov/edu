@@ -7,9 +7,9 @@ export const ctaGhostClass =
 /** Binafsha gradientli chaqiriq bloki (sahifa oxirida): sarlavha, matn va tugmalar */
 export function CtaBand({ title, text, children }: { title: ReactNode; text?: ReactNode; children?: ReactNode }) {
   return (
-    <section className="bg-brand-gradient relative overflow-hidden rounded-[2rem] px-6 py-12 text-white shadow-pop sm:px-12 lg:py-14">
+    <section data-reveal="scale" className="bg-brand-gradient relative overflow-hidden rounded-[2rem] px-6 py-12 text-white shadow-pop sm:px-12 lg:py-14">
       <div className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-white/10 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-28 left-1/4 size-72 rounded-full bg-rose-300/25 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 left-1/4 size-72 rounded-full bg-teal-200/25 blur-3xl" />
       <div className="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>

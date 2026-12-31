@@ -16,6 +16,14 @@ export const COUNTED_LAB = `l.is_published = 1 AND (${HAS_TEST} OR ${HAS_PRACTIC
 export const LAB_DONE = `((p.test_passed_at IS NOT NULL OR p.practice_done_at IS NOT NULL)
   AND (p.test_passed_at IS NOT NULL OR NOT ${HAS_TEST}) AND (p.practice_done_at IS NOT NULL OR NOT ${HAS_PRACTICE}))`
 
+/**
+ * Darsdan o'tilgan: shundan keyin kursning keyingi darsi ochiladi (labs `l`, lab_progress `p`).
+ * Testi yoki mashqi bor dars LAB_DONE qoidasi bilan (sertifikat bilan bir xil), qolganida barcha materiallar ko'rilgan bo'lishi kerak.
+ */
+export const LAB_PASSED = `(CASE WHEN ${HAS_TEST} OR ${HAS_PRACTICE} THEN ${LAB_DONE}
+  ELSE (l.youtube_id IS NULL OR p.video_done_at IS NOT NULL) AND (l.presentation_url IS NULL OR p.slides_done_at IS NOT NULL)
+    AND (l.simulation_url IS NULL OR p.sim_done_at IS NOT NULL) END)`
+
 /** Dars bajarilgan vaqt (LAB_DONE bajarilgan yozuvlar uchun): oxirgi tugagan qism */
 export const LAB_DONE_AT = `MAX(COALESCE(p.test_passed_at, ''), COALESCE(p.practice_done_at, ''))`
 
@@ -32,10 +40,27 @@ export const doneSql = (owner: string, user: string, scope: Scope = 'course_id')
   `(SELECT COUNT(*) FROM labs l JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ${user}
      WHERE l.${scope} = ${owner} AND ${COUNTED_LAB} AND ${LAB_DONE})`
 
-/** Navbatdagi (hali bajarilmagan) dars id si */
+/** Navbatdagi dars id si: birinchi o'tilmagan dars. U doim ochiq, chunki undan oldingilarining hammasi o'tilgan */
 export const nextLabSql = (owner: string, user: string) =>
   `(SELECT l.id FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ${user}
-     WHERE l.course_id = ${owner} AND ${COUNTED_LAB} AND NOT ${LAB_DONE} ORDER BY l.sort_order, l.id LIMIT 1)`
+     WHERE l.course_id = ${owner} AND l.is_published = 1 AND NOT ${LAB_PASSED} ORDER BY l.sort_order, l.id LIMIT 1)`
+
+/**
+ * Ketma-ketlik qulfi: shu darsdan oldin turgan birinchi o'tilmagan dars (yo'q bo'lsa null, ya'ni dars ochiq).
+ * Bir marta o'tilgan dars ochiq qoladi: oldiga keyin yangi dars qo'shilsa ham o'quvchi unga qayta oladi.
+ */
+export async function blockingLab(db: D1Database, userId: number, lab: { id: unknown; course_id?: unknown; sort_order?: unknown }) {
+  if (lab.course_id == null) return null
+  return db
+    .prepare(
+      `SELECT l.id, l.title_uz, l.title_ru FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1
+       WHERE l.course_id = ?2 AND l.is_published = 1 AND (l.sort_order, l.id) < (?3, ?4) AND NOT ${LAB_PASSED}
+         AND NOT EXISTS (SELECT 1 FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?1 WHERE l.id = ?4 AND ${LAB_PASSED})
+       ORDER BY l.sort_order, l.id LIMIT 1`,
+    )
+    .bind(userId, lab.course_id, lab.sort_order, lab.id)
+    .first<Record<string, unknown>>()
+}
 
 export interface CourseProgress {
   total: number

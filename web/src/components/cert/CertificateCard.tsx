@@ -40,7 +40,7 @@ export function CertificateCard({ courseId, signedIn, hasTests }: { courseId: nu
   if (!hasTests) return null
   if (!signedIn)
     return (
-      <div className={shell}>
+      <div data-reveal className={shell}>
         <Title>{t('cert.card.title')}</Title>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-300">{t('cert.card.guest')}</p>
       </div>
@@ -49,7 +49,7 @@ export function CertificateCard({ courseId, signedIn, hasTests }: { courseId: nu
 
   if (data.certificate)
     return (
-      <div className={shell}>
+      <div data-reveal className={shell}>
         <Title>{t('cert.card.issued')}</Title>
         <p className="mt-1.5 font-mono text-sm font-bold tracking-wider text-brand-700">{data.certificate.code}</p>
         <ButtonLink to={`/sertifikat/${data.certificate.code}`} block className="mt-4">
@@ -61,7 +61,7 @@ export function CertificateCard({ courseId, signedIn, hasTests }: { courseId: nu
 
   if (!data.eligible)
     return (
-      <div className={shell}>
+      <div data-reveal className={shell}>
         <Title>{t('cert.card.title')}</Title>
         <p className="mt-1.5 text-sm font-semibold text-ink-100">{t('cert.card.progress', { done: data.done, total: data.total })}</p>
         <ProgressBar value={(data.done / data.total) * 100} label={t('cert.card.title')} className="mt-2.5" />

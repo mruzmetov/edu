@@ -4,46 +4,66 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --font-brand: 'Space Grotesk', 'Manrope', sans-serif;
-  --font-brand-sub: 'DM Sans', 'Manrope', sans-serif;
+  /* Matn: Roboto, sarlavha va logo: Noto Serif */
+  --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Noto Serif', ui-serif, Georgia, serif;
+  --font-brand: 'Noto Serif', ui-serif, Georgia, serif;
+  --font-brand-sub: 'Roboto', ui-sans-serif, sans-serif;
 
-  /* Palitra: binafsha asos (#6a3dc8), iliq qum/amber va atirgul urg'u, yumshoq lilak fon. Ko'k rang yo'q. */
-  --color-brand-50: #f5f1fd;
-  --color-brand-100: #ebe3fb;
-  --color-brand-200: #d8c9f6;
-  --color-brand-300: #bba2ee;
-  --color-brand-400: #9572e0;
-  --color-brand-500: #6a3dc8;
-  --color-brand-600: #5a2fb0;
-  --color-brand-700: #4a2692;
-  --color-brand-800: #3a1e73;
-  --color-brand-900: #2a1655;
-  --color-rose-300: #ecbcd2;
-  --color-rose-500: #dd87ad;
-  --color-rose-700: #8f2d5a;
-  --color-sand-300: #f3d3a8;
-  --color-sand-500: #d9944a;
-  --color-sand-700: #8a5a1c;
-  --color-lavender-300: #dccff3;
-  --color-lavender-500: #a993dc;
+  /*
+   * Palitra (egasi bergan): ko'k tugma va havolalar, to'q slate sarlavhalar, teal, yashil va yalpiz aksentlar.
+   * 300 pill tugma va faol filtr ramkasi, 500 tugma va ikonka, 700 hover va och fon ustidagi matn
+   */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dce9fe;
+  --color-brand-200: #bdd6fb;
+  --color-brand-300: #8ab4f8;
+  --color-brand-400: #4c8bf5;
+  --color-brand-500: #0b57d0;
+  --color-brand-600: #0b57d0;
+  --color-brand-700: #0842a0;
+  --color-brand-800: #083578;
+  --color-brand-900: #1f3340;
+  --color-link: #1a73e8;
+  --color-visited: #7b1fa2;
+  --color-heading: #1f3340;
+  --color-teal-200: #cfe4e9;
+  --color-teal-700: #2f6f80;
+  --color-sky-300: #d3e3fd;
+  --color-sky-500: #2f6f80;
 
-  /* Neytral (binafsha tomon og'dirilgan). ink-950 eng och fon, ink-100 eng to'q matn */
-  --color-ink-950: #faf7fd;
+  /* Yashil: 50 menyu hover va avatar foni, 500 ro'yxat belgisi, 600 raqam va ikonka, 700-800 mayda matn (o'qilishi uchun to'qroq) */
+  --color-emerald-50: #e6f4ea;
+  --color-emerald-400: #3fc48c;
+  --color-emerald-500: #1e9e6a;
+  --color-emerald-600: #1e8e5a;
+  --color-emerald-700: #187a4c;
+  --color-emerald-800: #14643f;
+
+  /* Holat ranglari: sariq (jarayonda, ogohlantirish) va qizil (rad etilgan, o'qilmagan) */
+  --color-sand-300: #fde6a8;
+  --color-sand-500: #f2a900;
+  --color-sand-700: #855800;
+  --color-rose-300: #f8cfca;
+  --color-rose-500: #d93025;
+  --color-rose-700: #b3261e;
+
+  /* Neytral. 950 ichki och fon, 900 oq kartochka, 800 iqtibos va ikonka foni, 700 ramka, 500 izoh, 300 va 100 matn */
+  --color-ink-950: #f8f9fb;
   --color-ink-900: #ffffff;
-  --color-ink-800: #f3eefa;
-  --color-ink-700: #e6def2;
-  --color-ink-500: #6f6688;
-  --color-ink-300: #4b4361;
-  --color-ink-100: #1f1833;
+  --color-ink-800: #eef0f2;
+  --color-ink-700: #e0e0e0;
+  --color-ink-500: #5f6368;
+  --color-ink-300: #333333;
+  --color-ink-100: #222222;
 
-  /* Rejimga bog'liq bo'lmagan ranglar: oq tugma ustidagi to'q binafsha matn, tugma hover, modal fon pardasi */
-  --color-brand-deep: #4a2692;
-  --color-brand-strong: #5a2fb0;
-  --color-scrim: #1f1833;
+  /* Rejimga bog'liq bo'lmagan ranglar: oq tugma ustidagi matn, tugma hover, modal fon pardasi */
+  --color-brand-deep: #0842a0;
+  --color-brand-strong: #0842a0;
+  --color-scrim: #1f3340;
 
-  --shadow-card: 0 1px 2px rgb(42 22 85 / 0.04), 0 8px 24px -12px rgb(42 22 85 / 0.12);
-  --shadow-pop: 0 18px 48px -16px rgb(42 22 85 / 0.28);
+  --shadow-card: 0 1px 2px rgb(31 51 64 / 0.05), 0 6px 18px -12px rgb(31 51 64 / 0.14);
+  --shadow-pop: 0 18px 48px -16px rgb(31 51 64 / 0.3);
 }
 
 /*
@@ -53,35 +73,41 @@
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-ink-950: #120d1f;
-  --color-ink-900: #1b1430;
-  --color-ink-800: #251c3f;
-  --color-ink-700: #342a52;
-  --color-ink-500: #a99fc4;
-  --color-ink-300: #d2c9e6;
-  --color-ink-100: #f4effc;
+  --color-ink-950: #0f171d;
+  --color-ink-900: #17222a;
+  --color-ink-800: #22303a;
+  --color-ink-700: #30404c;
+  --color-ink-500: #9dabb5;
+  --color-ink-300: #cbd4da;
+  --color-ink-100: #eef2f4;
+  --color-heading: #f1f5f7;
 
-  --color-brand-50: #241a42;
-  --color-brand-100: #2e2153;
-  --color-brand-200: #3e2c6f;
-  --color-brand-300: #5d45a6;
-  --color-brand-400: #8f6fe6;
-  --color-brand-500: #7448d8;
-  --color-brand-600: #b49af3;
-  --color-brand-700: #c8b5f8;
-  --color-brand-800: #dccffb;
-  --color-brand-900: #eee7fe;
-  --color-brand-strong: #8659e6;
-  --color-scrim: #05030a;
+  --color-brand-50: #17293f;
+  --color-brand-100: #1c3452;
+  --color-brand-200: #26487a;
+  --color-brand-300: #3f6fb8;
+  --color-brand-400: #5b95f0;
+  --color-brand-500: #1f66dc;
+  --color-brand-600: #8ab4f8;
+  --color-brand-700: #a8c7fa;
+  --color-brand-800: #c4d9fc;
+  --color-brand-900: #e0ebfe;
+  --color-brand-strong: #1a59c4;
+  --color-link: #8ab4f8;
+  --color-visited: #cf9be3;
+  --color-scrim: #05090c;
 
-  --color-rose-300: #4b2a3e;
-  --color-rose-700: #f2a9c8;
-  --color-sand-300: #4b3822;
-  --color-sand-700: #f0c890;
-  --color-lavender-300: #3a2d5e;
-
+  --color-teal-200: #1d3a44;
+  --color-teal-700: #84c5d5;
+  --color-sky-300: #1e3a5f;
+  --color-emerald-50: #1a322a;
+  --color-emerald-600: #4cc791;
   --color-emerald-700: #6ee7b7;
   --color-emerald-800: #a7f3d0;
+  --color-sand-300: #4a3a16;
+  --color-sand-700: #f6cd72;
+  --color-rose-300: #4d2623;
+  --color-rose-700: #f5aaa3;
   --color-red-700: #fca5a5;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.55);
@@ -90,58 +116,54 @@
 
 /* Kalendar tadbir turlari */
 :root {
-  --kind-live: #1f7a52;
-  --kind-consultation: #b03a6f;
-  --kind-deadline: #9a6508;
-  --kind-announcement: #6a3dc8;
-  --kind-event: #a0359b;
-  --kind-lab: #b23c0b;
+  --kind-live: #187a4c;
+  --kind-consultation: #7b1fa2;
+  --kind-deadline: #855800;
+  --kind-announcement: #0b57d0;
+  --kind-event: #2f6f80;
+  --kind-lab: #b3261e;
 }
 :root[data-theme='dark'] {
   --kind-live: #4fd39a;
-  --kind-consultation: #f08bb8;
+  --kind-consultation: #cf9be3;
   --kind-deadline: #f2b24c;
-  --kind-announcement: #a98bf0;
-  --kind-event: #e38ade;
-  --kind-lab: #f58f5c;
+  --kind-announcement: #8ab4f8;
+  --kind-event: #84c5d5;
+  --kind-lab: #f58f85;
 }
 
 @layer base {
   html { color-scheme: light; scroll-padding-top: 5rem; }
   html[data-theme='dark'] { color-scheme: dark; }
-  body { @apply bg-ink-950 text-ink-100 font-sans antialiased; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  body { @apply bg-ink-900 text-ink-100 font-sans antialiased; }
+  [data-theme='dark'] body { @apply bg-ink-950; }
+  h1, h2, h3 { font-family: var(--font-serif); }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-link; }
   ::placeholder { color: var(--color-ink-500); opacity: 1; }
 }
+
+/* Sarlavhalar to'q slate rangda (oddiy matn text-ink-100 deyarli qora) */
+:is(h1, h2, h3).text-ink-100, .text-heading { color: var(--color-heading); }
+
+/* Matn ichidagi havola: ko'k, ko'rilgani binafsha */
+.text-link { color: var(--color-link); text-underline-offset: 3px; }
+.text-link:hover { text-decoration: underline; }
+.text-link:visited { color: var(--color-visited); }
 
 /* Asosiy kontentga o'tish havolasi (klaviatura uchun) */
 .skip-link {
   position: fixed; left: 1rem; top: -4rem; z-index: 100;
-  border-radius: 9999px; background: var(--color-brand-600); color: #fff;
+  border-radius: 9999px; background: var(--color-brand-500); color: #fff;
   padding: 0.6rem 1.1rem; font-size: 0.875rem; font-weight: 700;
   transition: top 0.15s ease;
 }
 .skip-link:focus { top: 1rem; }
 
-/* Kabinetning yumshoq lilak foni */
-.panel-bg {
-  background:
-    radial-gradient(1200px 600px at 100% -10%, rgb(220 207 243 / 0.55), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgb(236 188 210 / 0.28), transparent 60%),
-    var(--color-ink-950);
-}
-[data-theme='dark'] .panel-bg {
-  background:
-    radial-gradient(1200px 600px at 100% -10%, rgb(116 72 216 / 0.16), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgb(221 135 173 / 0.08), transparent 60%),
-    var(--color-ink-950);
-}
+/* Kabinet foni: oq kartochkalar ajralib turadigan juda och kulrang */
+.panel-bg { background: var(--color-ink-950); }
 
-/* Binafsha gradientli kartochka (namunadagi postlar uslubi) */
-.bg-brand-gradient {
-  /* Ikkala rejimda ham bir xil to'q binafsha (ustida oq matn) */
-  background: linear-gradient(135deg, #6a3dc8 0%, #4a2692 55%, #2a1655 100%);
-}
+/* Ko'k gradientli blok (ikkala rejimda ham bir xil, ustida oq matn) */
+.bg-brand-gradient { background: linear-gradient(135deg, #0b57d0 0%, #0842a0 58%, #1f3340 100%); }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

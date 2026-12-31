@@ -38,7 +38,7 @@ export function AdminLayout() {
             <span className="grid size-6 place-items-center rounded-lg bg-brand-500 text-white" aria-hidden="true">
               <Icon name={scope.teacher ? 'book' : 'shield'} className="size-3.5" />
             </span>
-            <span className="tracking-[0.12em] text-brand-700 uppercase">{scope.teacher ? t('adminUi.teach.title') : t('admin.title')}</span>
+            <span className="tracking-[0.12em] text-teal-700 uppercase">{scope.teacher ? t('adminUi.teach.title') : t('admin.title')}</span>
           </li>
           {sectionKey && (
             <li className="flex items-center gap-1.5">

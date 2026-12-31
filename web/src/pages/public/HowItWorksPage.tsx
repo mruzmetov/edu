@@ -46,11 +46,11 @@ export function HowItWorksPage() {
       >
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {overview.map((o, i) => (
-            <li key={o.title} className="rounded-3xl border border-ink-100/8 bg-ink-900/90 p-5 shadow-card">
+            <li key={o.title} data-reveal className="rounded-3xl border border-ink-700 bg-ink-900/90 p-5 shadow-card">
               <span className="grid size-10 place-items-center rounded-2xl bg-brand-50 text-brand-600">
                 <Icon name={OVERVIEW_ICONS[i % OVERVIEW_ICONS.length]} className="size-5" />
               </span>
-              <p className="mt-4 text-xs font-bold tracking-[0.14em] text-brand-600 uppercase">{o.title}</p>
+              <p className="mt-4 text-xs font-bold tracking-[0.14em] text-teal-700 uppercase">{o.title}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-300">{o.text}</p>
             </li>
           ))}
@@ -73,13 +73,13 @@ export function HowItWorksPage() {
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start" aria-labelledby="how-xp">
-          <Card>
+          <Card data-reveal>
             <h2 id="how-xp" className="flex items-center gap-2 text-lg font-extrabold text-ink-100">
               <Icon name="bolt" className="size-5 text-sand-500" />
               {t('pub.how.xpTitle')}
             </h2>
             <p className="mt-1.5 text-sm text-ink-500">{t('pub.how.xpLead')}</p>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-ink-100/8">
+            <div className="mt-4 overflow-hidden rounded-2xl border border-ink-700">
               <table className="w-full text-left text-sm">
                 <thead className="bg-ink-800 text-xs tracking-wide text-ink-500 uppercase">
                   <tr>
@@ -94,7 +94,7 @@ export function HowItWorksPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink-100/6">
+                <tbody className="divide-y divide-ink-700">
                   {rows.map((r) => (
                     <tr key={r.step}>
                       <th scope="row" className="px-4 py-3 font-semibold text-ink-100">
@@ -116,7 +116,7 @@ export function HowItWorksPage() {
               </table>
             </div>
           </Card>
-          <div className="bg-brand-gradient rounded-3xl p-6 text-white shadow-pop">
+          <div data-reveal className="bg-brand-gradient rounded-3xl p-6 text-white shadow-pop">
             <p className="flex items-center gap-2 text-sm font-bold tracking-wide text-white/80 uppercase">
               <Icon name="trend" className="size-4" />
               {t('pub.how.levelTitle')}

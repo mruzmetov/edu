@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { hasCourseAccess, isEnrolled, isStaffOf, priceOf } from '../lib/access'
+import { LAB_PASSED } from '../lib/progress'
 
 export const courses = new Hono<AppEnv>()
 
@@ -44,10 +45,10 @@ courses.get('/:slug', async (c) => {
   if (!published && !staff && !enrolled) return c.json({ error: 'not_found' }, 404)
 
   const { results: labs } = await c.env.DB.prepare(
-    `SELECT l.id, l.title_uz, l.title_ru, l.summary_uz, l.summary_ru, l.youtube_id, l.presentation_url, l.is_free_preview, l.is_published,
+    `SELECT l.id, l.title_uz, l.title_ru, l.summary_uz, l.summary_ru, l.youtube_id, l.presentation_url, l.simulation_url, l.is_free_preview, l.is_published,
             (SELECT COUNT(*) FROM lab_questions q WHERE q.lab_id = l.id) AS question_count,
             l.practice_json IS NOT NULL AS has_practice,
-            p.video_done_at, p.slides_done_at, p.test_passed_at, p.best_score, p.practice_done_at, p.practice_best
+            p.video_done_at, p.slides_done_at, p.test_passed_at, p.best_score, p.practice_done_at, p.practice_best, p.sim_done_at, ${LAB_PASSED} AS passed
      FROM labs l LEFT JOIN lab_progress p ON p.lab_id = l.id AND p.user_id = ?2
      WHERE l.course_id = ?1 AND (l.is_published = 1 OR ?3 = 1) ORDER BY l.sort_order, l.id`,
   )
@@ -56,6 +57,13 @@ courses.get('/:slug', async (c) => {
 
   const price = priceOf(course)
   const access = await hasCourseAccess(c.env.DB, user, course)
+  // Darslar ketma-ket ochiladi: birinchi o'tilmagan darsdan keyingilari kutadi (labs.ts dagi sequenceLocked bilan bir qoida)
+  let blocked = false
+  const waiting = labs.map((l) => {
+    const wait = blocked && !staff && !l.passed && !(price > 0 && l.is_free_preview)
+    if (!l.passed) blocked = true
+    return wait
+  })
 
   return c.json({
     course: {
@@ -71,10 +79,14 @@ courses.get('/:slug', async (c) => {
     // Pullik kursda: to'lov qilinmaguncha faqat "bepul tanishuv" deb belgilangan dars ochiq
     access,
     // 'draft': hali e'lon qilinmagan (admin va muallif ko'radi); 'archived': saytdan olingan, yozilganlarga ochiq
+    // Admin va muallifga hamma dars ochiq (ketma-ketlik qulfi faqat o'quvchiga)
+    staff,
     state: published ? 'published' : staff ? 'draft' : 'archived',
-    labs: labs.map((l) => ({
+    labs: labs.map((l, i) => ({
       id: l.id,
       locked: !access && !l.is_free_preview,
+      waiting: waiting[i],
+      done: !!user && !!l.passed,
       preview: price > 0 && !!l.is_free_preview,
       draft: !l.is_published,
       title: localized(l, 'title', locale),
@@ -82,6 +94,7 @@ courses.get('/:slug', async (c) => {
       hasVideo: !!l.youtube_id,
       hasSlides: !!l.presentation_url,
       hasPractice: !!l.has_practice,
+      hasSim: !!l.simulation_url,
       questionCount: l.question_count,
       progress: {
         video: !!l.video_done_at,
@@ -90,6 +103,7 @@ courses.get('/:slug', async (c) => {
         bestScore: l.best_score ?? null,
         practice: !!l.practice_done_at,
         practiceBest: l.practice_best ?? null,
+        sim: !!l.sim_done_at,
       },
     })),
   })

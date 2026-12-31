@@ -4,8 +4,8 @@
   "description": "O'zbek tilidagi onlayn ta'lim platformasi",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf7fd",
-  "theme_color": "#5a2fb0",
+  "background_color": "#ffffff",
+  "theme_color": "#0b57d0",
   "lang": "uz",
   "icons": [
     {

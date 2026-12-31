@@ -100,7 +100,7 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
 
   if (step < 0)
     return (
-      <div className="rounded-3xl border border-ink-100/8 bg-ink-900 p-6 shadow-card sm:p-8">
+      <div className="rounded-3xl border border-ink-700 bg-ink-900 p-6 shadow-card sm:p-8">
         <h2 className="text-xl font-extrabold text-ink-100">{t('practice.intro.title')}</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-300">
           {t('practice.intro.text', { count: minutesOf(practice) })} {passPercent !== undefined && t('practice.intro.pass', { pass: passPercent })}
@@ -146,7 +146,7 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
       .slice(0, 4)
       .map(([l]) => l)
     return (
-      <div className="rounded-3xl border border-ink-100/8 bg-ink-900 p-6 text-center shadow-card sm:p-8">
+      <div className="rounded-3xl border border-ink-700 bg-ink-900 p-6 text-center shadow-card sm:p-8">
         <p role="img" aria-label={t('practice.result.stars', { count: stars })} className="flex justify-center gap-1.5">
           {[1, 2, 3].map((n) => (
             <Icon key={n} name="star" className={cx('size-9', n <= stars ? 'fill-sand-500 text-sand-500' : 'text-ink-700')} />
@@ -182,7 +182,7 @@ export function PracticeRunner({ practice, rev, passPercent, best, onSubmit, onS
 
   if (phase !== 'run')
     return (
-      <div className="rounded-3xl border border-ink-100/8 bg-ink-900 p-6 text-center shadow-card sm:p-8" role={phase === 'failed' ? 'alert' : 'status'}>
+      <div className="rounded-3xl border border-ink-700 bg-ink-900 p-6 text-center shadow-card sm:p-8" role={phase === 'failed' ? 'alert' : 'status'}>
         {phase === 'saving' ? (
           <p className="text-sm font-semibold text-ink-300">{t('practice.saving')}</p>
         ) : (

@@ -29,18 +29,19 @@ export function useDirections(): Direction[] {
   }))
 }
 
-/** Yo'nalish kartochkasi. Attestatsiya binafsha gradient bilan ajratib ko'rsatiladi. */
+/** Yo'nalish kartochkasi. Attestatsiya ko'k gradient bilan ajratib ko'rsatiladi. */
 export function DirectionCard({ direction: d, compact = false, showSubs = false }: { direction: Direction; compact?: boolean; showSubs?: boolean }) {
   const { t } = useTranslation()
   return (
     <Link
+      data-reveal
       to={d.href}
       className={cx(
         'group relative flex h-full flex-col rounded-3xl border transition motion-reduce:transition-none',
         compact ? 'p-4' : 'p-6',
         d.highlight
           ? 'bg-brand-gradient border-transparent text-white shadow-pop hover:brightness-110'
-          : 'border-ink-100/8 bg-ink-900 shadow-card hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:hover:translate-y-0',
+          : 'border-ink-700 bg-ink-900 shadow-card hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop motion-reduce:hover:translate-y-0',
       )}
     >
       <span

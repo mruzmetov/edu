@@ -8,7 +8,7 @@ O'zbek tilidagi onlayn ta'lim platformasi. Rollar: mehmon, o'quvchi, o'qituvchi,
 
 | Qism | Texnologiya |
 | --- | --- |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, i18next (uz, keyin ru) |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, i18next (uz, keyin ru), Lenis (silliq skroll) va GSAP (`data-reveal` animatsiyalari, `web/src/lib/motion`) |
 | API | Hono, Cloudflare Workers |
 | Ma'lumotlar | Cloudflare D1 (SQLite), fayllar uchun R2 |
 | Kirish | Telegram bot orqali bir martalik kod |
@@ -47,7 +47,7 @@ npm run deploy
 
 1. Saytda "Telegram orqali kirish" bosiladi, server tasodifiy so'rov ID yaratadi va `t.me/<bot>?start=<ID>` havolasini ochadi.
 2. Foydalanuvchi botda Start bosadi. Webhook 6 xonali kod yaratadi (5 daqiqa, 5 urinish) va shu chatga yuboradi.
-3. Kod saytga kiritiladi, HttpOnly sessiya cookie (30 kun) o'rnatiladi.
+3. Kod saytga kiritiladi, HttpOnly sessiya cookie o'rnatiladi. Kirish muddati kirilgan paytdan hisoblanadi: admin 12 soat, o'qituvchi 6 soat, o'quvchi 3 soat (`SESSION_HOURS`, `worker/src/lib/session.ts`).
 
 Qo'shimcha qoidalar:
 
@@ -153,6 +153,18 @@ npm run content:remote -- klaviatura-ozbekcha    # faqat bittasini
 ```
 
 Kurslar saytda ko'rinmaydi va narxi yo'q. `/admin/kurslar` da darslarni tekshirasiz, **avval narxini qo'yasiz**, keyin e'lon qilasiz: narxsiz e'lon qilingan kurs bepul bo'ladi. Birinchi dars bepul sinov darsi: saytga kirgan har kim ochadi. Buyruqni qayta ishlatish xavfsiz, bor kurs va darslarga tegmaydi. Har dars `letters` maydonida o'zining yangi belgilarini aytadi; test mazmunda hali o'tilmagan harf uchramasligini tekshiradi.
+
+## Darslar ketma-ketligi
+
+Kurs darslari tartib bilan ochiladi: dars yopiq turadi, toki undan oldingi hamma darslardan o'tilmaguncha. Testi yoki mashqi bor darsdan o'tish uchun test (mashq) topshirilishi, qolganida barcha materiallar ko'rilishi kerak (`LAB_PASSED`, `worker/src/lib/progress.ts`). Qulfni server tekshiradi: yopiq dars havola bilan ham ochilmaydi (403 `lesson_locked`). Admin va kurs muallifiga hamma dars ochiq; pullik kursning bepul tanishuv darsi ham navbatsiz ochiq.
+
+Dars ichida bo'limlar ham tartib bilan ochiladi (video, taqdimot, matn, test): `web/src/lib/lessonParts.ts`. Bu tartib faqat sahifada, dars qulfi esa serverda tekshiriladi.
+
+## Test topshirish
+
+Savollar bittadan chiqadi, har biriga 30 soniya (`QUESTION_SEC`, `shared/quiz.ts`). O'quvchi oldingi savolga qaytib, uning qolgan vaqti ichida javobini o'zgartira oladi. Vaqt `POST /api/labs/:id/test/start` dan boshlab serverda hisoblanadi (`lab_progress.test_started_at`, 0017-migratsiya): sahifani yangilash vaqtni qaytarmaydi, muddatidan kech yuborilgan javob baholanmaydi (409 `test_expired`). Har savolning alohida vaqtini brauzer yuritadi, server umumiy muddatni (savollar soni × 30 soniya) tekshiradi.
+
+Test butun ekranda o'tadi (`web/src/lib/examLock.ts`). Boshqa oynaga o'tish, butun ekrandan chiqish yoki sahifani yangilash sezilib sanaladi, savollar o'quvchi qaytguncha yashiriladi, 3-chiqishda (`MAX_EXITS`) test belgilangan javoblar bilan yakunlanadi. Brauzer sahifaga kompyuterni to'liq qulflashga ruxsat bermaydi; chiqishlar brauzerda sanaladi. iPhone Safari'da butun ekran yo'q, u yerda faqat chiqish seziladi.
 
 ## O'qituvchi studiyasi
 

@@ -142,7 +142,7 @@ export function NotificationBell() {
         aria-label={label}
         title={label}
         onClick={() => void toggle()}
-        className="relative grid size-9 place-items-center rounded-full text-ink-300 transition hover:bg-ink-800 hover:text-ink-100"
+        className="relative grid size-9 place-items-center rounded-full text-ink-300 transition hover:bg-emerald-50 hover:text-ink-100"
       >
         <Icon name="bell" className="size-[18px]" />
         {unread > 0 && (
@@ -157,7 +157,7 @@ export function NotificationBell() {
           id="notif-panel"
           role="region"
           aria-label={t('notif.title')}
-          className="animate-pop fixed inset-x-3 top-[4.25rem] z-50 rounded-3xl border border-ink-100/8 bg-ink-900 shadow-pop sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[22rem]"
+          className="animate-pop fixed inset-x-3 top-[4.25rem] z-50 rounded-3xl border border-ink-700 bg-ink-900 shadow-pop sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[22rem]"
         >
           <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
             <h2 className="text-sm font-bold text-ink-100">{t('notif.title')}</h2>
@@ -193,7 +193,7 @@ export function NotificationBell() {
                         <Icon name="megaphone" className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-bold tracking-wide text-brand-700 uppercase">{t('notif.kinds.announcement')}</span>
+                        <span className="block text-[11px] font-bold tracking-wide text-teal-700 uppercase">{t('notif.kinds.announcement')}</span>
                         <span className="block text-sm font-semibold text-ink-100">{n.title}</span>
                         {n.body && <span className="mt-0.5 block text-xs leading-relaxed whitespace-pre-line text-ink-300">{n.body}</span>}
                       </span>
@@ -202,12 +202,12 @@ export function NotificationBell() {
                   )
                 return (
                   <li key={n.id}>
-                    <Link to={n.href} className={cx(rowCls, 'transition hover:bg-brand-50')}>
+                    <Link to={n.href} className={cx(rowCls, 'transition hover:bg-emerald-50')}>
                       <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                         <Icon name={ICONS[n.kind]} className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-bold tracking-wide text-brand-700 uppercase">{t(`notif.kinds.${n.kind}`)}</span>
+                        <span className="block text-[11px] font-bold tracking-wide text-teal-700 uppercase">{t(`notif.kinds.${n.kind}`)}</span>
                         {n.title && <span className="block truncate text-sm font-semibold text-ink-100">{n.title}</span>}
                         {sub && <span className={cx('block text-xs text-ink-500', n.kind === 'course_returned' || n.kind === 'lab_returned' ? 'line-clamp-3' : 'truncate')}>{sub}</span>}
                       </span>

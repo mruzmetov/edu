@@ -4,8 +4,10 @@ import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
 import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
+import { blockingLab } from '../lib/progress'
 import { practiceRevision, readPractice, scorePractice, type PracticeResult } from '../../../shared/practice'
 import { saveResult } from '../lib/practice'
+import { attemptLeftSec, GRACE_SEC, QUESTION_SEC, testLimitSec } from '../../../shared/quiz'
 import { answersInOrder, retryAt, shuffle, testRevision, viewWaitSec, type ViewPart } from '../lib/testGuard'
 
 export const labs = new Hono<AppEnv>()
@@ -22,7 +24,7 @@ type Viewer = { id: number; role: 'student' | 'teacher' | 'admin' }
 async function loadLab(db: D1Database, id: number, user: Viewer, opts: { preview?: boolean } = {}) {
   const lab = await db
     .prepare(
-      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price, s.is_active AS subject_active
+      `SELECT l.*, k.is_published AS course_published, k.teacher_id AS course_teacher_id, k.price AS course_price, k.slug AS course_slug, s.is_active AS subject_active
        FROM labs l LEFT JOIN courses k ON k.id = l.course_id LEFT JOIN attestation_subjects s ON s.id = l.subject_id WHERE l.id = ?1`,
     )
     .bind(id)
@@ -55,6 +57,16 @@ async function paidLocked(db: D1Database, lab: Record<string, unknown>, user: Vi
   if (lab.course_id == null) return false
   if (await hasCourseAccess(db, user, courseOf(lab))) return false
   return !lab.is_free_preview
+}
+
+/**
+ * Kurs darslari ketma-ket ochiladi: oldingi darsdan o'tilmaguncha keyingisi yopiq (o'sha oldingi dars qaytadi).
+ * Admin va kurs muallifiga hammasi ochiq; pullik kursning bepul tanishuv darsi ham doim ochiq.
+ */
+async function sequenceLocked(db: D1Database, lab: Record<string, unknown>, user: Viewer) {
+  const course = courseOf(lab)
+  if (lab.course_id == null || isStaffOf(user, course) || (priceOf(course) > 0 && lab.is_free_preview)) return null
+  return blockingLab(db, user.id, { id: lab.id, course_id: lab.course_id, sort_order: lab.sort_order })
 }
 
 /**
@@ -105,7 +117,9 @@ labs.get('/:id', async (c) => {
   const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
-  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id }, 402)
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required', courseId: lab.course_id, courseSlug: lab.course_slug }, 402)
+  const need = trial ? null : await sequenceLocked(c.env.DB, lab, user)
+  if (need) return c.json({ error: 'lesson_locked', courseSlug: lab.course_slug, need: { id: need.id, title: localized(need, 'title', locale) } }, 403)
   if (!trial) await autoEnroll(c.env.DB, lab, user)
 
   const [{ results: qs }, progress, course, subject, next] = await Promise.all([
@@ -195,6 +209,7 @@ labs.post('/:id/complete', async (c) => {
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
   const labId = lab.id as number
   const part = body.part
   if (!isViewPart(part) || !lab[PART_FIELD[part]]) return c.json({ error: 'invalid_part' }, 400)
@@ -229,6 +244,7 @@ labs.post('/:id/practice', async (c) => {
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
   const labId = lab.id as number
   const practice = readPractice(lab.practice_json)
   if (!practice) return c.json({ error: 'no_practice' }, 400)
@@ -264,6 +280,40 @@ labs.post('/:id/practice', async (c) => {
   return c.json({ ...result, gained, xp: await totalXp(c.env.DB, user.id) })
 })
 
+/**
+ * Testni boshlash: vaqt shu paytdan serverda hisoblanadi (har savolga QUESTION_SEC). Muddati tugamagan urinish bo'lsa
+ * o'sha davom etadi: sahifani yangilash yoki boshqa oynada ochish vaqtni qaytadan boshlamaydi.
+ */
+labs.post('/:id/test/start', async (c) => {
+  const user = c.get('user')!
+  const found = await loadForAction(c.env.DB, Number(c.req.param('id')), user)
+  if (!found) return c.json({ error: 'not_found' }, 404)
+  const { lab, trial } = found
+  if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
+  const labId = lab.id as number
+  const count = (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM lab_questions WHERE lab_id = ?1`).bind(labId).first<{ n: number }>())?.n ?? 0
+  if (count === 0) return c.json({ error: 'no_questions' }, 400)
+  const now = Date.now()
+  const fresh = { startedAt: new Date(now).toISOString(), leftSec: testLimitSec(count), questionSec: QUESTION_SEC }
+  if (trial) return c.json(fresh)
+
+  const progress = await c.env.DB.prepare(`SELECT test_passed_at, test_fail_streak, test_failed_at, test_started_at FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`)
+    .bind(user.id, labId)
+    .first<Record<string, unknown>>()
+  const wait = retryAt(progress)
+  if (wait) return c.json({ error: 'test_cooldown', retryAt: wait }, 429)
+  const left = attemptLeftSec(progress?.test_started_at, count, now)
+  if (left !== null && left > 0) return c.json({ startedAt: progress!.test_started_at, leftSec: Math.floor(left), questionSec: QUESTION_SEC })
+  await c.env.DB.prepare(
+    `INSERT INTO lab_progress (user_id, lab_id, test_started_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT (user_id, lab_id) DO UPDATE SET test_started_at = ?3, updated_at = datetime('now')`,
+  )
+    .bind(user.id, labId, fresh.startedAt)
+    .run()
+  return c.json(fresh)
+})
+
 labs.post('/:id/test', async (c) => {
   const user = c.get('user')!
   const body = await c.req.json<{ answers?: unknown; rev?: unknown }>().catch(() => ({}) as { answers?: unknown; rev?: unknown })
@@ -271,6 +321,7 @@ labs.post('/:id/test', async (c) => {
   if (!found) return c.json({ error: 'not_found' }, 404)
   const { lab, trial } = found
   if (await paidLocked(c.env.DB, lab, user)) return c.json({ error: 'payment_required' }, 402)
+  if (!trial && (await sequenceLocked(c.env.DB, lab, user))) return c.json({ error: 'lesson_locked' }, 403)
   const labId = lab.id as number
 
   const { results } = await c.env.DB.prepare(
@@ -299,11 +350,15 @@ labs.post('/:id/test', async (c) => {
   }
 
   // Javobni urinib topishdan himoya: muvaffaqiyatsiz urinishdan keyin kutish kerak
-  const before = await c.env.DB.prepare(`SELECT test_passed_at, test_fail_streak, test_failed_at FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`)
+  const before = await c.env.DB.prepare(`SELECT test_passed_at, test_fail_streak, test_failed_at, test_started_at FROM lab_progress WHERE user_id = ?1 AND lab_id = ?2`)
     .bind(user.id, labId)
     .first<Record<string, unknown>>()
   const wait = retryAt(before)
   if (wait) return c.json({ error: 'test_cooldown', retryAt: wait }, 429)
+  // Vaqt nazorati: test boshlangan va muddati o'tmagan bo'lishi kerak (rad etilganda urinish hisoblanmaydi)
+  const left = attemptLeftSec(before?.test_started_at, results.length)
+  if (left === null) return c.json({ error: 'test_not_started' }, 409)
+  if (left < -GRACE_SEC) return c.json({ error: 'test_expired' }, 409)
 
   const given = answersInOrder(results.map((r) => r.id), body.answers)
   const score = scoreTest(results.map((r) => r.correct_index), given)
@@ -319,6 +374,7 @@ labs.post('/:id/test', async (c) => {
        test_passed_at = COALESCE(test_passed_at, CASE WHEN ?4 = 1 THEN datetime('now') END),
        test_fail_streak = CASE WHEN ?4 = 1 THEN 0 ELSE test_fail_streak + 1 END,
        test_failed_at = CASE WHEN ?4 = 1 THEN test_failed_at ELSE ?5 END,
+       test_started_at = NULL,
        updated_at = datetime('now')`,
   )
     .bind(user.id, labId, score.percent, passed ? 1 : 0, now)

@@ -11,7 +11,7 @@ export function Avatar({ name, src, shape = 'circle', className }: { name: strin
   const radius = shape === 'circle' ? 'rounded-full' : 'rounded-2xl'
   if (src && !failed) return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className={cx('shrink-0 bg-ink-800 object-cover', radius, className)} />
   return (
-    <span aria-hidden="true" className={cx('grid shrink-0 place-items-center bg-brand-500 font-bold text-white', radius, className)}>
+    <span aria-hidden="true" className={cx('grid shrink-0 place-items-center bg-emerald-50 font-bold text-emerald-800', radius, className)}>
       {name.slice(0, 1).toUpperCase()}
     </span>
   )
