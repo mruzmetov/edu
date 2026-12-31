@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 /**
- * Brend lockup: teal doira ichida oq «Z» va quyosh (nur) + «Zinnuraxon» (Noto Serif, to'q slate) + «EDUCATION» (Roboto).
- * Belgi yorug' va qorong'i fonda bir xil. Manba: public/brand/
+ * Brend lockup: teal doira ichida burgut boshi va ochiq kitob + «Zinnuraxon» (Noto Serif, to'q slate) + «EDUCATION» (Roboto).
+ * Belgi yorug' va qorong'i fonda bir xil. To'liq burgut (zinnuraxon-burgut.svg) faqat katta joylarda: sertifikat, ulashish rasmi. Manba: public/brand/
  */
 export function Logo() {
   const { t } = useTranslation()

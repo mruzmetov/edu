@@ -47,7 +47,7 @@ export function CertificateSheet({ cert, verifyUrl, dateText }: { cert: Certific
       <div className="absolute inset-[5.4cqw] flex flex-col">
         <div className="flex items-center justify-between gap-[2cqw]">
           <div className="flex items-center gap-[1cqw]">
-            <img src="/brand/zinnuraxon-emblem.svg" alt="" className="size-[6.2cqw]" />
+            <img src="/brand/zinnuraxon-burgut.svg" alt="" className="size-[8cqw]" />
             <div className="leading-none">
               <p className="font-brand text-[2.5cqw] font-bold tracking-tight">{t('brand.short')}</p>
               <p className="font-brand-sub mt-[0.5cqw] text-[1.05cqw] font-medium tracking-[0.24em] text-[#5f6368] uppercase">{t('brand.suffix')}</p>
