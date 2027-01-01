@@ -61,6 +61,7 @@ Qo'shimcha qoidalar:
 
 1. Botga `/id` yozing: u Telegram ID raqamingizni aytadi.
 2. Uni `wrangler.jsonc` dagi `ADMIN_TELEGRAM_IDS` ga yozing (bir nechta bo'lsa, vergul bilan) va qayta deploy qiling.
+   admin.trymerge.uz dagi «Adminni ochish» shu ro'yxatdagi admin nomidan kodsiz kiritadi (`GET /api/auth/trymerge`, bir martalik 60 soniyalik ruxsat).
 3. Saytga Telegram orqali kiring: siz admin bo'lasiz. Boshqa rollarni admin panelidan berish mumkin.
 
 Avvalgi `/admin <maxfiy so'z>` buyrug'i xavfsizlik uchun olib tashlandi. `ADMIN_CLAIM_SECRET` o'rnatilgan bo'lsa, uni o'chiring:

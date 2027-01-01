@@ -142,6 +142,24 @@ auth.post('/telegram/verify', async (c) => {
   })
 })
 
+/**
+ * admin.trymerge.uz dagi "Adminni ochish": u yerga kirgan egasi kod so'ralmasdan o'tadi. Ruxsat bir martalik va 60 soniyalik,
+ * Cloudflare hisobi ichidagi ulanish orqali tekshiriladi. Faqat ADMIN_TELEGRAM_IDS dagi, roli admin bo'lgan hisob ochiladi.
+ */
+auth.get('/trymerge', async (c) => {
+  const ok = !!c.env.TRYMERGE && (await c.env.TRYMERGE.redeem('zinnuraxon-edu', c.req.query('t') ?? '').catch((e) => { console.error('trymerge ruxsati:', String(e)); return false }))
+  if (ok) {
+    const { results } = await c.env.DB.prepare(`SELECT id, telegram_id FROM users WHERE role = 'admin' AND is_blocked = 0 ORDER BY id`).all<{ id: number; telegram_id: number }>()
+    const user = results.find((u) => isAdminTelegramId(c.env.ADMIN_TELEGRAM_IDS, u.telegram_id))
+    if (user) {
+      await c.env.DB.prepare(`UPDATE users SET last_login_at = ?2 WHERE id = ?1`).bind(user.id, new Date().toISOString()).run()
+      await createSession(c, user.id, 'admin')
+    }
+  }
+  c.header('Cache-Control', 'no-store')
+  return c.redirect('/admin', 303) // ruxsat eskirgan bo'lsa ham shu yerga: sessiya bo'lmasa sayt o'zi kirishni so'raydi
+})
+
 auth.get('/me', (c) => {
   const u = c.get('user')
   c.header('Cache-Control', 'no-store')
