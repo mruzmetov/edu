@@ -159,4 +159,28 @@ describe.skipIf(!probe)('sendReminders (haqiqiy sxemada)', () => {
     await db.prepare(`INSERT INTO labs (course_id, title_uz, is_published, due_at) VALUES (?1, 'Qoralama', 0, ?2)`).bind(course.meta.last_row_id, inHours(5)).run()
     expect(await run()).toBe(0)
   })
+
+  it("takrorlash eslatmasi: kechqurun, testi topshirilgan va bugun kirmaganlarga, kuniga bir marta", async () => {
+    const evening = new Date('2026-03-10T14:30:00.000Z') // Toshkent 19:30
+    const a = await addUser(401)
+    const active = await addUser(402)
+    const off = await addUser(403, { reminders_off: 1 })
+    const notPassed = await addUser(404)
+    const course = await db.prepare(`INSERT INTO courses (slug, title_uz) VALUES ('fz', 'Fizika')`).run()
+    const lab = await db.prepare(`INSERT INTO labs (course_id, title_uz, is_published) VALUES (?1, 'Tebranish', 1)`).bind(course.meta.last_row_id).run()
+    const labId = lab.meta.last_row_id as number
+    const q = await db.prepare(`INSERT INTO lab_questions (lab_id, prompt_uz, options_json, correct_index) VALUES (?1, '?', '["a","b"]', 0)`).bind(labId).run()
+    for (const u of [a, active, off, notPassed]) {
+      await db.prepare(`INSERT INTO review_items (user_id, question_id, lab_id, box, due_day) VALUES (?1, ?2, ?3, 1, '2026-03-10')`).bind(u, q.meta.last_row_id, labId).run()
+      if (u !== notPassed) await db.prepare(`INSERT INTO lab_progress (user_id, lab_id, test_passed_at) VALUES (?1, ?2, '2026-03-09')`).bind(u, labId).run()
+    }
+    await db.prepare(`INSERT INTO user_activity (user_id, day) VALUES (?1, '2026-03-10')`).bind(active).run()
+
+    expect(await sendReminders(env, sender, new Date('2026-03-10T08:00:00.000Z'))).toBe(0) // Toshkent 13:00: hali erta
+    await sendReminders(env, sender, evening)
+    expect(outbox.map((m) => m.chat)).toEqual([401])
+    expect(outbox[0].text).toContain('takrorlash')
+    await sendReminders(env, sender, evening)
+    expect(outbox).toHaveLength(1)
+  })
 })

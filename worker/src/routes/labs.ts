@@ -3,6 +3,8 @@ import type { AppEnv } from '../lib/session'
 import { requireRole } from '../lib/session'
 import { localized, pickLocale } from '../lib/locale'
 import { award, levelFor, scoreTest } from '../lib/points'
+import { tashkentDay } from '../lib/gamification'
+import { addDays } from '../lib/learning'
 import { hasCourseAccess, isStaffOf, priceOf } from '../lib/access'
 import { blockingLab } from '../lib/progress'
 import { practiceRevision, readPractice, scorePractice, type PracticeResult } from '../../../shared/practice'
@@ -380,6 +382,20 @@ labs.post('/:id/test', async (c) => {
     .bind(user.id, labId, score.percent, passed ? 1 : 0, now)
     .run()
 
+  // Xato javoblar takrorlash navbatiga tushadi (ertaga, 1-quti). Ular faqat test topshirilgach ko'rsatiladi.
+  const tomorrow = addDays(tashkentDay(), 1)
+  const wrong = results.filter((r, i) => given[i] !== r.correct_index)
+  if (wrong.length) {
+    await c.env.DB.batch(
+      wrong.map((r) =>
+        c.env.DB.prepare(
+          `INSERT INTO review_items (user_id, question_id, lab_id, box, due_day, lapses) VALUES (?1, ?2, ?3, 1, ?4, 1)
+           ON CONFLICT (user_id, question_id) DO UPDATE SET box = 1, due_day = MIN(due_day, ?4), lapses = lapses + 1, updated_at = datetime('now')`,
+        ).bind(user.id, r.id, labId, tomorrow),
+      ),
+    )
+  }
+
   const gained = passed ? await award(c.env.DB, user.id, 'lab_test', labId) : 0
   await autoEnroll(c.env.DB, lab, user)
   const after = passed
@@ -391,6 +407,7 @@ labs.post('/:id/test', async (c) => {
     ...score,
     passed,
     gained,
+    reviewQueued: wrong.length,
     // To'g'ri javoblar va qaysi savol xato ekani faqat test topshirilgach ko'rsatiladi.
     // Yiqilganda faqat umumiy natija qaytadi: aks holda javobni savolma-savol urinib topish mumkin edi.
     review: passed ? results.map((r, i) => ({ id: r.id, ok: given[i] === r.correct_index, correct: r.correct_index, explanation: r.explanation })) : null,

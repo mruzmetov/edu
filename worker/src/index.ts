@@ -20,6 +20,7 @@ import { practice } from './routes/practice'
 import { dashboard } from './routes/dashboard'
 import { calendar } from './routes/calendar'
 import { attestation } from './routes/attestation'
+import { leaderboard, review } from './routes/learning'
 import { certificates } from './routes/certificates'
 import { sendReminders } from './reminders'
 import { cleanup } from './cleanup'
@@ -44,6 +45,8 @@ app.route('/practice', practice)
 app.route('/dashboard', dashboard)
 app.route('/calendar', calendar)
 app.route('/attestation', attestation)
+app.route('/review', review)
+app.route('/leaderboard', leaderboard)
 app.route('/certificates', certificates)
 app.route('/notifications', notifications)
 app.route('/avatar', avatar)

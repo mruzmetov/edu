@@ -43,6 +43,8 @@ export interface Stats {
   perfectTests: number
   longestStreak: number
   videos: number
+  certificates: number
+  reviewDays: number
 }
 
 export const ACHIEVEMENTS: { id: string; icon: string; test: (s: Stats) => boolean }[] = [
@@ -53,6 +55,8 @@ export const ACHIEVEMENTS: { id: string; icon: string; test: (s: Stats) => boole
   { id: 'perfect', icon: '💯', test: (s) => s.perfectTests >= 1 },
   { id: 'streak_3', icon: '🔥', test: (s) => s.longestStreak >= 3 },
   { id: 'streak_7', icon: '⚡', test: (s) => s.longestStreak >= 7 },
+  { id: 'review_3', icon: '🧠', test: (s) => s.reviewDays >= 3 },
+  { id: 'first_cert', icon: '🎓', test: (s) => s.certificates >= 1 },
   { id: 'level_2', icon: '⭐', test: (s) => s.xp >= 500 },
   { id: 'level_5', icon: '🏆', test: (s) => s.xp >= 2000 },
 ]

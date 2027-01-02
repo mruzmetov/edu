@@ -42,6 +42,8 @@ const AdminCertificatesPage = lazyPage(loadAdmin, 'AdminCertificatesPage')
 const CourseStudentsPage = lazyPage(loadAdmin, 'CourseStudentsPage')
 const WeakLettersPage = lazyPage(() => import('./pages/learn/WeakLettersPage'), 'WeakLettersPage')
 const CalendarPage = lazyPage(() => import('./pages/panel/CalendarPage'), 'CalendarPage')
+const ReviewPage = lazyPage(() => import('./pages/panel/ReviewPage'), 'ReviewPage')
+const LeaderboardPage = lazyPage(() => import('./pages/panel/LeaderboardPage'), 'LeaderboardPage')
 // Sertifikat sahifasi (QR kod kutubxonasi bilan) ham alohida yuklanadi
 // Huquqiy matnlar (ikki tilda) kam ochiladi: alohida yuklanadi
 const loadLegal = () => import('./pages/public/LegalPage')
@@ -101,6 +103,8 @@ export function App() {
           <Route element={<RequireAuth><PanelLayout /></RequireAuth>}>
             <Route path="panel" element={<DashboardPage />} />
             <Route path="kalendar" element={<CalendarPage />} />
+            <Route path="takrorlash" element={<ReviewPage />} />
+            <Route path="reyting" element={<LeaderboardPage />} />
             <Route path="profil" element={<ProfilePage />} />
             <Route path="mashq/zaif-harflar" element={<WeakLettersPage />} />
             <Route path="admin" element={<RequireAuth roles={['admin']}><AdminLayout /></RequireAuth>}>

@@ -20,7 +20,7 @@ describe('streak', () => {
     expect(tashkentDay(new Date('2026-12-12T18:59:00Z'))).toBe('2026-12-12')
   })
   it('yutuqlar', () => {
-    const a = achievements({ xp: 600, labsPassed: 1, perfectTests: 0, longestStreak: 3, videos: 0 })
-    expect(a.filter((x) => x.earned).map((x) => x.id)).toEqual(['first_step', 'first_lab', 'streak_3', 'level_2'])
+    const a = achievements({ xp: 600, labsPassed: 1, perfectTests: 0, longestStreak: 3, videos: 0, certificates: 1, reviewDays: 0 })
+    expect(a.filter((x) => x.earned).map((x) => x.id)).toEqual(['first_step', 'first_lab', 'streak_3', 'first_cert', 'level_2'])
   })
 })

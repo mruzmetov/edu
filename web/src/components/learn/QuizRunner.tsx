@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError, apiPost } from '../../lib/api'
 import { useExamLock } from '../../lib/examLock'
@@ -22,6 +23,8 @@ export interface QuizResult {
   percent: number
   passed: boolean
   gained: number
+  /** Takrorlash navbatiga tushgan xato savollar soni (sinov rejimida kelmaydi) */
+  reviewQueued?: number
   /** Faqat test topshirilgach keladi: yiqilganda qaysi savol xato ekani ko'rsatilmaydi */
   review: { id: number; ok: boolean; correct: number; explanation: string | null }[] | null
   /** Yiqilgandan keyin shu vaqtgacha qayta topshirib bo'lmaydi */
@@ -515,6 +518,14 @@ export function QuizRunner({ labId, questions, rev, passPercent, passed, bestSco
               {t('lab.result', { correct: result.correct, total: result.total, percent: result.percent })}
             </p>
             <p className="mt-1 text-sm text-ink-300">{result.passed ? t('lab.passed') : t('lab.failed', { pass: passPercent })}</p>
+            {result.passed && (result.reviewQueued ?? 0) > 0 && (
+              <p className="mt-2 text-sm text-ink-300">
+                {t('lab.reviewQueued', { n: result.reviewQueued })}{' '}
+                <Link to="/takrorlash" className="font-semibold text-brand-600 underline">
+                  {t('sidebar.review')}
+                </Link>
+              </p>
+            )}
             {done && mustClose(done.run) && <p className="mt-2 text-sm font-medium text-red-700">{t('learnUi.quiz.autoClosed', { max: MAX_EXITS })}</p>}
           </div>
         </div>
