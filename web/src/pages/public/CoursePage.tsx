@@ -7,7 +7,7 @@ import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { CourseOutline, type CourseDetail } from '../../components/learn/CourseOutline'
 import { CourseLanguageSwitch } from '../../components/public/CourseGroupCard'
-import { LabStepList } from '../../components/public/LabStepList'
+import { CourseSummary } from '../../components/public/CourseSummary'
 import { Button, ButtonLink, Card, Container, EmptyState, Skeleton } from '../../components/ui'
 import { formatSum } from '../../../../shared/money'
 import { ApiError, apiPost } from '../../lib/api'
@@ -74,7 +74,6 @@ export function CoursePage() {
 
   // Birinchi o'tilmagan dars doim ochiq (darslar ketma-ket ochiladi)
   const nextLab = labs.find((l) => !l.done) ?? labs[0]
-  const videoCount = labs.filter((l) => l.hasVideo).length
   const testCount = labs.filter((l) => l.questionCount > 0).length
   const practiceCount = labs.filter((l) => l.hasPractice).length
 
@@ -146,13 +145,14 @@ export function CoursePage() {
       </PageHeader>
 
       <Container className="space-y-6 py-8 lg:flex lg:items-start lg:gap-8 lg:space-y-0 lg:py-10">
-        {labs.length > 0 && <CourseOutline data={data} signedIn={!!user} />}
+        {/* Darslar tuzilmasi faqat kirgan foydalanuvchiga; mehmon qisqacha mazmunni ko'radi */}
+        {user && labs.length > 0 && <CourseOutline data={data} signedIn />}
         <div className="min-w-0 flex-1">
           <section aria-labelledby="course-contents">
             <h2 id="course-contents" className="text-2xl font-extrabold tracking-tight text-ink-100">
-              {t('courses.contents')}
+              {t('pub.course.summaryTitle')}
             </h2>
-            <p className="mt-1.5 text-sm text-ink-500">{t('pub.course.labsLead')} {t(data.staff ? 'learnUi.outline.staffNote' : 'learnUi.outline.rule')}</p>
+            <p className="mt-1.5 text-sm text-ink-500">{t(data.staff ? 'learnUi.outline.staffNote' : 'learnUi.outline.rule')}</p>
             {data.state !== 'published' && (
               <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-brand-500/20 bg-brand-50 px-4 py-3 text-sm text-ink-300">
                 <Icon name="help" className="mt-0.5 size-4 shrink-0 text-brand-600" />
@@ -160,7 +160,7 @@ export function CoursePage() {
               </p>
             )}
             <div className="mt-6">
-              {labs.length > 0 ? <LabStepList labs={labs} signedIn={!!user} preview={mustPay} /> : <EmptyState icon="flask" title={t('pub.course.noLabs')} />}
+              {labs.length > 0 ? <CourseSummary labs={labs} slug={course.slug} signedIn={!!user} /> : <EmptyState icon="flask" title={t('pub.course.noLabs')} />}
             </div>
           </section>
 
@@ -186,36 +186,6 @@ export function CoursePage() {
                   </dt>
                   <dd className={price > 0 ? 'font-bold text-brand-700 tabular-nums' : 'font-semibold text-emerald-800'}>{price > 0 ? priceText : t('courses.free')}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="flex items-center gap-2 text-ink-500">
-                    <Icon name="flask" className="size-4 text-brand-500" />
-                    {t('pub.course.labs')}
-                  </dt>
-                  <dd className="font-semibold text-ink-100 tabular-nums">{labs.length}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="flex items-center gap-2 text-ink-500">
-                    <Icon name="play" className="size-4 text-brand-500" />
-                    {t('pub.course.videos')}
-                  </dt>
-                  <dd className="font-semibold text-ink-100 tabular-nums">{videoCount}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="flex items-center gap-2 text-ink-500">
-                    <Icon name="test" className="size-4 text-brand-500" />
-                    {t('pub.course.tests')}
-                  </dt>
-                  <dd className="font-semibold text-ink-100 tabular-nums">{testCount}</dd>
-                </div>
-                {practiceCount > 0 && (
-                  <div className="flex items-center justify-between gap-3 py-2.5">
-                    <dt className="flex items-center gap-2 text-ink-500">
-                      <Icon name="keyboard" className="size-4 text-brand-500" />
-                      {t('lab.tabs.practice')}
-                    </dt>
-                    <dd className="font-semibold text-ink-100 tabular-nums">{practiceCount}</dd>
-                  </div>
-                )}
               </dl>
             </Card>
             <CertificateCard courseId={course.id} signedIn={!!user} hasTests={testCount + practiceCount > 0} />
