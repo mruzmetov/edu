@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
+import { CourseGroupCard } from '../../components/public/CourseGroupCard'
 import { Button, Container, EmptyState, cx } from '../../components/ui'
+import { catalogEntries } from '../../lib/courseGroups'
 import { useApi } from '../../lib/useApi'
 import { useCatalog, normCategory } from '../../lib/catalog'
 
@@ -31,6 +33,9 @@ export function CoursesPage() {
     const q = norm(query)
     return !q || norm(c.title).includes(q) || norm(c.description ?? '').includes(q)
   })
+
+  // Til bo'yicha alohida kurslar bitta karta: soni ham kartalar bo'yicha
+  const entries = catalogEntries(shown)
 
   const setParam = (key: 'yonalish' | 'q', value: string, replace: boolean) => {
     const next = new URLSearchParams(params)
@@ -120,13 +125,13 @@ export function CoursesPage() {
         ) : (
           <>
             <p className="mb-5 text-sm font-semibold text-ink-500" aria-live="polite">
-              {t('pub.courses.found', { count: shown.length })}
+              {t('pub.courses.found', { count: entries.length })}
             </p>
-            {shown.length > 0 ? (
+            {entries.length > 0 ? (
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {shown.map((c) => (
-                  <li key={c.id}>
-                    <CourseCard course={c} />
+                {entries.map((e) => (
+                  <li key={e.key}>
+                    {e.group ? <CourseGroupCard group={e.group} options={e.options} /> : <CourseCard course={e.course} />}
                   </li>
                 ))}
               </ul>
