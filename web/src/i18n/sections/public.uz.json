@@ -76,6 +76,19 @@
       "reset": "Saralashni tozalash",
       "details": "Batafsil ko'rish"
     },
+    "courseGroups": {
+      "choose": "Tilni tanlang:",
+      "lessons": "{{count}} ta dars",
+      "languages": {
+        "uz": "O'zbekcha",
+        "ru": "Ruscha",
+        "en": "Inglizcha"
+      },
+      "typing": {
+        "title": "Klaviaturada qaramasdan yozish",
+        "text": "Tugmalarga qaramasdan, o'n barmoq bilan yozishni noldan o'rganasiz. Kompyuter yoki noutbuk kerak."
+      }
+    },
     "course": {
       "labsLead": "Laboratoriyalarni tartib bilan bajaring: video, prezentatsiya, mashq, test va simulyatsiya.",
       "step": "{{n}}-qadam",

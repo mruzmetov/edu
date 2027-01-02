@@ -5,6 +5,8 @@ import { CategoryMarquee } from '../../components/home/CategoryMarquee'
 import { TestModeNotice } from '../../components/home/TestModeNotice'
 import { Icon, type IconName } from '../../components/icons/Icon'
 import { CourseCard, CourseCardSkeleton, type CourseCardData } from '../../components/public/CourseCard'
+import { CourseGroupCard } from '../../components/public/CourseGroupCard'
+import { catalogEntries } from '../../lib/courseGroups'
 import { CtaBand, ctaGhostClass } from '../../components/public/CtaBand'
 import { DirectionCard, useDirections } from '../../components/public/DirectionCard'
 import { Badge, ButtonLink, Container, SectionHeading, Skeleton } from '../../components/ui'
@@ -34,13 +36,14 @@ export function HomePage() {
   const directions = useDirections()
   // Kurslar sahifasi bilan bir xil so'rov: tanlangan kurslar uchun birinchi 3 tasi olinadi
   const { data: courses, loading } = useApi<{ data: CourseCardData[] }>(`/courses?lang=${i18n.language}`)
-  const featured = courses?.data.slice(0, 3) ?? []
+  const entries = catalogEntries(courses?.data ?? [])
+  const featured = entries.slice(0, 3)
   const steps = t('pub.home.steps', { returnObjects: true }) as unknown
   const howSteps: HowStep[] = Array.isArray(steps) ? (steps as HowStep[]) : []
 
   // Faqat haqiqatga mos ko'rsatkichlar: kurslar soni bazadan olinadi (e'lon qilingan kurs bo'lmasa ko'rsatilmaydi),
   // qolganlari platformaning doimiy xususiyatlari. O'ylab topilgan baho yoki o'quvchilar soni yozilmaydi.
-  const courseCount = courses?.data.length ?? 0
+  const courseCount = entries.length
   const stats = [
     ...(courseCount > 0 ? [{ value: String(courseCount), label: t('stats.courses') }] : []),
     { value: 'QR', label: t('stats.qr') },
@@ -189,9 +192,9 @@ export function HomePage() {
                       <CourseCardSkeleton />
                     </li>
                   ))
-                : featured.map((c) => (
-                    <li key={c.id}>
-                      <CourseCard course={c} as="h3" />
+                : featured.map((e) => (
+                    <li key={e.key}>
+                      {e.group ? <CourseGroupCard group={e.group} options={e.options} as="h3" /> : <CourseCard course={e.course} as="h3" />}
                     </li>
                   ))}
             </ul>

@@ -6,6 +6,7 @@ import { CertificateCard } from '../../components/cert/CertificateCard'
 import { Icon } from '../../components/icons/Icon'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { CourseOutline, type CourseDetail } from '../../components/learn/CourseOutline'
+import { CourseLanguageSwitch } from '../../components/public/CourseGroupCard'
 import { LabStepList } from '../../components/public/LabStepList'
 import { Button, ButtonLink, Card, Container, EmptyState, Skeleton } from '../../components/ui'
 import { formatSum } from '../../../../shared/money'
@@ -140,7 +141,9 @@ export function CoursePage() {
             {actionNote}
           </>
         }
-      />
+      >
+        <CourseLanguageSwitch slug={course.slug} />
+      </PageHeader>
 
       <Container className="space-y-6 py-8 lg:flex lg:items-start lg:gap-8 lg:space-y-0 lg:py-10">
         {labs.length > 0 && <CourseOutline data={data} signedIn={!!user} />}
