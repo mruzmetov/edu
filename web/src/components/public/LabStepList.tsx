@@ -61,9 +61,8 @@ export function labParts(l: LabItem, t: (k: string) => string): LessonPart[] {
 /**
  * Laboratoriyalar ro'yxati raqamlangan qadamlar ko'rinishida.
  * Kirgan foydalanuvchi uchun har bir qism holati ko'rsatiladi; "Ochish" kirmagan bo'lsa /kirish ga olib boradi.
- * preview: pullik kurs hali sotib olinmagan (ochiq darsga "Bepul dars" belgisi, qolganlariga qulf).
  */
-export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem[]; signedIn: boolean; preview?: boolean }) {
+export function LabStepList({ labs, signedIn }: { labs: LabItem[]; signedIn: boolean }) {
   const { t } = useTranslation()
   const need = labs.find((l) => !l.done)
   return (
@@ -89,7 +88,6 @@ export function LabStepList({ labs, signedIn, preview = false }: { labs: LabItem
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-teal-700 uppercase">
                 {t('pub.course.step', { n: i + 1 })}
-                {preview && !l.locked && <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] tracking-normal text-emerald-800 normal-case">{t('courses.freeLesson')}</span>}
                 {l.draft && <span className="rounded-full bg-ink-800 px-2 py-0.5 text-[10px] tracking-normal text-ink-500 normal-case">{t('courses.draftLesson')}</span>}
               </p>
               <h3 className="mt-0.5 font-bold text-ink-100">{l.title}</h3>

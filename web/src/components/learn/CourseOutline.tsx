@@ -145,6 +145,8 @@ export function CourseOutline({ data, currentId, signedIn, docked = false }: { d
                 <span className="line-clamp-2 leading-snug">{l.title}</span>
                 <span className="sr-only">. {t(STATE_LABEL[state])}</span>
                 {l.locked && <span className="block text-[11px] text-ink-500">{t('courses.locked')}</span>}
+                {l.preview && !data.access && <span className="block text-[11px] font-semibold text-emerald-800">{t('courses.freeLesson')}</span>}
+                {l.draft && <span className="block text-[11px] text-ink-500">{t('courses.draftLesson')}</span>}
               </span>
             </>
           )
