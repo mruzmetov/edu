@@ -9,16 +9,16 @@ import { apiGet } from './api'
  * Admin bannerlarni o'chirgan yoki nofaol qilgan bo'lsa zaxira chiqmaydi: ro'yxat bo'sh qaytadi va karusel ko'rsatilmaydi.
  */
 function fallbackBanners(t: TFunction): Banner[] {
-  const one = (id: number, key: string, linkUrl: string): Banner => ({
+  const one = (id: number, key: string, linkUrl: string, imageUrl: string): Banner => ({
     id,
     badge: t(`banner.fallback.${key}.badge`),
     title: t(`banner.fallback.${key}.title`),
     subtitle: t(`banner.fallback.${key}.subtitle`),
     cta: t(`banner.fallback.${key}.cta`),
     linkUrl,
-    imageUrl: null,
+    imageUrl,
   })
-  return [one(-1, 'courses', '/kurslar'), one(-2, 'att', '/attestatsiya')]
+  return [one(-1, 'courses', '/kurslar', '/banners/python.webp'), one(-2, 'att', '/attestatsiya', '/banners/attestatsiya.webp')]
 }
 
 /** Bannerlar ro'yxati. null: hali yuklanmoqda; bo'sh massiv: faol banner yo'q */
